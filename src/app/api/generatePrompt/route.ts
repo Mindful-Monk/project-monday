@@ -1,0 +1,70 @@
+import { NextRequest, NextResponse } from "next/server"
+
+import OpenAI from "openai";
+
+export async function POST(request: NextRequest) {
+    const { data } = await request.json()
+
+    let style;
+    if (data.style == 'auto') {
+        style = "eye catching, relevant visuals and elements - zoomed in, focused thumbnail - high contrast, bright colors."
+    } else if (data.style == 'textFocused') {
+        style = "Dominant text design featuring high-contrast color combinations, oversized font with stroke/shadow effects, and if relevant then put text at the top and behind the person"
+    } else if (data.style == 'reactionFace') {
+        style = "Close-up facial expressions with amplified emotional intensity, often paired with vibrant blurred backgrounds and supplementary text elements."
+    } else if (data.style == 'redArrows') {
+        style = "Graphic elements (arrows/circles) in saturated colors strategically guide attention to specific focal points within action-oriented imagery."
+    } else if (data.style == 'beforeAfter') {
+        style = "Split-frame or side-by-side presentation showcasing contrasting states (quality/time/condition) with clear visual differentiation."
+    } else if (data.style == 'neonGlow') {
+        style = "Glowing elements, neon color gradients, and artificial light effects applied to technological or futuristic subject matter."
+    } else if (data.style == 'darkContrast') {
+        style = "High-contrast lighting scenarios with deep shadows and selective illumination, emphasizing mystery or intensity."
+    } else if (data.style == 'numberedList') {
+        style = "Numerical prominence through dimensional badges or stylized digits, accompanied by clustered thematic icons or symbols."
+    } else if (data.style == '3DPop-Out') {
+        style = "Three-dimensional rendering techniques creating illusion of physical protrusion, often with material textures (metal/liquid) breaking frame boundaries."
+    } else if (data.style == 'minimalistClean') {
+        style = "Sparse element placement with deliberate empty areas, monochromatic foundations, and restrained typographic treatment."
+    } else if (data.style == 'animatedConcept') {
+        style = "Static compositions implying motion through blurred edges, directional streaks, or sequential imagery suggesting animation potential."
+    } else if (data.style == 'mrbeast') {
+        style = "Thumbnail style should be exactly similar to popular thumbnails of youtuber ‘mrbeast’"
+    } else {
+        throw new Error("Invalid style type");
+    }
+
+    const prompt = `You are an expert of thumbnail designing. Now suggest an attractive, eye-catching YouTube thumbnail for the video title ‘${data.videoTitle}’, your answer should start from ‘An image of’.You should proceed like this: Step 1. Search the topic on the internet to look for the already made popular thumbnails on that topic. Get inspiration from those popular thumbnail styles. Step 2. Now Analyze those thumbnails (example: their color, text style, elements and their positions, etc) Step 3. And try to suggest a thumbnail similar but better to that but keep in mind the rules given to you. Step 4. Now before answering, reverify your answer and improve it. Rules: 1. The thumbnail should have:- eye catching, relevant visuals and elements - zoomed in, focused thumbnail - high contrast, bright colors. 2. Person: ${data.includePerson}. 3.Text on thumbnail: ${data.includeText} '${data.textOnThumbnail}' - highly visible, bold, attractive text. 4. If ‘title’ or ‘text on thumbnail’ is not in english then translate the title into english then proceed and in this case ignore the ‘text on thumbnail’ and do not include any text on thumbnail. 5. Strictly use this style: ${style}
+    6. Your answer should not include: -Multiple suggestions - name of any youtuber, or something like ‘big youtubers’ - irrelevant information -  too many elements - dull or not clearly visible text - words like youtube or thumbnail - text ending with both ‘?!’ together for example ‘Sample text?!’ - lengthy or irrelevant text on the thumbnail. 7. Keep in mind you are suggesting this to a machine so keep your answer simple and clearly understandable. Your answer should be very detailed (giving every fine detail in a single 200 words paragraph. 8. ${data.customInstructions}`
+
+    console.log("This is the prompt sending to ai: ", prompt)
+
+
+    try {
+
+        const openai = new OpenAI();
+
+        const response = await openai.responses.create({
+            model: "gpt-4.1",
+            input: prompt
+        });
+
+        console.log("Chatgpt: ",response);
+
+        const reply = response.output_text
+
+        return NextResponse.json({
+            success: true,
+            reply
+        }, {status: 200})
+
+
+    } catch (error) {
+        return NextResponse.json({
+            success: false,
+            message: "Server error",
+        }, {status: 400})
+    }
+
+
+}

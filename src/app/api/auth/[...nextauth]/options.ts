@@ -1,0 +1,73 @@
+import dbConnect from "@/dbConnect/dbConnect";
+import { NextAuthOptions } from "next-auth"
+import GoogleProvider from "next-auth/providers/google";
+import User from "@/models/user.model"
+
+export const authOptions: NextAuthOptions = {
+  providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    }),
+  ],
+
+  callbacks: {
+    async signIn({ profile }) {
+      console.log(profile);
+
+      if (!profile || !profile.email) {
+        console.log("Google profile is missing or invalid");
+        return false;
+      }
+      try {
+        await dbConnect();
+
+        // Check if user exists in the database
+        const userExist = await User.findOne({ email: profile.email });
+        if (!userExist) {
+          // Create a new user
+          console.log(profile);
+
+            await User.create({
+            email: profile.email,
+            name: profile.name,
+            // avatar: profile.picture,
+            credits: 0, // Default credits for new users
+          });
+        }
+        return true;
+      } catch (error) {
+        console.log("Failed signin via google auth ", error);
+        return false; // Deny sign-in
+      }
+    },
+    
+
+    async session({ session }) {
+      if (!session.user || !session.user.email) return session;
+
+      try {
+        await dbConnect();
+
+        // Fetch user data from the database
+        const sessionUser = await User.findOne({ email: session.user.email });
+        if (sessionUser) {
+          session.user.id = sessionUser._id.toString(); // Add the user's database ID to the session
+          session.user.credits = sessionUser.credits; // Include additional user data (e.g., credits)
+        }
+        return session;
+      } catch (error) {
+        console.error("Failed to fetch session data:", error);
+        return session;
+      }
+    },
+  },
+
+  pages: {
+    signIn: "/login", // Custom sign-in page
+  },
+  session: {
+    strategy: "jwt", // Use JWT-based sessions
+  },
+  secret: process.env.NEXTAUTH_SECRET, // Secret for encrypting tokens
+};
