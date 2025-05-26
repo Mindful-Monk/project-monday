@@ -1,0 +1,69 @@
+import mongoose from "mongoose"
+
+
+const generatedImageSchema = mongoose.Schema({
+    userId: {
+        type: String,
+        required: [true, "User ID is a required field."]
+    },
+
+    videoTitle:{
+        type: String,
+        required: [true, "Video title is a required field."],
+        trim: true,
+    },
+
+    isTextOnThumbnail:{
+        type: String
+    },
+
+    textOnThumbnail:{
+        type: String,
+        trim: true,
+    },
+
+    includePerson: {
+        type: String
+    },
+
+    style:{
+        type: String
+    },
+
+    aspectRatio:{
+        type: String
+    },
+
+    customInstruction:{
+        type: String,
+        trim: true,
+    },
+
+    modelVersion:{
+        type: String
+    },
+
+    url:{
+        type: String,
+        required: [true, "Image URL is a required field."],
+        match: [/^(ftp|http|https):\/\/[^ "]+$/, 'Please fill a valid URL'],
+        trim: true,
+    },
+
+    compressedUrl:{
+        type: String,
+        match: [/^(ftp|http|https):\/\/[^ "]+$/, 'Please fill a valid URL for compressed image'],
+        trim: true,
+    },
+
+    isPrivate:{
+        type: Boolean,
+        default: false,
+    },
+
+
+},{timestamps: true})
+
+const GeneratedImage = mongoose.models.GeneratedImage || mongoose.model('GeneratedImage', generatedImageSchema);
+
+export default  GeneratedImage

@@ -2,29 +2,44 @@ import mongoose from "mongoose"
 
 const userSchema = new mongoose.Schema({
     email:{
-        type: String,
-        required: [true, "Please provide an email"],
+       type: String,
+        required: [true, "Email address is required."],
         unique: true,
-        match: [/[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?/g, "please use a valid email address"]
-    },
+        trim: true,
+        lowercase: true,
+        match: [
+            /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/g,
+            "Please provide a valid email address."
+        ]},
+
     name:{
-        type: String
+        type: String,
+        trim: true,
     },
+
     avatar:{
-        type: String
+        type: String,
+        trim: true,
+        default: 'https://placehold.co/100x100/EBF4FF/76A9FA?text=Neamx' 
     },
+
     credits:{
         type: Number,
-        required: true
+        required: [true, 'Credits amount is required.'],
     },
-    subscribed:{
-        type: Boolean,
-    },
-    subscriptionType:{
-        type: String
-    }
-})
 
-const User = mongoose.models.users || mongoose.model("users", userSchema)
+    isSubscribed:{
+        type: Boolean,
+        default: false
+    },
+
+    subscriptionType:{
+        type: String,
+        default: "Free"
+    }
+
+}, {timestamps: true})
+
+const User = mongoose.models.User || mongoose.model("User", userSchema);
 
 export default User

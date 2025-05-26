@@ -2,6 +2,20 @@ import OpenAI from "openai";
 
 export async function generatePrompt({data}:any) {
 
+    let includeText
+    if(data.includeText=='auto'){
+        includeText = "only include if relevant"
+    }   else if(data.includeText=='no') {
+         includeText = "please do not include any text on thumbnail and ignore this"
+    }
+
+    let includePerson
+    if(data.includePerson=='auto'){
+        includePerson = "only include if relevant"
+    } else if(data.includePerson=='no') {
+        includePerson = "please do not include any person"
+   }
+
     let style;
     if (data.style == 'auto') {
         style = "eye catching, relevant visuals and elements - zoomed in, focused thumbnail - high contrast, bright colors."
@@ -31,7 +45,7 @@ export async function generatePrompt({data}:any) {
         throw new Error("Invalid style type");
     }
 
-    const prompt = `You are an expert of thumbnail designing. Now suggest an attractive, eye-catching YouTube thumbnail for the video title ‘${data.videoTitle}’, your answer should start from ‘An image of’.You should proceed like this: Step 1. Search the topic on the internet to look for the already made popular thumbnails on that topic. Get inspiration from those popular thumbnail styles. Step 2. Now Analyze those thumbnails (example: their color, text style, elements and their positions, etc) Step 3. And try to suggest a thumbnail similar but better to that but keep in mind the rules given to you. Step 4. Now before answering, reverify your answer and improve it. Rules: 1. The thumbnail should have:- eye catching, relevant visuals and elements - zoomed in, focused thumbnail - high contrast, bright colors. 2. Person: ${data.includePerson}. 3.Text on thumbnail: ${data.includeText} '${data.textOnThumbnail}' - highly visible, bold, attractive text. 4. If ‘title’ or ‘text on thumbnail’ is not in english then translate the title into english then proceed and in this case ignore the ‘text on thumbnail’ and do not include any text on thumbnail. 5. Strictly use this style: ${style}
+    const prompt = `You are an expert of thumbnail designing. Now suggest an attractive, eye-catching YouTube thumbnail for the video title ‘${data.videoTitle}’, your answer should start from ‘An image of’.You should proceed like this: Step 1. Search the topic on the internet to look for the already made popular thumbnails on that topic. Get inspiration from those popular thumbnail styles. Step 2. Now Analyze those thumbnails (example: their color, text style, elements and their positions, etc) Step 3. And try to suggest a thumbnail similar but better to that but keep in mind the rules given to you. Step 4. Now before answering, reverify your answer and improve it. Rules: 1. The thumbnail should have:- eye catching, relevant visuals and elements - zoomed in, focused thumbnail - high contrast, bright colors. 2. Person: ${data.includePerson}. 3.Text on thumbnail: ${includeText}- '${data.textOnThumbnail}' - highly visible, bold, attractive text. 4. If ‘title’ or ‘text on thumbnail’ is not in english then translate the title into english then proceed and in this case ignore the ‘text on thumbnail’ and do not include any text on thumbnail. 5. Strictly use this style: ${style}
     6. Your answer should not include: -Multiple suggestions - name of any youtuber, or something like ‘big youtubers’ - irrelevant information -  too many elements - dull or not clearly visible text - words like youtube or thumbnail - text ending with both ‘?!’ together for example ‘Sample text?!’ - lengthy or irrelevant text on the thumbnail. 7. Keep in mind you are suggesting this to a machine so keep your answer simple and clearly understandable. Your answer should be very detailed (giving every fine detail in a single 200 words paragraph. 8. ${data.customInstructions}`
 
     console.log("This is the prompt sending to ai: ", prompt)

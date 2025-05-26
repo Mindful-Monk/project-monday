@@ -1,5 +1,7 @@
 import { generatePrompt } from '@/lib/(imageGen)/generatePrompt';
 import sendSeg from '@/lib/(imageGen)/sendSeg'
+import uploadImgToCloudinary from '@/lib/uploadImgToCloudinary';
+import axios from 'axios';
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request:NextRequest) {
@@ -18,13 +20,15 @@ export async function POST(request:NextRequest) {
     const aspectRatio = data.aspectRatio
 
 
-    const res = await sendSeg({reply, aspectRatio})
+    const generatedImg = await sendSeg({reply, aspectRatio})
 
-    console.log("This is data recieved from the sendSeg in generateImage api: ", res)
+    console.log("This is data recieved from the sendSeg in generateImage api: ", generatedImg)
+
+    const uploadedImgUrl = await uploadImgToCloudinary({generatedImg})
 
     return NextResponse.json({
       success: true,
-      res
+      res:uploadedImgUrl
     }, {status: 200})
   } catch (error) {
     return NextResponse.json({

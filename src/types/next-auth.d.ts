@@ -10,7 +10,9 @@ declare module "next-auth" {
       name?: string | null;
       email?: string | null;
       image?: string | null;
-      credits?: number; // Add your custom fields here
+      credits?: number;
+      isSubscribed?: boolean;
+      subscriptionType?: string
     };
   }
 

@@ -1,10 +1,11 @@
 'use client'
 
-import { BellDot, BookOpen, Brush, ChevronDown, CircleDollarSign, CircleFadingPlus, Compass, Folder, Home, ImageIcon, Layers, Layers2, Settings, Sparkles, TrendingUp, WandSparkles } from "lucide-react"
+import { BellDot, BookOpen, Brush, ChevronDown, ChevronUp, CircleDollarSign, CircleFadingPlus, Compass, Folder, Home, ImageIcon, Layers, Layers2, Settings, Sparkles, TrendingUp, User2, WandSparkles } from "lucide-react"
 
 import {
     Sidebar,
     SidebarContent,
+    SidebarFooter,
     SidebarGroup,
     SidebarGroupContent,
     SidebarGroupLabel,
@@ -17,6 +18,7 @@ import {
 } from "@/components/ui/sidebar"
 import Image from "next/image"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@radix-ui/react-dropdown-menu"
 
 export function AppSidebar() {
 
@@ -24,7 +26,7 @@ export function AppSidebar() {
         <Sidebar className="pl-4" >
 
             <SidebarHeader>
-                <div className='flex ml-2 items-center mt-6 gap-0' >
+                <div className='flex ml-2 my-3 items-center mt-6 gap-0' >
                     <h1 className='text-white/90 text-3xl font-extrabold ' >Neam</h1>
                     <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
                 </div>
@@ -37,7 +39,7 @@ export function AppSidebar() {
                         <SidebarMenu>
                             <SidebarMenuItem >
                                 <SidebarMenuButton className="rounded-4xl" asChild>
-                                    <a href='#'>
+                                    <a href='/dashboard'>
                                         <Home />
                                         <span >Dashboard</span>
                                     </a>
@@ -50,13 +52,13 @@ export function AppSidebar() {
                                     <CollapsibleTrigger asChild>
                                         <div>
                                             <SidebarMenuButton className="rounded-4xl" asChild>
-                                                <a href='#'>
+                                                <div className="cursor-pointer select-none" >
                                                     <ImageIcon />
                                                     <span>Thumbnail</span>
                                                     <ChevronDown
                                                         className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180 hover:cursor-pointer"
                                                     />
-                                                </a>
+                                                </div>
                                             </SidebarMenuButton>
                                         </div>
                                     </CollapsibleTrigger>
@@ -64,7 +66,7 @@ export function AppSidebar() {
                                         <SidebarMenuSub>
                                             <SidebarMenuSubItem>
                                                 <SidebarMenuButton className="rounded-4xl" asChild>
-                                                    <a href='#'>
+                                                    <a href='/dashboard/thumbnail-generate'>
                                                         <CircleFadingPlus />
                                                         <span>Generate</span>
                                                     </a>
@@ -89,7 +91,7 @@ export function AppSidebar() {
 
                             <SidebarMenuItem>
                                 <SidebarMenuButton className="rounded-4xl" asChild>
-                                    <a href='#'>
+                                    <a href='/explore'>
                                         <Compass />
                                         <span>Explore</span>
                                     </a>
@@ -156,6 +158,36 @@ export function AppSidebar() {
 
 
             </SidebarContent>
+
+            <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <SidebarMenuButton>
+                    <User2 /> Username
+                    <ChevronUp className="ml-auto" />
+                  </SidebarMenuButton>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  side="top"
+                  className="w-[--radix-popper-anchor-width]"
+                >
+                  <DropdownMenuItem>
+                    <span>Account</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <span>Billing</span>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem>
+                    <span>Sign out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+
         </Sidebar>
     )
 }

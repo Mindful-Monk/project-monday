@@ -37,6 +37,8 @@ async function sendSeg({reply, aspectRatio }:any) {
     const response = await axios.post(url, data, { responseType: 'arraybuffer', headers: { 'x-api-key': api_key } });
     const buffer = response.data;
 
+    return buffer;
+
     // Step 2: Prepare FormData
     const formData = new FormData();
     formData.append("file", buffer, { filename: "generated-image.jpg" }); // Attach binary buffer

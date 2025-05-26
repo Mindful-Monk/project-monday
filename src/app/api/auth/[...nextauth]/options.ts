@@ -31,7 +31,7 @@ export const authOptions: NextAuthOptions = {
             await User.create({
             email: profile.email,
             name: profile.name,
-            // avatar: profile.picture,
+            avatar: profile.picture,
             credits: 0, // Default credits for new users
           });
         }
@@ -53,7 +53,9 @@ export const authOptions: NextAuthOptions = {
         const sessionUser = await User.findOne({ email: session.user.email });
         if (sessionUser) {
           session.user.id = sessionUser._id.toString(); // Add the user's database ID to the session
-          session.user.credits = sessionUser.credits; // Include additional user data (e.g., credits)
+          session.user.credits = sessionUser.credits; 
+          session.user.isSubscribed = sessionUser.isSubscribed;
+          session.user.subscriptionType = sessionUser.subscriptionType;
         }
         return session;
       } catch (error) {

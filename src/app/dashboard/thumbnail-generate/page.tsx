@@ -20,7 +20,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 import Image from 'next/image'
-import { ArrowDownToLine, ArrowUpFromLine, Crop, Ellipsis,  Images, SmilePlus, TextIcon, UploadIcon, X } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpFromLine, Crop, Ellipsis, Images, SmilePlus, Sparkles, TextIcon, UploadIcon, X } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import axios from 'axios'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
@@ -34,16 +34,20 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
+import { useSession } from 'next-auth/react'
+import formatTimestamp from '@/lib/formatTimestamp'
+import ExploreImages from '@/components/ExploreImages'
 
 
 
 
 const page = () => {
 
-    const [testImage, setTestImage] = useState("")
-    const [loading, setLoading] = useState(false);
+    const [generatedImage, setGeneratedImage] = useState("")
+    const [isLoading, setIsLoading] = useState(false);
     const [formData, setFormData] = useState<z.infer<typeof formSchema>>()
-    const [progress, setProgress] = useState(10);
+    const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
+    const [progress, setProgress] = useState(0);
 
     const formSchema = z.object({
         videoTitle: z.string().min(3, "Video title must be at least 3 characters.").max(170, "Video title must not be more than 170 characters."),
@@ -61,9 +65,9 @@ const page = () => {
         resolver: zodResolver(formSchema),
         defaultValues: {
             videoTitle: "",
-            includeText: "only include if relevant",
+            includeText: "auto",
             textOnThumbnail: "",
-            includePerson: "only include if relevant",
+            includePerson: "auto",
             style: "auto",
             aspectRatio: "16:9",
             customInstructions: ""
@@ -71,47 +75,63 @@ const page = () => {
         },
     })
 
+    const { data: session, status } = useSession()
+
+
     async function onSubmit(data: z.infer<typeof formSchema>) {
 
-        try {
-            setLoading(true)
-            setFormData(data)
-            setProgress(0)
+        if (!session?.user.credits || session?.user.credits <= 0) {
+            return;
+        }
+        setProgress(0)
+        setIsLoading(true)
+        setFormData(data)
 
-            const interval = setInterval(() => {
-                setProgress((prev) => {
-                    if (prev >= 99) {
-                        clearInterval(interval);
-                        return prev;
-                    }
-                    return prev + 1;
-                });
-            }, 400);
+        const interval = setInterval(() => {
+            setProgress((prev) => {
+                if (prev >= 99) {
+                    clearInterval(interval);
+                    return prev;
+                }
+                return prev + (Math.random() * 10);
+            });
+        }, 900);
+
+        try {
 
             const res = await axios.post('/api/generateImage', { data })
 
-            //    const res =  await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generatePrompt`, {data})
-            //    const reply = res.data.response.output_text
-            //    console.log("This is gpt resoponse: ", reply)
+            const uploadedImgUrl = res.data.res
+            const gptData = data
 
-            //    const response = await axios.post('/api/generateImage')
-            console.log("This is sendGen response: ", res)
+            const saveResponse = await axios.post(
+                  `${process.env.NEXT_PUBLIC_API_URL}/api/saveImgToDB`,
+                  { 
+                    uploadedImgUrl,
+                    gptData
+                  }
+                );
+                if (!saveResponse.data?.success) {
 
-            const image = res.data.res
+                    console.log("Internal server error")
+                   return
 
-            setTestImage(image)
+                }
+            
+
+            setGeneratedImageData(data)
+            setGeneratedImage(uploadedImgUrl)
 
 
 
         } catch (error) {
 
         } finally {
-            // setTimeout(() => {
-            setLoading(false);
-            // }, 200); // Delay of 2000ms (2 seconds)
+            clearInterval(interval);
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            setProgress(100);
+            setIsLoading(false);
         }
-
-        console.log("These are the values that will be sent: ", data)
     }
 
     const TextOption = ({ value, label, isSelected, onClick }: any) => {
@@ -179,71 +199,68 @@ const page = () => {
         </div>
     );
 
-    async function generate() {
-        try {
-            setLoading(true)
-            const res = await axios.post('/api/generateImage')
-            console.log("This is res: ", res)
-            setTestImage(res.data.res)
-        } catch (error) {
-            console.log("Error in client side generating image")
-        } finally {
-            setLoading(false)
-        }
 
-
-    }
 
 
 
     return (
         <Sidebar>
-        <div className='relative text-sm' >
+            <div className='relative text-sm' >
 
-            {/* Header */}
+                {/* Header */}
 
-            <div className='flex  mx-4 my-4 justify-between items-center'>
-                <Breadcrumb className=' w-fit' >
-                    <BreadcrumbList>
-                        <BreadcrumbItem>
-                            <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbSeparator />
-                        <BreadcrumbItem>
-                            <BreadcrumbLink href="/thumbnail">Thumbnail</BreadcrumbLink>
-                        </BreadcrumbItem>
-                        <BreadcrumbSeparator />
-                        <BreadcrumbItem>
-                            <BreadcrumbPage>Generate</BreadcrumbPage>
-                        </BreadcrumbItem>
-                    </BreadcrumbList>
-                </Breadcrumb>
+                <div className='flex  mx-4 my-4 justify-between items-center'>
+                    <Breadcrumb className='w-fit hidden md:block' >
+                        <BreadcrumbList>
+                            <BreadcrumbItem>
+                                <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                                <BreadcrumbLink href="/thumbnail">Thumbnail</BreadcrumbLink>
+                            </BreadcrumbItem>
+                            <BreadcrumbSeparator />
+                            <BreadcrumbItem>
+                                <BreadcrumbPage>Generate</BreadcrumbPage>
+                            </BreadcrumbItem>
+                        </BreadcrumbList>
+                    </Breadcrumb>
+                    <div className='md:hidden' >
 
-                <Button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-4 rounded-4xl px-5' type="submit">
-                    <span className='text-sm flex items-center gap-1'> <ArrowUpFromLine/> Upgrade</span>
-                </Button>
+                    </div>
 
-            </div>
+                    <Button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-4 rounded-4xl px-5' type="submit">
+                        <span className='text-sm flex items-center gap-1'> <Sparkles />{session?.user.credits}</span>
+
+                        <span className='text-sm opacity-40 flex items-center gap-2'>|</span>
+                        <span className='text-sm flex items-center gap-2'> Upgrade</span>
+
+                    </Button>
+
+                </div>
 
 
 
-            <div className='m-4 border relative border-[#02070d]'>
-                <h1 className='text-center text-4xl font-extrabold mt-10' >Generate Thumbnail</h1>
-                <div className='sticky z-40 text-sm top-4 w-full' >
-                    <Form {...form}>
-                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8  ">
-                            <div className='shadow-2xl bg-zinc-800/90 rounded-4xl backdrop-blur-sm p-3 mt-10 mx-60  mb-0 ' >
+                <div className='m-4 border relative border-[#02070d]'>
+                    {session?.user.credits! <= 0 &&
+                        <p className='text-center border p-5 md:w-fit w-5/6 m-auto rounded-2xl bg-[#5D5D5D29]' >You’ve reached your <span className='text-red-400'>free limit.</span> Upgrade now to generate more thumbnails. <span className='text-blue-400' >See plans</span></p>
+                    }
+                    <h1 className='text-center text-4xl font-extrabold mt-10' >Generate Thumbnail</h1>
+                    <div className='sticky z-40 text-sm top-4 w-full' >
+                        <Form {...form}>
+                            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8  ">
+                                <div className='shadow-2xl bg-zinc-800/90 rounded-4xl backdrop-blur-sm p-3 mt-10 md:mx-60 mx-10  mb-0 ' >
 
-                                <FormField
-                                    control={form.control}
-                                    name="videoTitle"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormControl>
-                                                <Input
-                                                    placeholder="Enter video title"
-                                                    {...field}
-                                                    className="
+                                    <FormField
+                                        control={form.control}
+                                        name="videoTitle"
+                                        render={({ field }) => (
+                                            <FormItem>
+                                                <FormControl>
+                                                    <Input
+                                                        placeholder="Enter video title"
+                                                        {...field}
+                                                        className="
                                                     !text-lg
                                                     !bg-transparent
                                                     !border-none
@@ -255,108 +272,108 @@ const page = () => {
                                                     focus:!shadow-none
                                                     p-7
                                                 "
-                                                />
+                                                    />
 
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
+                                                </FormControl>
+                                                <FormMessage />
+                                            </FormItem>
+                                        )}
+                                    />
 
-                                <div className='flex text-sm justify-between items-center mx-1' >
-                                    <div className='flex gap-1 mt-5' >
+                                    <div className='flex text-sm justify-between items-center mx-1' >
+                                        <div className='flex gap-1 mt-5' >
 
-                                        {/* text popup */}
-                                        <Popover>
-                                            <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' > <TextIcon width={15} /> <span className='hidden md:block' >  Text </span></PopoverTrigger>
-                                            <PopoverContent className='translate-x-2/5 w-96 ' >
-                                                <FormField
-                                                    control={form.control}
-                                                    name="includeText"
-                                                    render={({ field }) => (
-                                                        <FormItem>
-                                                            <div className="flex items-center">
-                                                                <FormLabel>Text on Thumbnail</FormLabel>
-                                                                {/* <InfoTooltip content="Specify if and how you want person to appear in your generated thumbnail." /> */}
-                                                            </div>
-                                                            <div className="grid grid-cols-4 gap-2 my-2">
-                                                                {[
-                                                                    ["only include if relevant", "Auto"],
-                                                                    ["", "Yes"],
-                                                                    ["please do not include any text on thumbnail and ignore this", "No"],
-                                                                ].map(([value, label]) => (
-                                                                    <TextOption
-                                                                        key={value}
-                                                                        value={value}
-                                                                        label={label}
-                                                                        isSelected={field.value === value}
-                                                                        onClick={() => field.onChange(value)}
-                                                                    />
-                                                                ))}
-                                                            </div>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                                <FormField
-                                                    control={form.control}
-                                                    name="textOnThumbnail"
-                                                    render={({ field }) => (
-                                                        <FormItem>
-                                                            <FormControl>
-                                                                <Input className='p-7 mt-3 ' placeholder="Enter text you want on thumbnail" {...field} />
-                                                            </FormControl>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                            </PopoverContent>
-                                        </Popover>
+                                            {/* text popup */}
+                                            <Popover>
+                                                <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' > <TextIcon width={15} /> <span className='hidden md:block' >  Text </span></PopoverTrigger>
+                                                <PopoverContent className='translate-x-2/5 w-96 ' >
+                                                    <FormField
+                                                        control={form.control}
+                                                        name="includeText"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <div className="flex items-center">
+                                                                    <FormLabel>Text on Thumbnail</FormLabel>
+                                                                    {/* <InfoTooltip content="Specify if and how you want person to appear in your generated thumbnail." /> */}
+                                                                </div>
+                                                                <div className="grid grid-cols-4 gap-2 my-2">
+                                                                    {[
+                                                                        ["auto", "Auto"],
+                                                                        ["yes", "Yes"],
+                                                                        ["no", "No"],
+                                                                    ].map(([value, label]) => (
+                                                                        <TextOption
+                                                                            key={value}
+                                                                            value={value}
+                                                                            label={label}
+                                                                            isSelected={field.value === value}
+                                                                            onClick={() => field.onChange(value)}
+                                                                        />
+                                                                    ))}
+                                                                </div>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                    <FormField
+                                                        control={form.control}
+                                                        name="textOnThumbnail"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <FormControl>
+                                                                    <Input className='p-7 mt-3 ' placeholder="Enter text you want on thumbnail" {...field} />
+                                                                </FormControl>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
 
-                                        <div className=' border' ></div>
+                                            <div className=' border' ></div>
 
-                                        {/* face popup */}
-                                        <Popover>
-                                            <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' > <SmilePlus width={15} />  <span className='hidden md:block' >  Face </span> </PopoverTrigger>
-                                            <PopoverContent className='translate-x-2/5' >
-                                                <FormField
-                                                    control={form.control}
-                                                    name="includePerson"
-                                                    render={({ field }) => (
-                                                        <FormItem>
-                                                            <div className="flex items-center">
-                                                                <FormLabel>Include Person</FormLabel>
-                                                                {/* <InfoTooltip content="Specify if and how you want person to appear in your generated thumbnail." /> */}
-                                                            </div>
-                                                            <div className="grid grid-cols-4 gap-2 mt-2">
-                                                                {[
-                                                                    ["only include if relevant", "Auto"],
-                                                                    ["yes", "Yes"],
-                                                                    ["please do not include any person", "No"],
-                                                                ].map(([value, label]) => (
-                                                                    <PersonOption
-                                                                        key={value}
-                                                                        value={value}
-                                                                        label={label}
-                                                                        isSelected={field.value === value}
-                                                                        onClick={() => field.onChange(value)}
-                                                                    />
-                                                                ))}
-                                                            </div>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
+                                            {/* face popup */}
+                                            <Popover>
+                                                <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' > <SmilePlus width={15} />  <span className='hidden md:block' >  Face </span> </PopoverTrigger>
+                                                <PopoverContent className='translate-x-2/5' >
+                                                    <FormField
+                                                        control={form.control}
+                                                        name="includePerson"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <div className="flex items-center">
+                                                                    <FormLabel>Include Person</FormLabel>
+                                                                    {/* <InfoTooltip content="Specify if and how you want person to appear in your generated thumbnail." /> */}
+                                                                </div>
+                                                                <div className="grid grid-cols-4 gap-2 mt-2">
+                                                                    {[
+                                                                        ["auto", "Auto"],
+                                                                        ["yes", "Yes"],
+                                                                        ["no", "No"],
+                                                                    ].map(([value, label]) => (
+                                                                        <PersonOption
+                                                                            key={value}
+                                                                            value={value}
+                                                                            label={label}
+                                                                            isSelected={field.value === value}
+                                                                            onClick={() => field.onChange(value)}
+                                                                        />
+                                                                    ))}
+                                                                </div>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
 
-                                                {/* Custom Face Image Input */}
-                                                <FormField
-                                                    control={form.control}
-                                                    name="faceImage"
-                                                    render={({ field }) => (
-                                                        <FormItem className="mt-6">
-                                                            <div className="flex items-center">
-                                                                <FormLabel>Custom Face Image</FormLabel>
-                                                                {/* <InfoTooltip
+                                                    {/* Custom Face Image Input */}
+                                                    <FormField
+                                                        control={form.control}
+                                                        name="faceImage"
+                                                        render={({ field }) => (
+                                                            <FormItem className="mt-6">
+                                                                <div className="flex items-center">
+                                                                    <FormLabel>Custom Face Image</FormLabel>
+                                                                    {/* <InfoTooltip
                                                             content={
                                                                 <div className="flex flex-col gap-3">
                                                                 <p>Upload a clear face image for your thumbnail:</p>
@@ -381,257 +398,262 @@ const page = () => {
                                                                 </div>
                                                             }
                                                             /> */}
-                                                            </div>
-                                                            <FormControl>
-                                                                <div
-                                                                    className={` relative mt-2 border-2 border-dashed rounded-lg p-4 flex flex-col items-center justify-center h-36 transition-colors ${field.value ? 'border-blue-500 bg-blue-500/10' : 'border-zinc-700 bg-zinc-800'
-                                                                        }`}
-                                                                    onDragOver={(e) => {
-                                                                        e.preventDefault();
-                                                                        e.currentTarget.classList.add('border-blue-500', 'bg-blue-500/10');
-                                                                    }}
-                                                                    onDragLeave={(e) => {
-                                                                        e.preventDefault();
-                                                                        if (!field.value) {
-                                                                            e.currentTarget.classList.remove('border-blue-500', 'bg-blue-500/10');
-                                                                            e.currentTarget.classList.add('border-zinc-700', 'bg-zinc-800');
-                                                                        }
-                                                                    }}
-                                                                    onDrop={(e) => {
-                                                                        e.preventDefault();
-                                                                        const file = e.dataTransfer.files[0];
-                                                                        if (file && file.type.startsWith('image/')) {
-                                                                            const reader = new FileReader();
-                                                                            reader.onload = (event) => {
-                                                                                field.onChange(event.target?.result);
-                                                                            };
-                                                                            reader.readAsDataURL(file);
-                                                                        }
-                                                                    }}
-                                                                >
-                                                                    {field.value ? (
-                                                                        <div className="relative w-full h-full flex items-center justify-center">
-                                                                            <Image
-                                                                                src={field.value}
-                                                                                alt="Face preview"
-                                                                                layout="fill"
-                                                                                objectFit="contain"
-                                                                                className="rounded-md"
-                                                                            />
-                                                                            <button
-                                                                                type="button"
-                                                                                onClick={() => field.onChange(null)}
-                                                                                className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
-                                                                            >
-                                                                                <X size={16} />
-                                                                            </button>
-                                                                        </div>
-                                                                    ) : (
-                                                                        <>
-                                                                            {/* "Soon" overlay */}
-                                                                            <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10 pointer-events-none">
-                                                                                <p className="text-white text-lg font-bold">Soon</p>
-                                                                            </div>
-                                                                            <div className="flex disabled:*: flex-col pointer-events-none items-center">
-                                                                                <UploadIcon className="mb-2 text-zinc-400" />
-                                                                                <p className="text-sm text-zinc-400">Drag & drop your face image here</p>
-                                                                                <p className="text-xs text-zinc-500">or</p>
-                                                                                <label htmlFor="face-upload" className="mt-2 cursor-pointer">
-                                                                                    <span className="px-4 py-2 text-sm bg-zinc-700 hover:bg-zinc-600 rounded-md transition-colors">
-                                                                                        Choose File
-                                                                                    </span>
-                                                                                    <input
-                                                                                        id="face-upload"
-                                                                                        type="file"
-                                                                                        accept="image/*"
-                                                                                        className="hidden"
-                                                                                        onChange={(e) => {
-                                                                                            const file = e.target.files?.[0];
-                                                                                            if (file) {
-                                                                                                const reader = new FileReader();
-                                                                                                reader.onload = (event) => {
-                                                                                                    field.onChange(event.target?.result);
-                                                                                                };
-                                                                                                reader.readAsDataURL(file);
-                                                                                            }
-                                                                                        }}
-                                                                                    />
-                                                                                </label>
-                                                                            </div>
-                                                                        </>
-                                                                    )}
                                                                 </div>
-                                                            </FormControl>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                            </PopoverContent>
-                                        </Popover>
-
-                                        <div className=' border' ></div>
-
-                                        {/* style popup */}
-                                        <Popover>
-                                            <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' > <Images width={15} />  <span className='hidden md:block' >  Style </span> </PopoverTrigger>
-                                            <PopoverContent className='translate-x-2/5 w-max' >
-                                                <FormField
-                                                    control={form.control}
-                                                    name="style"
-                                                    render={({ field }) => (
-                                                        <FormItem className="mb-7">
-                                                            <div className="flex items-center ">
-                                                                <FormLabel>Style</FormLabel>
-                                                                {/* <InfoTooltip content="Choose the artistic style for your generated thumbnail." /> */}
-                                                            </div>
-                                                            <div className=" grid grid-cols-2 md:grid-cols-4 w-auto overflow-x-scroll gap-4">
-                                                                {[
-                                                                    ["auto", "Auto", "/style/auto.jpg"],
-                                                                    ["textFocused", "Text Focused", "/style/textFocused.jpg"],
-                                                                    ["reactionFace", "Reaction Face", "/style/reactionFace.jpg"],
-                                                                    ["redArrows", "Red Arrows", "/style/redArrows.jpg"],
-                                                                    ["beforeAfter", "Before & After", "/style/beforeAfter.jpg"],
-                                                                    ["neonGlow", "Neon Glow", "/style/neonGlow.jpg"],
-                                                                    ["darkContrast", "Dark Contrast", "/style/darkContrast.webp"],
-                                                                    ["numberedList", "Numbered List", "/style/numberedList.jpg"],
-                                                                    ["3DPop-Out", "3D Pop-Out", "/style/3DPop-Out.jpg"],
-                                                                    ["minimalistClean", "Minimalist Clean", "/style/minimalistClean.jpg"],
-                                                                    ["animatedConcept", "Animated Concept", "/style/animatedConcept.jpg"],
-                                                                    ["mrbeast", "MrBeast", "/style/mrbeast.jpg"],
-                                                                ].map(([style, label, img]) => (
-                                                                    <StyleOption
-                                                                        key={style}
-                                                                        style={style}
-                                                                        label={label}
-                                                                        img={img}
-                                                                        isSelected={field.value === style}
-                                                                        onClick={() => field.onChange(style)}
-                                                                    />
-                                                                ))}
-                                                            </div>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                            </PopoverContent>
-                                        </Popover>
-
-                                        <div className=' border' ></div>
-
-                                        {/* Aspect Ratio popup */}
-                                        <Popover>
-                                            <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' ><Crop width={15} /> <span className='hidden md:block' > {form.watch("aspectRatio") || "Aspect Ratio"}  </span> </PopoverTrigger>
-                                            <PopoverContent className='translate-x-2/5 w-max' >
-                                                <FormField
-                                                    control={form.control}
-                                                    name="aspectRatio"
-                                                    render={({ field }) => (
-                                                        <FormItem>
-                                                            <div className="flex items-center">
-                                                                <FormLabel>Aspect Ratio</FormLabel>
-                                                                {/* <InfoTooltip content="Select the dimensions of your generated thumbnail." /> */}
-                                                            </div>
-                                                            <div className="flex gap-6 mt-2">
-                                                                {[
-                                                                    ["16:9", "16:9"],
-                                                                    ["1:1", "1:1"],
-                                                                    ["9:16", "9:16"],
-                                                                ].map(([ratio, label]) => (
-                                                                    <div key={ratio} onClick={() => field.onChange(ratio)}>
-                                                                        <AspectRatioOption
-                                                                            ratio={ratio}
-                                                                            label={label}
-                                                                            isSelected={field.value === ratio}
-                                                                        />
+                                                                <FormControl>
+                                                                    <div
+                                                                        className={` relative mt-2 border-2 border-dashed rounded-lg p-4 flex flex-col items-center justify-center h-36 transition-colors ${field.value ? 'border-blue-500 bg-blue-500/10' : 'border-zinc-700 bg-zinc-800'
+                                                                            }`}
+                                                                        onDragOver={(e) => {
+                                                                            e.preventDefault();
+                                                                            e.currentTarget.classList.add('border-blue-500', 'bg-blue-500/10');
+                                                                        }}
+                                                                        onDragLeave={(e) => {
+                                                                            e.preventDefault();
+                                                                            if (!field.value) {
+                                                                                e.currentTarget.classList.remove('border-blue-500', 'bg-blue-500/10');
+                                                                                e.currentTarget.classList.add('border-zinc-700', 'bg-zinc-800');
+                                                                            }
+                                                                        }}
+                                                                        onDrop={(e) => {
+                                                                            e.preventDefault();
+                                                                            const file = e.dataTransfer.files[0];
+                                                                            if (file && file.type.startsWith('image/')) {
+                                                                                const reader = new FileReader();
+                                                                                reader.onload = (event) => {
+                                                                                    field.onChange(event.target?.result);
+                                                                                };
+                                                                                reader.readAsDataURL(file);
+                                                                            }
+                                                                        }}
+                                                                    >
+                                                                        {field.value ? (
+                                                                            <div className="relative w-full h-full flex items-center justify-center">
+                                                                                <Image
+                                                                                    src={field.value}
+                                                                                    alt="Face preview"
+                                                                                    layout="fill"
+                                                                                    objectFit="contain"
+                                                                                    className="rounded-md"
+                                                                                />
+                                                                                <button
+                                                                                    type="button"
+                                                                                    onClick={() => field.onChange(null)}
+                                                                                    className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                                                                                >
+                                                                                    <X size={16} />
+                                                                                </button>
+                                                                            </div>
+                                                                        ) : (
+                                                                            <>
+                                                                                {/* "Soon" overlay */}
+                                                                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10 pointer-events-none">
+                                                                                    <p className="text-white text-lg font-bold">Soon</p>
+                                                                                </div>
+                                                                                <div className="flex disabled:*: flex-col pointer-events-none items-center">
+                                                                                    <UploadIcon className="mb-2 text-zinc-400" />
+                                                                                    <p className="text-sm text-zinc-400">Drag & drop your face image here</p>
+                                                                                    <p className="text-xs text-zinc-500">or</p>
+                                                                                    <label htmlFor="face-upload" className="mt-2 cursor-pointer">
+                                                                                        <span className="px-4 py-2 text-sm bg-zinc-700 hover:bg-zinc-600 rounded-md transition-colors">
+                                                                                            Choose File
+                                                                                        </span>
+                                                                                        <input
+                                                                                            id="face-upload"
+                                                                                            type="file"
+                                                                                            accept="image/*"
+                                                                                            className="hidden"
+                                                                                            onChange={(e) => {
+                                                                                                const file = e.target.files?.[0];
+                                                                                                if (file) {
+                                                                                                    const reader = new FileReader();
+                                                                                                    reader.onload = (event) => {
+                                                                                                        field.onChange(event.target?.result);
+                                                                                                    };
+                                                                                                    reader.readAsDataURL(file);
+                                                                                                }
+                                                                                            }}
+                                                                                        />
+                                                                                    </label>
+                                                                                </div>
+                                                                            </>
+                                                                        )}
                                                                     </div>
-                                                                ))}
-                                                            </div>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                            </PopoverContent>
-                                        </Popover>
+                                                                </FormControl>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
 
-                                        <div className=' border' ></div>
+                                            <div className=' border' ></div>
 
-                                        {/* Custom instructions popup */}
-                                        <Popover>
-                                            <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 hover:cursor-pointer' > <Ellipsis className='fill-amber-950 stroke-gray-200' /></PopoverTrigger>
-                                            <PopoverContent className='translate-x-2/5 w-max' >
-                                                <FormField
-                                                    control={form.control}
-                                                    name="customInstructions"
-                                                    render={({ field }) => (
-                                                        <FormItem>
-                                                            <div className="items-center">
-                                                                <FormLabel>Custom Instruction</FormLabel>
-                                                                {/* <InfoTooltip content="Provide any extra details or specific requirements." /> */}
-                                                            </div>
-                                                            <FormControl>
-                                                                <Textarea
-                                                                    className="bg-zinc-800 border-zinc-700 min-h-[75px] mt-2 resize-none focus:border-zinc-700 focus:ring-0 focus:outline-none"
-                                                                    placeholder="Background must be green."
-                                                                    {...field}
-                                                                />
-                                                            </FormControl>
-                                                            <FormMessage />
-                                                        </FormItem>
-                                                    )}
-                                                />
-                                            </PopoverContent>
-                                        </Popover>
+                                            {/* style popup */}
+                                            <Popover>
+                                                <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' > <Images width={15} />  <span className='hidden md:block' >  Style </span> </PopoverTrigger>
+                                                <PopoverContent className='translate-x-2/5 w-max' >
+                                                    <FormField
+                                                        control={form.control}
+                                                        name="style"
+                                                        render={({ field }) => (
+                                                            <FormItem className="mb-7">
+                                                                <div className="flex items-center ">
+                                                                    <FormLabel>Style</FormLabel>
+                                                                    {/* <InfoTooltip content="Choose the artistic style for your generated thumbnail." /> */}
+                                                                </div>
+                                                                <div className=" grid grid-cols-2 md:grid-cols-4 w-auto overflow-x-scroll gap-4">
+                                                                    {[
+                                                                        ["auto", "Auto", "/style/auto.jpg"],
+                                                                        ["textFocused", "Text Focused", "/style/textFocused.jpg"],
+                                                                        ["reactionFace", "Reaction Face", "/style/reactionFace.jpg"],
+                                                                        ["redArrows", "Red Arrows", "/style/redArrows.jpg"],
+                                                                        ["beforeAfter", "Before & After", "/style/beforeAfter.jpg"],
+                                                                        ["neonGlow", "Neon Glow", "/style/neonGlow.jpg"],
+                                                                        ["darkContrast", "Dark Contrast", "/style/darkContrast.webp"],
+                                                                        ["numberedList", "Numbered List", "/style/numberedList.jpg"],
+                                                                        ["3DPop-Out", "3D Pop-Out", "/style/3DPop-Out.jpg"],
+                                                                        ["minimalistClean", "Minimalist Clean", "/style/minimalistClean.jpg"],
+                                                                        ["animatedConcept", "Animated Concept", "/style/animatedConcept.jpg"],
+                                                                        ["mrbeast", "MrBeast", "/style/mrbeast.jpg"],
+                                                                    ].map(([style, label, img]) => (
+                                                                        <StyleOption
+                                                                            key={style}
+                                                                            style={style}
+                                                                            label={label}
+                                                                            img={img}
+                                                                            isSelected={field.value === style}
+                                                                            onClick={() => field.onChange(style)}
+                                                                        />
+                                                                    ))}
+                                                                </div>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
+
+                                            <div className=' border' ></div>
+
+                                            {/* Aspect Ratio popup */}
+                                            <Popover>
+                                                <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' ><Crop width={15} /> <span className='hidden md:block' > {form.watch("aspectRatio") || "Aspect Ratio"}  </span> </PopoverTrigger>
+                                                <PopoverContent className='translate-x-2/5 w-max' >
+                                                    <FormField
+                                                        control={form.control}
+                                                        name="aspectRatio"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <div className="flex items-center">
+                                                                    <FormLabel>Aspect Ratio</FormLabel>
+                                                                    {/* <InfoTooltip content="Select the dimensions of your generated thumbnail." /> */}
+                                                                </div>
+                                                                <div className="flex gap-6 mt-2">
+                                                                    {[
+                                                                        ["16:9", "16:9"],
+                                                                        ["1:1", "1:1"],
+                                                                        ["9:16", "9:16"],
+                                                                    ].map(([ratio, label]) => (
+                                                                        <div key={ratio} onClick={() => field.onChange(ratio)}>
+                                                                            <AspectRatioOption
+                                                                                ratio={ratio}
+                                                                                label={label}
+                                                                                isSelected={field.value === ratio}
+                                                                            />
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
+
+                                            <div className=' border' ></div>
+
+                                            {/* Custom instructions popup */}
+                                            <Popover>
+                                                <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 hover:cursor-pointer' > <Ellipsis className='fill-amber-950 stroke-gray-200' /></PopoverTrigger>
+                                                <PopoverContent className='translate-x-2/5 w-max' >
+                                                    <FormField
+                                                        control={form.control}
+                                                        name="customInstructions"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <div className="items-center">
+                                                                    <FormLabel>Custom Instruction</FormLabel>
+                                                                    {/* <InfoTooltip content="Provide any extra details or specific requirements." /> */}
+                                                                </div>
+                                                                <FormControl>
+                                                                    <Textarea
+                                                                        className="bg-zinc-800 border-zinc-700 min-h-[75px] mt-2 resize-none focus:border-zinc-700 focus:ring-0 focus:outline-none"
+                                                                        placeholder="Background must be green."
+                                                                        {...field}
+                                                                    />
+                                                                </FormControl>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
 
 
+                                        </div>
+                                        <Button disabled={!session?.user.credits || session?.user.credits! < 2} className='bg-gradient-to-br from-[#2463eb] via-[#2463eb] to-[#9F37FF] hover:bg-gradient-to-br hover:from-[#0444ce] hover:via-[#2463eb] hover:to-[#2463eb] transition delay-50 duration-200 hover:cursor-pointer text-white py-6 rounded-4xl px-7 mt-5' type="submit">
+                                            <span className='text-lg'>Generate</span>
+                                        </Button>
                                     </div>
-                                    <Button className='bg-gradient-to-br from-[#2463eb] via-[#2463eb] to-[#9F37FF] hover:bg-gradient-to-br hover:from-[#0444ce] hover:via-[#2463eb] hover:to-[#2463eb] transition delay-50 duration-200 hover:cursor-pointer text-white py-6 rounded-4xl px-7 mt-5' type="submit">
-                                        <span className='text-lg'>Generate</span>
-                                    </Button>
                                 </div>
-                            </div>
-                        </form>
-                    </Form>
-                </div>
+                            </form>
+                        </Form>
+                    </div>
 
-                {loading &&
-                    <div className='my-10 flex items-center w-1/2 max-w-[600px] m-auto flex-col h-full relative' >
-                        <GeneratingImageAnimation loading={loading} imageSrc={testImage} aspectRatio={formData?.aspectRatio} progress={progress} />
+                    {isLoading &&
+                        <div className='my-10 flex items-center w-1/2 max-w-[600px] m-auto flex-col h-full relative' >
+                            <GeneratingImageAnimation loading={isLoading} aspectRatio={generatedImageData?.aspectRatio} progress={progress} />
+                        </div>}
 
-                    </div>}
+                    {(!isLoading && generatedImage.length > 1) && (
+                        <div className='my-10 flex items-center w-1/2 max-w-[600px] m-auto flex-col h-full relative' >
+                            <div className={`${generatedImageData?.aspectRatio == '1:1' ? 'aspect-square w-auto h-[40vh]' : generatedImageData?.aspectRatio == '9:16' ? 'aspect-[9/16] h-[70vh]' : 'aspect-[16/9] w-full'} relative rounded-2xl shadow-xl`}>
 
-                {(!loading && testImage.length > 1) && (
-                    <div className='my-10 flex items-center w-1/2 max-w-[600px] m-auto flex-col h-full relative' >
-                        <div className={`${formData?.aspectRatio == '1:1' ? 'aspect-square w-auto h-[40vh]' : formData?.aspectRatio == '9:16' ? 'aspect-[9/16] h-[70vh]' : 'aspect-[16/9] w-full'} relative rounded-2xl shadow-xl`}>
-
-                            <ImagePopupGeneratedImage
-                                thumbnailSrc={testImage}
-                                fullImageSrc={testImage}
-                                prompt="Paws of Destruction: ROTISSERIE CHICKEN EDITION - The Ultimate Budget Heist Guide"
-                                createdDate="May 2, 2025"
-                                downloadLink="/media/1.png"
-                            />
-                            <div className='flex py-1 px-4 text-sm justify-between w-full'>
-                                <span className='p-1 px-3 rounded-xl hover:bg-gray-600 hover:cursor-pointer text-white'>Down</span>
-                                <div className='flex gap-6'>
-                                    <span className='p-1 rounded-xl hover:bg-gray-600 hover:cursor-pointer text-white'>
-                                        <ArrowDownToLine width={20} height={20} />
-                                    </span>
+                                <ImagePopupGeneratedImage
+                                    thumbnailSrc={generatedImage}
+                                    fullImageSrc={generatedImage}
+                                    videoTitle={generatedImageData?.videoTitle!}
+                                    createdDate={formatTimestamp(Date.now())}
+                                    downloadLink={generatedImage}
+                                    includeText={generatedImageData?.includeText!}
+                                    textOnThumbnail={generatedImageData?.textOnThumbnail!}
+                                    includePerson={generatedImageData?.includePerson!}
+                                    style={generatedImageData?.style!}
+                                    aspectRatio={generatedImageData?.aspectRatio!}
+                                    customInstructions={generatedImageData?.customInstructions!}
+                                />
+                                <div className='flex py-1 px-4 text-sm justify-between w-full'>
+                                    <span className='p-1 px-3 rounded-xl hover:bg-gray-600 hover:cursor-pointer text-white'>Down</span>
+                                    <div className='flex gap-6'>
+                                        <span className='p-1 rounded-xl hover:bg-gray-600 hover:cursor-pointer text-white'>
+                                            <ArrowDownToLine width={20} height={20} />
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
+
+                    )}
+
+                    {/* <Image height={720} width={1080} alt='' src={testImage!} ></Image> */}
+                    <div className='flex mt-20 mr-2'  >
+                        <ExploreImages />
+
                     </div>
 
-
-                )}
-
-                {/* <Image height={720} width={1080} alt='' src={testImage!} ></Image> */}
-                <div className='flex mt-20 mr-2'  >
-                    <Explore />
-
                 </div>
-
             </div>
-        </div>
         </Sidebar>
     )
 }

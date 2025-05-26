@@ -52,14 +52,19 @@ const ImagePopup = ({
             >
                 <div className="w-full md:w-full relative h-full md:h-full">
                     {isOpen && (
-                        <Image
-                            src={fullImageSrc}
-                            alt="Full image"
-                            layout="fill"
-                            objectFit="contain"
-                            className="rounded-lg"
-                            priority
-                        />
+                         <img
+                         src={fullImageSrc}
+                         alt="Full image"
+                         className="rounded-lg"
+                         loading="lazy"
+                         style={{
+                             filter: "blur(10px)",
+                             objectFit: "contain", // CSS property for styling
+                             width: "100%",
+                             height: "100%",
+                         }}
+                         onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
+                     />
                     )}
                 </div>
 
@@ -71,7 +76,7 @@ const ImagePopup = ({
                         <X size={24} />
                     </button>
                     <div className="space-y-2">
-                        <p className="text-sm text-gray-500">Prompt:</p>
+                        <p className="text-sm text-gray-500">Video Title:</p>
                         <p className="text-base font-medium">{prompt}</p>
                     </div>
                     <div className="space-y-2">
@@ -124,16 +129,24 @@ const ImagePopup = ({
 
     return (
         <>
-            <div className="cursor-pointer" onClick={() => setIsOpen(true)}>
-                <Image
-                    src={thumbnailSrc}
-                    alt="Thumbnail"
-                    width={512}
-                    height={288}
-                    className="rounded-lg shadow-md hover:opacity-80 transition"
-                />
-            </div>
-            {isMounted && createPortal(modalContent, document.body)}
+           <div className="cursor-pointer relative w-full h-full rounded-lg shadow-md overflow-hidden" onClick={() => setIsOpen(true)}>
+  
+    <img
+    src={thumbnailSrc}
+    alt="Full image"
+    className="rounded-lg object-cover hover:opacity-80 transition"
+    loading="lazy"
+    style={{
+        filter: "blur(10px)",
+        objectFit: "contain", // CSS property for styling
+        width: "100%",
+        height: "100%",
+    }}
+    onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
+/>
+
+</div>
+{isMounted && createPortal(modalContent, document.body)}
         </>
     );
 }

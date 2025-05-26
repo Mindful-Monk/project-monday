@@ -8,18 +8,30 @@ import { X } from "lucide-react";
 interface ImageModalProps {
     thumbnailSrc: string;
     fullImageSrc: string;
-    prompt: string;
+    videoTitle: string;
     createdDate: string;
     downloadLink: string;
+    includeText: string
+            textOnThumbnail: string
+            includePerson: string
+            style:string
+            aspectRatio: string
+            customInstructions: string
 }
 
 
 const ImagePopupGeneratedImage = ({
     thumbnailSrc,
     fullImageSrc,
-    prompt,
+    videoTitle,
     createdDate,
     downloadLink,
+    includeText,
+    textOnThumbnail,
+    includePerson,
+    style,
+    aspectRatio,
+    customInstructions,
 }: ImageModalProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const [isMounted, setIsMounted] = useState(false);
@@ -76,33 +88,33 @@ const ImagePopupGeneratedImage = ({
                         <X size={24} />
                     </button>
                     <div className="space-y-2">
-                        <p className="text-sm text-gray-500">Prompt:</p>
-                        <p className="text-base font-medium">{prompt}</p>
+                        <p className="text-sm text-gray-500">Video Title:</p>
+                        <p className="text-base font-medium">{videoTitle}</p>
                     </div>
                     <div className="space-y-2">
                         <p className="text-sm text-gray-500">Have Text on Thumbnail:</p>
-                        <p className="text-base font-medium">Auto</p>
+                        <p className="text-base font-medium">{includeText}</p>
                         <p className="text-sm text-gray-500">Text on Thumbnail:</p>
-                        <p className="text-base font-medium">The Ultimate Budget Heist Guide</p>
+                        <p className="text-base font-medium">{textOnThumbnail}</p>
                     </div>
                     <div className="space-y-2">
                         <p className="text-sm text-gray-500">Include Person:</p>
-                        <p className="text-base font-medium">Yes</p>
+                        <p className="text-base font-medium">{includePerson}</p>
                     </div>
                     <div className="space-y-2">
                         <p className="text-sm text-gray-500">Style:</p>
-                        <p className="text-base font-medium">Text Focused</p>
+                        <p className="text-base font-medium">{style}</p>
                     </div>
                     <div className="space-y-2">
                         <p className="text-sm text-gray-500">Aspect Ratio:</p>
-                        <p className="text-base font-medium">16:9</p>
+                        <p className="text-base font-medium">{aspectRatio}</p>
                     </div>
                     <div className="space-y-2">
                         <p className="text-sm text-gray-500">Custom Instruction:</p>
-                        <p className="text-base font-medium">None</p>
+                        <p className="text-base font-medium">{customInstructions}</p>
                     </div>
                     <div className="space-y-2">
-                        <p className="text-sm text-gray-500">Created:</p>
+                        <p className="text-sm text-gray-500">Date Created:</p>
                         <p className="text-base">{createdDate}</p>
                     </div>
                     <div className="space-x-36" >
@@ -114,13 +126,13 @@ const ImagePopupGeneratedImage = ({
                             Download
                         </a>
 
-                        <a
+                        {/* <a
                             href={downloadLink}
                             download
                             className="inline-block mt-2 bg-zinc-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md"
                         >
                             Remix
-                        </a>
+                        </a> */}
                     </div>
                 </div>
             </div>
