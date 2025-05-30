@@ -4,7 +4,7 @@ import React from 'react'
 
 const Footer = () => {
   return (
-    <div className="sticky m-5 md:mx-10 flex-col md:flex-row flex justify-between  items-center text-gray-500 text-sm">
+    <div className="sticky m-5 mt-30 md:mx-40 flex-col md:flex-row flex justify-between  items-center text-gray-500 text-sm">
     <div className='flex flex-col gap-3 ' >
       <Image src="/logo.png" width={50} height={50} alt=""></Image>
       

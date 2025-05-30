@@ -1,9 +1,12 @@
 import CreatorsScroll from "@/components/CreatorsScroll";
 import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
+import Header from "@/components/Header";
 import TestimonialCarousel from "@/components/TestimonialCarousel";
 import { Button } from "@/components/ui/button";
+import { ArrowRight, ImageIcon, Layers, Layers2, Sparkle, Sparkles } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 export default function Home() {
   const images = [
@@ -16,104 +19,115 @@ export default function Home() {
     "/media/7.jpeg",
   ];
   return (
-    <div>
-      <header className='flex m-7 items-center justify-between' >
-        <div className="flex" >
-          <h1 className='text-white/90 text-3xl font-extrabold ' >Neam</h1>
-          <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
+    <div className="relative md:py-7 py-3">
+
+      <div className="w-screen absolute -z-50 top-0  opacity-40" >
+        <img content="fill" className="w-screen" src="/bg1.png" alt="" />
+      </div>
+
+      <Header />
+
+      <div >
+        <div className="flex flex-col items-center md:mt-20 mt-14" >
+          <span className="flex items-center relative" >
+            <Image className="md:w-10 w-7 md:h-10 h-7 rounded-full border border-black" src='/testimonialAvatar.png' width={70} height={70} alt="" ></Image>
+            <Image className="md:w-10 w-7 md:h-10 h-7 rounded-full absolute left-7 border border-black" src='/testimonialAvatar1.png' width={70} height={70} alt="" ></Image>
+            <Image className="md:w-10 w-7 md:h-10 h-7 rounded-full absolute left-14 border border-black " src='/testimonialAvatar2.png' width={70} height={70} alt="" ></Image>
+            <span className="ml-18 my-auto text-zinc-300 md:text-sm text-xs " >Trusted by over 50K <br /> creators globally</span>
+          </span>
+
+          <h1 className="md:text-7xl text-3xl font-bold md:mt-10 mt-16" >AI for Content Creators.</h1>
+          <h2 className="md:text-xl text-sm text-zinc-300  md:mt-7 mt-3" >Create videos, thumbnails, scripts & more — instantly.</h2>
+
+          <Link href='/dashboard' >
+            <button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:cursor-pointer hover:bg-gradient-to-br transition delay-50 duration-20 hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] text-white md:py-3 mt-10 rounded-4xl md:px-5'>
+              <span className='md:text-base text-xs flex items-center gap-2'> Get Started <img className="hidden md:block size-5 invert" src="right-arrow.png" alt="" /></span>
+            </button>
+          </Link>
+
+          {/* <div className="relative md:my-10 mt-10  md:mt-28 text-center w-screen" >
+            <span className="text-center md:text-base text-sm font-semibold my-10 text-zinc-500" >Used by Creators like</span>
+            <CreatorsScroll />
+          </div> */}
         </div>
-
-        <div className="flex gap-10 list-none" >
-          <li>Thumbmail</li>
-          <li>Video</li>
-          <li>Title</li>
-          <li>Pricing</li>
-          <li>About</li>
-          <li>Contact</li>
-        </div>
-        <Button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-4 rounded-4xl px-5' type="submit">
-
-          <span className='text-sm flex items-center gap-2'> Get Started</span>
-
-        </Button>
-      </header>
-
-      <div className="flex flex-col gap-10 items-center mt-20" >
-        <span className="flex relative" >
-          <Image className="w-11 h-11 rounded-full" src='/media/14.jpeg' width={70} height={70} alt="" ></Image>
-          <Image className="w-11 h-11 rounded-full absolute left-8 border border-red-700" src='/media/14.jpeg' width={70} height={70} alt="" ></Image>
-          <Image className="w-11 h-11 rounded-full absolute left-16 border border-yellow-400" src='/media/14.jpeg' width={70} height={70} alt="" ></Image>
-          <span className="ml-20 my-auto" >Trusted by over 5K creators</span>
-        </span>
-
-        <h1 className="text-7xl font-bold mt-10" >AI for Content Creators.</h1>
-        <h2 className="text-2xl font-bold mt-10" >Create videos, thumbnails, scripts & more — instantly.</h2>
-
-        <Button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-4 rounded-4xl px-5' type="submit">
-          <span className='text-sm flex items-center gap-2'> Get Started</span>
-        </Button>
-
-        <div className="md:mx-5 relative my-10 text-center w-screen" >
-          <span className="text-center text-zinc-500" >Used by Creators like</span>
-          <CreatorsScroll />
-        </div>
-
-        <div className="text-center" >
-          <span>What creators are making with NeamX</span>
-          <div className="flex gap-1 my-10" >
-            <Image src='/media/dashboardBanner1.png' alt="" width={640} height={360} ></Image>
-            <Image src='/media/dashboardBanner1.png' alt="" width={640} height={360} ></Image>
+        <div className="flex flex-col items-center md:mt-20 mt-10" >
+          <div className="text-center mb-20" >
+            <span className="md:text-3xl text-xl font-bold" >See the results</span>
+            <p className="md:text-lg text-sm text-zinc-300  md:my-3 my-1" >Explore what creators are creating with Neamx</p>
+            <div className="flex items-center gap-1 md:my-10 my-5" >
+              <Image src='/media/dashboardBanner2.png' alt="" width={640} height={360} ></Image>
+              <Image className="md:block hidden" src='/media/dashboardBanner1.png' alt="" width={640} height={360} ></Image>
+            </div>
+            <Link href='/explore' >
+              <button className='bg-gradient-to-br from-[#ffffff] via-[#ffffff] to-[#e0dfdf] hover:cursor-pointer hover:bg-gradient-to-br transition delay-50 duration-20 hover:from-[#b5b5b5] hover:via-[#aaaaab] hover:to-[#909090] text-black md:py-3 rounded-4xl md:px-6'>
+                <span className='md:text-sm text-xs flex items-center gap-2'> Explore </span>
+              </button>
+            </Link>
           </div>
-          <Button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-4 rounded-4xl px-5' type="submit">
-            <span className='text-sm flex items-center gap-2'>Explore</span>
-          </Button>
-        </div>
 
 
-        <div className="text-center w-full my-10" >
-          <span className="text-2xl"  >The AI tool you always wanted</span>
-          <div className="flex m-20 justify-between"  >
-            <span className="space-y-5 text-left w-1/3 " >
-              <h1 className="text-5xl" >Design Thumbnails in 30 Seconds</h1>
-              <p>Now With our powerful ai trained on popular social media  thumbnails</p>
-              <Button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-4 rounded-4xl px-5' type="submit">
-                <span className='text-sm flex items-center gap-2'>Explore</span>
-              </Button>
-            </span>
-            <Image src='/media/1.png' alt="" width={640} height={360} ></Image>
+          <div className="text-center w-5/6 my-10 mt-20" >
+            <span className="md:text-3xl text-xl font-bold"  >The AI You've Been Waiting For</span>
+            <p className="md:text-lg text-sm text-zinc-300  mt-3" >Just type, click, done.</p>
+            <div className="flex flex-col md:flex-row md:m-20 mt-10 justify-between"  >
+              <Image src='/media/feature1.png' className="rounded-4xl md:hidden block" alt="" width={540} height={288} ></Image>
+              <span className="space-y-7 text-left md:w-6/12" >
+                <Sparkles />
+                <h1 className="md:text-3xl text-xl font-bold" >Design Thumbnails in Seconds</h1>
+                <p className="text-sm md:text-base" >Turn your video title into an eye-catching, viral thumbnail — in seconds. No design skills needed.</p>
+                <Link href='/dashboard' >
+                  <button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:cursor-pointer hover:bg-gradient-to-br transition delay-50 duration-20 hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] text-white md:py-3 rounded-4xl md:px-5'>
+                    <span className='md:text-sm text-xs flex items-center gap-2'> Get Started</span>
+                  </button>
+                </Link>
+              </span>
+              <Image src='/media/feature1.png' className="rounded-4xl hidden md:block " alt="" width={540} height={288} ></Image>
+            </div>
+
+
+            <div className="flex flex-col md:flex-row md:m-20 mt-20 justify-between"  >
+              <Image src='/media/feature2.png' className="rounded-4xl" alt="" width={540} height={288} ></Image>
+              <span className="space-y-7 text-left md:w-6/12" >
+                <Layers />
+                <h1 className="md:text-3xl text-xl font-bold" >Use Custom Faces in Thumbnails</h1>
+                <p className="text-sm md:text-base" >Easily personalize thumbnails by adding your own face. Upload a single image—no training or multiple photos required.</p>
+                <Link href='/dashboard' >
+                  <button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:cursor-pointer hover:bg-gradient-to-br transition delay-50 duration-20 hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] text-white md:py-3 rounded-4xl md:px-5'>
+                    <span className='md:text-sm text-xs flex items-center gap-2'> Get Started</span>
+                  </button>
+                </Link>
+              </span>
+            </div>
           </div>
-        </div>
 
-        <div className="text-center w-full my-5" >
-          <div className="flex m-20 my-10 justify-between"  >
-            <Image src='/media/1.png' alt="" width={640} height={360} ></Image>
-            <span className="space-y-5 text-left w-1/3 " >
-              <h1 className="text-5xl" >Design Thumbnails in 30 Seconds</h1>
-              <p>Now With our powerful ai trained on popular social media  thumbnails</p>
-              <Button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-4 rounded-4xl px-5' type="submit">
-                <span className='text-sm flex items-center gap-2'>Explore</span>
-              </Button>
-            </span>
+
+
+          <div className="items-center flex flex-col w-screen my-14" >
+            <span className="md:text-3xl text-xl font-bold"  >Creators ❤️ Neamx</span>
+            <p className="md:text-lg text-sm text-zinc-300  mt-3 " >and we love them too</p>
+
+            <TestimonialCarousel />
           </div>
+
+          <div className="items-center flex flex-col w-full md:my-20 my-14" >
+            <span className="md:text-3xl text-xl font-bold"  >Frequently Asked Questions</span>
+            <p className="md:text-lg text-sm text-zinc-300  mt-3" >and we love them too</p>
+
+            <Faq />
+          </div>
+
+
+          <div className="w-screen" >
+            <Footer />
+          </div>
+
+
+
+
+
+
+
         </div>
-
-
-        <div className="m-20" >
-          <TestimonialCarousel/>
-        </div>
-
-        <Faq/>
-
-        <div className="w-screen" >
-          <Footer/>
-        </div>
-
-
-
-
-
-
-
       </div>
 
 

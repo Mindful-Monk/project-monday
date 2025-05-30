@@ -40,7 +40,7 @@ export default function GeneratingImageAnimation({ loading, imageSrc, aspectRati
             exit={{ opacity: 0 }}
           >
             <motion.div
-              className="absolute inset-0 blur-2xl"
+              className="absolute inset-0 blur-sm rounded-2xl"
               animate={{
                 background: [
                   //   "linear-gradient(135deg, #1e3a8a, #9333ea)",

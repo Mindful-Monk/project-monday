@@ -141,12 +141,12 @@ const ImagePopupGeneratedImage = ({
 
     return (
         <>
-           <div className="cursor-pointer relative w-full h-full rounded-lg shadow-md overflow-hidden" onClick={() => setIsOpen(true)}>
+           <div className="cursor-pointer relative w-full h-full shadow-md overflow-hidden" onClick={() => setIsOpen(true)}>
   
     <img
     src={thumbnailSrc}
     alt="Full image"
-    className="rounded-lg object-cover hover:opacity-80 transition"
+    className=" object-cover rounded-sm hover:opacity-80 transition"
     loading="lazy"
     style={{
         filter: "blur(10px)",

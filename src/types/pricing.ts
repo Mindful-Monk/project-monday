@@ -1,5 +1,5 @@
 // src/types/pricing.ts  (or any preferred location)
-export type PlanId = 'free' | 'basic' | 'pro' | 'enterprise';
+export type PlanId = 'free' | 'basic' | 'pro' | 'plus';
 
 export interface PlanDetail {
   id: PlanId;
@@ -7,8 +7,6 @@ export interface PlanDetail {
   tagline?: string;
   priceMonthly: string;
   priceYearly: string;
-  priceSuffixMonthly: string;
-  priceSuffixYearly: string;
   ctaText: string;
   ctaLink: string;
   isPopular?: boolean;

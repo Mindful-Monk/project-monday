@@ -1,3 +1,4 @@
+import faceSwap from '@/lib/(imageGen)/faceSwap';
 import { generatePrompt } from '@/lib/(imageGen)/generatePrompt';
 import sendSeg from '@/lib/(imageGen)/sendSeg'
 import uploadImgToCloudinary from '@/lib/uploadImgToCloudinary';
@@ -12,7 +13,7 @@ export async function POST(request:NextRequest) {
     const gptData = {data}
     const response = await generatePrompt(gptData)
 
-    const reply = response.output_text
+    const reply = response
 
     console.log("This is data recieved from the generatePrompt in generateImage api: ", reply)
 
@@ -20,10 +21,24 @@ export async function POST(request:NextRequest) {
     const aspectRatio = data.aspectRatio
 
 
-    const generatedImg = await sendSeg({reply, aspectRatio})
+    const bufferImage = await sendSeg({reply, aspectRatio})
 
-    console.log("This is data recieved from the sendSeg in generateImage api: ", generatedImg)
+    // console.log("This is data recieved from the sendSeg in generateImage api: ", bufferImage)
 
+    const faceImage = data.faceImage;
+    // console.log("This is face image from form data: ", faceImage)
+    // console.log("This is buffer image from sendSeg: ", bufferImage)
+
+    let generatedImg
+    
+    if (data.faceImage === null || data.faceImage === undefined || data.faceImage.length < 1) {
+      generatedImg = bufferImage
+    }
+    else{
+      generatedImg = await faceSwap({bufferImage, faceImage})
+    }
+    
+    
     const uploadedImgUrl = await uploadImgToCloudinary({generatedImg})
 
     return NextResponse.json({
@@ -31,9 +46,10 @@ export async function POST(request:NextRequest) {
       res:uploadedImgUrl
     }, {status: 200})
   } catch (error) {
+    console.log(error)
     return NextResponse.json({
       success: false,
-      message: "Some error in api code"
+      message: "Some error in api code",
     }, {status: 400})
   }
 }

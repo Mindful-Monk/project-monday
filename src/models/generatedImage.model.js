@@ -3,7 +3,8 @@ import mongoose from "mongoose"
 
 const generatedImageSchema = mongoose.Schema({
     userId: {
-        type: String,
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
         required: [true, "User ID is a required field."]
     },
 

@@ -32,7 +32,7 @@ export const authOptions: NextAuthOptions = {
             email: profile.email,
             name: profile.name,
             avatar: profile.picture,
-            credits: 0, // Default credits for new users
+            credits: process.env.FREE_CREDITS_START, // Default credits for new users
           });
         }
         return true;

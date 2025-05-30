@@ -43,7 +43,7 @@ import ExploreImages from '@/components/ExploreImages'
 
 const page = () => {
 
-    const [generatedImage, setGeneratedImage] = useState("")
+    const [generatedImage, setGeneratedImage] = useState('')
     const [isLoading, setIsLoading] = useState(false);
     const [formData, setFormData] = useState<z.infer<typeof formSchema>>()
     const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
@@ -54,7 +54,7 @@ const page = () => {
         includeText: z.string().optional(),
         textOnThumbnail: z.string().max(70, "Text must not be more than 70 characters.").optional(),
         includePerson: z.string().optional(),
-        faceImage: z.string().optional(),
+        faceImage: z.string().nullable().optional(),
         style: z.string(),
         aspectRatio: z.string(),
         customInstructions: z.string().optional(),
@@ -75,7 +75,10 @@ const page = () => {
         },
     })
 
+
     const { data: session, status } = useSession()
+    const currentPlan = session?.user.subscriptionType
+  const userAuthenticated = status
 
 
     async function onSubmit(data: z.infer<typeof formSchema>) {
@@ -87,40 +90,56 @@ const page = () => {
         setIsLoading(true)
         setFormData(data)
 
+        let afterInterval;
+
+        if (data.faceImage === null || data.faceImage === undefined) {
+            afterInterval = 1200;
+        } else {
+            afterInterval = 2000;
+        }
+
+
         const interval = setInterval(() => {
             setProgress((prev) => {
-                if (prev >= 99) {
+                let newProgress = prev + (Math.random() * 10);
+                if (newProgress >= 100) {
                     clearInterval(interval);
-                    return prev;
+                    return 100;
                 }
-                return prev + (Math.random() * 10);
+                return newProgress;
             });
-        }, 900);
+        }, afterInterval);
 
         try {
 
-            const res = await axios.post('/api/generateImage', { data })
+            const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImage`, { data })
 
             const uploadedImgUrl = res.data.res
             const gptData = data
 
             const saveResponse = await axios.post(
-                  `${process.env.NEXT_PUBLIC_API_URL}/api/saveImgToDB`,
-                  { 
+                `${process.env.NEXT_PUBLIC_API_URL}/api/saveImgToDB`,
+                {
                     uploadedImgUrl,
                     gptData
-                  }
-                );
-                if (!saveResponse.data?.success) {
-
-                    console.log("Internal server error")
-                   return
-
                 }
-            
+            );
+            if (!saveResponse.data?.success) {
+
+                console.log("Internal server error")
+                return
+
+            }
+
 
             setGeneratedImageData(data)
             setGeneratedImage(uploadedImgUrl)
+            //     console.log("THis is the form data sending from client to api: ", {data})
+            //     const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generatePrompt`, { data })
+            // console.log("THis is chagpt image input res: ", res)
+            // console.log("THis is chagpt image input res.data.reply: ", res.data.reply)
+
+
 
 
 
@@ -200,6 +219,22 @@ const page = () => {
     );
 
 
+    const data = {
+        videoTitle: "",
+        includeText: "auto",
+        textOnThumbnail: "",
+        includePerson: "auto",
+        style: "auto",
+        aspectRatio: "16:9",
+        customInstructions: ""
+    }
+    async function generatePrompt() {
+        const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generatePrompt`, { data })
+        console.log("THis is chagpt image input res: ", res)
+        console.log("THis is chagpt image input res.data.reply: ", res.data.reply)
+    }
+
+
 
 
 
@@ -217,7 +252,7 @@ const page = () => {
                             </BreadcrumbItem>
                             <BreadcrumbSeparator />
                             <BreadcrumbItem>
-                                <BreadcrumbLink href="/thumbnail">Thumbnail</BreadcrumbLink>
+                                <BreadcrumbLink href="/dashboard">Thumbnail</BreadcrumbLink>
                             </BreadcrumbItem>
                             <BreadcrumbSeparator />
                             <BreadcrumbItem>
@@ -446,10 +481,10 @@ const page = () => {
                                                                         ) : (
                                                                             <>
                                                                                 {/* "Soon" overlay */}
-                                                                                <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10 pointer-events-none">
+                                                                                {/* <div className="absolute inset-0 bg-black/50 flex items-center justify-center z-10 pointer-events-none">
                                                                                     <p className="text-white text-lg font-bold">Soon</p>
-                                                                                </div>
-                                                                                <div className="flex disabled:*: flex-col pointer-events-none items-center">
+                                                                                </div> */}
+                                                                                <div className="flex flex-col items-center">
                                                                                     <UploadIcon className="mb-2 text-zinc-400" />
                                                                                     <p className="text-sm text-zinc-400">Drag & drop your face image here</p>
                                                                                     <p className="text-xs text-zinc-500">or</p>
@@ -633,7 +668,8 @@ const page = () => {
                                     customInstructions={generatedImageData?.customInstructions!}
                                 />
                                 <div className='flex py-1 px-4 text-sm justify-between w-full'>
-                                    <span className='p-1 px-3 rounded-xl hover:bg-gray-600 hover:cursor-pointer text-white'>Down</span>
+                                    {/* <span className='p-1 px-3 rounded-xl hover:bg-gray-600 hover:cursor-pointer text-white'>Down</span> */}
+                                    <span></span>
                                     <div className='flex gap-6'>
                                         <span className='p-1 rounded-xl hover:bg-gray-600 hover:cursor-pointer text-white'>
                                             <ArrowDownToLine width={20} height={20} />
@@ -645,6 +681,10 @@ const page = () => {
 
 
                     )}
+{/* 
+                    <Button onClick={generatePrompt}>
+                        Generate Prompt
+                    </Button> */}
 
                     {/* <Image height={720} width={1080} alt='' src={testImage!} ></Image> */}
                     <div className='flex mt-20 mr-2'  >

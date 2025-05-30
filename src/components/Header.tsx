@@ -1,52 +1,33 @@
 'use client'
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbPage,
-    BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
-import { Button } from "./ui/button"
-import { Sparkles } from "lucide-react"
-import { useSession } from "next-auth/react"
+import Image from "next/image"
+import Link from "next/link"
 
 const Header = () => {
 
 
-const {data: session} = useSession()
-
-
   return (
-    <div className='flex w-full  mx-4 my-4 justify-between items-center'>
-    <Breadcrumb className='w-fit hidden md:block' >
-        <BreadcrumbList>
-            <BreadcrumbItem>
-                <BreadcrumbLink href="/dashboard">Dashboard</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-                <BreadcrumbLink href="/thumbnail">Thumbnail</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-                <BreadcrumbPage>Generate</BreadcrumbPage>
-            </BreadcrumbItem>
-        </BreadcrumbList>
-    </Breadcrumb>
-    <div className='md:hidden' >
+    <div className='flex  md:px-10 px-3 items-center w-screen bg-transparent justify-between' >
+        <Link href='/' >
+        <div className="flex items-center gap-0 justify-center" >
+          <h1 className='text-white/90 md:text-3xl text-xl font-extrabold ' >Neam</h1>
+          <Image className='w-7 h-7 md:w-10 md:h-10' width={40} height={40} src='/logo1.png' alt=''></Image>
+        </div>
+        </Link>
 
-    </div>
+        <div className="flex border rounded-full md:text-sm text-xs bg-black/50 border-zinc-900 md:p-9 p-3 md:py-5 md:gap-10 gap-3 list-none" >
+          <Link href='/pricing'> <li className="hover:text-blue-600 transition  duration-200" >Pricing</li> </Link>
+          <Link href='/about'> <li className="hover:text-blue-600 transition  duration-200" >About</li> </Link>
+          <Link href='/contact'> <li className="hover:text-blue-600 transition  duration-200" >Contact</li> </Link>
+        </div>
 
-    <Button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-4 rounded-4xl px-5' type="submit">
-        <span className='text-sm flex items-center gap-1'> <Sparkles />{session?.user.credits}</span>
+        <Link href='/dashboard' >
+          <button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:cursor-pointer hover:bg-gradient-to-br transition delay-50 duration-20 hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] text-white md:py-3 rounded-4xl md:px-5'>
+          <span className='md:text-base text-xs flex items-center gap-2'> Get Started <img className="hidden md:block size-5 invert" src="right-arrow.png" alt="" /></span> 
+          </button>
+          </Link>
+       
 
-        <span className='text-sm opacity-40 flex items-center gap-2'>|</span>
-        <span className='text-sm flex items-center gap-2'> Upgrade</span>
-
-    </Button>
-
-</div>
+      </div>
   )
 }
 

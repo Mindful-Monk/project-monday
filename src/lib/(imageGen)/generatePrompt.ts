@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 
-export async function generatePrompt({data}:any) {
+export async function generatePrompt({ data }: any) {
+
 
     let includeText
     if(data.includeText=='auto'){
@@ -45,29 +46,104 @@ export async function generatePrompt({data}:any) {
         throw new Error("Invalid style type");
     }
 
-    const prompt = `You are an expert of thumbnail designing. Now suggest an attractive, eye-catching YouTube thumbnail for the video title ‘${data.videoTitle}’, your answer should start from ‘An image of’.You should proceed like this: Step 1. Search the topic on the internet to look for the already made popular thumbnails on that topic. Get inspiration from those popular thumbnail styles. Step 2. Now Analyze those thumbnails (example: their color, text style, elements and their positions, etc) Step 3. And try to suggest a thumbnail similar but better to that but keep in mind the rules given to you. Step 4. Now before answering, reverify your answer and improve it. Rules: 1. The thumbnail should have:- eye catching, relevant visuals and elements - zoomed in, focused thumbnail - high contrast, bright colors. 2. Person: ${data.includePerson}. 3.Text on thumbnail: ${includeText}- '${data.textOnThumbnail}' - highly visible, bold, attractive text. 4. If ‘title’ or ‘text on thumbnail’ is not in english then translate the title into english then proceed and in this case ignore the ‘text on thumbnail’ and do not include any text on thumbnail. 5. Strictly use this style: ${style}
-    6. Your answer should not include: -Multiple suggestions - name of any youtuber, or something like ‘big youtubers’ - irrelevant information -  too many elements - dull or not clearly visible text - words like youtube or thumbnail - text ending with both ‘?!’ together for example ‘Sample text?!’ - lengthy or irrelevant text on the thumbnail. 7. Keep in mind you are suggesting this to a machine so keep your answer simple and clearly understandable. Your answer should be very detailed (giving every fine detail in a single 200 words paragraph. 8. ${data.customInstructions}`
+    const customInstructions = data.customInstructions || "";
+
+    let faceInstructions = "";
+    let hasFaceImage
+
+    if (data.faceImage === null || data.faceImage === undefined || data.faceImage.length < 1) {
+        hasFaceImage = false;
+    } else {
+        hasFaceImage = true;
+        faceInstructions = "You should describe the face of the person in very detail by taking the attached image as reference. It should match the exact skin color, hairs, hair color, beard (if any), age etc. Though face expression can change as you want to fit for the thumbnail";
+    }
+
+    let prompt = `You are an expert of thumbnail designing. Now suggest an attractive, eye-catching YouTube thumbnail for the video title ‘${data.videoTitle}’, your answer should start from ‘An image of’.You should proceed like this: Step 1. Search the topic on the internet to look for the already made popular thumbnails on that topic. Get inspiration from those popular thumbnail styles. Step 2. Now Analyze those thumbnails (example: their color, text style, elements and their positions, etc) Step 3. And try to suggest a thumbnail similar but better to that but keep in mind the rules given to you. Step 4. Now before answering, reverify your answer and improve it. Rules: 1. The thumbnail should have:- eye catching, relevant visuals and elements - zoomed in, focused thumbnail - high contrast, bright colors. 2. Person: ${includePerson}.  3.Text on thumbnail ${includeText}, ${data.textOnThumbnail}.  4. If ‘title’ or ‘text on thumbnail’ is not in english then translate the title into english then proceed and in this case ignore the ‘text on thumbnail’ and do not include any text on thumbnail. 5. Strictly use this style: ${style}
+6. Your answer should not include: -Multiple suggestions - name of any youtuber, or something like ‘big youtubers’ - irrelevant information -  too many elements - dull or not clearly visible text - words like youtube or thumbnail - text ending with both ‘?!’ together for example ‘Sample text?!’ - lengthy or irrelevant text on the thumbnail. 7. Keep in mind you are suggesting this to a machine so keep your answer simple and clearly understandable. It should be the exact as the thumbnail will appear. No dillema, no choices, no confusion in the answer you are giving. Your answer should be very detailed (giving every fine detail in a single 200 words paragraph.)`;
+
+
+// let prompt =  `You are an expert YouTube thumbnail designer.  
+// Given:
+// - Video title: "${data.videoTitle}”  
+// - Include person? {includePerson}  
+// - Text on thumbnail: ${includeText}  
+
+// Produce a single, detailed thumbnail description (≈200 words) that begins with “An image of…” by following these steps:
+
+// 1. Research existing popular thumbnails for this topic online; note their most effective design patterns.  
+// 2. Analyze key features: color palette, typography, focal elements, and composition.  
+// 3. Craft an optimized concept inspired by those patterns, but improved and fully aligned with the rules below.  
+// 4. Self-review and refine your description for clarity and precision before submitting.
+
+// Rules:
+// - Layout: zoomed-in, high-contrast, bright colors, focused composition.  
+// - Visuals: only the specified person and any required elements.  
+// - Text: '${data.textOnThumbnail.length > 1 ? `include exactly "${data.textOnThumbnail}"` : "only include if relevant" }' if English; if not English, translate the title into English and omit thumbnail text.  
+// - Style: adhere strictly to ${data.style}.
+// - Prohibitions: no multiple options, no creator or “YouTube” mentions, no irrelevant or excessive elements, no confusing punctuation (e.g. “?!”), no lengthy or off-topic copy.  
+// - Tone: concise, machine-readable, unambiguous—exactly what the final thumbnail should look like.`
+
+
+    if (faceInstructions) { // Only add if faceInstructions has content
+        prompt += ` 7. ${faceInstructions}`;
+    }
+
+    if (data.customInstructions) { // Only add if customInstructions has content
+        prompt += ` 8. ${customInstructions}`;
+    }
 
     console.log("This is the prompt sending to ai: ", prompt)
+
+
+   
 
 
     try {
 
         const openai = new OpenAI();
 
-        const response = await openai.responses.create({
-            model: "gpt-4.1",
-            input: prompt
-        });
 
-        console.log("Chatgpt: ",response);
+        if (hasFaceImage) {
 
-        return response
+            const response = await openai.chat.completions.create({
+                model: "gpt-4.1",
+                messages: [{
+                    role: "user",
+                    content: [
+                        { type: "text", text: prompt },
+                        {
+                            type: "image_url",
+                            image_url: {
+                                url: data.faceImage,
+                                detail: "high"
+                            },
+                        },
+                    ],
+                }],
+            });
+
+            const reply = response.choices[0].message.content
+            return reply
+
+        }
+
+            const response = await openai.responses.create({
+                model: "gpt-4.1",
+                input: prompt
+            });
+
+            console.log("Chatgpt: ", response);
+
+            const reply = response.output_text
+
+            return reply
 
 
     } catch (error) {
-        throw error
+        console.log(error)
+        throw error; // Crucial
     }
 
 
 }
+

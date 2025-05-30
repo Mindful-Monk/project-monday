@@ -19,6 +19,7 @@ import {
 import Image from "next/image"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@radix-ui/react-dropdown-menu"
+import Link from "next/link"
 
 export function AppSidebar() {
 
@@ -26,10 +27,12 @@ export function AppSidebar() {
         <Sidebar className="pl-4" >
 
             <SidebarHeader>
+            <Link href='/' >
                 <div className='flex ml-2 my-3 items-center mt-6 gap-0' >
                     <h1 className='text-white/90 text-3xl font-extrabold ' >Neam</h1>
                     <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
                 </div>
+            </Link>
             </SidebarHeader>
 
             <SidebarContent>

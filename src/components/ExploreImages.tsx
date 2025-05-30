@@ -4,6 +4,8 @@ import ImagePopup from './ImagePopup';
 import { ArrowDownToLine } from 'lucide-react';
 import ImagePopupGeneratedImage from './ImagePopupGeneratedImage';
 import formatTimestamp from '@/lib/formatTimestamp';
+import Image from 'next/image';
+import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 
 interface Pagination {
     currentPage: number;
@@ -30,28 +32,37 @@ const ExploreImages = () => {
     const [images, setImages] = useState<ImageData[]>([]);
     const [loading, setLoading] = useState(false);
     const [totalPages, setTotalPages] = useState(1);
+    const [currentPage, setCurrentPage] = useState(1); // Keep track of current page for refresh
 
+    async function fetchImages(pageNumber: number, isRefresh: boolean = false) {
+        if (loading && !isRefresh) return; // Allow refresh even if loading
+        if (!isRefresh && pageNumber > totalPages && totalPages > 0 && pageNumber !== 1) return;
 
-    async function fetchImages(pageNumber: number) {
-        if (loading || (pageNumber > totalPages && totalPages > 0)) return;
         setLoading(true);
 
         try {
             const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/getExploreImages?page=${pageNumber}`
+                `${process.env.NEXT_PUBLIC_API_URL}/api/getExploreImages?page=${pageNumber}`,
+                { next: { revalidate: 3600 } } // This tells Next.js server to cache for 1 hr
             );
 
             if (!res.ok) throw new Error("Failed to fetch community images");
 
             const json: ApiResponse = await res.json();
 
+            // If it's a refresh of the first page or the very first load
             if (pageNumber === 1) {
-                setImages(json.data); // Replace images for first page
-            } else {
-                setImages((prev) => [...prev, ...json.data]); // Append new images for subsequent pages
+                setImages(json.data);
+            } else if (!isRefresh) { // Append only if not a refresh of current data
+                setImages((prev) => [...prev, ...json.data]);
+            } else { // isRefresh and not page 1 (though typically refresh is for page 1)
+                // Decide how to handle refresh for other pages if necessary
+                // For now, let's assume refresh primarily targets resetting to first page with new data
+                setImages(json.data);
             }
 
-            setTotalPages(json.pagination.totalPages); // Update total pages
+            setTotalPages(json.pagination.totalPages);
+            setCurrentPage(pageNumber); // Update current page
         } catch (error) {
             console.error("Error fetching community images:", error);
         } finally {
@@ -61,6 +72,14 @@ const ExploreImages = () => {
 
     useEffect(() => {
         fetchImages(1); // Fetch first page on component mount
+
+        // Optional: Auto-refresh data every hour
+        const intervalId = setInterval(() => {
+            console.log("Refreshing images data after 1 hour...");
+            fetchImages(1, true); // Fetch page 1 again, indicating it's a refresh
+        }, 3600 * 1000); // 1 hour in milliseconds
+
+        return () => clearInterval(intervalId); // Cleanup interval on component unmount
     }, []);
 
     return (
@@ -73,25 +92,32 @@ const ExploreImages = () => {
                         <div className='mt-4 columns-2 md:columns-3 gap-3 px-1' >
                             {
                                 images.map((item: any, index: number) => (
-                                    <div className='mb-3 break-inside-avoid rounded-2xl overflow-hidden relative' key={index} >
+                                    <div className='mb-3 break-inside-avoid  overflow-hidden relative' key={index} >
                                         <ImagePopupGeneratedImage
                                             thumbnailSrc={item.url}
-                                                                               fullImageSrc={item.url}
-                                                                               videoTitle={item.videoTitle!}
-                                                                               createdDate={formatTimestamp(item.createdAt)}
-                                                                               downloadLink={item.url}
-                                                                               includeText={item.includeText}
-                                                                               textOnThumbnail={item.textOnThumbnail}
-                                                                               includePerson={item.includePerson}
-                                                                               style={item.style}
-                                                                               aspectRatio={item.aspectRatio}
-                                                                               customInstructions={item.customInstructions}
+                                            fullImageSrc={item.url}
+                                            videoTitle={item.videoTitle!}
+                                            createdDate={formatTimestamp(item.createdAt)}
+                                            downloadLink={item.url}
+                                            includeText={item.isTextOnThumbnail}
+                                            textOnThumbnail={item.textOnThumbnail}
+                                            includePerson={item.includePerson}
+                                            style={item.style}
+                                            aspectRatio={item.aspectRatio}
+                                            customInstructions={item.customInstructions}
                                         />
-                                        <div className='flex py-1 px-4 text-sm justify-between absolute bottom-0 left-0 w-full'>
-                                            <span className='p-1 px-3 rounded-xl hover:bg-gray-600 hover:cursor-pointer'>Down</span>
-                                            <div className='flex gap-6' >
-                                                <span className=' p-1 rounded-xl hover:bg-gray-600 hover:cursor-pointer' ><ArrowDownToLine width={20} height={20} /></span>
+                                        <div className='flex opacity-80 text-sm justify-between left-0 w-full'>
+                                            <div className='flex items-center'>
+                                        {/* <Avatar>
+                                                <AvatarImage className='max-w-12' src={item.author.avatar} />
+                                                <AvatarFallback>N</AvatarFallback>
+                                            </Avatar> */}
+                                            <span className='p-1 px-3 rounded-xl'>{item.author.name}</span>
                                             </div>
+                                            <div className='flex gap-6 z-10' >
+                                                <span className=' p-2 rounded-xl hover:bg-zinc-400/50 hover:cursor-pointer' ><ArrowDownToLine width={16} height={16} /></span>
+                                            </div>
+                                            {/* <div className='absolute h-20 bg-gradient-to-b to-black/50 from-transparent bottom-0 left-0  rounded-2xl w-full' ></div> */}
                                         </div>
                                     </div>
                                 ))
