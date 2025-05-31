@@ -14,8 +14,12 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "lh3.googleusercontent.com",
         port: "",
-        pathname: "/**",  // allow any path under your Cloudinary account
-      }
+        pathname: "/**", 
+      },
+      {
+        protocol: "https",
+        hostname: "**",
+      },
     ],
   },
 };

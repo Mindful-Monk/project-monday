@@ -22,6 +22,10 @@ export async function POST(request: NextRequest) {
   try {
     const { uploadedImgUrl, gptData } = await request.json();
 
+    console.log("This is uploadedImgUrl in saveImgToDB api: ", uploadedImgUrl)
+
+    const { originalImageUrl, compressedImageUrl } = uploadedImgUrl
+
     // Get user session
     const nextAuthSession = await getServerSession(authOptions);
     const userId = nextAuthSession?.user?.id; // Optional chaining for safety
@@ -93,7 +97,8 @@ export async function POST(request: NextRequest) {
     // Save a new image document in GeneratedImageModel
     const newImage = new GeneratedImage({
       userId: userId, // Assign the user ID
-      url: uploadedImgUrl,
+      url: originalImageUrl,
+      compressedUrl: compressedImageUrl,
       videoTitle: gptData.videoTitle,
       isTextOnThumbnail: gptData.includeText,
       textOnThumbnail: gptData.textOnThumbnail,

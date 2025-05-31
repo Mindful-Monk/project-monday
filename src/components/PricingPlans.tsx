@@ -5,6 +5,8 @@ import { Check, Component, X } from 'lucide-react';
 import { Button } from '@/components/ui/button'; // Adjust path if your ui folder is elsewhere
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'; // Adjust path
 import { Badge } from '@/components/ui/badge'; // Adjust path
+import { useRouter } from 'next/navigation';
+import axios from 'axios';
 
 interface FeatureItem {
   text: string;
@@ -14,6 +16,7 @@ interface FeatureItem {
 interface Plan {
   id: string;
   planName: string;
+  credits: number;
   yearlyPrice: number;
   monthlyPrice: number; // You'll need to define how monthly price is derived or store it directly
   description: string;
@@ -23,19 +26,49 @@ interface Plan {
   buttonVariant?: 'default' | 'outline'; // Simplified for this example
   highlight?: boolean;
   actionLink?: string; // Optional: link for the button
+  productId: string;
 }
 
-const PricingPlans = ({currentPlan, userAuthenticated}:any) => {
+const PricingPlans = ({currentPlan, userAuthenticated, userId, userEmail}:any) => {
+
+  const router = useRouter();
+
+  const [billingCycle, setBillingCycle] = useState<'Monthly' | 'Yearly'>('Yearly');
+
+  const handleBillingCycleChange = (cycle: 'Monthly' | 'Yearly') => {
+    setBillingCycle(cycle);
+  };
+
+  async function handlePlanButtonClick (productId:string, credits:number) {
+    // console.log(`Button clicked for ${plan.planName}. Action: ${plan.actionLink || 'No link defined'} Product id: ${plan.productId}`);
+    // if (plan.actionLink) {
+    //   // router.push(plan.actionLink); // If using Next.js router
+    // }
+    if (userAuthenticated != "authenticated") {
+      router.push('/login')
+      return
+    }
+    try {
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/creemio`, {productId, userId, userEmail });
+      const checkout_url = response.data.checkoutUrl.checkout_url
+      window.open(checkout_url, "_blank")
+      
+    } catch (error) {
+        console.error(error)
+        alert("Failed to buy product")
+    }
+  };
 
 const plansData: Plan[] = [
     {
         id: 'free',
         planName: 'Free',
+        credits: 3,
         yearlyPrice: 0,
         monthlyPrice: 0, // Example: $100/year ~ $9/month. Adjust.
         description: 'Try for free',
         features: [
-          { text: '2 credits one time',
+          { text: '3 credits one time',
             value: true
            },
           { text: 'Generate Thumbnail',
@@ -72,10 +105,12 @@ const plansData: Plan[] = [
         buttonText: (userAuthenticated != "authenticated" || currentPlan != "Free" ? "Try for free" : "Your current plan"),
         buttonVariant: 'outline',
         actionLink: '/contact/enterprise',
+        productId: ""
       },
   {
     id: 'basic',
     planName: 'Basic',
+    credits: 30,
     yearlyPrice: 7,
     monthlyPrice: 10, // Example: $10/year ~ $1/month. Adjust as needed.
     description: 'For your basic needs',
@@ -120,11 +155,13 @@ const plansData: Plan[] = [
     buttonVariant: 'default',
     highlight: true,
     isMostPopular: true,
+    productId: (billingCycle === "Yearly"? "prod_6XcbOtCwX5VKl0vT7XPmaw" : "monthly product id" ),
     actionLink: '/signup/basic',
   },
   {
     id: 'plus',
     planName: 'Plus',
+    credits: 80,
     yearlyPrice: 19,
     monthlyPrice: 23, // Example: $65/year ~ $6/month (rounded). Adjust.
     description: 'Scale your capabilities',
@@ -171,10 +208,12 @@ const plansData: Plan[] = [
     // isMostPopular: true,
     buttonVariant: 'outline',
     actionLink: '/demo/pro',
+    productId: (billingCycle === "Yearly"? "" : "" ),
   },
   {
     id: 'pro',
     planName: 'Pro',
+    credits: 130,
     yearlyPrice: 30,
     monthlyPrice: 39, // Example: $100/year ~ $9/month. Adjust.
     description: 'Do more with enterprise',
@@ -218,21 +257,9 @@ const plansData: Plan[] = [
     buttonText: 'Soon',
     buttonVariant: 'outline',
     actionLink: '/contact/enterprise',
+    productId: (billingCycle === "Yearly"? "" : "" ),
   },
 ];
-
-  const [billingCycle, setBillingCycle] = useState<'Monthly' | 'Yearly'>('Yearly');
-
-  const handleBillingCycleChange = (cycle: 'Monthly' | 'Yearly') => {
-    setBillingCycle(cycle);
-  };
-
-  const handlePlanButtonClick = (plan: Plan) => {
-    console.log(`Button clicked for ${plan.planName}. Action: ${plan.actionLink || 'No link defined'}`);
-    // if (plan.actionLink) {
-    //   // router.push(plan.actionLink); // If using Next.js router
-    // }
-  };
 
   return (
     <section className="py-1 md:py-1 mb-10 flex flex-col items-center mt-20">
@@ -325,7 +352,7 @@ const plansData: Plan[] = [
                         ? 'bg-blue-600 hover:bg-blue-700 text-white '
                         : 'bg-white  hover:bg-slate-200'
                     } ${plan.buttonVariant === 'outline' && !plan.highlight ? 'border border-slate-300' : ''}`}
-                    onClick={() => handlePlanButtonClick(plan)}
+                    onClick={() => handlePlanButtonClick(plan.productId, plan.credits)}
                     variant={plan.buttonVariant}
                   >
                     {plan.buttonText}

@@ -4,6 +4,8 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { X } from "lucide-react";
+import { Button } from "./ui/button";
+import handleDownload from "@/lib/handleDownload";
 
 interface ImageModalProps {
     thumbnailSrc: string;
@@ -12,11 +14,11 @@ interface ImageModalProps {
     createdDate: string;
     downloadLink: string;
     includeText: string
-            textOnThumbnail: string
-            includePerson: string
-            style:string
-            aspectRatio: string
-            customInstructions: string
+    textOnThumbnail: string
+    includePerson: string
+    style: string
+    aspectRatio: string
+    customInstructions: string
 }
 
 
@@ -47,6 +49,7 @@ const ImagePopupGeneratedImage = ({
         return () => window.removeEventListener("keydown", handleEsc);
     }, []);
 
+
     const modalContent = (
         <div
             className={`fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
@@ -63,20 +66,20 @@ const ImagePopupGeneratedImage = ({
             >
                 <div className="w-full md:w-full relative h-full md:h-full">
                     {isOpen && (
-                       <img
-                       src={fullImageSrc}
-                       alt="Full image"
-                       className="rounded-lg"
-                       loading="lazy"
-                       style={{
-                           filter: "blur(10px)",
-                           objectFit: "contain", // CSS property for styling
-                           width: "100%",
-                           height: "100%",
-                       }}
-                       onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
-                   />
-                   
+                        <img
+                            src={fullImageSrc}
+                            alt="Full image"
+                            className="rounded-lg"
+                            loading="lazy"
+                            style={{
+                                filter: "blur(10px)",
+                                objectFit: "contain", // CSS property for styling
+                                width: "100%",
+                                height: "100%",
+                            }}
+                            onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
+                        />
+
                     )}
                 </div>
 
@@ -117,23 +120,12 @@ const ImagePopupGeneratedImage = ({
                         <p className="text-sm text-gray-500">Date Created:</p>
                         <p className="text-base">{createdDate}</p>
                     </div>
-                    <div className="space-x-36" >
-                        <a
-                            href={downloadLink}
-                            download
-                            className="inline-block mt-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md"
-                        >
-                            Download
-                        </a>
-
-                        {/* <a
-                            href={downloadLink}
-                            download
-                            className="inline-block mt-2 bg-zinc-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md"
-                        >
-                            Remix
-                        </a> */}
-                    </div>
+                    <Button
+                        onClick={()=>handleDownload(downloadLink)}
+                        className="inline-block mt-2 hover:cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md"
+                    >
+                        Download
+                    </Button>
                 </div>
             </div>
         </div>
@@ -141,24 +133,24 @@ const ImagePopupGeneratedImage = ({
 
     return (
         <>
-           <div className="cursor-pointer relative w-full h-full shadow-md overflow-hidden" onClick={() => setIsOpen(true)}>
-  
-    <img
-    src={thumbnailSrc}
-    alt="Full image"
-    className=" object-cover rounded-sm hover:opacity-80 transition"
-    loading="lazy"
-    style={{
-        filter: "blur(10px)",
-        objectFit: "contain", // CSS property for styling
-        width: "100%",
-        height: "100%",
-    }}
-    onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
-/>
+            <div className="cursor-pointer relative w-full h-full shadow-md overflow-hidden" onClick={() => setIsOpen(true)}>
 
-</div>
-{isMounted && createPortal(modalContent, document.body)}
+                <img
+                    src={thumbnailSrc}
+                    alt="Full image"
+                    className=" object-cover rounded-sm hover:opacity-80 transition"
+                    loading="lazy"
+                    style={{
+                        filter: "blur(10px)",
+                        objectFit: "contain", // CSS property for styling
+                        width: "100%",
+                        height: "100%",
+                    }}
+                    onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
+                />
+
+            </div>
+            {isMounted && createPortal(modalContent, document.body)}
         </>
     );
 }

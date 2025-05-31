@@ -2,6 +2,7 @@ import faceSwap from '@/lib/(imageGen)/faceSwap';
 import { generatePrompt } from '@/lib/(imageGen)/generatePrompt';
 import sendSeg from '@/lib/(imageGen)/sendSeg'
 import uploadImgToCloudinary from '@/lib/uploadImgToCloudinary';
+import uploadImgToS3 from '@/lib/uploadImgToS3';
 import axios from 'axios';
 import { NextRequest, NextResponse } from "next/server";
 
@@ -39,7 +40,12 @@ export async function POST(request:NextRequest) {
     }
     
     
-    const uploadedImgUrl = await uploadImgToCloudinary({generatedImg})
+    // const uploadedImgUrl = await uploadImgToCloudinary({generatedImg})
+    const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({generatedImg})
+
+    const uploadedImgUrl = { originalImageUrl, compressedImageUrl }
+
+    console.log("This is uploadedImgUrl in generateImage api: ", uploadedImgUrl)
 
     return NextResponse.json({
       success: true,

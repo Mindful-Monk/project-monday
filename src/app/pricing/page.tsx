@@ -26,7 +26,7 @@ const page = () => {
           Cancel Anytime.
         </p>
       </div>
-      <PricingPlans currentPlan= {currentPlan} userAuthenticated = {userAuthenticated} />
+      <PricingPlans currentPlan= {currentPlan} userAuthenticated = {userAuthenticated} userId = {session?.user.id} userEmail = {session?.user.email} />
 
       <div className="text-center mb-3 my-20 mt-32">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">

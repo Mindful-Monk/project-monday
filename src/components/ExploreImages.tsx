@@ -6,6 +6,7 @@ import ImagePopupGeneratedImage from './ImagePopupGeneratedImage';
 import formatTimestamp from '@/lib/formatTimestamp';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
+import handleDownload from '@/lib/handleDownload';
 
 interface Pagination {
     currentPage: number;
@@ -94,7 +95,7 @@ const ExploreImages = () => {
                                 images.map((item: any, index: number) => (
                                     <div className='mb-3 break-inside-avoid  overflow-hidden relative' key={index} >
                                         <ImagePopupGeneratedImage
-                                            thumbnailSrc={item.url}
+                                            thumbnailSrc={item.compressedUrl}
                                             fullImageSrc={item.url}
                                             videoTitle={item.videoTitle!}
                                             createdDate={formatTimestamp(item.createdAt)}
@@ -114,9 +115,9 @@ const ExploreImages = () => {
                                             </Avatar> */}
                                             <span className='p-1 px-3 rounded-xl'>{item.author.name}</span>
                                             </div>
-                                            <div className='flex gap-6 z-10' >
+                                                <button className='flex gap-6 z-10' onClick={()=>handleDownload(item.url)} >
                                                 <span className=' p-2 rounded-xl hover:bg-zinc-400/50 hover:cursor-pointer' ><ArrowDownToLine width={16} height={16} /></span>
-                                            </div>
+                                                 </button>
                                             {/* <div className='absolute h-20 bg-gradient-to-b to-black/50 from-transparent bottom-0 left-0  rounded-2xl w-full' ></div> */}
                                         </div>
                                     </div>

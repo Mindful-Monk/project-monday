@@ -43,7 +43,8 @@ import ExploreImages from '@/components/ExploreImages'
 
 const page = () => {
 
-    const [generatedImage, setGeneratedImage] = useState('')
+    const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
+    const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
     const [isLoading, setIsLoading] = useState(false);
     const [formData, setFormData] = useState<z.infer<typeof formSchema>>()
     const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
@@ -115,6 +116,7 @@ const page = () => {
             const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImage`, { data })
 
             const uploadedImgUrl = res.data.res
+            console.log("This is uploadedImgUrl in generate Img client side: ", uploadedImgUrl)
             const gptData = data
 
             const saveResponse = await axios.post(
@@ -131,9 +133,11 @@ const page = () => {
 
             }
 
+            const { originalImageUrl, compressedImageUrl } = uploadedImgUrl
 
             setGeneratedImageData(data)
-            setGeneratedImage(uploadedImgUrl)
+            setGeneratedOriginalImage(originalImageUrl)
+            setGeneratedCompressedImage(compressedImageUrl)
             //     console.log("THis is the form data sending from client to api: ", {data})
             //     const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generatePrompt`, { data })
             // console.log("THis is chagpt image input res: ", res)
@@ -650,16 +654,16 @@ const page = () => {
                             <GeneratingImageAnimation loading={isLoading} aspectRatio={generatedImageData?.aspectRatio} progress={progress} />
                         </div>}
 
-                    {(!isLoading && generatedImage.length > 1) && (
+                    {(!isLoading && generatedCompressedImage.length > 1) && (
                         <div className='my-10 flex items-center w-1/2 max-w-[600px] m-auto flex-col h-full relative' >
                             <div className={`${generatedImageData?.aspectRatio == '1:1' ? 'aspect-square w-auto h-[40vh]' : generatedImageData?.aspectRatio == '9:16' ? 'aspect-[9/16] h-[70vh]' : 'aspect-[16/9] w-full'} relative rounded-2xl shadow-xl`}>
 
                                 <ImagePopupGeneratedImage
-                                    thumbnailSrc={generatedImage}
-                                    fullImageSrc={generatedImage}
+                                    thumbnailSrc={generatedCompressedImage}
+                                    fullImageSrc={generatedOriginalImage}
                                     videoTitle={generatedImageData?.videoTitle!}
                                     createdDate={formatTimestamp(Date.now())}
-                                    downloadLink={generatedImage}
+                                    downloadLink={generatedOriginalImage}
                                     includeText={generatedImageData?.includeText!}
                                     textOnThumbnail={generatedImageData?.textOnThumbnail!}
                                     includePerson={generatedImageData?.includePerson!}
