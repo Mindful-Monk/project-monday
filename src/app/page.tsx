@@ -103,7 +103,7 @@ export default function Home() {
 
 
           <div className="items-center flex flex-col w-screen my-14" >
-            <span className="md:text-3xl text-xl font-bold"  >Creators ❤️ Neamx</span>
+            <span className="md:text-3xl text-xl font-bold"  >Creators 💙 Neamx</span>
             <p className="md:text-lg text-sm text-zinc-300  mt-3 " >and we love them too</p>
 
             <TestimonialCarousel />

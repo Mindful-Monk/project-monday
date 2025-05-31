@@ -27,7 +27,7 @@ async function sendSeg({reply, aspectRatio }:any) {
     "style_type": "REALISTIC"
   };
 
-  const api_key = process.env.IDEOGRAM_API_KEY;
+  const api_key = process.env.SEGMIND_API_KEY;
   const url = "https://api.segmind.com/v1/ideogram-3";
 
   const tempFilePath = path.join(tmpdir(), `generated-image-${Date.now()}-${uuidv4()}.png`);
