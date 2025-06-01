@@ -16,7 +16,7 @@ interface FaceSwapParams {
 }
 
 async function faceSwap({ bufferImage, faceImage }: FaceSwapParams): Promise<any> {
-    const api_key = process.env.IDEOGRAM_API_KEY;
+    const api_key = process.env.SEGMIND_API_KEY;
     const url = "https://api.segmind.com/v1/faceswap-v4";
 
     if (!api_key) {
