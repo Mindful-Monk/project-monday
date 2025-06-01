@@ -18,11 +18,11 @@ async function page () {
     let country: string | null = null;
   
     try {
-      const res = await fetch(`https://api.ipinfo.io/lite/${ip}?token=${process.env.IPINFO_API_TOKEN}`, {
+      const res = await fetch(`https://ipinfo.io/lite?token=${process.env.IPINFO_API_TOKEN}`, {
         cache: 'no-store',
       });
       const data = await res.json();
-      country = data.country;
+      country = data.country_code || data.country;      
     } catch (err) {
       console.error("Failed to detect country", err);
     }
