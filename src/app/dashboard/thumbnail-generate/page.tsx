@@ -37,6 +37,7 @@ import {
 import { useSession } from 'next-auth/react'
 import formatTimestamp from '@/lib/formatTimestamp'
 import ExploreImages from '@/components/ExploreImages'
+import Link from 'next/link'
 
 
 
@@ -77,9 +78,9 @@ const page = () => {
     })
 
 
-    const { data: session, status } = useSession()
+    const { data: session, status, update } = useSession()
     const currentPlan = session?.user.subscriptionType
-  const userAuthenticated = status
+    const userAuthenticated = status
 
 
     async function onSubmit(data: z.infer<typeof formSchema>) {
@@ -132,6 +133,8 @@ const page = () => {
                 return
 
             }
+
+            await update()
 
             const { originalImageUrl, compressedImageUrl } = uploadedImgUrl
 
@@ -267,14 +270,14 @@ const page = () => {
                     <div className='md:hidden' >
 
                     </div>
-
-                    <Button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-4 rounded-4xl px-5' type="submit">
-                        <span className='text-sm flex items-center gap-1'> <Sparkles />{session?.user.credits}</span>
+                    <Link href='/pricing'>
+                    <button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-2 rounded-4xl px-5 flex gap-2'>
+                        <span className='text-sm flex items-center gap-1'> <Sparkles width={17} />{session?.user.credits}</span>
 
                         <span className='text-sm opacity-40 flex items-center gap-2'>|</span>
                         <span className='text-sm flex items-center gap-2'> Upgrade</span>
-
-                    </Button>
+                    </button>
+                        </Link>
 
                 </div>
 
@@ -282,7 +285,7 @@ const page = () => {
 
                 <div className='m-4 border relative border-[#02070d]'>
                     {session?.user.credits! <= 0 &&
-                        <p className='text-center border p-5 md:w-fit w-5/6 m-auto rounded-2xl bg-[#5D5D5D29]' >You’ve reached your <span className='text-red-400'>free limit.</span> Upgrade now to generate more thumbnails. <span className='text-blue-400' >See plans</span></p>
+                        <p className='text-center border p-5 md:w-fit w-5/6 m-auto rounded-2xl bg-[#5D5D5D29]' >You’ve reached your <span className='text-red-400'>free limit.</span> Upgrade now to generate more thumbnails. <span className='text-blue-400' ><Link href='/pricing'>See plans </Link></span></p>
                     }
                     <h1 className='text-center text-4xl font-extrabold mt-10' >Generate Thumbnail</h1>
                     <div className='sticky z-40 text-sm top-4 w-full' >
@@ -640,9 +643,14 @@ const page = () => {
 
 
                                         </div>
-                                        <Button disabled={!session?.user.credits || session?.user.credits! < 2} className='bg-gradient-to-br from-[#2463eb] via-[#2463eb] to-[#9F37FF] hover:bg-gradient-to-br hover:from-[#0444ce] hover:via-[#2463eb] hover:to-[#2463eb] transition delay-50 duration-200 hover:cursor-pointer text-white py-6 rounded-4xl px-7 mt-5' type="submit">
-                                            <span className='text-lg'>Generate</span>
-                                        </Button>
+                                        <button
+                                            disabled={!session?.user.credits || session?.user.credits! < 2 || isLoading}
+                                            className={`py-3 rounded-4xl px-7 mt-5 text-white text-lg transition delay-50 duration-200 ${!session?.user.credits || session?.user.credits! < 2 || isLoading? 'opacity-50 pointer-events-none': 'opacity-100'
+                                                } bg-gradient-to-br from-[#2463eb] via-[#2463eb] to-[#9F37FF] hover:from-[#0444ce] hover:via-[#2463eb] hover:to-[#2463eb] hover:cursor-pointer`}
+                                            type="submit"
+                                        >
+                                            <span>Generate</span>
+                                        </button>
                                     </div>
                                 </div>
                             </form>
@@ -685,7 +693,7 @@ const page = () => {
 
 
                     )}
-{/* 
+                    {/* 
                     <Button onClick={generatePrompt}>
                         Generate Prompt
                     </Button> */}

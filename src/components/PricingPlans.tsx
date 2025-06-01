@@ -74,15 +74,15 @@ const plansData: Plan[] = [
           { text: 'Generate Thumbnail',
             value: true
            },
-           { text: 'Title generate' ,
-            value: true
-           },
+          //  { text: 'Title generate' ,
+          //   value: true
+          //  },
            { text: 'Multi-language support' ,
             value: true
-           },
-           { text: 'Custom face on thumbnails' ,
-            value: false
-           },
+          },
+          { text: 'Custom face on thumbnails' ,
+           value: true
+          },
            { text: 'Commercial use' ,
             value: false
            },
@@ -121,9 +121,9 @@ const plansData: Plan[] = [
         { text: 'Generate Thumbnail',
             value: true
            },
-           { text: 'Title generate' ,
-            value: true
-           },
+          //  { text: 'Title generate' ,
+          //   value: true
+          //  },
            { text: 'Multi-language support' ,
             value: true
            },

@@ -42,19 +42,20 @@ const page = () => {
           <div className='md:hidden' >
 
           </div>
+          <Link href='/pricing'>
+<button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-2 rounded-4xl px-5 flex gap-2'>
+                        <span className='text-sm flex items-center gap-1'> <Sparkles width={17} />{session?.user.credits}</span>
 
-          <Button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white md:py-4 rounded-4xl md:px-5' type="submit">
-            <span className='md:text-sm  text-xs flex items-center gap-1'> <Sparkles className='w-3 h-3 scale-90' width={3} />{session?.user.credits}</span>
+                        <span className='text-sm opacity-40 flex items-center gap-2'>|</span>
+                        <span className='text-sm flex items-center gap-2'> Upgrade</span>
 
-            <span className='md:text-sm text-xs opacity-40 flex items-center gap-2'>|</span>
-            <span className='md:text-sm text-xs flex items-center gap-2'> Upgrade</span>
-
-          </Button>
+                    </button>
+                    </Link>
 
         </div>
 
 
-        <div className='w-full mb-10 mt-10 relative flex justify-between rounded-2xl  bg-[#052249]' >
+        {/* <div className='w-full mb-10 mt-10 relative flex justify-between rounded-2xl  bg-[#052249]' >
           <div className='absolute rounded-2xl flex p-10 flex-col justify-center  bg-gradient-to-r from-[#052249] via-[#052249] to-transparen h-full w-5/6 '   >
 
             <h1 className='md:text-4xl text-xl' >AI for Content Creators</h1>
@@ -63,12 +64,12 @@ const page = () => {
 
           <Image width={512} className='rounded-2xl m-2 ml-0 md:block hidden' height={288} src="/media/dashboardBanner1.png" alt="" />
           <Image width={512} className='rounded-2xl m-2 ml-0 md:block hidden' height={288} src="/media/dashboardBanner1.png" alt="" />
-          <div className='md:hidden'></div>
+          <div className='md:block hidden'></div>
           <Image width={512} className='rounded-2xl m-2 ml-0 md:w-auto md:h-auto w-60 h-40 right-0 ' height={288} src="/media/dashboardBanner1.png" alt="" />
-        </div>
+        </div> */}
 
 
-        <div>Featured</div>
+        <div className='mt-10'>Featured Tools</div>
         <div className='flex' >
           <div className='w-96 hover:opacity-70  m-5 rounded-2xl border relative ' >
         <Link href='/dashboard/thumbnail-generate' >
