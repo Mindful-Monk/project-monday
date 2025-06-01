@@ -19,10 +19,14 @@ async function page () {
   
     try {
       const res = await fetch(`https://ipinfo.io/lite?token=${process.env.IPINFO_API_TOKEN}`, {
+        headers: {
+          'Accept': 'application/json',
+        },
         cache: 'no-store',
       });
       const data = await res.json();
-      country = data.country_code || data.country;      
+      country = data.country_code || data.country;     
+      console.log("User country:", country); 
     } catch (err) {
       console.error("Failed to detect country", err);
     }
