@@ -18,13 +18,14 @@ async function page () {
     let country: string | null = null;
   
     try {
-      const res = await fetch(`https://ipinfo.io/lite?token=${process.env.IPINFO_API_TOKEN}`, {
+      const res = await fetch(`https://ipinfo.io/lite/me?token=${process.env.IPINFO_API_TOKEN}`, {
         headers: {
           'Accept': 'application/json',
         },
         cache: 'no-store',
       });
       const data = await res.json();
+      console.log("This is ipinfo lite response: ",data)
       country = data.country_code || data.country;     
       console.log("User country:", country); 
     } catch (err) {
