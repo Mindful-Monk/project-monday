@@ -42,7 +42,7 @@ async function Page() { // Renamed from 'page' to 'Page' for Next.js convention
 
       if (res.ok) {
         // IPinfo Lite provides 'country' or 'country_code'
-        userCountryCode = data.country || data.country_code;
+        userCountryCode = data.country_code;
         console.log("User country code:", userCountryCode);
       } else {
         console.error(`IPinfo API error: ${res.status} - ${data.error?.message || res.statusText}`);
