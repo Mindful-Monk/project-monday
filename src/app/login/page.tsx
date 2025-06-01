@@ -3,6 +3,7 @@
 import { Button } from '@/components/ui/button'
 import { signIn } from 'next-auth/react'
 import Image from 'next/image'
+import Link from 'next/link'
 
 const page = () => {
 
@@ -23,7 +24,7 @@ const page = () => {
             Log in with Google
           </Button>
 
-          <Button className='flex items-center hover:cursor-pointer rounded-4xl gap-2 p-6 px-12 text-lg font-ptSans font-semibold bg-white text-[#374151]'>
+          {/* <Button className='flex items-center hover:cursor-pointer rounded-4xl gap-2 p-6 px-12 text-lg font-ptSans font-semibold bg-white text-[#374151]'>
             <Image width={30} height={30} src="/apple.svg" alt=''></Image>
             Log in with Apple
           </Button>
@@ -36,7 +37,7 @@ const page = () => {
           <Button className='flex items-center hover:cursor-pointer rounded-4xl gap-2 p-6 px-12 text-lg font-ptSans font-semibold bg-white text-[#374151]'>
             <Image width={30} height={30} src="/github.svg" alt=''></Image>
             Log in with Github
-          </Button>
+          </Button> */}
 
           
           
@@ -46,7 +47,11 @@ const page = () => {
           AI for Content <br /> Creators.
         </div> */}
       </div>
-      <p className='w-96 m-14 text-sm text-center' >By clicking on log in, you agree to our Terms of Service and Privacy Policy</p>
+      <p className="max-w-md mx-auto my-16 text-sm text-center text-gray-500">
+  By clicking on <strong>Log In</strong>, you agree to our{" "}
+  <Link href="/terms&conditions" className="underline text-blue-500 hover:text-blue-600">Terms of Service</Link> and{" "}
+  <Link href="/privacy-policy" className="underline text-blue-500 hover:text-blue-600">Privacy Policy</Link>
+</p>
 
 
     </div>

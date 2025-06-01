@@ -30,17 +30,17 @@ export async function POST(request: NextRequest) {
         //   }
 
         const response = await axios.post(
-            "https://api.creem.io/v1/checkouts",
+            "https://test-api.creem.io/checkouts",
             {
-                product_id: productId,
-                request_id: userId,
-                customer: {
-            "email": userEmail.toString()
+                product_id: "prod_1cvErV0CbQbtN8U8IKWDAq",
+                request_id: "iykiykii68iujj",
+            //     customer: {
+            // "email": userEmail.toString()
           },
-                metadata: {
-                "credits": credits.toString()
-          }
-            },
+        //         metadata: {
+        //         "credits": credits.toString()
+        //   }
+            // },
             {
                 headers: { "x-api-key": process.env.CREEMIO_API_KEY }
             }
@@ -57,6 +57,7 @@ export async function POST(request: NextRequest) {
               );
     } catch (error: any) {
         console.error("Creem.io API error:", error.response?.data || error.message);
+        console.error("Creem.io API error:", error);
         return NextResponse.json(
             {
               message: "Failed to create checkout url",

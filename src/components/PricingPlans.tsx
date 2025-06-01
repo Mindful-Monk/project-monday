@@ -40,7 +40,7 @@ const PricingPlans = ({currentPlan, userAuthenticated, userId, userEmail}:any) =
   };
 
   async function handlePlanButtonClick (productId:string, credits:number) {
-    // console.log(`Button clicked for ${plan.planName}. Action: ${plan.actionLink || 'No link defined'} Product id: ${plan.productId}`);
+    console.log(`Button clicked for Product id: ${productId}`);
     // if (plan.actionLink) {
     //   // router.push(plan.actionLink); // If using Next.js router
     // }
@@ -49,7 +49,7 @@ const PricingPlans = ({currentPlan, userAuthenticated, userId, userEmail}:any) =
       return
     }
     try {
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/creemio`, {productId, userId, userEmail });
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/creemio`, {productId, userId, userEmail, credits });
       const checkout_url = response.data.checkoutUrl.checkout_url
       window.open(checkout_url, "_blank")
       
@@ -155,7 +155,7 @@ const plansData: Plan[] = [
     buttonVariant: 'default',
     highlight: true,
     isMostPopular: true,
-    productId: (billingCycle === "Yearly"? "prod_6XcbOtCwX5VKl0vT7XPmaw" : "monthly product id" ),
+    productId: (billingCycle === "Yearly"? "prod_1cvErV0CbQbtN8U8IKWDAq" : "monthly product id" ),
     actionLink: '/signup/basic',
   },
   {

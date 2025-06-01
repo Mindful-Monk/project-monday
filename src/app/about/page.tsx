@@ -1,70 +1,99 @@
-'use client'
+// app/about/page.tsx
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { motion } from "framer-motion";
+import Footer from "@/components/Footer";
+import Header from "@/components/Header";
+import { Metadata } from "next";
+import React from "react";
 
-export default function AboutPage() {
+export const metadata: Metadata = {
+  title: "About - NeamX",
+  description:
+    "Discover the story behind NeamX – the AI-powered tool helping content creators craft scroll-stopping thumbnails. Learn about our mission, vision, and values.",
+};
+
+const AboutPage = () => {
   return (
-    <div className="min-h-screen bg-black text-white px-6 py-20 md:px-20">
-      <div className="max-w-4xl mx-auto">
-        <motion.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="text-4xl md:text-5xl font-bold mb-6 text-center"
-        >
-          About Neamx
-        </motion.h1>
+    <div className="px-6 md:px-20 lg:px-32 flex flex-col items-center pb-16 pt-5 space-y-16">
+      <Header/>
 
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
-          className="text-lg md:text-xl text-gray-300 mb-12 text-center"
-        >
-          AI tools crafted for creators. Fast, playful, and powerful.
-        </motion.p>
+      <section className="text-center mx-auto space-y-4">
+        <h1 className="text-4xl md:text-5xl font-bold">
+          Empowering Creators with AI
+        </h1>
+        <p className="text-gray-400 text-lg">
+          NeamX is built to help creators stand out. Our AI lets you generate
+          high-performing thumbnails, titles, and scripts — faster than ever.
+        </p>
+      </section>
 
-        <div className="space-y-12">
-          <Card className="bg-gray-900 border border-gray-800 rounded-2xl shadow-xl">
-            <CardContent className="p-6 md:p-10">
-              <h2 className="text-2xl font-semibold mb-4">Our Mission</h2>
-              <p className="text-gray-400 text-base md:text-lg">
-                Neamx helps content creators stay ahead with AI-powered tools that generate thumbnails, titles, and video ideas instantly. No design skills needed. Just plug in your idea and go.
-              </p>
-            </CardContent>
-          </Card>
+      <section className=" max-w-6xl mx-auto">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-semibold">Our Mission</h2>
+          <p className="text-gray-400">
+            We started NeamX to eliminate the creative block that comes with
+            making thumbnails. Whether you're a YouTuber, marketer, or meme
+            lord — we believe design should never slow down your content.
+          </p>
+        </div>
 
-          <Card className="bg-gray-900 border border-gray-800 rounded-2xl shadow-xl">
-            <CardContent className="p-6 md:p-10">
-              <h2 className="text-2xl font-semibold mb-4">Why Neamx?</h2>
-              <ul className="text-gray-400 list-disc pl-5 space-y-2 text-base md:text-lg">
-                <li>Generate stunning thumbnails with AI</li>
-                <li>Custom face support — make it truly yours</li>
-                <li>Style controls for creative flexibility</li>
-                <li>Designed for YouTubers, podcasters, marketers & brands</li>
-                <li>Supports multiple languages</li>
-              </ul>
-            </CardContent>
-          </Card>
+        <div className="mt-10">
+          <h2 className="text-2xl mb-3 font-semibold">What We Offer</h2>
+          <ul className="text-gray-400 list-disc list-inside space-y-2">
+            <li>AI-generated thumbnails optimized for engagement</li>
+            <li>Automatic title generation to boost clicks</li>
+            <li>Multilingual support and beginner-friendly tools</li>
+            <li>Commercial use options and flexible pricing</li>
+          </ul>
+        </div>
+      </section>
 
-          <Card className="bg-gray-900 border border-gray-800 rounded-2xl shadow-xl">
-            <CardContent className="p-6 md:p-10">
-              <h2 className="text-2xl font-semibold mb-4">Who It’s For</h2>
-              <p className="text-gray-400 text-base md:text-lg">
-                Neamx is made for creators who care about quality and speed. Whether you’re launching a new channel, growing an audience, or promoting your brand, our tools help you make more impact with less effort.
-              </p>
-            </CardContent>
-          </Card>
+      <section className="max-w-5xl mx-auto space-y-6">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-semibold">Why NeamX?</h2>
+          <p className="text-gray-400">
+            Unlike generic tools, NeamX is trained on high-conversion
+            thumbnails. We blend simplicity with power — giving you results in
+            minutes, not hours. It's like having a creative team in your
+            browser.
+          </p>
+        </div>
 
-          <div className="text-center">
-            <Button className="text-white text-base md:text-lg px-6 py-3 rounded-xl">
-              Get Started →
-            </Button>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+          <div className="p-6 bg-[#161616] rounded-2xl">
+            <p className="text-xl font-semibold">100+</p>
+            <p className="text-gray-500 text-sm">Creators onboard</p>
+          </div>
+          <div className="p-6 bg-[#161616] rounded-2xl">
+            <p className="text-xl font-semibold">200+</p>
+            <p className="text-gray-500 text-sm">Thumbnails Generated</p>
+          </div>
+          <div className="p-6 bg-[#161616] rounded-2xl">
+            <p className="text-xl font-semibold">60%</p>
+            <p className="text-gray-500 text-sm">Avg. CTR Boost</p>
+          </div>
+          <div className="p-6 bg-[#161616] rounded-2xl">
+            <p className="text-xl font-semibold">24/7</p>
+            <p className="text-gray-500 text-sm">Support Available</p>
           </div>
         </div>
-      </div>
+      </section>
+
+      <section className="text-center text-gray-400">
+        <p>
+          Have questions or feedback? Reach out at{" "}
+          <a
+            href="mailto:support@neamx.com"
+            className="text-blue-500 underline"
+          >
+            support@neamx.com
+          </a>
+        </p>
+      </section>
+
+      
+      <Footer/>
     </div>
   );
-}
+};
+
+export default AboutPage;

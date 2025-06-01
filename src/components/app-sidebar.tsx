@@ -20,8 +20,13 @@ import Image from "next/image"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@radix-ui/react-dropdown-menu"
 import Link from "next/link"
+import { signOut } from "next-auth/react"
 
 export function AppSidebar() {
+    function handleLogout() {
+    
+        signOut();
+      }
 
     return (
         <Sidebar className="pl-4" >
@@ -74,7 +79,7 @@ export function AppSidebar() {
                                                         <span>Generate</span>
                                                     </a>
                                                 </SidebarMenuButton>
-                                                <SidebarMenuButton className="rounded-4xl" asChild>
+                                                {/* <SidebarMenuButton className="rounded-4xl" asChild>
                                                     <a href='#'>
                                                         <Layers2 />
                                                         <span>Enhance</span>
@@ -85,7 +90,7 @@ export function AppSidebar() {
                                                         <Brush />
                                                         <span>Edit</span>
                                                     </a>
-                                                </SidebarMenuButton>
+                                                </SidebarMenuButton> */}
                                             </SidebarMenuSubItem>
                                         </SidebarMenuSub>
                                     </CollapsibleContent>
@@ -111,7 +116,7 @@ export function AppSidebar() {
                         <SidebarMenu>
                             <SidebarMenuItem>
                                 <SidebarMenuButton className="rounded-4xl" asChild>
-                                    <a href='#'>
+                                    <a href='/library'>
                                         <Folder />
                                         <span>My Media</span>
                                     </a>
@@ -119,7 +124,7 @@ export function AppSidebar() {
                             </SidebarMenuItem>
 
                             <SidebarMenuItem>
-                                <SidebarMenuButton className="rounded-4xl" asChild>
+                                {/* <SidebarMenuButton className="rounded-4xl" asChild>
                                     <a href='#'>
                                         <BookOpen />
                                         <span>Tutorials</span>
@@ -142,17 +147,51 @@ export function AppSidebar() {
                                         <CircleDollarSign />
                                         <span>Affiliates</span>
                                     </a>
-                                </SidebarMenuButton>
+                                </SidebarMenuButton> */}
                             </SidebarMenuItem>
 
-                            <SidebarMenuItem>
-                                <SidebarMenuButton className="rounded-4xl" asChild>
-                                    <a href='#'>
-                                        <Settings />
-                                        <span>Settings</span>
-                                    </a>
-                                </SidebarMenuButton>
-                            </SidebarMenuItem>
+                            <Collapsible className="group/collapsible">
+                                <SidebarMenuItem>
+                                    <CollapsibleTrigger asChild>
+                                        <div>
+                                            <SidebarMenuButton className="rounded-4xl" asChild>
+                                                <div className="cursor-pointer select-none" >
+                                                    <ImageIcon />
+                                                    <span>Settings</span>
+                                                    <ChevronDown
+                                                        className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180 hover:cursor-pointer"
+                                                    />
+                                                </div>
+                                            </SidebarMenuButton>
+                                        </div>
+                                    </CollapsibleTrigger>
+                                    <CollapsibleContent>
+                                        <SidebarMenuSub>
+                                            <SidebarMenuSubItem>
+                                                <SidebarMenuButton className="rounded-4xl" asChild>
+                                                    <a href='/about'>
+                                                        {/* <Layers2 /> */}
+                                                        <span>About</span>
+                                                    </a>
+                                                </SidebarMenuButton>
+                                                <SidebarMenuButton className="rounded-4xl" asChild>
+                                                    <a href='/contact'>
+                                                        {/* <Brush /> */}
+                                                        <span>Contact</span>
+                                                    </a>
+                                                </SidebarMenuButton>
+                                                <SidebarMenuButton className="rounded-4xl" asChild>
+                                                    <button className="hover:cursor-pointer" onClick={handleLogout}>
+                                                        {/* <CircleFadingPlus /> */}
+                                                        <span>Logout</span>
+                                                    </button>
+                                                </SidebarMenuButton>
+                                            </SidebarMenuSubItem>
+                                        </SidebarMenuSub>
+                                    </CollapsibleContent>
+                                </SidebarMenuItem>
+                            </Collapsible>
+
 
                             </SidebarMenu>
                     </SidebarGroupContent>
@@ -162,7 +201,7 @@ export function AppSidebar() {
 
             </SidebarContent>
 
-            <SidebarFooter>
+            {/* <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
               <DropdownMenu>
@@ -189,7 +228,7 @@ export function AppSidebar() {
               </DropdownMenu>
             </SidebarMenuItem>
           </SidebarMenu>
-        </SidebarFooter>
+        </SidebarFooter> */}
 
         </Sidebar>
     )

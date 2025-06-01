@@ -10,41 +10,49 @@ import Link from "next/link";
 const Faq = () => {
   const faqItems = [
     {
-      question: "Will I get copyright?",
+      question: "Do I own the copyright for the thumbnails?",
       answer:
-        "No, you will not receive copyright for thumbnails created using Ni3, regardless of whether you are a paid or free user.",
+        "Yes, but only if you're on a paid subscription plan. Free users do not receive commercial rights or copyright ownership for generated thumbnails.",
     },
     {
-      question: "Can I get free credits?",
+      question: "Can I try NeamX for free?",
       answer:
-        "To prevent abuse and spam, we are not providing free credits or access at this time. However, we strive to offer high-quality service, and you can explore our plans to get started."
+        "Yes! You get 3 free credits to try out NeamX before deciding on a plan.",
     },
     {
-      question: "Do you have a subscription model?",
+      question: "Do you offer subscriptions?",
       answer:
-        "Not at this time. Currently, we offer credit-based plans that operate on a pay-as-you-go model. However, we may introduce subscription plans in the future.",
+        "Yes. We offer both subscription plans and pay-as-you-go top-up credits — but you need to have an active subscription to buy extra credits.",
     },
     {
-      question: "Do unused credits expire?",
-      answer: "No, your credits will never expire.",
+      question: "Do credits expire?",
+      answer:
+        "Subscription credits expire at the end of each billing cycle. However, any additional top-up credits you purchase separately will never expire.",
     },
     {
       question: "Can I get a refund?",
-      answer:(<>
-      Yes, we do offer refunds. Please click <Link href="/refund-policy" className="text-blue-800" >here</Link> for more details on our refund process and eligibility criteria.
-      </>)
+      answer: (
+        <>
+          Yes, we offer refunds — but only for unused credits. You can also cancel your subscription anytime. Please click{" "}
+          <Link href="/refund-policy" className="text-blue-800">
+            here
+          </Link>{" "}
+          for our full refund policy.
+        </>
+      ),
     },
     {
-      question: "Do I need any design experience to use Ni3?",
+      question: "Do I need design skills to use NeamX?",
       answer:
-        "Not at all. Ni3 is designed for anyone to use, even if you have no prior design experience.",
+        "Not at all. NeamX is beginner-friendly and requires zero design experience.",
     },
     {
-      question: "How many credits does it cost to create a thumbnail?",
-      answer: "It costs 2 credits to create a thumbnail.",
+      question: "How many credits does one thumbnail cost?",
+      answer:
+        "It usually costs between 2 to 4 credits per thumbnail, depending on the style and features you choose.",
     },
   ];
-
+  
   return (
     <div className="w-5/6 m-auto mt-10" >
         <Accordion type="single" collapsible className="space-y-4 m-auto md:w-1/2">

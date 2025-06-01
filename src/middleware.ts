@@ -14,7 +14,7 @@ export async function middleware(request: NextRequest) {
   }
 
   // If the user is not signed in, restrict access to '/u' and redirect them to '/signin'
-  if (!token && (url.pathname.startsWith("/dashboard") ||  url.pathname.startsWith("/account"))) {
+  if (!token && (url.pathname.startsWith("/dashboard") ||  url.pathname.startsWith("/library"))) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
 
@@ -23,5 +23,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/login", "/dashboard", "/dashbaord/:path*", "/account/:path*"],
+  matcher: ["/", "/login", "/dashboard", "/dashbaord/:path*", "/library/:path*", "/library"],
 };
