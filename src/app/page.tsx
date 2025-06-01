@@ -33,7 +33,7 @@ export default function Home() {
             <Image className="md:w-10 w-7 md:h-10 h-7 rounded-full border border-black" src='/testimonialAvatar.png' width={70} height={70} alt="" ></Image>
             <Image className="md:w-10 w-7 md:h-10 h-7 rounded-full absolute left-7 border border-black" src='/testimonialAvatar1.png' width={70} height={70} alt="" ></Image>
             <Image className="md:w-10 w-7 md:h-10 h-7 rounded-full absolute left-14 border border-black " src='/testimonialAvatar2.png' width={70} height={70} alt="" ></Image>
-            <span className="ml-18 my-auto text-zinc-300 md:text-sm text-xs " >Trusted by over 100 <br /> creators globally</span>
+            <span className="ml-18 my-auto text-zinc-300 md:text-sm text-xs " >Trusted by over 10 <br /> creators globally</span>
           </span>
 
           {/* <h1 className="md:text-7xl text-3xl font-bold md:mt-10 mt-16" >AI for Content Creators.</h1> */}
@@ -104,12 +104,12 @@ export default function Home() {
 
 
 
-          <div className="items-center flex flex-col w-screen my-14" >
+          {/* <div className="items-center flex flex-col w-screen my-14" >
             <span className="md:text-3xl text-xl font-bold"  >Creators 💙 Neamx</span>
             <p className="md:text-lg text-sm text-zinc-300  mt-3 " >and we love them too</p>
 
             <TestimonialCarousel />
-          </div>
+          </div> */}
 
           <div className="items-center flex flex-col w-full md:my-20 my-14" >
             <span className="md:text-3xl text-xl font-bold"  >Frequently Asked Questions</span>

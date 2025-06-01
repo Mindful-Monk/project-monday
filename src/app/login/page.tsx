@@ -10,10 +10,12 @@ const page = () => {
   return (
     <div className='items-center flex flex-col h-screen relative w-screen justify-center' >
 
+      <Link href='/' >
       <div className='flex ml-2 items-center absolute top-5 left-10 mt-6 gap-0' >
         <h1 className='text-white/90 text-3xl font-extrabold ' >Neam</h1>
         <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
       </div>
+      </Link>
 
       <h1 className='text-4xl font-bold mb-20 ' >Log in to NeamX</h1>
 
