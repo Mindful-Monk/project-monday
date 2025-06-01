@@ -30,7 +30,7 @@ async function Page() { // Renamed from 'page' to 'Page' for Next.js convention
       // or redirect to a generic error page if the token is critical.
       // For now, we'll proceed with userCountryCode as null.
     } else {
-      const res = await fetch(`https://ipinfo.io/lite/${ip}?token=${IPINFO_API_TOKEN}`, {
+      const res = await fetch(`https://api.ipinfo.io/lite/${ip}?token=${IPINFO_API_TOKEN}`, {
         headers: {
           'Accept': 'application/json',
         },
