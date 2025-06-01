@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 import mongoose from 'mongoose'; // Import mongoose for session/transactions
 
 // Define constants for better readability and maintainability
-const IMAGE_GENERATION_COST = 2;
+// const IMAGE_GENERATION_COST = 2;
 
 export async function POST(request: NextRequest) {
   // Ensure database connection is established.
@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
   session.startTransaction(); // Begin the transaction
 
   try {
-    const { uploadedImgUrl, gptData } = await request.json();
+    const { uploadedImgUrl, gptData, IMAGE_GENERATION_COST } = await request.json();
 
     console.log("This is uploadedImgUrl in saveImgToDB api: ", uploadedImgUrl)
 

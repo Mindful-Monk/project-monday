@@ -1,18 +1,35 @@
-'use client'
 import CreditPlans from '@/components/CreditPlans'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PricingCompare from '@/components/PricingCompare'
 import PricingPlans from '@/components/PricingPlans'
-import { useSession } from 'next-auth/react'
-import React from 'react'
+import { headers } from 'next/headers';
+import { redirect } from 'next/navigation';
 
-const page = () => {
 
-  const { data: session, status } = useSession()
+async function page () {
 
-  const currentPlan = session?.user.subscriptionType
-  const userAuthenticated = status
+  // Get IP address from headers
+    const forwarded = (await headers()).get('x-forwarded-for');
+    const ip = forwarded?.split(',')[0] ?? '127.0.0.1';
+    console.log("This is user ip address: ", ip)
+    console.log("This is user forwarded address: ", forwarded)
+  
+    let country: string | null = null;
+  
+    try {
+      const res = await fetch(`https://api.ipinfo.io/lite/${ip}?token=${process.env.IPINFO_API_TOKEN}`, {
+        cache: 'no-store',
+      });
+      const data = await res.json();
+      country = data.country;
+    } catch (err) {
+      console.error("Failed to detect country", err);
+    }
+  
+    if (country === 'IN') {
+      redirect('/pricing/in'); // Redirect to India-specific pricing
+    }
 
   return (
     <div className="relative md:py-7 py-3" >
@@ -26,7 +43,7 @@ const page = () => {
           Cancel Anytime.
         </p>
       </div>
-      <PricingPlans currentPlan= {currentPlan} userAuthenticated = {userAuthenticated} userId = {session?.user.id} userEmail = {session?.user.email} />
+      <PricingPlans />
 
       <div className="text-center mb-3 my-20 mt-32">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">

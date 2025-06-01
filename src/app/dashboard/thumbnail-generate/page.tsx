@@ -93,11 +93,15 @@ const page = () => {
         setFormData(data)
 
         let afterInterval;
+        let IMAGE_GENERATION_COST;
 
         if (data.faceImage === null || data.faceImage === undefined) {
             afterInterval = 1200;
+            IMAGE_GENERATION_COST = 2
+
         } else {
             afterInterval = 2000;
+            IMAGE_GENERATION_COST = 2
         }
 
 
@@ -124,7 +128,8 @@ const page = () => {
                 `${process.env.NEXT_PUBLIC_API_URL}/api/saveImgToDB`,
                 {
                     uploadedImgUrl,
-                    gptData
+                    gptData,
+                    IMAGE_GENERATION_COST
                 }
             );
             if (!saveResponse.data?.success) {

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from '@/components/ui/badge'; // Adjust path
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
+import { useSession } from 'next-auth/react';
 
 interface FeatureItem {
   text: string;
@@ -29,9 +30,16 @@ interface Plan {
   productId: string;
 }
 
-const PricingPlans = ({currentPlan, userAuthenticated, userId, userEmail}:any) => {
+const PricingPlans = () => {
 
   const router = useRouter();
+
+  const { data: session, status } = useSession()
+
+  const currentPlan = session?.user.subscriptionType
+  const userAuthenticated = status
+  const userId = session?.user.id
+  const userEmail = session?.user.email
 
   const [billingCycle, setBillingCycle] = useState<'Monthly' | 'Yearly'>('Yearly');
 
