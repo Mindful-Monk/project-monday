@@ -7,41 +7,30 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 
-async function Page() { // Renamed from 'page' to 'Page' for Next.js convention
+async function Page() {
 
-  // Get IP address from headers
-  // 'x-forwarded-for' is crucial when your app is behind a proxy (like a VPS setup)
-  // It can contain a comma-separated list of IPs, so we take the first one.
   const forwarded = (await headers()).get('x-forwarded-for');
-  const ip = forwarded?.split(',')[0] ?? '127.0.0.1'; // Fallback to localhost for dev
+  const ip = forwarded?.split(',')[0] ?? '127.0.0.1';
 
-  console.log("This is user ip address: ", ip);
-  console.log("This is user forwarded address: ", forwarded);
-
-  let userCountryCode = null; // Changed from 'country' to 'userCountryCode' for clarity
+  let userCountryCode = null;
 
   try {
-    // IMPORTANT: Use the 'ip' variable here instead of hardcoded '8.8.8.8'
     const IPINFO_API_TOKEN = process.env.IPINFO_API_TOKEN;
 
     if (!IPINFO_API_TOKEN) {
       console.error('IPINFO_API_TOKEN environment variable is not set. Geolocation will not work.');
-      // You might want to handle this case more gracefully, e.g., show a default page
-      // or redirect to a generic error page if the token is critical.
-      // For now, we'll proceed with userCountryCode as null.
     } else {
       const res = await fetch(`https://api.ipinfo.io/lite/${ip}?token=${IPINFO_API_TOKEN}`, {
         headers: {
           'Accept': 'application/json',
         },
-        cache: 'no-store', // Ensure fresh data on each request
+        cache: 'no-store',
       });
 
       const data = await res.json();
       console.log("This is ipinfo lite response: ", data);
 
       if (res.ok) {
-        // IPinfo Lite provides 'country' or 'country_code'
         userCountryCode = data.country_code;
         console.log("User country code:", userCountryCode);
       } else {
@@ -52,13 +41,11 @@ async function Page() { // Renamed from 'page' to 'Page' for Next.js convention
     console.error("Failed to detect country:", err);
   }
 
-  // If the user's country code is 'IN' (India), redirect them
   if (userCountryCode === 'IN') {
     console.log("Redirecting to India-specific pricing page.");
-    redirect('/pricing/in'); // Redirect to India-specific pricing
+    redirect('/pricing/in');
   }
 
-  // Render the default pricing page for other countries
   return (
     <div className="relative md:py-7 py-3">
       <Header />
