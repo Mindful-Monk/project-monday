@@ -22,7 +22,7 @@ const plansData: Plan[] = [
   {
     id: '$2',
     planName: '$2',
-    price: 2,
+    price: 171,
     credits: 16,
     save: 0,
     buttonVariant: 'outline',
@@ -31,7 +31,7 @@ const plansData: Plan[] = [
   {
     id: '$5',
     planName: '$5',
-    price: 5,
+    price: 429,
     credits: 40,
     save: 2,
     buttonVariant: 'outline',
@@ -40,7 +40,7 @@ const plansData: Plan[] = [
   {
     id: '$15',
     planName: '$15',
-    price: 15,
+    price: 1299,
     credits: 120,
     save: 6,
     buttonVariant: 'outline',
@@ -49,7 +49,7 @@ const plansData: Plan[] = [
   {
     id: '$25',
     planName: '$25',
-    price: 25,
+    price: 2149,
     credits: 400,
     save: 10,
     isMostPopular: true,
@@ -60,7 +60,7 @@ const plansData: Plan[] = [
   {
     id: '$50',
     planName: '$50',
-    price: 50,
+    price: 4129,
     credits: 700,
     save: 20,
     buttonVariant: 'outline',
@@ -69,7 +69,7 @@ const plansData: Plan[] = [
   {
     id: '$100',
     planName: '$100',
-    price: 100,
+    price: 8549,
     credits: 1500,
     save: 40,
     buttonVariant: 'outline',
@@ -78,7 +78,7 @@ const plansData: Plan[] = [
   {
     id: '$150',
     planName: '$150',
-    price: 150,
+    price: 12849,
     credits: 2100,
     save: 60,
     buttonVariant: 'outline',
@@ -87,7 +87,7 @@ const plansData: Plan[] = [
   {
     id: '$200',
     planName: '$200',
-    price: 200,
+    price: 17119,
     credits: 3300,
     save: 80,
     buttonVariant: 'outline',
@@ -109,7 +109,7 @@ const CreditPlansIndia = () => {
     //   // router.push(plan.actionLink); // If using Next.js router
     // }
 
-    
+
 
   };
 
@@ -136,7 +136,7 @@ const CreditPlansIndia = () => {
                 )}
                 <CardHeader className={`pt-8 ${plan.isMostPopular && !plan.highlight ? 'pt-10' : ''} ${plan.highlight ? 'pb-4' : 'pb-6'}`}>
                   <CardTitle className="text-4xl mt-5 sm:text-5xl font-extrabold text-center justify-center gap-2 flex">
-                  ${plan.price}
+                  ₹{plan.price}
                     </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-grow text-xl px-6">
