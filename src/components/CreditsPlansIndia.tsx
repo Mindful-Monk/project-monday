@@ -1,10 +1,10 @@
 'use client';
-
-import { useState } from 'react';
-import { Check, Component, X } from 'lucide-react';
-import { Button } from '@/components/ui/button'; // Adjust path if your ui folder is elsewhere
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card'; // Adjust path
-import { Badge } from '@/components/ui/badge'; // Adjust path
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import axios from 'axios';
+import { cashfree } from '@/utils';
+import { useSession } from 'next-auth/react';
 
 interface Plan {
   id: string;
@@ -12,8 +12,9 @@ interface Plan {
   price: number;
   credits: number;
   save: number;
+  totalCredits: number;
   isMostPopular?: boolean;
-  buttonVariant?: 'default' | 'outline'; // Simplified for this example
+  buttonVariant?: 'default' | 'outline';
   highlight?: boolean;
   actionLink?: string; // Optional: link for the button
 }
@@ -25,6 +26,7 @@ const plansData: Plan[] = [
     price: 171,
     credits: 16,
     save: 0,
+    totalCredits: 16,
     buttonVariant: 'outline',
     actionLink: '/contact/enterprise',
   },
@@ -34,6 +36,7 @@ const plansData: Plan[] = [
     price: 429,
     credits: 40,
     save: 2,
+    totalCredits: 42,
     buttonVariant: 'outline',
     actionLink: '/contact/enterprise',
   },
@@ -43,6 +46,7 @@ const plansData: Plan[] = [
     price: 1299,
     credits: 120,
     save: 6,
+    totalCredits: 126,
     buttonVariant: 'outline',
     actionLink: '/contact/enterprise',
   },
@@ -52,6 +56,7 @@ const plansData: Plan[] = [
     price: 2149,
     credits: 400,
     save: 10,
+    totalCredits: 410,
     isMostPopular: true,
     buttonVariant: 'default',
     highlight: true,
@@ -63,6 +68,7 @@ const plansData: Plan[] = [
     price: 4129,
     credits: 700,
     save: 20,
+    totalCredits: 720,
     buttonVariant: 'outline',
     actionLink: '/contact/enterprise',
   },
@@ -72,6 +78,7 @@ const plansData: Plan[] = [
     price: 8549,
     credits: 1500,
     save: 40,
+    totalCredits: 1540,
     buttonVariant: 'outline',
     actionLink: '/contact/enterprise',
   },
@@ -81,6 +88,7 @@ const plansData: Plan[] = [
     price: 12849,
     credits: 2100,
     save: 60,
+    totalCredits: 2160,
     buttonVariant: 'outline',
     actionLink: '/contact/enterprise',
   },
@@ -90,6 +98,7 @@ const plansData: Plan[] = [
     price: 17119,
     credits: 3300,
     save: 80,
+    totalCredits: 3380,
     buttonVariant: 'outline',
     actionLink: '/contact/enterprise',
   },
@@ -97,19 +106,29 @@ const plansData: Plan[] = [
 ];
 
 const CreditPlansIndia = () => {
-  const [billingCycle, setBillingCycle] = useState<'Monthly' | 'Yearly'>('Yearly');
 
-  const handleBillingCycleChange = (cycle: 'Monthly' | 'Yearly') => {
-    setBillingCycle(cycle);
-  };
+  const { data: session } = useSession()
 
-  const handlePlanButtonClick = (planName: string) => {
-    // console.log(`Button clicked for ${plan.planName}. Action: ${plan.actionLink || 'No link defined'}`);
-    // if (plan.actionLink) {
-    //   // router.push(plan.actionLink); // If using Next.js router
-    // }
+  async function handlePlanButtonClick(plan: Plan) {
+
+    const data = {
+      order_amount: plan.price, customer_id: session?.user.id, customer_phone: "9898989898", credits: plan.totalCredits
+    }
+
+    const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/cashfreePayment`, data)
+    const paymentSessionId = res.data.data.payment_session_id
+    // console.log("This is response in pricing page: ", paymentSessionId)
 
 
+    let checkoutOptions = {
+      paymentSessionId: paymentSessionId,
+      returnUrl: `${process.env.NEXT_PUBLIC_API_URL}/dashboard`,
+    };
+
+
+    const response = cashfree.checkout(checkoutOptions)
+
+    // console.log("This is cashfree checkout page response", response)
 
   };
 
@@ -122,10 +141,10 @@ const CreditPlansIndia = () => {
               <Card
                 key={plan.id}
                 className={`flex flex-col w-full max-w-md mx-auto ${plan.highlight ? 'bg-slate-800 relative border-2 border-blue-600' : 'bg-slate-900 border border-slate-700'
-                  } text-white rounded-xl shadow-xl overflow-hidden relative`} // Added overflow-hidden and relative for badge
+                  } text-white rounded-xl shadow-xl overflow-hidden relative`}
               >
                 {plan.isMostPopular && (
-                  <div className="absolute h-6 m-auto translate-11/12 -top-1"> {/* Container for badge positioning */}
+                  <div className="absolute h-6 m-auto translate-11/12 -top-1">
                     <Badge
                       variant="default"
                       className=" m-auto bg-blue-600 text-white px-3 py-1 text-xs font-semibold rounded-full z-10"
@@ -136,24 +155,24 @@ const CreditPlansIndia = () => {
                 )}
                 <CardHeader className={`pt-8 ${plan.isMostPopular && !plan.highlight ? 'pt-10' : ''} ${plan.highlight ? 'pb-4' : 'pb-6'}`}>
                   <CardTitle className="text-4xl mt-5 sm:text-5xl font-extrabold text-center justify-center gap-2 flex">
-                  ₹{plan.price}
-                    </CardTitle>
+                    ₹{plan.price}
+                  </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-grow text-xl px-6">
                   <div className="text-center items-center justify-center gap-2 font-semibold flex flex-col">
                     <span>Credits:</span>
                     <span className="text-xl items-center flex gap-2 font-bold text-center">{plan.credits}
-                    {plan.save!=0 && <span className=" text-blue-400">+ {plan.save} Extra</span>}
+                      {plan.save != 0 && <span className=" text-blue-400">+ {plan.save} Extra</span>}
                     </span>
                   </div>
                 </CardContent>
                 <CardFooter className="mt-auto pb-8 pt-6 px-6">
                   <Button
                     className={`w-full hover:cursor-pointer text-md sm:text-lg py-3 ${plan.highlight
-                        ? 'bg-blue-600 hover:bg-blue-700 text-white '
-                        : 'bg-white  hover:bg-slate-200'
+                      ? 'bg-blue-600 hover:bg-blue-700 text-white '
+                      : 'bg-white  hover:bg-slate-200'
                       } ${plan.buttonVariant === 'outline' && !plan.highlight ? 'border border-slate-300' : ''}`}
-                    onClick={() => handlePlanButtonClick(plan.planName)}
+                    onClick={() => handlePlanButtonClick(plan)}
                     variant={plan.buttonVariant}
                   >
                     Buy now
