@@ -36,7 +36,8 @@ const Faq = () => {
       question: "Can I get a refund?",
       answer: (
         <>
-          Yes, we offer refunds — but only for unused credits. You can also cancel your subscription anytime. Please click{" "}
+          {/* Yes, we offer refunds — but only for unused credits. You can also cancel your subscription anytime. Please click{" "} */}
+          Yes, we offer refunds — but only for unused credits. Please click{" "}
           <Link href="/refund-policy" className="text-blue-800">
             here
           </Link>{" "}

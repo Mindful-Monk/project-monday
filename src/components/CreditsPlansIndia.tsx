@@ -164,7 +164,7 @@ const CreditPlansIndia = () => {
                 )}
                 <CardHeader className={`pt-8 ${plan.isMostPopular && !plan.highlight ? 'pt-10' : ''} ${plan.highlight ? 'pb-4' : 'pb-6'}`}>
                   <CardTitle className="text-4xl mt-5 sm:text-5xl font-extrabold text-center justify-center gap-2 flex">
-                    ₹{plan.price}
+                    {plan.planName}
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="flex-grow text-xl px-6">
