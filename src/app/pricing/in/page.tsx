@@ -1,6 +1,7 @@
 import CreditPlansIndia from '@/components/CreditsPlansIndia'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
+import Link from 'next/link'
 import React from 'react'
 
 const page = () => {
@@ -13,14 +14,14 @@ const page = () => {
         </h1>
         <p className="text-lg text-slate-400 max-w-2xl mx-auto">
           Simple, transparent pricing. No hidden fees.
-          Cancel Anytime.
+          One time payment.
         </p>
       </div>
       <CreditPlansIndia/>
 
 
       <p className="text-center text-sm text-slate-500 my-20">
-        Have any query or need help? <a href="/contact-sales" className="text-blue-400 hover:underline">Contact us</a>
+        Have any query or need help? <Link href="/contact" className="text-blue-400 hover:underline">Contact us</Link>
       </p>
       <Footer />
     </div>

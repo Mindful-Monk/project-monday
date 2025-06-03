@@ -4,6 +4,7 @@ import Header from '@/components/Header'
 import PricingCompare from '@/components/PricingCompare'
 import PricingPlans from '@/components/PricingPlans'
 import { headers } from 'next/headers';
+import Link from 'next/link'
 import { redirect } from 'next/navigation';
 
 
@@ -49,7 +50,7 @@ async function Page() {
   return (
     <div className="relative md:py-7 py-3">
       <Header />
-      <div className="text-center mb-3 my-20">
+      {/* <div className="text-center mb-3 my-20">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
           Choose the right plan for you
         </h1>
@@ -57,10 +58,25 @@ async function Page() {
           Simple, transparent pricing. No hidden fees.
           Cancel Anytime.
         </p>
-      </div>
-      <PricingPlans />
+      </div> */}
 
-      <div className="text-center mb-3 my-20 mt-32">
+
+        {/* credits only plan starts here */}
+      <div className="text-center mb-3 my-20">
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
+        Buy Extra Credits
+        </h1>
+        <p className="text-lg text-slate-400 max-w-2xl mx-auto">
+          Simple, transparent pricing. No hidden fees.
+          One time payment.
+        </p>
+      </div>
+      <CreditPlans />
+      {/* credits only plan ends here  */}
+
+      {/* <PricingPlans /> */}
+
+      {/* <div className="text-center mb-3 my-20 mt-32">
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
           Buy Extra Credits
         </h1>
@@ -68,10 +84,10 @@ async function Page() {
           Top up your credits on top of your subscription.
         </p>
       </div>
-      <CreditPlans />
+       */}
 
       <p className="text-center text-sm text-slate-500 my-20">
-        Have any query or need help? <a href="/contact-sales" className="text-blue-400 hover:underline">Contact us</a>
+        Have any query or need help? <Link href="/contact" className="text-blue-400 hover:underline">Contact us</Link>
       </p>
       {/* <PricingCompare /> */}
       <Footer />

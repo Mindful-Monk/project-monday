@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import axios from 'axios';
 import { cashfree } from '@/utils';
 import { useSession } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 
 interface Plan {
   id: string;
@@ -107,9 +108,17 @@ const plansData: Plan[] = [
 
 const CreditPlansIndia = () => {
 
-  const { data: session } = useSession()
+  const router = useRouter();
+
+  const { data: session, status } = useSession()
+  const userAuthenticated = status
 
   async function handlePlanButtonClick(plan: Plan) {
+
+    if (userAuthenticated != "authenticated") {
+      router.push('/login')
+      return
+    }
 
     const data = {
       order_amount: plan.price, customer_id: session?.user.id, customer_phone: "9898989898", credits: plan.totalCredits
