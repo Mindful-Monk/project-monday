@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
       body: `{"order_currency":"INR","order_amount":"${order_amount}","customer_details":{"customer_id":"${customer_id}","customer_phone":"${customer_phone}"},"order_tags":{"credits":"${credits}"}}`
     };
 
-    const cashfreeResponse = await fetch('https://sandbox.cashfree.com/pg/orders', options);
+    const cashfreeResponse = await fetch('https://api.cashfree.com/pg/orders', options);
 
     if (!cashfreeResponse.ok) {
       const errorData = await cashfreeResponse.json();
