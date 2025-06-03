@@ -4,12 +4,12 @@ import { NextRequest, NextResponse } from "next/server";
 export async function POST(request: NextRequest) {
 
     try {
-        const { productId, userId, userEmail, credits } = await request.json();
+        const { planId, userId, userEmail, credits } = await request.json();
 
         const response = await axios.post(
             "https://api.creem.io/v1/checkouts",
             {
-                product_id: productId,
+                product_id: planId,
                 request_id: userId,
                 customer: {
             "email": userEmail.toString()
