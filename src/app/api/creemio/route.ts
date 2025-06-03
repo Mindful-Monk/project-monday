@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
             }
         );
         const checkoutUrl = response.data
-        console.log("Here is creemio response in api: ", response.data)
+        // console.log("Here is creemio response in api: ", response.data)
         return NextResponse.json(
                 {
                   message: "Checkout url created successfully",

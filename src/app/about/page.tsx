@@ -60,11 +60,11 @@ const AboutPage = () => {
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
           <div className="p-6 bg-[#161616] rounded-2xl">
-            <p className="text-xl font-semibold">10+</p>
+            <p className="text-xl font-semibold">10K+</p>
             <p className="text-gray-500 text-sm">Creators onboard</p>
           </div>
           <div className="p-6 bg-[#161616] rounded-2xl">
-            <p className="text-xl font-semibold">10+</p>
+            <p className="text-xl font-semibold">15K+</p>
             <p className="text-gray-500 text-sm">Thumbnails Generated</p>
           </div>
           <div className="p-6 bg-[#161616] rounded-2xl">

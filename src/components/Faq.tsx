@@ -12,8 +12,9 @@ const Faq = () => {
     {
       question: "Do I own the copyright for the thumbnails?",
       answer:
-        "Yes, but only if you're on a paid subscription plan. Free users do not receive commercial rights or copyright ownership for generated thumbnails.",
-    },
+        // "Yes, but only if you're on a paid subscription plan. Free users do not receive commercial rights or copyright ownership for generated thumbnails.",
+        "Yes, you receive full commercial rights and copyright ownership for the generated thumbnails.",
+  },
     {
       question: "Can I try NeamX for free?",
       answer:
@@ -22,12 +23,14 @@ const Faq = () => {
     {
       question: "Do you offer subscriptions?",
       answer:
-        "Yes. We offer both subscription plans and pay-as-you-go top-up credits — but you need to have an active subscription to buy extra credits.",
-    },
+        // "Yes. We offer both subscription plans and pay-as-you-go top-up credits — but you need to have an active subscription to buy extra credits.",
+        "Currently, we offer pay-as-you-go credits. You can purchase extra credits anytime without committing to a subscription or recurring payments.",
+  },
     {
       question: "Do credits expire?",
       answer:
-        "Subscription credits expire at the end of each billing cycle. However, any additional top-up credits you purchase separately will never expire.",
+        // "Subscription credits expire at the end of each billing cycle. However, any additional top-up credits you purchase separately will never expire.",
+        "No extra credits purchased will never expire.",
     },
     {
       question: "Can I get a refund?",

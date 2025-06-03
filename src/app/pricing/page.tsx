@@ -1,8 +1,10 @@
 import CreditPlans from '@/components/CreditPlans'
+import Faq from '@/components/Faq'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PricingCompare from '@/components/PricingCompare'
 import PricingPlans from '@/components/PricingPlans'
+import { Badge } from '@/components/ui/badge'
 import { headers } from 'next/headers';
 import Link from 'next/link'
 import { redirect } from 'next/navigation';
@@ -71,6 +73,11 @@ async function Page() {
           One time payment.
         </p>
       </div>
+
+      {/* <div className='flex'>
+     <Badge variant="outline" className="ml-2 border-green-600 m-auto mt-8 text-base p-2 px-4 text-green-600">Limited offer: Get extra credits on purchase above $10.     </Badge>
+      </div> */}
+
       <CreditPlans />
       {/* credits only plan ends here  */}
 
@@ -89,6 +96,13 @@ async function Page() {
       <p className="text-center text-sm text-slate-500 my-20">
         Have any query or need help? <Link href="/contact" className="text-blue-400 hover:underline">Contact us</Link>
       </p>
+
+      <div className="items-center flex flex-col w-full md:my-20 my-14" >
+            <span className="md:text-3xl text-xl font-bold"  >Frequently Asked Questions</span>
+            <p className="md:text-lg text-sm text-zinc-300  mt-3 mx-10" >Find quick and clear answers to the most common questions about Neamx</p>
+
+            <Faq />
+          </div>
       {/* <PricingCompare /> */}
       <Footer />
     </div>

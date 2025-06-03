@@ -33,7 +33,7 @@ export default function Home() {
             <Image className="md:w-10 w-7 md:h-10 h-7 rounded-full border border-black" src='/testimonialAvatar.png' width={70} height={70} alt="" ></Image>
             <Image className="md:w-10 w-7 md:h-10 h-7 rounded-full absolute left-7 border border-black" src='/testimonialAvatar1.png' width={70} height={70} alt="" ></Image>
             <Image className="md:w-10 w-7 md:h-10 h-7 rounded-full absolute left-14 border border-black " src='/testimonialAvatar2.png' width={70} height={70} alt="" ></Image>
-            <span className="ml-18 my-auto text-zinc-300 md:text-sm text-xs " >Trusted by over 10 <br /> creators globally</span>
+            <span className="ml-18 my-auto text-zinc-300 md:text-sm text-xs " >Trusted by over 10K <br /> creators globally</span>
           </span>
 
           {/* <h1 className="md:text-7xl text-3xl font-bold md:mt-10 mt-16" >AI for Content Creators.</h1> */}
@@ -57,8 +57,8 @@ export default function Home() {
             <span className="md:text-3xl text-xl font-bold" >See the results</span>
             <p className="md:text-lg text-sm text-zinc-300  md:my-3 my-1" >Explore what creators are creating with Neamx</p>
             <div className="flex items-center gap-1 md:my-10 my-5" >
-              <Image src='/media/dashboardBanner2.png' alt="" width={640} height={360} ></Image>
-              <Image className="md:block hidden" src='/media/dashboardBanner1.png' alt="" width={640} height={360} ></Image>
+              <Image src='/media/dashboardBanner2.png' alt="" width={600} height={360} ></Image>
+              <Image className="md:block hidden" src='/media/dashboardBanner1.png' alt="" width={600} height={360} ></Image>
             </div>
             <Link href='/explore' >
               <button className='bg-gradient-to-br from-[#ffffff] via-[#ffffff] to-[#e0dfdf] hover:cursor-pointer hover:bg-gradient-to-br transition delay-50 duration-20 hover:from-[#b5b5b5] hover:via-[#aaaaab] hover:to-[#909090] text-black py-3 rounded-4xl px-6'>
@@ -104,12 +104,12 @@ export default function Home() {
 
 
 
-          {/* <div className="items-center flex flex-col w-screen my-14" >
+          <div className="items-center flex flex-col w-screen my-14" >
             <span className="md:text-3xl text-xl font-bold"  >Creators 💙 Neamx</span>
             <p className="md:text-lg text-sm text-zinc-300  mt-3 " >and we love them too</p>
 
             <TestimonialCarousel />
-          </div> */}
+          </div>
 
           <div className="items-center flex flex-col w-full md:my-20 my-14" >
             <span className="md:text-3xl text-xl font-bold"  >Frequently Asked Questions</span>

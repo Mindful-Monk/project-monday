@@ -21,7 +21,7 @@ const Header = () => {
         </div>
 
         <Link href='/dashboard' >
-          <button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:cursor-pointer hover:bg-gradient-to-br transition delay-50 duration-20 hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] text-white py-3 rounded-4xl px-5'>
+          <button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:cursor-pointer hover:bg-gradient-to-br transition delay-50 duration-20 hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] text-white py-3 rounded-4xl mr-0 md:px-5 px-3'>
           <span className='md:text-base text-xs flex items-center gap-2'> Get Started <img className="hidden md:block size-5 invert" src="/right-arrow.png" alt="" /></span>
           </button>
           </Link>

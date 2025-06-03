@@ -5,8 +5,10 @@ import React from "react";
 
 const PrivacyPolicy = () => {
   return (
-    <div className="px-6 md:px-20 lg:px-32 flex flex-col  pb-16 pt-5 space-y-16">
+    <div className="py-4">
       <Header />
+      <div className="px-6 md:px-20 lg:px-32 flex flex-col pb-16 pt-5 mt-10 space-y-16">
+
       <header className="border-b pb-4 mb-6">
         <h1 className="text-3xl font-bold">Privacy Policy</h1>
         <p className="text-sm text-gray-600">Last updated on June 1, 2025</p>
@@ -83,6 +85,8 @@ const PrivacyPolicy = () => {
           We do not sell, trade, or lease your personal information to third parties without your consent. We may share your data with trusted service providers to help operate our business, under strict confidentiality agreements.
         </p>
       </section>
+
+      </div>
       {/* <Footer/> */}
     </div>
   );
