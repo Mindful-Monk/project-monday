@@ -20,7 +20,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 import Image from 'next/image'
-import { ArrowDownToLine, ArrowUpFromLine, Crop, Ellipsis, Images, SmilePlus, Sparkles, TextIcon, UploadIcon, X } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpFromLine, Crop, Ellipsis, Images, SmilePlus, Sparkle, Sparkles, TextIcon, UploadIcon, X } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import axios from 'axios'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
@@ -50,6 +50,7 @@ const page = () => {
     const [formData, setFormData] = useState<z.infer<typeof formSchema>>()
     const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
     const [progress, setProgress] = useState(0);
+    const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState(2)
 
     const formSchema = z.object({
         videoTitle: z.string().min(3, "Video title must be at least 3 characters.").max(170, "Video title must not be more than 170 characters."),
@@ -93,15 +94,14 @@ const page = () => {
         setFormData(data)
 
         let afterInterval;
-        let IMAGE_GENERATION_COST;
-
         if (data.faceImage === null || data.faceImage === undefined) {
             afterInterval = 1200;
-            IMAGE_GENERATION_COST = 2
+            // IMAGE_GENERATION_COST = 2
+            setIMAGE_GENERATION_COST(2)
 
         } else {
             afterInterval = 2000;
-            IMAGE_GENERATION_COST = 2
+            setIMAGE_GENERATION_COST(3)
         }
 
 
@@ -467,7 +467,13 @@ const page = () => {
                                                                             if (file && file.type.startsWith('image/')) {
                                                                                 const reader = new FileReader();
                                                                                 reader.onload = (event) => {
-                                                                                    field.onChange(event.target?.result);
+                                                                                    const imageValue = event.target?.result as string | null;
+                                                                                    field.onChange(imageValue);
+                                                                                    if (imageValue) {
+                                                                                        setIMAGE_GENERATION_COST(3);
+                                                                                    } else {
+                                                                                        setIMAGE_GENERATION_COST(2);
+                                                                                    }
                                                                                 };
                                                                                 reader.readAsDataURL(file);
                                                                             }
@@ -654,7 +660,7 @@ const page = () => {
                                                 } bg-gradient-to-br from-[#2463eb] via-[#2463eb] to-[#9F37FF] hover:from-[#0444ce] hover:via-[#2463eb] hover:to-[#2463eb] hover:cursor-pointer`}
                                             type="submit"
                                         >
-                                            <span>Generate</span>
+                                            <span className='flex justify-center items-center gap-3'>Generate <span className='text-sm flex gap-1 items-center'><Sparkles width={14}/> {IMAGE_GENERATION_COST}</span></span>
                                         </button>
                                     </div>
                                 </div>
