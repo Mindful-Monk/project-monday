@@ -13,7 +13,7 @@ async function sendSeg({reply, aspectRatio }:any) {
     "resolution": resolution,
     "rendering_speed": "TURBO", //Need to change this-------------------------------------------
     "magic_prompt": "AUTO",
-    "negative_prompt": "No people, no animals.",
+    "negative_prompt": "",
     "style_codes": [],
     "style_type": "REALISTIC"
   };
