@@ -29,7 +29,7 @@ export function AppSidebar() {
       }
 
     return (
-        <Sidebar className="pl-4" >
+        <Sidebar className="" >
 
             <SidebarHeader>
             <Link href='/' >

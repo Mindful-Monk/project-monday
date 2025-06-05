@@ -7,6 +7,7 @@ import formatTimestamp from '@/lib/formatTimestamp';
 import Image from 'next/image';
 import { Avatar, AvatarFallback, AvatarImage } from './ui/avatar';
 import handleDownload from '@/lib/handleDownload';
+import { Button } from './ui/button';
 
 interface Pagination {
     currentPage: number;
@@ -90,7 +91,7 @@ const ExploreImages = () => {
                     <div>
                         <span className='text-lg mx-2'>Explore</span>
 
-                        <div className='mt-4 columns-2 md:columns-3 gap-3 px-1' >
+                        <div className='mt-4 flex-wrap columns-2 md:columns-3 gap-3 px-1' >
                             {
                                 images.map((item: any, index: number) => (
                                     <div className='mb-3 break-inside-avoid  overflow-hidden relative' key={index} >
@@ -131,6 +132,15 @@ const ExploreImages = () => {
                     {loading && "Loading images..."}
                 </div>
             )}
+            <div className="flex justify-center my-6">
+              <Button
+                onClick={() => fetchImages(currentPage + 1)}
+                disabled={loading}
+                className='bg-gradient-to-br from-[#ffffff] via-[#ffffff] to-[#e0dfdf] opacity-80 hover:cursor-pointer hover:bg-gradient-to-br transition delay-50 duration-20 hover:from-[#b5b5b5] hover:via-[#aaaaab] hover:to-[#909090] text-black py-3 rounded-4xl px-6'
+              >
+                {loading ? "Loading..." : "Load More"}
+              </Button>
+            </div>
         </div>
     );
 }

@@ -38,6 +38,7 @@ import { useSession } from 'next-auth/react'
 import formatTimestamp from '@/lib/formatTimestamp'
 import ExploreImages from '@/components/ExploreImages'
 import Link from 'next/link'
+import handleDownload from '@/lib/handleDownload'
 
 
 
@@ -276,13 +277,13 @@ const page = () => {
 
                     </div>
                     <Link href='/pricing'>
-                    <button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-2 rounded-4xl px-5 flex gap-2'>
-                        <span className='text-sm flex items-center gap-1'> <Sparkles width={17} />{session?.user.credits}</span>
+                        <button className='bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-2 rounded-4xl px-5 flex gap-2'>
+                            <span className='text-sm flex items-center gap-1'> <Sparkles width={17} />{session?.user.credits}</span>
 
-                        <span className='text-sm opacity-40 flex items-center gap-2'>|</span>
-                        <span className='text-sm flex items-center gap-2'> Upgrade</span>
-                    </button>
-                        </Link>
+                            <span className='text-sm opacity-40 flex items-center gap-2'>|</span>
+                            <span className='text-sm flex items-center gap-2'> Upgrade</span>
+                        </button>
+                    </Link>
 
                 </div>
 
@@ -656,11 +657,11 @@ const page = () => {
                                         </div>
                                         <button
                                             disabled={!session?.user.credits || session?.user.credits! < 2 || isLoading}
-                                            className={`py-3 rounded-4xl px-7 mt-5 text-white text-lg transition delay-50 duration-200 ${!session?.user.credits || session?.user.credits! < 2 || isLoading? 'opacity-50 pointer-events-none': 'opacity-100'
+                                            className={`py-3 rounded-4xl px-7 mt-5 text-white text-lg transition delay-50 duration-200 ${!session?.user.credits || session?.user.credits! < 2 || isLoading ? 'opacity-50 pointer-events-none' : 'opacity-100'
                                                 } bg-gradient-to-br from-[#2463eb] via-[#2463eb] to-[#9F37FF] hover:from-[#0444ce] hover:via-[#2463eb] hover:to-[#2463eb] hover:cursor-pointer`}
                                             type="submit"
                                         >
-                                            <span className='flex justify-center items-center gap-3'>Generate <span className='text-sm flex gap-1 items-center'><Sparkles width={14}/> {IMAGE_GENERATION_COST}</span></span>
+                                            <span className='flex justify-center items-center gap-3'>Generate <span className='text-sm flex gap-1 items-center'><Sparkles width={14} /> {IMAGE_GENERATION_COST}</span></span>
                                         </button>
                                     </div>
                                 </div>
@@ -694,9 +695,10 @@ const page = () => {
                                     {/* <span className='p-1 px-3 rounded-xl hover:bg-gray-600 hover:cursor-pointer text-white'>Down</span> */}
                                     <span></span>
                                     <div className='flex gap-6'>
-                                        <span className='p-1 rounded-xl hover:bg-gray-600 hover:cursor-pointer text-white'>
-                                            <ArrowDownToLine width={20} height={20} />
-                                        </span>
+
+                                        <button className='flex gap-6 z-10' onClick={() => handleDownload(generatedOriginalImage)} >
+                                            <span className=' p-2 rounded-xl hover:bg-zinc-400/50 hover:cursor-pointer' ><ArrowDownToLine width={16} height={16} /></span>
+                                        </button>
                                     </div>
                                 </div>
                             </div>
