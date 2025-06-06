@@ -10,7 +10,7 @@ const page = () => {
 
 
 
-<div className='flex mt-20 mr-2'  >
+<div className='flex mb-20 mr-2m'  >
           <ExploreImages />
 
         </div>

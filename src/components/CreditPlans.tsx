@@ -227,7 +227,7 @@ const CreditPlans = () => {
                 )}
                 <CardHeader className="pt-8 pb-6">
                   <CardTitle className="text-4xl sm:text-5xl font-bold text-center justify-center gap-2 flex">
-                    {isOfferActive && <span className="text-4xl line-through text-red-400  ">${originalPrice}</span>}
+                    {isOfferActive && <span className="text-4xl line-through text-neutral-400 decoration-red-500  ">${originalPrice}</span>}
                     <span>${plan.price}</span>
                   </CardTitle>
                 </CardHeader>

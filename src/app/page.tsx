@@ -68,7 +68,7 @@ export default function Home() {
           </div>
 
 
-          <div className="text-center w-5/6 my-10 mt-20" >
+          <div className="text-center w-5/6 my-10 md:mt-20 mt-3" >
             <span className="md:text-3xl text-xl font-bold"  >The AI You've Been Waiting For</span>
             <p className="md:text-lg text-sm text-zinc-300  mt-3" >Just type, click, done.</p>
             <div className="flex flex-col md:flex-row md:m-20 mt-10 justify-between"  >
