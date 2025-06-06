@@ -96,19 +96,20 @@ const page = () => {
 
         let afterInterval;
         if (data.faceImage === null || data.faceImage === undefined) {
-            afterInterval = 1200;
+            afterInterval = 450;
             // IMAGE_GENERATION_COST = 2
             setIMAGE_GENERATION_COST(2)
 
         } else {
-            afterInterval = 2000;
+            afterInterval = 1000;
             setIMAGE_GENERATION_COST(3)
         }
 
 
         const interval = setInterval(() => {
             setProgress((prev) => {
-                let newProgress = prev + (Math.random() * 10);
+                // let newProgress = prev + (Math.random() * 10);
+                let newProgress = prev + 1;
                 if (newProgress >= 100) {
                     clearInterval(interval);
                     return 100;
@@ -671,7 +672,7 @@ const page = () => {
 
                     {isLoading &&
                         <div className='my-10 flex items-center w-1/2 max-w-[600px] m-auto flex-col h-full relative' >
-                            <GeneratingImageAnimation loading={isLoading} aspectRatio={generatedImageData?.aspectRatio} progress={progress} />
+                            <GeneratingImageAnimation loading={isLoading} aspectRatio={formData?.aspectRatio} progress={progress} />
                         </div>}
 
                     {(!isLoading && generatedCompressedImage.length > 1) && (
