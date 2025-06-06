@@ -28,21 +28,49 @@ const CreditPlans = () => {
   const { data: session, status } = useSession();
   const userAuthenticated = status;
   
-  const expiryDate = new Date('2025-06-05T23:59:59').getTime();
+  // const expiryDate = new Date('2025-06-05T23:59:59').getTime();
+  // const [timeLeft, setTimeLeft] = useState('');
+
+  // useEffect(() => {
+  //   // const saved = localStorage.getItem('offerExpired');
+  //   // if (saved === 'true') return;
+
+  //   const interval = setInterval(() => {
+  //     const now = new Date().getTime();
+  //     const distance = expiryDate - now;
+
+  //     if (distance <= 0) {
+  //       localStorage.setItem('offerExpired', 'true');
+  //       setTimeLeft('');
+  //       clearInterval(interval);
+  //     } else {
+  //       const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+  //       const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  //       const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+  //       const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+  //       setTimeLeft(`${days}d ${hours}h ${minutes}m ${seconds}s`);
+  //     }
+  //   }, 1000);
+
+  //   return () => clearInterval(interval);
+  // }, []);
+
+  //new timer which resets after every 24
+  const initialExpiryDate = new Date('2025-06-06T08:38:59').getTime();
+  const [expiryDate, setExpiryDate] = useState(initialExpiryDate);
   const [timeLeft, setTimeLeft] = useState('');
 
   useEffect(() => {
-    // const saved = localStorage.getItem('offerExpired');
-    // if (saved === 'true') return;
-
     const interval = setInterval(() => {
       const now = new Date().getTime();
       const distance = expiryDate - now;
 
       if (distance <= 0) {
-        localStorage.setItem('offerExpired', 'true');
-        setTimeLeft('');
-        clearInterval(interval);
+        // Extend expiry date by 1 day
+        const newExpiryDate = expiryDate + 24 * 60 * 60 * 1000;
+        setExpiryDate(newExpiryDate);
+        localStorage.setItem('offerExpired', 'false'); // Optional: Track the reset
       } else {
         const days = Math.floor(distance / (1000 * 60 * 60 * 24));
         const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
@@ -54,7 +82,7 @@ const CreditPlans = () => {
     }, 1000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [expiryDate]); // Dependency array includes expiryDate to re-run the effect when it changes
 
   const handlePlanButtonClick = async (plan: Plan) => {
     if (userAuthenticated != 'authenticated') {
