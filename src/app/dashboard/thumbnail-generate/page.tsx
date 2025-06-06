@@ -254,7 +254,7 @@ const page = () => {
 
     return (
         <Sidebar>
-            <div className='relative text-sm' >
+            <div className='relative text-sm min-h-screen'>
 
                 {/* Header */}
 
@@ -295,11 +295,11 @@ const page = () => {
                         <p className='text-center border p-5 md:w-fit w-5/6 m-auto rounded-2xl bg-[#5D5D5D29]' >You’ve reached your <span className='text-red-400'>free limit.</span> Upgrade now to generate more thumbnails. <span className='text-blue-400' ><Link href='/pricing'>See plans </Link></span></p>
                     }
                     <h1 className='text-center text-4xl font-extrabold mt-10' >Generate Thumbnail</h1>
-                    <div className='sticky z-40 text-sm top-4 w-full' >
+                    <div className='sticky z-40 top-4 w-full'>
                         <Form {...form}>
-                            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8  ">
-                                <div className='shadow-2xl bg-zinc-800/90 rounded-4xl backdrop-blur-sm p-3 mt-10 md:mx-60 mx-10  mb-0 ' >
-
+                            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                                <div className='shadow-2xl bg-zinc-800/90 rounded-4xl backdrop-blur-sm p-3 mt-6 sm:mt-10 mx-4 sm:mx-10 lg:mx-60 mb-0'>
+                                    {/* Video Title Input */}
                                     <FormField
                                         control={form.control}
                                         name="videoTitle"

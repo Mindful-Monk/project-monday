@@ -253,7 +253,7 @@ const MasonryGrid: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         const updateColumns = () => {
             const width = window.innerWidth;
             let newColumns;
-            if (width < 768) newColumns = 2;
+            if (width < 768) newColumns = 1;
             else if (width < 1024) newColumns = 2;
             else newColumns = 3;
 
