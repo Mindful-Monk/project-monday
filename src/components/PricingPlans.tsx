@@ -112,7 +112,8 @@ const PricingPlans = () => {
       return "Contact Us";
     }
 
-    return `Get ${planName}`;
+    // return `Get ${planName}`;
+    return `Try for free`;
   };
 
   const getButtonVariant = (planName: string, highlight?: boolean): 'default' | 'outline' => {

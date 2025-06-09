@@ -16,18 +16,18 @@ const RefundPolicy = () => {
         <p className="mb-4">
           At <strong>Neamx</strong>, we strive to ensure our users are satisfied with the services provided. Refunds are applicable only under specific conditions and are processed fairly and transparently:
         </p>
-        <ul className="list-disc ml-6 mb-4">
+        {/* <ul className="list-disc ml-6 mb-4">
           <li>
             <strong>Unused Credits:</strong> You are eligible for a refund of any unused paid credits remaining in your account at the time of the request.
           </li>
           <li>
             <strong>Non-Refundable Items:</strong> Used credits, free trial credits, and promotional bonuses are non-refundable.
           </li>
-        </ul>
+        </ul> */}
 
         <h2 className="text-2xl font-bold mb-4">2. Cancellation Policy</h2>
         <p className="mb-4">
-          You may cancel your usage of <strong>Neamx</strong> services at any time. Please note that cancellations do not automatically trigger refunds unless you have eligible unused paid credits.
+          You may cancel your usage of <strong>Neamx</strong> services at any time. Please note that cancellations do not automatically trigger refunds unless you have valid reasons.
         </p>
 
         <h2 className="text-2xl font-bold mb-4">3. Refund Process</h2>
