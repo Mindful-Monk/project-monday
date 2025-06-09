@@ -334,9 +334,12 @@ const page = () => {
 
                                             {/* text popup */}
                                             <Popover>
-                                                <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' > <TextIcon width={15} /> <span className='hidden md:block' >  Text </span></PopoverTrigger>
-                                                <PopoverContent className='translate-x-2/5 w-96 ' >
+                                                <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' > <TextIcon width={15} />  <span className='hidden md:block' >  Text </span> </PopoverTrigger>
+                                                
+
+                                                <PopoverContent className='translate-x-2/5 w-96'>
                                                     <FormField
+                                                        disabled={currentPlan === "Basic"}
                                                         control={form.control}
                                                         name="includeText"
                                                         render={({ field }) => (
@@ -357,6 +360,7 @@ const page = () => {
                                                                             label={label}
                                                                             isSelected={field.value === value}
                                                                             onClick={() => field.onChange(value)}
+                                                                            // disabled={currentPlan === "Basic"}
                                                                         />
                                                                     ))}
                                                                 </div>
@@ -370,12 +374,29 @@ const page = () => {
                                                         render={({ field }) => (
                                                             <FormItem>
                                                                 <FormControl>
-                                                                    <Input className='p-7 mt-3 ' placeholder="Enter text you want on thumbnail" {...field} />
+                                                                    <Input
+                                                                        className='p-7 mt-3'
+                                                                        placeholder="Enter text you want on thumbnail"
+                                                                        {...field}
+                                                                        disabled={currentPlan === "Basic"}
+                                                                    />
                                                                 </FormControl>
                                                                 <FormMessage />
                                                             </FormItem>
                                                         )}
                                                     />
+
+                                                    {/* Upgrade Message for Basic Plan */}
+                                                    {currentPlan === "Basic" && (
+                                                        <div className="mt-4 p-3 bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg">
+                                                            <div className="flex items-center gap-2">
+                                                                <div className="w-2 h-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"></div>
+                                                                <span className="text-sm font-medium text-gray-700">
+                                                                    Upgrade to Plus to customize text on thumbnails
+                                                                </span>
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                 </PopoverContent>
                                             </Popover>
 

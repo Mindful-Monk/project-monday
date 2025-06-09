@@ -20,24 +20,30 @@ import Image from "next/image"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@radix-ui/react-dropdown-menu"
 import Link from "next/link"
-import { signOut } from "next-auth/react"
+import { signOut, useSession } from "next-auth/react"
+import BillingButton from "./BillingButton"
+
+
 
 export function AppSidebar() {
+    const { data: session, status, update } = useSession()
+const userAuthenticated = status
+
     function handleLogout() {
-    
+
         signOut();
-      }
+    }
 
     return (
         <Sidebar className="" >
 
             <SidebarHeader>
-            <Link href='/' >
-                <div className='flex ml-2 my-3 items-center mt-6 gap-0' >
-                    <h1 className='text-white/90 text-3xl font-extrabold ' >Neam</h1>
-                    <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
-                </div>
-            </Link>
+                <Link href='/' >
+                    <div className='flex ml-2 my-3 items-center mt-6 gap-0' >
+                        <h1 className='text-white/90 text-3xl font-extrabold ' >Neam</h1>
+                        <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
+                    </div>
+                </Link>
             </SidebarHeader>
 
             <SidebarContent>
@@ -168,6 +174,9 @@ export function AppSidebar() {
                                     <CollapsibleContent>
                                         <SidebarMenuSub>
                                             <SidebarMenuSubItem>
+                                                {userAuthenticated && <SidebarMenuButton className="rounded-4xl" asChild>
+                                                    <BillingButton />
+                                                </SidebarMenuButton>}
                                                 <SidebarMenuButton className="rounded-4xl" asChild>
                                                     <a href='/about'>
                                                         {/* <Layers2 /> */}
@@ -193,7 +202,7 @@ export function AppSidebar() {
                             </Collapsible>
 
 
-                            </SidebarMenu>
+                        </SidebarMenu>
                     </SidebarGroupContent>
                 </SidebarGroup>
 

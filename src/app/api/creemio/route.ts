@@ -1,10 +1,26 @@
+import dbConnect from "@/dbConnect/dbConnect";
 import axios from "axios";
 import { NextRequest, NextResponse } from "next/server";
+import GlobalPayment from "@/models/globalPayment.model"
 
 export async function POST(request: NextRequest) {
 
     try {
-        const { planId, userId, userEmail, credits } = await request.json();
+        const { planId, userId, userEmail, credits, planName } = await request.json();
+
+        await dbConnect()
+
+    const transactionData = {
+      userId,
+      payment_status: "PENDING",
+      subscription_status: "NON-ACTIVE",
+      subscription_type: planName,
+
+    }
+
+    const transaction = await GlobalPayment.create(transactionData)
+    const transactionId = transaction._id.toString()
+
 
         const response = await axios.post(
             "https://api.creem.io/v1/checkouts",
@@ -15,7 +31,10 @@ export async function POST(request: NextRequest) {
             "email": userEmail.toString()
           },
                 metadata: {
-                "credits": credits.toString()
+                "userId": userId,
+                "credits": credits.toString(),
+                "planName": planName,
+                "transactionId": transactionId
           }
             },
             {
@@ -23,6 +42,8 @@ export async function POST(request: NextRequest) {
             }
         );
         const checkoutUrl = response.data
+
+
         // console.log("Here is creemio response in api: ", response.data)
         return NextResponse.json(
                 {
