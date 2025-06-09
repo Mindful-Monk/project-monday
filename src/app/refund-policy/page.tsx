@@ -37,7 +37,7 @@ const RefundPolicy = () => {
             Contact our support team at <a href="mailto:support@neamx.com" className="text-blue-600 underline">support@neamx.com</a>.
           </li>
           <li>
-            Include your account email and details of any remaining unused credits.
+            Include your account email and details of reason for refund.
           </li>
           <li>
             Approved refunds will be processed within 7–10 business days and returned to your original payment method.
