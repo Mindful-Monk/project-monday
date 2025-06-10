@@ -292,7 +292,7 @@ const page = () => {
 
                 <div className='m-4 border relative border-[#02070d]'>
                     {currentPlan === "Free" &&
-                        <p className='text-center border p-5 md:w-fit w-5/6 m-auto rounded-2xl bg-[#5D5D5D29]' >Start your 2-day free trial — no charges until it ends. <span className='text-blue-400' ><Link href='/pricing'>See plans </Link></span></p>
+                        <p className='text-center border p-5 md:w-fit w-5/6 m-auto rounded-2xl bg-[#5D5D5D29]' >Start your free trial — no charges until it ends. <span className='text-blue-400' ><Link href='/pricing'>See plans </Link></span></p>
                     }
                     {/* {currentPlan === "Free" &&
                         <p className='text-center border p-5 md:w-fit w-5/6 m-auto rounded-2xl bg-[#5D5D5D29]' >You’ve reached your <span className='text-red-400'>free limit.</span> Upgrade now to generate more thumbnails. <span className='text-blue-400' ><Link href='/pricing'>See plans </Link></span></p>

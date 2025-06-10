@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { ArrowDownToLine, X, AlertCircle, Loader2, Sparkles } from 'lucide-react';
+import { useSession } from 'next-auth/react';
+import axios from 'axios';
 
 // Types
 interface ImageData {
@@ -17,6 +19,7 @@ interface ImageData {
     author: {
         name: string;
     };
+    showInExplore: boolean;
 }
 
 interface Pagination {
@@ -143,7 +146,6 @@ const ImageModal: React.FC<{
     };
 
     if (!isOpen) return null;
-
     return (
         <div
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
@@ -408,8 +410,8 @@ const ExploreImages: React.FC = () => {
     }
 
     return (
-            <div className='flex mx-4 my-4'>
-                
+        <div className='flex mx-4 my-4'>
+
             <div className="container mx-auto px-4 py-6">
                 <h1 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">
                     Explore Images

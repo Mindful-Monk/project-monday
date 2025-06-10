@@ -20,6 +20,12 @@ export async function GET(request: Request) {
     const skip = (page - 1) * limit; // Calculate how many documents to skip
     
     const images = await GeneratedImage.aggregate([
+      {
+        $match: {
+          showInExplore: true,
+          isPrivate: false
+        }
+      },
       { $sort: { createdAt: -1 } },
       { $skip: skip },
       { $limit: limit },
@@ -52,7 +58,11 @@ export async function GET(request: Request) {
     }
     ]);
 
-    const totalImages = await GeneratedImage.countDocuments();
+    const totalImages = await GeneratedImage.countDocuments({
+       showInExplore: true ,
+      isPrivate: false
+      
+    });
     
     const paginationData: Pagination = {
       currentPage: page,

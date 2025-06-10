@@ -77,7 +77,7 @@ export async function POST(request: NextRequest) {
 
       const trial_start_time = payload.object.current_period_start_date;
       const trial_end_time = payload.object.current_period_end_date;
-      const credits = 12;
+      const credits = 30;
 
       const updateUserData = {
         $inc: { credits: credits },

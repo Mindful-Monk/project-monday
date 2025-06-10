@@ -12,7 +12,8 @@ declare module "next-auth" {
       image?: string | null;
       credits?: number;
       isSubscribed?: boolean;
-      subscriptionType?: string
+      subscriptionType?: string;
+      isSuperUser?: boolean;
     };
   }
 

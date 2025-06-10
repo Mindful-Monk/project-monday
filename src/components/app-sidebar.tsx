@@ -28,6 +28,7 @@ import BillingButton from "./BillingButton"
 export function AppSidebar() {
     const { data: session, status, update } = useSession()
 const userAuthenticated = status
+const isSuperUser = session?.user.isSuperUser
 
     function handleLogout() {
 
@@ -42,6 +43,9 @@ const userAuthenticated = status
                     <div className='flex ml-2 my-3 items-center mt-6 gap-0' >
                         <h1 className='text-white/90 text-3xl font-extrabold ' >Neam</h1>
                         <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
+                        {
+                            isSuperUser && <span className="border bg-violet-600 p-2 rounded-2xl">SuperUser</span>
+                        }
                     </div>
                 </Link>
             </SidebarHeader>

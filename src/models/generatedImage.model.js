@@ -62,6 +62,11 @@ const generatedImageSchema = mongoose.Schema({
         default: false,
     },
 
+    showInExplore:{
+        type: Boolean,
+        default: false,
+    }
+
 
 },{timestamps: true})
 
