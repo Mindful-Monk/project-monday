@@ -2,12 +2,11 @@
 
 import dbConnect from '@/dbConnect/dbConnect';
 import GeneratedImage from '@/models/generatedImage.model';
-import { getSession } from 'next-auth/react';
 import { NextRequest, NextResponse } from 'next/server';
 import { authOptions } from '../../auth/[...nextauth]/options';
 import { getServerSession } from 'next-auth';
 
-export async function POST(req: NextRequest, res: NextResponse) {
+export async function POST(req: NextRequest) {
 
   const session =  await getServerSession(authOptions)
   console.log("This is user: ", session?.user)
