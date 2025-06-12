@@ -681,8 +681,8 @@ const page = () => {
 
                                         </div>
                                         <button
-                                            disabled={!session?.user.credits || session?.user.credits! < 2 || isLoading}
-                                            className={`py-3 rounded-4xl px-7 mt-5 text-white text-lg transition delay-50 duration-200 ${!session?.user.credits || session?.user.credits! < 2 || isLoading ? 'opacity-50 pointer-events-none' : 'opacity-100'
+                                            disabled={!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading}
+                                            className={`py-3 rounded-4xl px-7 mt-5 text-white text-lg transition delay-50 duration-200 ${!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading ? 'opacity-50 pointer-events-none' : 'opacity-100'
                                                 } bg-gradient-to-br from-[#2463eb] via-[#2463eb] to-[#9F37FF] hover:from-[#0444ce] hover:via-[#2463eb] hover:to-[#2463eb] hover:cursor-pointer`}
                                             type="submit"
                                         >

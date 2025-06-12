@@ -5,10 +5,9 @@ const updateSubscriptionStatus = async () => {
   try {
     await dbConnect();
 
-    // Get current date
     const currentDate = new Date();
 
-    // Find and update users with expired trials
+    // End trials for users whose trial has expired
     await User.updateMany(
       {
         trial_end_time: { $lte: currentDate },
@@ -19,7 +18,22 @@ const updateSubscriptionStatus = async () => {
       }
     );
 
-    // Find and update users with expired subscriptions
+    // For users whose trial expired and are not subscribed
+    await User.updateMany(
+      {
+        trial_end_time: { $lte: currentDate },
+        trial_status: "ended",
+        isSubscribed: "no",
+      },
+      {
+        $set: {
+          subscriptionType: "Free",
+          subscription_status: "yet",
+        },
+      }
+    );
+
+    // End subscriptions that have expired
     await User.updateMany(
       {
         subscription_end_time: { $lte: currentDate },
@@ -29,6 +43,7 @@ const updateSubscriptionStatus = async () => {
         $set: {
           subscription_status: "ended",
           subscriptionType: "Free",
+          isSubscribed: "no",
           credits: 0,
         },
       }

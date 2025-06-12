@@ -187,6 +187,7 @@ export async function POST(request: NextRequest) {
           subscription_status: "active",
           subscriptionType: planName,
           trial_status: "ended",
+          isSubscribed: "yes",
           customerId,
           subscription_start_time,
           subscription_end_time,
@@ -265,6 +266,8 @@ export async function POST(request: NextRequest) {
           subscription_status: "ended",
           subscriptionType: "Free",
           trial_status: "ended",
+          isSubscribed: "no",
+          credits: 0,
           customerId,
         };
 

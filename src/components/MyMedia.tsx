@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
-import ImagePopup from './ImagePopup';
+import ImagePopup from './EnhanceImagePopup';
 import { ArrowDownToLine } from 'lucide-react';
 import ImagePopupGeneratedImage from './ImagePopupGeneratedImage';
 import formatTimestamp from '@/lib/formatTimestamp';

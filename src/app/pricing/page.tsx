@@ -53,15 +53,7 @@ async function Page() {
   return (
     <div className="relative md:py-7 py-3">
       <Header />
-      <div className="text-center mb-3 my-20">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-          Choose the right plan for you
-        </h1>
-        <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-          Simple, transparent pricing. No hidden fees.
-          Cancel Anytime.
-        </p>
-      </div>
+      
 
       {/* <div className=" mb-8 w-full mt-20 max-w-3xl mx-auto text-xl font-semibold text-white ">
         <CountdownTimer />

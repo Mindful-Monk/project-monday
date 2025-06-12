@@ -1,7 +1,7 @@
 import { ArrowDownToLine, ChartNoAxesColumnIncreasing } from 'lucide-react'
 import Image from 'next/image'
 import React from 'react'
-import ImagePopup from './ImagePopup'
+import ImagePopup from './EnhanceImagePopup'
 
 const Explore = () => {
     const media = [
@@ -32,7 +32,7 @@ const Explore = () => {
                             <ImagePopup
                                 thumbnailSrc = {item.src}
                                 fullImageSrc = {item.src}
-                                prompt = "Paws of Destruction: ROTISSERIE CHICKEN EDITION - The Ultimate Budget Heist Guide"
+                                // prompt = "Paws of Destruction: ROTISSERIE CHICKEN EDITION - The Ultimate Budget Heist Guide"
                                 createdDate = "May 2, 2025"
                                 downloadLink = "/media/1.png"
                     />

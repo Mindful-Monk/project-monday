@@ -1,11 +1,10 @@
 'use client'
 
-import { BellDot, BookOpen, Brush, ChevronDown, ChevronUp, CircleDollarSign, CircleFadingPlus, Compass, Folder, Home, ImageIcon, Layers, Layers2, Settings, Sparkles, TrendingUp, User2, WandSparkles } from "lucide-react"
+import {ChevronDown, CircleFadingPlus, Compass, Folder, Home, ImageIcon, Layers2, WandSparkles} from "lucide-react"
 
 import {
     Sidebar,
     SidebarContent,
-    SidebarFooter,
     SidebarGroup,
     SidebarGroupContent,
     SidebarGroupLabel,
@@ -18,10 +17,11 @@ import {
 } from "@/components/ui/sidebar"
 import Image from "next/image"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "./ui/collapsible"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@radix-ui/react-dropdown-menu"
 import Link from "next/link"
 import { signOut, useSession } from "next-auth/react"
 import BillingButton from "./BillingButton"
+import SuperUserBadge from "@/app/customElements/SuperUserBadge"
+import NewBadge from "./NewBadge"
 
 
 
@@ -29,9 +29,10 @@ export function AppSidebar() {
     const { data: session, status, update } = useSession()
 const userAuthenticated = status
 const isSuperUser = session?.user.isSuperUser
+const credits = session?.user.credits
+
 
     function handleLogout() {
-
         signOut();
     }
 
@@ -39,15 +40,19 @@ const isSuperUser = session?.user.isSuperUser
         <Sidebar className="" >
 
             <SidebarHeader>
+                            {(isSuperUser && userAuthenticated==="authenticated") && <SuperUserBadge heading = "SuperUser"/>}
+                <div className="flex items-center gap-2">
                 <Link href='/' >
                     <div className='flex ml-2 my-3 items-center mt-6 gap-0' >
                         <h1 className='text-white/90 text-3xl font-extrabold ' >Neam</h1>
                         <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
-                        {
-                            isSuperUser && <span className="border bg-violet-600 p-2 rounded-2xl">SuperUser</span>
-                        }
                     </div>
                 </Link>
+                
+                            {(credits! > 0 && userAuthenticated==="authenticated") && <SuperUserBadge heading = "Pro" />}
+                        
+                        {/* { (subscriptionType != "Free" || isSuperUser) && <SuperUserBadge isSuperUser={isSuperUser || false} subscriptionType={subscriptionType} />} */}
+                        </div>
             </SidebarHeader>
 
             <SidebarContent>
@@ -73,6 +78,9 @@ const isSuperUser = session?.user.isSuperUser
                                                 <div className="cursor-pointer select-none" >
                                                     <ImageIcon />
                                                     <span>Thumbnail</span>
+                                                    <div className=" bg-gradient-to-r from-yellow-200 to-orange-300 text-black text-xs px-2 py-1 rounded-full font-bold">
+    New
+</div>
                                                     <ChevronDown
                                                         className="ml-auto transition-transform group-data-[state=open]/collapsible:rotate-180 hover:cursor-pointer"
                                                     />
@@ -84,10 +92,19 @@ const isSuperUser = session?.user.isSuperUser
                                         <SidebarMenuSub>
                                             <SidebarMenuSubItem>
                                                 <SidebarMenuButton className="rounded-4xl" asChild>
-                                                    <a href='/dashboard/thumbnail-generate'>
+                                                    <Link href='/dashboard/thumbnail-generate'>
                                                         <CircleFadingPlus />
                                                         <span>Generate</span>
-                                                    </a>
+                                                    </Link>
+                                                </SidebarMenuButton>
+                                                <SidebarMenuButton className="rounded-4xl" asChild>
+                                                    <Link href='/dashboard/thumbnail-enhance'>
+                                                        <WandSparkles />
+                                                        <span>Enhance</span>
+                                                        <div className=" bg-gradient-to-r from-yellow-200 to-orange-300 text-black text-xs px-2 py-1 rounded-full font-bold">
+    New
+</div>
+                                                    </Link>
                                                 </SidebarMenuButton>
                                                 {/* <SidebarMenuButton className="rounded-4xl" asChild>
                                                     <a href='#'>

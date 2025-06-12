@@ -6,29 +6,7 @@ import ImagePopupGeneratedImage from "./ImagePopupGeneratedImage";
 import { ArrowDownToLine } from "lucide-react";
 
 export default function GeneratingImageAnimation({ loading, imageSrc, aspectRatio, progress }: any) {
-  // const [loading, setLoading] = useState(true);
-  // const [progress, setProgress] = useState(0);
-  // const [imageSrc, setImageSrc] = useState("");
-
-  // // Simulate loading progress
-  // useEffect(() => {
-  //   if (loading && progress < 100) {
-  //     const interval = setInterval(() => {
-  //       setProgress((prev) => Math.min(prev + Math.random() * 10, 100));
-  //     }, 1000);
-  //     return () => clearInterval(interval);
-  //   } else if (progress >= 100) {
-  //     // Simulate image generation
-  //     setTimeout(() => {
-  //       // setImageSrc(imageSrc); // Replace with your actual image path
-  //       // setLoading(false);
-  //       // !loading
-  //       setProgress(0)
-  //     }, 8000);
-  //   }
-  // }, [progress, loading]);
-
-
+  
   return (
     <div className={`${aspectRatio == '1:1' ? 'aspect-square w-auto h-[40vh]' : aspectRatio == '9:16' ? 'aspect-[9/16] h-[70vh]' : 'aspect-[16/9] w-full'} relative rounded-2xl shadow-xl`}>
       <AnimatePresence>

@@ -10,7 +10,6 @@ const generatedImageSchema = mongoose.Schema({
 
     videoTitle:{
         type: String,
-        required: [true, "Video title is a required field."],
         trim: true,
     },
 
@@ -41,7 +40,8 @@ const generatedImageSchema = mongoose.Schema({
     },
 
     modelVersion:{
-        type: String
+        type: String,
+        default: "1"
     },
 
     url:{
