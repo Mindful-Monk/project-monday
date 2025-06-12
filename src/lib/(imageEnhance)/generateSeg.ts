@@ -42,8 +42,8 @@ async function generateSeg({ data }: any) {
         "image_urls": [
             uploadedImageUrl
         ],
-        "size": resolution,
-        "quality": imgQuality,
+        "size": resolution || "1536x1024",
+        "quality": imgQuality || "medium",
         "background": "opaque",
         "output_compression": 100,
         "output_format": "jpeg",

@@ -45,6 +45,7 @@ const page = () => {
     const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
     const [progress, setProgress] = useState(0);
     const [isDragOver, setIsDragOver] = useState(false)
+    const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState(3)
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -58,24 +59,25 @@ const page = () => {
     const { data: session, status, update } = useSession()
     const currentPlan = session?.user.subscriptionType
     const userAuthenticated = status
-
+    const credits = session?.user.credits
+    
     async function onSubmit(data: z.infer<typeof formSchema>) {
-        if (!session?.user.credits || session?.user.credits <= 3) {
+
+        let afterInterval;
+        if (data.quality === "high") {
+            afterInterval = 1200
+        } else {
+            afterInterval = 900
+        }
+
+        if (!session?.user.credits || session?.user.credits <= IMAGE_GENERATION_COST) {
             return;
         }
         setProgress(0)
         setIsLoading(true)
         setFormData(data)
 
-        let afterInterval;
-        let IMAGE_GENERATION_COST
-        if (data.quality === "high") {
-            IMAGE_GENERATION_COST = 4
-            afterInterval = 1200
-        } else {
-            IMAGE_GENERATION_COST = 3
-            afterInterval = 900
-        }
+        
 
         const interval = setInterval(() => {
             setProgress((prev) => {
@@ -93,7 +95,7 @@ const page = () => {
             const uploadedImgUrl = res.data.res
             const { originalImageUrl, compressedImageUrl } = uploadedImgUrl
 
-            console.log("This is imagegenerateion cost sending to api: ", IMAGE_GENERATION_COST)
+            // console.log("This is imagegenerateion cost sending to api: ", IMAGE_GENERATION_COST)
 
             const saveResponse = await axios.post(
                 `${process.env.NEXT_PUBLIC_API_URL}/api/saveEnhanceImgToDB`,
@@ -222,7 +224,7 @@ const page = () => {
 
                     <div className='relative z-10 mx-6'>
                         {/* Enhanced plan notification */}
-                        {currentPlan === "Free" && (
+                        {credits! < 2 && (
                             <div className='mb-8'>
                                 <div className='relative max-w-2xl mx-auto'>
                                     <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
@@ -231,10 +233,10 @@ const page = () => {
                                             <div className='p-2 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl'>
                                                 <Zap className='w-5 h-5 text-yellow-400' />
                                             </div>
-                                            <span className='text-lg font-semibold text-white'>Free Trial Available</span>
+                                            <span className='text-lg font-semibold text-white'>Buy Credits</span>
                                         </div>
                                         <p className='text-gray-300 mb-4'>
-                                            Start your free trial — no charges until it ends.
+                                            You need credits to get started
                                         </p>
                                         <Link href='/pricing' className='inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 transition-all duration-300 text-white px-6 py-3 rounded-xl font-medium hover:scale-105 shadow-lg'>
                                             <Sparkles className='w-4 h-4' />
@@ -432,7 +434,10 @@ const page = () => {
                                                                         Quality
                                                                     </FormLabel>
                                                                     <div className="flex justify-center gap-4">
-                                                                        <div onClick={() => field.onChange("standard")}>
+                                                                        <div onClick={() =>{
+                                                                             field.onChange("standard")
+                                                                             setIMAGE_GENERATION_COST(3);
+                                                                        }}>
                                                                             <QualityOption
                                                                                 value="standard"
                                                                                 label="Standard"
@@ -441,7 +446,10 @@ const page = () => {
                                                                                 isSelected={field.value === "standard"}
                                                                             />
                                                                         </div>
-                                                                        <div onClick={() => field.onChange("high")}>
+                                                                        <div onClick={() => {
+                                                                            field.onChange("high")
+                                                                            setIMAGE_GENERATION_COST(4)
+                                                                            }}>
                                                                             <QualityOption
                                                                                 value="high"
                                                                                 label="High"
@@ -450,6 +458,7 @@ const page = () => {
                                                                                 isSelected={field.value === "high"}
                                                                             />
                                                                         </div>
+                                                                        
                                                                     </div>
                                                                 </div>
                                                                 <FormMessage />
@@ -459,9 +468,9 @@ const page = () => {
 
                                                     {/* Enhanced Generate Button */}
                                                     <button
-                                                        disabled={!session?.user.credits || session?.user.credits! < 2 || isLoading}
+                                                        disabled={!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading}
                                                         className={`w-full group relative overflow-hidden py-5 px-6 rounded-2xl text-white font-bold text-lg transition-all duration-300 ${
-                                                            !session?.user.credits || session?.user.credits! < 2 || isLoading
+                                                            !session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading
                                                                 ? 'opacity-50 cursor-not-allowed bg-gray-700'
                                                                 : 'bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-500 hover:via-purple-500 hover:to-pink-500 shadow-2xl shadow-purple-500/30 hover:shadow-purple-500/50 hover:scale-105 active:scale-95'
                                                         }`}

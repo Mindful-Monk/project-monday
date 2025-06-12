@@ -20,7 +20,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 import Image from 'next/image'
-import { ArrowDownToLine, ArrowUpFromLine, Crop, Ellipsis, Images, SmilePlus, Sparkle, Sparkles, TextIcon, UploadIcon, X } from 'lucide-react'
+import { ArrowDownToLine, ArrowUpFromLine, Crop, Ellipsis, Images, SmilePlus, Sparkle, Sparkles, TextIcon, UploadIcon, X, Zap } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import axios from 'axios'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
@@ -83,6 +83,7 @@ const page = () => {
     const { data: session, status, update } = useSession()
     const currentPlan = session?.user.subscriptionType
     const userAuthenticated = status
+    const credits = session?.user.credits
 
 
     async function onSubmit(data: z.infer<typeof formSchema>) {
@@ -291,9 +292,28 @@ const page = () => {
 
 
                 <div className='m-4 border relative border-[#02070d]'>
-                    {currentPlan === "Free" &&
-                        <p className='text-center border p-5 md:w-fit w-5/6 m-auto rounded-2xl bg-[#5D5D5D29]' >Start your free trial — no charges until it ends. <span className='text-blue-400' ><Link href='/pricing'>See plans </Link></span></p>
-                    }
+                {credits! < 2 && (
+                            <div className='mb-8'>
+                                <div className='relative max-w-2xl mx-auto'>
+                                    <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
+                                    <div className='relative bg-gray-900/60 backdrop-blur-3xl border border-gray-600/40 rounded-3xl p-6 text-center shadow-2xl'>
+                                        <div className='flex items-center justify-center gap-3 mb-3'>
+                                            <div className='p-2 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl'>
+                                                <Zap className='w-5 h-5 text-yellow-400' />
+                                            </div>
+                                            <span className='text-lg font-semibold text-white'>Buy Credits</span>
+                                        </div>
+                                        <p className='text-gray-300 mb-4'>
+                                            You need credits to get started
+                                        </p>
+                                        <Link href='/pricing' className='inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 transition-all duration-300 text-white px-6 py-3 rounded-xl font-medium hover:scale-105 shadow-lg'>
+                                            <Sparkles className='w-4 h-4' />
+                                            View Plans
+                                        </Link>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
                     {/* {currentPlan === "Free" &&
                         <p className='text-center border p-5 md:w-fit w-5/6 m-auto rounded-2xl bg-[#5D5D5D29]' >You’ve reached your <span className='text-red-400'>free limit.</span> Upgrade now to generate more thumbnails. <span className='text-blue-400' ><Link href='/pricing'>See plans </Link></span></p>
                     } */}
