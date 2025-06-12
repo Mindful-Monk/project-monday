@@ -294,9 +294,11 @@ const PricingPlans = () => {
               <p className="text-slate-300 mb-6">
                 Contact our team for enterprise pricing and custom integrations tailored to your needs
               </p>
+              <a href="mailto:support@neamx.com" >
               <Button className="bg-gradient-to-r from-white/20 to-white/10 hover:from-white/30 hover:to-white/20 backdrop-blur-md border border-white/30 text-white px-8 py-3 rounded-xl">
                 Contact Sales
               </Button>
+              </a>
             </div>
           </div>
         </div>
