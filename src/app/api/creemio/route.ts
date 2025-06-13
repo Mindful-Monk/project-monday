@@ -11,6 +11,7 @@ export async function POST(request: NextRequest) {
             {
                 product_id: productId,
                 request_id: userId,
+                success_url: `http://localhost:3000/payment-success?credits=${credits}`,
                 customer: {
             "email": userEmail.toString()
           },
