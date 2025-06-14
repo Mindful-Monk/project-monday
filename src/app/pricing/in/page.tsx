@@ -1,3 +1,4 @@
+import PaymentMethodsSection from '@/app/customElements/PaymentMethodsSection'
 import CreditPlansIndia from '@/components/CreditsPlansIndia'
 import Faq from '@/components/Faq'
 import Footer from '@/components/Footer'
@@ -6,24 +7,65 @@ import Link from 'next/link'
 import React from 'react'
 
 const page = () => {
+
+  const paymentMethods = [
+    {
+      name: 'UPI',
+      logo: '/media/icons8-bhim.svg',
+      bgClass: 'bg-gradient-to-br from-blue-500/20 to-blue-600/20'
+    },
+    {
+      name: 'Mastercard',
+      logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNFQjAwMUYiLz4KPGNpcmNsZSBjeD0iMjQiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNGRkY1RjAiLz4KPGNpcmNsZSBjeD0iMjQiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNGRjVGMDAiLz4KPC9zdmc+',
+      bgClass: 'bg-gradient-to-br from-red-500/20 to-orange-500/20'
+    },
+    {
+      name: 'RuPay',
+      logo: '/media/icons8-rupay-100.png',
+      bgClass: 'bg-gradient-to-br from-white/90 to-white/40'
+    },
+    {
+      name: 'Visa',
+      logo: '/media/icons8-visa.svg',
+      bgClass: 'bg-gradient-to-br from-blue-700/20 to-blue-800/20'
+    },
+    {
+      name: 'Google Pay',
+      logo: '/media/google-pay-primary-logo-logo-svgrepo-com.svg',
+      bgClass: 'bg-gradient-to-br to-zinc-600/20'
+    },
+    
+    {
+      name: 'Discover',
+      logo: '/media/icons8-discover-card.svg',
+      bgClass: 'bg-gradient-to-br from-orange-500/20 to-red-500/20'
+    },
+    {
+      name: 'American Express',
+      logo: '/media/amex-svgrepo-com.svg',
+      bgClass: 'bg-gradient-to-br from-blue-800/20 to-gray-700/20'
+    }
+  ];
+
+  
   return (
     <div className="relative md:py-7 py-3">
       <Header />
-      <div className="text-center mb-3 my-20">
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-        Buy Extra Credits
-        </h1>
-        <p className="text-lg text-slate-400 max-w-2xl mx-auto">
-          Simple, transparent pricing. No hidden fees.
-          One time payment.
-        </p>
-      </div>
+      
       <CreditPlansIndia/>
 
 
       <p className="text-center text-sm text-slate-500 my-20">
         Have any query or need help? <Link href="/contact" className="text-blue-400 hover:underline">Contact us</Link>
       </p>
+
+    <PaymentMethodsSection paymentMethods={paymentMethods} />
+
+
+
+
+
+
 
       <div className="items-center flex flex-col w-full md:my-20 my-14" >
             <span className="md:text-3xl text-xl font-bold"  >Frequently Asked Questions</span>

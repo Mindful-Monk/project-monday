@@ -448,12 +448,12 @@ const page = () => {
                                                                         </div>
                                                                         <div onClick={() => {
                                                                             field.onChange("high")
-                                                                            setIMAGE_GENERATION_COST(4)
+                                                                            setIMAGE_GENERATION_COST(6)
                                                                             }}>
                                                                             <QualityOption
                                                                                 value="high"
                                                                                 label="High"
-                                                                                cost="4"
+                                                                                cost="6"
                                                                                 icon={<Crown className="w-5 h-5" />}
                                                                                 isSelected={field.value === "high"}
                                                                             />
@@ -481,7 +481,7 @@ const page = () => {
                                                             <span>Enhance</span>
                                                             <div className='flex gap-1 items-center text-sm bg-white/20 px-3 py-1 rounded-lg backdrop-blur-sm'>
                                                                 <Sparkles className="w-4 h-4" />
-                                                                <span>{form.watch("quality") === "high" ? "4" : "3"}</span>
+                                                                <span>{form.watch("quality") === "high" ? "6" : "3"}</span>
                                                             </div>
                                                         </div>
                                                         {!isLoading && (

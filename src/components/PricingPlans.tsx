@@ -276,7 +276,7 @@ const PricingPlans = () => {
                         ) : (
                           <>
                             <span>Buy Now</span>
-                            <ArrowRight className="h-5 w-5 ml-2 group-hover:rotate-12 transition-transform duration-300" />
+                            <ArrowRight className="h-5 w-5 ml-2  transition-transform duration-300" />
                           </>
                         )}
                       </div>
