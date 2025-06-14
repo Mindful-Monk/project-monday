@@ -49,42 +49,42 @@ async function Page() {
   ];
 
 
-  const forwarded = (await headers()).get('x-forwarded-for');
-  const ip = forwarded?.split(',')[0] ?? '127.0.0.1';
+  // const forwarded = (await headers()).get('x-forwarded-for');
+  // const ip = forwarded?.split(',')[0] ?? '127.0.0.1';
 
-  let userCountryCode = null;
+  // let userCountryCode = null;
 
-  try {
-    const IPINFO_API_TOKEN = process.env.IPINFO_API_TOKEN;
+  // try {
+  //   const IPINFO_API_TOKEN = process.env.IPINFO_API_TOKEN;
 
-    if (!IPINFO_API_TOKEN) {
-      console.error('IPINFO_API_TOKEN environment variable is not set. Geolocation will not work.');
-    } else {
-      const res = await fetch(`https://api.ipinfo.io/lite/${ip}?token=${IPINFO_API_TOKEN}`, {
-        headers: {
-          'Accept': 'application/json',
-        },
-        cache: 'no-store',
-      });
+  //   if (!IPINFO_API_TOKEN) {
+  //     console.error('IPINFO_API_TOKEN environment variable is not set. Geolocation will not work.');
+  //   } else {
+  //     const res = await fetch(`https://api.ipinfo.io/lite/${ip}?token=${IPINFO_API_TOKEN}`, {
+  //       headers: {
+  //         'Accept': 'application/json',
+  //       },
+  //       cache: 'no-store',
+  //     });
 
-      const data = await res.json();
-      console.log("This is ipinfo lite response: ", data);
+  //     const data = await res.json();
+  //     console.log("This is ipinfo lite response: ", data);
 
-      if (res.ok) {
-        userCountryCode = data.country_code;
-        console.log("User country code:", userCountryCode);
-      } else {
-        console.error(`IPinfo API error: ${res.status} - ${data.error?.message || res.statusText}`);
-      }
-    }
-  } catch (err) {
-    console.error("Failed to detect country:", err);
-  }
+  //     if (res.ok) {
+  //       userCountryCode = data.country_code;
+  //       console.log("User country code:", userCountryCode);
+  //     } else {
+  //       console.error(`IPinfo API error: ${res.status} - ${data.error?.message || res.statusText}`);
+  //     }
+  //   }
+  // } catch (err) {
+  //   console.error("Failed to detect country:", err);
+  // }
 
-  if (userCountryCode === 'IN') {
-    console.log("Redirecting to India-specific pricing page.");
-    redirect('/pricing/in');
-  }
+  // if (userCountryCode === 'IN') {
+  //   console.log("Redirecting to India-specific pricing page.");
+  //   redirect('/pricing/in');
+  // }
 
   return (
     <div className="relative md:py-7 py-3">
