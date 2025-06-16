@@ -1,6 +1,6 @@
 "use client"
 import Sidebar from '@/components/Sidebar'
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -52,6 +52,8 @@ const page = () => {
     const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
     const [progress, setProgress] = useState(0);
     const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState(2)
+    const [MODEL_VERSION, setMODEL_VERSION] = useState("V1")
+    const [showBetaFeatures, setShowBetaFeatures] = useState(false)
 
     const formSchema = z.object({
         videoTitle: z.string().min(3, "Video title must be at least 3 characters.").max(170, "Video title must not be more than 170 characters."),
@@ -62,6 +64,7 @@ const page = () => {
         style: z.string(),
         aspectRatio: z.string(),
         customInstructions: z.string().optional(),
+        modelVersion: z.string()
 
     })
 
@@ -74,8 +77,8 @@ const page = () => {
             includePerson: "auto",
             style: "auto",
             aspectRatio: "16:9",
-            customInstructions: ""
-
+            customInstructions: "",
+            modelVersion:"V1"
         },
     })
 
@@ -99,7 +102,7 @@ const page = () => {
         if (data.faceImage === null || data.faceImage === undefined) {
             afterInterval = 450;
             // IMAGE_GENERATION_COST = 2
-            setIMAGE_GENERATION_COST(2)
+            setIMAGE_GENERATION_COST(IMAGE_GENERATION_COST)
 
         } else {
             afterInterval = 1000;
@@ -121,7 +124,9 @@ const page = () => {
 
         try {
 
-            const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImage`, { data })
+            const res = MODEL_VERSION==="V2" ?
+                await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImageV2`, { data }) : await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImage`, { data })
+
 
             const uploadedImgUrl = res.data.res
             console.log("This is uploadedImgUrl in generate Img client side: ", uploadedImgUrl)
@@ -234,6 +239,32 @@ const page = () => {
     );
 
 
+    const ModelVersionOption = ({ value, label, isSelected, onClick, }: any) => (
+        <div
+            className={`relative flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 transform hover:scale-105 ${
+                isSelected ? "opacity-100" : "opacity-70 hover:opacity-90"
+            }`}
+            onClick={onClick}
+        >
+            <div
+                className={`relative border-2 rounded-xl p-3 transition-all duration-300 backdrop-blur-sm min-w-[80px] ${
+                    isSelected
+                        ? "border-purple-400 bg-purple-500/20 shadow-xl shadow-purple-500/30 ring-2 ring-purple-400/20"
+                        : "border-gray-500/50 bg-gray-700/30 hover:border-gray-400 hover:bg-gray-700/50"
+                }`}
+            >
+                <div className="flex flex-col text-xs items-center gap-1">
+                    <div className={`transition-colors ${isSelected ? "text-purple-300" : "text-gray-400"}`}>
+                        {label === "V1"? "V1": "V2"}
+                    </div>
+                </div>
+                
+            </div>
+            
+        </div>
+    );
+
+
     const data = {
         videoTitle: "",
         includeText: "auto",
@@ -243,7 +274,24 @@ const page = () => {
         aspectRatio: "16:9",
         customInstructions: ""
     }
-    async function generatePrompt() {
+
+    function recalculateCost({ modelVersion, faceImage }: { modelVersion: string, faceImage: string | null | undefined}) {
+        const isV2 = modelVersion === "V2";
+        const hasFace = faceImage && faceImage.length > 0;
+        const newCost = isV2 || hasFace ? 3 : 2;
+        setIMAGE_GENERATION_COST(newCost);
+    }
+
+    useEffect(() => {
+        recalculateCost({
+            modelVersion: form.watch("modelVersion"),
+            faceImage: form.watch("faceImage"),
+        });
+    }, [form.watch("modelVersion"), form.watch("faceImage")]);
+    
+
+
+    async function handleclick() {
         const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generatePrompt`, { data })
         console.log("THis is chagpt image input res: ", res)
         console.log("THis is chagpt image input res.data.reply: ", res.data.reply)
@@ -358,11 +406,8 @@ const page = () => {
                                             {/* text popup */}
                                             <Popover>
                                                 <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' > <TextIcon width={15} />  <span className='hidden md:block' >  Text </span> </PopoverTrigger>
-                                                
-
                                                 <PopoverContent className='translate-x-2/5 w-96'>
                                                     <FormField
-                                                        disabled={currentPlan === "Basic"}
                                                         control={form.control}
                                                         name="includeText"
                                                         render={({ field }) => (
@@ -383,7 +428,6 @@ const page = () => {
                                                                             label={label}
                                                                             isSelected={field.value === value}
                                                                             onClick={() => field.onChange(value)}
-                                                                            // disabled={currentPlan === "Basic"}
                                                                         />
                                                                     ))}
                                                                 </div>
@@ -401,25 +445,12 @@ const page = () => {
                                                                         className='p-7 mt-3'
                                                                         placeholder="Enter text you want on thumbnail"
                                                                         {...field}
-                                                                        disabled={currentPlan === "Basic"}
                                                                     />
                                                                 </FormControl>
                                                                 <FormMessage />
                                                             </FormItem>
                                                         )}
                                                     />
-
-                                                    {/* Upgrade Message for Basic Plan */}
-                                                    {currentPlan === "Basic" && (
-                                                        <div className="mt-4 p-3 bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg">
-                                                            <div className="flex items-center gap-2">
-                                                                <div className="w-2 h-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full"></div>
-                                                                <span className="text-sm font-medium text-gray-700">
-                                                                    Upgrade to Plus to customize text on thumbnails
-                                                                </span>
-                                                            </div>
-                                                        </div>
-                                                    )}
                                                 </PopoverContent>
                                             </Popover>
 
@@ -515,11 +546,10 @@ const page = () => {
                                                                                 reader.onload = (event) => {
                                                                                     const imageValue = event.target?.result as string | null;
                                                                                     field.onChange(imageValue);
-                                                                                    if (imageValue) {
-                                                                                        setIMAGE_GENERATION_COST(3);
-                                                                                    } else {
-                                                                                        setIMAGE_GENERATION_COST(2);
-                                                                                    }
+                                                                                    recalculateCost({
+                                                                                        modelVersion: form.watch("modelVersion"),
+                                                                                        faceImage: imageValue, // or new image
+                                                                                    });
                                                                                 };
                                                                                 reader.readAsDataURL(file);
                                                                             }
@@ -634,6 +664,7 @@ const page = () => {
 
                                             <div className=' border' ></div>
 
+
                                             {/* Aspect Ratio popup */}
                                             <Popover>
                                                 <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' ><Crop width={15} /> <span className='hidden md:block' > {form.watch("aspectRatio") || "Aspect Ratio"}  </span> </PopoverTrigger>
@@ -670,6 +701,56 @@ const page = () => {
                                             </Popover>
 
                                             <div className=' border' ></div>
+
+
+                                            {/* Model Version popup */}
+                                           { showBetaFeatures && <> <Popover>
+                                                <PopoverTrigger className='data-[state=open]:bg-[#5D5D5D70] data-[state=open]: rounded-4xl hover:bg-[#5D5D5D] px-6 py-2 h-fit hover:cursor-pointer bg-[#5D5D5D60] flex items-center gap-2 font-bold' ><span className='hidden md:block' > {form.watch("modelVersion") || "Aspect Ratio"}  </span> </PopoverTrigger>
+                                                <PopoverContent className='translate-x-2/5 w-max' >
+                                                    <FormField
+                                                        control={form.control}
+                                                        name="modelVersion"
+                                                        render={({ field }) => (
+                                                            <FormItem>
+                                                                <div className="flex items-center">
+                                                                    <FormLabel>Version</FormLabel>
+                                                                    {/* <InfoTooltip content="Select the dimensions of your generated thumbnail." /> */}
+                                                                </div>
+                                                                <div className="flex gap-6 mt-2">
+                                                                    {[
+                                                                        ["V1", "V1"],
+                                                                        ["V2", "V2"],
+                                                                    ].map(([value, label]) => (
+                                                                        <div key={value} onClick={() => {
+                                                                            field.onChange(value)
+                                                                            setMODEL_VERSION(value);
+                                                                            recalculateCost({
+                                                                                modelVersion: value,
+                                                                                faceImage: form.watch("faceImage"),
+                                                                            });
+                                                                        }}>
+                                                                            <ModelVersionOption
+                                                                                value={value}
+                                                                                label={label}
+                                                                                isSelected={field.value === value}
+                                                                            />
+                                                                        </div>
+                                                                    ))}
+                                                                </div>
+                                                                <FormMessage />
+                                                            </FormItem>
+                                                        )}
+                                                    />
+                                                </PopoverContent>
+                                            </Popover>
+                                             <div className=' border' ></div>
+                                             </>
+                                            }
+
+
+
+                                           
+
 
                                             {/* Custom instructions popup */}
                                             <Popover>
@@ -755,6 +836,10 @@ const page = () => {
                     <Button onClick={generatePrompt}>
                         Generate Prompt
                     </Button> */}
+
+                    {/* <Button onClick={handleclick()}>
+                        Generate gpt
+                        </Button> */}
 
                     {/* <Image height={720} width={1080} alt='' src={testImage!} ></Image> */}
                     <div className='flex mt-20 mr-2'  >

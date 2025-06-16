@@ -22,6 +22,7 @@ export async function POST(request:NextRequest) {
     const aspectRatio = data.aspectRatio
 
 
+    // const bufferImage = await sendSeg({reply, aspectRatio})
     const bufferImage = await sendSeg({reply, aspectRatio})
 
     // console.log("This is data recieved from the sendSeg in generateImage api: ", bufferImage)

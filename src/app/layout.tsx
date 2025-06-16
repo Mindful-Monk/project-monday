@@ -3,6 +3,7 @@ import "./globals.css";
 import { Inter } from "next/font/google";
 import AuthProvider from "@/context/AuthProvider";
 import Script from "next/script";
+import CrispChatBot from "@/components/CrispChatBot";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -38,6 +39,7 @@ export default async function RootLayout({
         className={`${inter.className} antialiased dark`}
       >
         {children}
+        <CrispChatBot/>
       </body>
     </html>
     </AuthProvider>
