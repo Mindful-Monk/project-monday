@@ -11,7 +11,7 @@ async function sendSeg({reply, aspectRatio }:any) {
   const data = {
     "prompt": reply,
     "resolution": resolution,
-    "rendering_speed": "TURBO", //Need to change this-------------------------------------------
+    "rendering_speed": "QUALITY", //Need to change this-------------------------------------------
     "magic_prompt": "AUTO",
     "negative_prompt": "",
     "style_codes": [],
