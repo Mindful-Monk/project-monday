@@ -29,8 +29,8 @@ export async function POST(request:NextRequest) {
         hasFaceImage = true;
         }
 
-    const bufferImg = hasFaceImage? await sendSegFaceImgV2(data, reply) : await sendSegV2(data, reply)
-
+    const bufferImg = hasFaceImage? (await sendSegFaceImgV2(data, reply)) : (await sendSegV2(data, reply)
+)
     
     const aspectRatio = data.data.aspectRatio
     // const quality = data.data.quality

@@ -10,13 +10,13 @@ export async function POST(request:NextRequest) {
   try {
 
     const {data} = await request.json()
-    console.log("This is data recieved from the client in generateImage api: ", data)
+    // console.log("This is data recieved from the client in generateImage api: ", data)
     const gptData = {data}
     const response = await generatePrompt(gptData)
 
     const reply = response
 
-    console.log("This is data recieved from the generatePrompt in generateImage api: ", reply)
+    // console.log("This is data recieved from the generatePrompt in generateImage api: ", reply)
 
 
     const aspectRatio = data.aspectRatio
@@ -46,7 +46,7 @@ export async function POST(request:NextRequest) {
 
     const uploadedImgUrl = { originalImageUrl, compressedImageUrl }
 
-    console.log("This is uploadedImgUrl in generateImage api: ", uploadedImgUrl)
+    // console.log("This is uploadedImgUrl in generateImage api: ", uploadedImgUrl)
 
     return NextResponse.json({
       success: true,
