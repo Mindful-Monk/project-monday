@@ -1,6 +1,14 @@
+import { authOptions } from "@/app/api/auth/[...nextauth]/options";
 import axios from "axios";
+import { getServerSession } from "next-auth";
 
 async function sendSeg({reply, aspectRatio }:any) {
+
+  const session = await getServerSession(authOptions)
+  
+      if (!session) {
+          return
+      }
 
   let resolution;
   if (aspectRatio === "16:9") resolution = "1312x736";
@@ -30,7 +38,7 @@ async function sendSeg({reply, aspectRatio }:any) {
    
 
   } catch (error) {
-    console.error("Error generating or uploading image or some error in sendSeg code:", error);
+    console.error("sendSeg error:", error);
     throw error;
   }
 }

@@ -6,10 +6,16 @@ import uploadImgToS3 from '@/lib/uploadImgToS3';
 import axios from 'axios';
 import { NextRequest, NextResponse } from "next/server";
 import reframeSeg from '@/lib/reframeSeg';
+import { getServerSession } from 'next-auth';
 
 export async function POST(request:NextRequest) {
 
   try {
+
+    const session = await getServerSession();
+        if (!session) {
+          return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+        }
 
     const data  = await request.json()
     

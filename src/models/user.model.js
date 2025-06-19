@@ -29,50 +29,20 @@ const userSchema = new mongoose.Schema({
         required: [true, 'Credits amount is required.'],
     },
 
-    extraCredits: {
-        type: Number,
-        default: 0
-    },
-
-    subscription_status: {
-        type: String,
-        default: "yet"
-    },
-
-    subscriptionType: {
-        type: String,
-        default: "Free"
-    },
-
-    customerId: {
-        type: String
-    },
-
-    trial_status: {
-        type: String,
-        default: "yet"
-    },
-
-    trial_start_time: {
-        type: Date
-    },
-
-    trial_end_time: {
-        type: Date
-    },
-
-    subscription_start_time: {
-        type: Date
-    },
-
-    subscription_end_time: {
-        type: Date
-    },
-
     isSuperUser: {
         type: Boolean,
         default: false
     },
+
+    isProcessing: {
+        type: Boolean,
+        default: false
+    },
+
+    processingStartedAt: {
+        type: Date,
+        default: null
+    }
 
 }, { timestamps: true })
 

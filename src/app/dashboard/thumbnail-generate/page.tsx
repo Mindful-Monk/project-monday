@@ -39,6 +39,7 @@ import formatTimestamp from '@/lib/formatTimestamp'
 import ExploreImages from '@/components/ExploreImages'
 import Link from 'next/link'
 import handleDownload from '@/lib/handleDownload'
+import { useToast } from '@/context/ToastContext'
 
 
 
@@ -54,6 +55,7 @@ const page = () => {
     const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState(2)
     const [MODEL_VERSION, setMODEL_VERSION] = useState("V1")
     const [showBetaFeatures, setShowBetaFeatures] = useState(false)
+    const toast = useToast();
 
     const formSchema = z.object({
         videoTitle: z.string().min(3, "Video title must be at least 3 characters.").max(170, "Video title must not be more than 170 characters."),
@@ -63,8 +65,9 @@ const page = () => {
         faceImage: z.string().nullable().optional(),
         style: z.string(),
         aspectRatio: z.string(),
-        customInstructions: z.string().optional(),
-        modelVersion: z.string()
+        customInstructions: z.string().max(1000, "Video title must not be more than 170 characters.").optional(),
+        modelVersion: z.string(),
+        cost: z.number()
 
     })
 
@@ -78,7 +81,8 @@ const page = () => {
             style: "auto",
             aspectRatio: "16:9",
             customInstructions: "",
-            modelVersion:"V1"
+            modelVersion:"V1",
+            cost: IMAGE_GENERATION_COST || 2
         },
     })
 
@@ -123,13 +127,14 @@ const page = () => {
         }, afterInterval);
 
         try {
+            
+                const res = MODEL_VERSION === "V2"
+                  ? await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImageV2`, { data })
+                  : await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImage`, { data });
 
-            const res = MODEL_VERSION==="V2" ?
-                await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImageV2`, { data }) : await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImage`, { data })
 
-
-            const uploadedImgUrl = res.data.res
-            console.log("This is uploadedImgUrl in generate Img client side: ", uploadedImgUrl)
+            const uploadedImgUrl = res?.data.res
+            // console.log("This is uploadedImgUrl in generate Img client side: ", uploadedImgUrl)
             const gptData = data
 
             const saveResponse = await axios.post(
@@ -137,7 +142,6 @@ const page = () => {
                 {
                     uploadedImgUrl,
                     gptData,
-                    IMAGE_GENERATION_COST
                 }
             );
             if (!saveResponse.data?.success) {
@@ -164,7 +168,12 @@ const page = () => {
 
 
         } catch (error) {
-
+            const message =
+              axios.isAxiosError(error)
+                ? error.response?.data?.message || error.message
+                : 'Internal server error. Please try again.';
+          
+            toast.showError(message);
         } finally {
             clearInterval(interval);
             await new Promise((resolve) => setTimeout(resolve, 400));
@@ -292,9 +301,7 @@ const page = () => {
 
 
     async function handleclick() {
-        const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generatePrompt`, { data })
-        console.log("THis is chagpt image input res: ", res)
-        console.log("THis is chagpt image input res.data.reply: ", res.data.reply)
+        toast.showSuccess('Image generated successfully! 🎉');
     }
 
 
@@ -837,7 +844,7 @@ const page = () => {
                         Generate Prompt
                     </Button> */}
 
-                    {/* <Button onClick={handleclick()}>
+                    {/* <Button onClick={()=>handleclick()}>
                         Generate gpt
                         </Button> */}
 

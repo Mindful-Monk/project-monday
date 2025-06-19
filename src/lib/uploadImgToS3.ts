@@ -1,121 +1,325 @@
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
-import { v4 as uuidv4 } from "uuid";
+import { S3Client, PutObjectCommand, HeadBucketCommand } from "@aws-sdk/client-s3";
+import { randomBytes } from "crypto";
 import sharp from "sharp";
+import { performance } from "perf_hooks";
 
+// Configuration constants
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MIN_FILE_SIZE = 1024; // 1KB
+const ALLOWED_FORMATS = ['jpeg', 'jpg', 'png', 'webp', 'gif'] as const;
+const WEBP_QUALITY = parseInt('70');
+const MAX_DIMENSION = 8192; // Max width/height
+const CACHE_CONTROL = 'max-age=31536000, immutable'; // 1 year with immutable
+
+// Types
 interface UploadParams {
   generatedImg: Buffer;
+  userId?: string; // For rate limiting and logging
+  maxFileSize?: number;
 }
 
+interface UploadResult {
+  originalImageUrl: string;
+  compressedImageUrl: string;
+  // fileSize: number;
+  // originalFormat: string;
+  // uploadTime: number;
+}
+
+interface UploadError extends Error {
+  code: string;
+  statusCode: number;
+}
+
+// Custom error class
+class ImageUploadError extends Error implements UploadError {
+  constructor(
+    message: string,
+    public code: string,
+    public statusCode: number = 400
+  ) {
+    super(message);
+    this.name = 'ImageUploadError';
+  }
+}
+
+// Environment validation
+const requiredEnvVars = {
+  AWS_REGION: process.env.AWS_REGION,
+  AWS_ACCESS_KEY_ID: process.env.AWS_ACCESS_KEY_ID,
+  AWS_SECRET_ACCESS_KEY: process.env.AWS_SECRET_ACCESS_KEY,
+  AWS_S3_BUCKET: process.env.AWS_S3_BUCKET,
+  CLOUDFRONT_DOMAIN: process.env.CLOUDFRONT_DOMAIN,
+};
+
+for (const [key, value] of Object.entries(requiredEnvVars)) {
+  if (!value) {
+    const errorMsg = `Configuration Error: ${key} environment variable is not set.`;
+    console.error(errorMsg);
+    throw new Error(errorMsg);
+  }
+}
+
+// S3 Client with retry configuration
 const s3 = new S3Client({
   region: process.env.AWS_REGION!,
   credentials: {
     accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
     secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
   },
+  maxAttempts: 3,
+  retryMode: 'adaptive',
 });
 
-const S3_BUCKET_NAME = process.env.AWS_S3_BUCKET;
-const CLOUDFRONT_DOMAIN = process.env.CLOUDFRONT_DOMAIN;
+const S3_BUCKET_NAME = process.env.AWS_S3_BUCKET!;
+const CLOUDFRONT_DOMAIN = process.env.CLOUDFRONT_DOMAIN!;
 
-if (!S3_BUCKET_NAME) {
-  const errorMsg = "Configuration Error: AWS_S3_BUCKET environment variable is not set.";
-  console.error(errorMsg);
-  throw new Error(errorMsg);
-}
-if (!CLOUDFRONT_DOMAIN) {
-  const errorMsg = "Configuration Error: CLOUDFRONT_DOMAIN environment variable is not set.";
-  console.error(errorMsg);
-  throw new Error(errorMsg);
-}
-
-async function uploadImgToS3({ generatedImg }: UploadParams) {
-  if (!generatedImg || generatedImg.length === 0) {
-    console.error("Upload Error: No image data provided.");
-    throw new Error("No image data provided.");
+// Health check for S3 connectivity
+let s3HealthCheck: Promise<boolean> | null = null;
+const checkS3Connection = async (): Promise<boolean> => {
+  if (!s3HealthCheck) {
+    s3HealthCheck = (async () => {
+      try {
+        await s3.send(new HeadBucketCommand({ Bucket: S3_BUCKET_NAME }));
+        return true;
+      } catch (error) {
+        console.error('S3 Health Check Failed:', error);
+        return false;
+      }
+    })();
   }
+  return s3HealthCheck;
+};
 
-  // Redundant if module-level checks always throw and halt, but good for defense.
-  if (!S3_BUCKET_NAME || !CLOUDFRONT_DOMAIN) {
-    console.error("Upload Error: S3 bucket name or CloudFront domain is not configured (checked in function).");
-    throw new Error("Server configuration error for image uploads (checked in function).");
+// Structured logging
+const log = {
+  info: (message: string, meta?: any) => {
+    console.log(JSON.stringify({
+      level: 'info',
+      message,
+      timestamp: new Date().toISOString(),
+      ...meta
+    }));
+  },
+  error: (message: string, error?: any, meta?: any) => {
+    console.error(JSON.stringify({
+      level: 'error',
+      message,
+      error: error?.message || error,
+      timestamp: new Date().toISOString(),
+      ...meta
+    }));
+  },
+  warn: (message: string, meta?: any) => {
+    console.warn(JSON.stringify({
+      level: 'warn',
+      message,
+      timestamp: new Date().toISOString(),
+      ...meta
+    }));
   }
+};
 
-  const inputBuffer = Buffer.from(generatedImg);
-
+// Generate secure filename
+const generateSecureFilename = (): string => {
   const timestamp = Date.now();
-  const uniqueId = uuidv4();
-  const baseName = `${timestamp}-${uniqueId}`;
+  const randomSuffix = randomBytes(16).toString('hex');
+  return `${timestamp}-${randomSuffix}`;
+};
 
-  let originalImageS3Key: string;
-  let originalImageContentType: string;
-  const originalUploadBuffer = inputBuffer;
-  let webpBuffer: Buffer;
+// Validate image buffer
+const validateImageBuffer = async (buffer: Buffer, maxFileSize: number = MAX_FILE_SIZE) => {
+  // Size validation
+  if (!buffer || buffer.length === 0) {
+    throw new ImageUploadError('No image data provided', 'INVALID_INPUT', 400);
+  }
 
-  try { 
-    let metadata;
-    try {
-      metadata = await sharp(inputBuffer).metadata();
-    } catch (metaError) {
-      console.error("Sharp Metadata Error: Could not get metadata from input buffer.", metaError);
-      throw new Error("Invalid image data: failed to read image metadata."); // Caught by outer catch
+  if (buffer.length < MIN_FILE_SIZE) {
+    throw new ImageUploadError('Image file too small', 'FILE_TOO_SMALL', 400);
+  }
+
+  if (buffer.length > maxFileSize) {
+    throw new ImageUploadError(
+      `Image file too large. Maximum size is ${Math.round(maxFileSize / 1024 / 1024)}MB`,
+      'FILE_TOO_LARGE',
+      413
+    );
+  }
+
+  // Get and validate metadata
+  let metadata;
+  try {
+    metadata = await sharp(buffer).metadata();
+  } catch (error) {
+    log.error('Sharp metadata extraction failed', error);
+    throw new ImageUploadError('Invalid image format', 'INVALID_FORMAT', 400);
+  }
+
+  if (!metadata.format || !ALLOWED_FORMATS.includes(metadata.format as any)) {
+    throw new ImageUploadError(
+      `Unsupported image format. Allowed formats: ${ALLOWED_FORMATS.join(', ')}`,
+      'UNSUPPORTED_FORMAT',
+      400
+    );
+  }
+
+  // Dimension validation
+  if (metadata.width && metadata.width > MAX_DIMENSION) {
+    throw new ImageUploadError(`Image width exceeds maximum of ${MAX_DIMENSION}px`, 'DIMENSION_TOO_LARGE', 400);
+  }
+
+  if (metadata.height && metadata.height > MAX_DIMENSION) {
+    throw new ImageUploadError(`Image height exceeds maximum of ${MAX_DIMENSION}px`, 'DIMENSION_TOO_LARGE', 400);
+  }
+
+  return metadata;
+};
+
+// Process image with Sharp
+const processImage = async (buffer: Buffer): Promise<{
+  originalBuffer: Buffer;
+  webpBuffer: Buffer;
+  metadata: sharp.Metadata;
+}> => {
+  const metadata = await validateImageBuffer(buffer);
+  
+  try {
+    // Process WebP conversion
+    const webpBuffer = await sharp(buffer)
+      .webp({ 
+        quality: WEBP_QUALITY,
+        effort: 4, // Good balance of compression vs speed
+        smartSubsample: true
+      })
+      .toBuffer();
+
+    return {
+      originalBuffer: buffer,
+      webpBuffer,
+      metadata
+    };
+  } catch (error) {
+    log.error('Sharp image processing failed', error);
+    throw new ImageUploadError('Image processing failed', 'PROCESSING_ERROR', 500);
+  }
+};
+
+// Upload to S3 with error handling
+const uploadToS3 = async (
+  key: string,
+  buffer: Buffer,
+  contentType: string
+): Promise<string> => {
+  const params = {
+    Bucket: S3_BUCKET_NAME,
+    Key: key,
+    Body: buffer,
+    ContentType: contentType,
+    CacheControl: CACHE_CONTROL,
+    // Security headers
+    // ServerSideEncryption: 'AES256',
+    Metadata: {
+      'uploaded-at': new Date().toISOString(),
+    }
+  };
+
+  try {
+    await s3.send(new PutObjectCommand(params));
+    return `https://${CLOUDFRONT_DOMAIN}/${key}`;
+  } catch (error) {
+    log.error('S3 upload failed', error, { key, contentType });
+    throw new ImageUploadError('Failed to upload image to storage', 'UPLOAD_FAILED', 500);
+  }
+};
+
+// Main upload function
+async function uploadImgToS3({ 
+  generatedImg, 
+  userId = 'anonymous',
+  maxFileSize = MAX_FILE_SIZE 
+}: UploadParams): Promise<UploadResult> {
+  const startTime = performance.now();
+  const requestId = randomBytes(8).toString('hex');
+  
+  log.info('Upload started', {
+    requestId,
+    userId,
+    fileSize: generatedImg?.length || 0
+  });
+
+  try {
+    // Health check
+    const isS3Healthy = await checkS3Connection();
+    if (!isS3Healthy) {
+      throw new ImageUploadError('Storage service unavailable', 'SERVICE_UNAVAILABLE', 503);
     }
 
-    if (!metadata.format) {
-      console.error("Sharp Metadata Error: Image format could not be determined.");
-      throw new Error("Invalid image data: image format unknown."); // Caught by outer catch
-    }
-    originalImageContentType = `image/${metadata.format}`;
-    originalImageS3Key = `${baseName}.${metadata.format}`; // Corrected: added dot
+    // Process image
+    const { originalBuffer, webpBuffer, metadata } = await processImage(generatedImg);
+    
+    // Generate filenames
+    const baseName = generateSecureFilename();
+    const originalKey = `${baseName}.${metadata.format}`;
+    const compressedKey = `${baseName}.webp`;
 
-    const originalParams = {
-      Bucket: S3_BUCKET_NAME,
-      Key: originalImageS3Key,
-      Body: originalUploadBuffer,
-      ContentType: originalImageContentType,
-      CacheControl: "max-age=31536000", // 1 year
+    // Parallel uploads for better performance
+    const [originalImageUrl, compressedImageUrl] = await Promise.all([
+      uploadToS3(originalKey, originalBuffer, `image/${metadata.format}`),
+      uploadToS3(compressedKey, webpBuffer, 'image/webp')
+    ]);
+
+    const uploadTime = performance.now() - startTime;
+    
+    log.info('Upload completed successfully', {
+      requestId,
+      userId,
+      originalSize: originalBuffer.length,
+      compressedSize: webpBuffer.length,
+      compressionRatio: Math.round((webpBuffer.length / originalBuffer.length) * 100),
+      uploadTime: Math.round(uploadTime),
+      format: metadata.format,
+      dimensions: `${metadata.width}x${metadata.height}`
+    });
+
+    return {
+      originalImageUrl,
+      compressedImageUrl,
+      // fileSize: originalBuffer.length,
+      // originalFormat: metadata.format!,
+      // uploadTime: Math.round(uploadTime)
     };
 
-    // --- Compressed (WebP) Image Handling ---
-    const compressedImageS3Key = `${baseName}.webp`;
-    try {
-      webpBuffer = await sharp(inputBuffer)
-        .webp({ quality: 80 })
-        .toBuffer();
-    } catch (sharpError) {
-      console.error("Sharp Compression Error: Failed to convert image to WebP.", sharpError);
-      throw new Error("Image compression to WebP failed."); // Caught by outer catch
-    }
+  } catch (error) {
+    const uploadTime = performance.now() - startTime;
+    
+    // Log error with context
+    log.error('Upload failed', error, {
+      requestId,
+      userId,
+      uploadTime: Math.round(uploadTime),
+      fileSize: generatedImg?.length || 0
+    });
 
-    const compressedParams = {
-      Bucket: S3_BUCKET_NAME,
-      Key: compressedImageS3Key,
-      Body: webpBuffer,
-      ContentType: "image/webp",
-      CacheControl: "max-age=31536000", // 1 year
-    };
-
-    // --- S3 Uploads ---
-    // Upload original image
-    await s3.send(new PutObjectCommand(originalParams));
-    const originalImageUrl = `https://${CLOUDFRONT_DOMAIN}/${originalImageS3Key}`;
-
-    // Upload compressed image
-    await s3.send(new PutObjectCommand(compressedParams));
-    const compressedImageUrl = `https://${CLOUDFRONT_DOMAIN}/${compressedImageS3Key}`;
-
-    console.log("Successfully uploaded original and compressed images to S3.");
-    return { originalImageUrl, compressedImageUrl };
-
-  } catch (error) { // This single catch handles errors from metadata, sharp processing, or S3 uploads
-    // Errors thrown from nested try-catch blocks (like for sharp metadata or webp conversion) will be caught here.
-    console.error("uploadImgToS3 Overall Processing Error:", error);
-    // Re-throw the error so the caller is aware.
-    // Ensure it's an Error object if it's not already.
-    if (error instanceof Error) {
+    // Re-throw known errors, wrap unknown ones
+    if (error instanceof ImageUploadError) {
       throw error;
     }
-    throw new Error("An unexpected error occurred during image processing and S3 upload.");
+
+    // Handle specific AWS errors
+    if (error instanceof Error) {
+      if (error.name === 'NoSuchBucket') {
+        throw new ImageUploadError('Storage configuration error', 'CONFIG_ERROR', 500);
+      }
+      if (error.name === 'AccessDenied') {
+        throw new ImageUploadError('Storage access denied', 'ACCESS_DENIED', 500);
+      }
+    }
+
+    // Generic error for unknown cases
+    throw new ImageUploadError('An unexpected error occurred during upload', 'UNKNOWN_ERROR', 500);
   }
 }
 
+// Export the main function and types
 export default uploadImgToS3;
+export { ImageUploadError, type UploadParams, type UploadResult };

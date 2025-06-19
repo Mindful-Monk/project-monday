@@ -1,21 +1,28 @@
+import { authOptions } from "@/app/api/auth/[...nextauth]/options";
+import { getServerSession } from "next-auth";
 import OpenAI from "openai";
 
 export async function generatePrompt({ data }: any) {
 
+    const session = await getServerSession(authOptions)
+
+    if (!session) {
+        return
+    }
 
     let includeText
-    if(data.includeText=='auto'){
+    if (data.includeText == 'auto') {
         includeText = "only include if relevant"
-    }   else if(data.includeText=='no') {
-         includeText = "please do not include any text on thumbnail and ignore this"
+    } else if (data.includeText == 'no') {
+        includeText = "please do not include any text on thumbnail and ignore this"
     }
 
     let includePerson
-    if(data.includePerson=='auto'){
+    if (data.includePerson == 'auto') {
         includePerson = "only include if relevant"
-    } else if(data.includePerson=='no') {
+    } else if (data.includePerson == 'no') {
         includePerson = "please do not include any person"
-   }
+    }
 
     let style;
     if (data.style == 'auto') {
@@ -62,40 +69,18 @@ export async function generatePrompt({ data }: any) {
 6. Your answer should not include: -Multiple suggestions - name of any youtuber, or something like ‘big youtubers’ - irrelevant information -  too many elements - dull or not clearly visible text - words like youtube or thumbnail - text ending with both ‘?!’ together for example ‘Sample text?!’ - lengthy or irrelevant text on the thumbnail. 7. Keep in mind you are suggesting this to a machine so keep your answer simple and clearly understandable. It should be the exact as the thumbnail will appear. No dillema, no choices, no confusion in the answer you are giving. Your answer should be very detailed (giving every fine detail in a single 100 words paragraph.)`;
 
 
-// let prompt =  `You are an expert YouTube thumbnail designer.  
-// Given:
-// - Video title: "${data.videoTitle}”  
-// - Include person? {includePerson}  
-// - Text on thumbnail: ${includeText}  
-
-// Produce a single, detailed thumbnail description (≈200 words) that begins with “An image of…” by following these steps:
-
-// 1. Research existing popular thumbnails for this topic online; note their most effective design patterns.  
-// 2. Analyze key features: color palette, typography, focal elements, and composition.  
-// 3. Craft an optimized concept inspired by those patterns, but improved and fully aligned with the rules below.  
-// 4. Self-review and refine your description for clarity and precision before submitting.
-
-// Rules:
-// - Layout: zoomed-in, high-contrast, bright colors, focused composition.  
-// - Visuals: only the specified person and any required elements.  
-// - Text: '${data.textOnThumbnail.length > 1 ? `include exactly "${data.textOnThumbnail}"` : "only include if relevant" }' if English; if not English, translate the title into English and omit thumbnail text.  
-// - Style: adhere strictly to ${data.style}.
-// - Prohibitions: no multiple options, no creator or “YouTube” mentions, no irrelevant or excessive elements, no confusing punctuation (e.g. “?!”), no lengthy or off-topic copy.  
-// - Tone: concise, machine-readable, unambiguous—exactly what the final thumbnail should look like.`
-
-
-    if (faceInstructions) { // Only add if faceInstructions has content
+    if (faceInstructions) {
         prompt += ` 7. ${faceInstructions}`;
     }
 
-    if (data.customInstructions) { // Only add if customInstructions has content
+    if (data.customInstructions) {
         prompt += ` 8. ${customInstructions}`;
     }
 
-    console.log("This is the prompt sending to ai: ", prompt)
+    // console.log("This is the prompt sending to ai: ", prompt)
 
 
-   
+
 
 
     try {
@@ -127,16 +112,16 @@ export async function generatePrompt({ data }: any) {
 
         }
 
-            const response = await openai.responses.create({
-                model: "gpt-4.1",
-                input: prompt
-            });
+        const response = await openai.responses.create({
+            model: "gpt-4.1",
+            input: prompt
+        });
 
-            console.log("Chatgpt: ", response);
+        // console.log("Chatgpt: ", response);
 
-            const reply = response.output_text
+        const reply = response.output_text
 
-            return reply
+        return reply
 
 
     } catch (error) {
