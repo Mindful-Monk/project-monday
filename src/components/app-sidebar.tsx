@@ -22,6 +22,7 @@ import { signOut, useSession } from "next-auth/react"
 import BillingButton from "./BillingButton"
 import SuperUserBadge from "@/app/customElements/SuperUserBadge"
 import NewBadge from "./NewBadge"
+import DarkModeBtn from "./DarkModeBtn"
 
 
 
@@ -44,12 +45,12 @@ const credits = session?.user.credits
                 <div className="flex items-center gap-2">
                 <Link href='/' >
                     <div className='flex ml-2 my-3 items-center mt-6 gap-0' >
-                        <h1 className='text-white/90 text-3xl font-extrabold ' >Neam</h1>
+                        <h1 className='dark:text-white/90 text-3xl font-extrabold ' >Neam</h1>
                         <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
                     </div>
                 </Link>
                 
-                            {(credits! > 0 && userAuthenticated==="authenticated") && <SuperUserBadge heading = "Pro" />}
+                            {/* {(credits! > 0 && userAuthenticated==="authenticated") && <SuperUserBadge heading = "Pro" />} */}
                         
                         {/* { (subscriptionType != "Free" || isSuperUser) && <SuperUserBadge isSuperUser={isSuperUser || false} subscriptionType={subscriptionType} />} */}
                         </div>
@@ -195,9 +196,10 @@ const credits = session?.user.credits
                                     <CollapsibleContent>
                                         <SidebarMenuSub>
                                             <SidebarMenuSubItem>
-                                                {userAuthenticated && <SidebarMenuButton className="rounded-4xl" asChild>
-                                                    <BillingButton />
-                                                </SidebarMenuButton>}
+                                            {/* <SidebarMenuButton  asChild>
+                                                            <DarkModeBtn />
+                                                </SidebarMenuButton> */}
+                                            
                                                 <SidebarMenuButton className="rounded-4xl" asChild>
                                                     <a href='/about'>
                                                         {/* <Layers2 /> */}

@@ -57,7 +57,7 @@ const TestimonialCarousel = () => {
                 <CarouselContent className="mx-1" >
                     {
                         testimonials.map((item, index) => (
-                            <CarouselItem key={index} className="md:basis-1/3 bg-white/80 text-black md:p-7 p-4 rounded-4xl md:m-10 my-1 lg:basis-1/4">
+                            <CarouselItem key={index} className="md:basis-1/3 bg-white/80 text-black md:p-7 border dark:border-0 p-4 rounded-4xl md:m-10 my-1 lg:basis-1/4">
                                 <div className="flex flex-col md:gap-5 gap-3"  >
                                     <span className="flex gap-2 items-center" >
                                         <Image src={item.image} className="rounded-full " alt="" width={48} height={48} ></Image>

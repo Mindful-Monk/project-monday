@@ -33,7 +33,7 @@ async function generateSeg({ data }: any) {
 
     // console.log("This is uploadedImageUrl received in generateSeg", uploadedImageUrl)
 
-    const prompt = "Enhance this image to make it viral and eye-catching using popular styles, colors, and fonts. Follow these rules: 1. Don't add text if none exists in the original. 2. Make everything highly detailed. 3. If people are present, ensure faces and expressions are extremely detailed. 4. Don't add too much contrast and high colors, keep it natural and well-lighted 4. Add 2px padding on all sides to prevent any elements or text from being cut off."
+    const prompt = "You are an expert in thumbnail design for YouTube. Enhance this thumbnail to make it viral and eye-catching using popular styles, colors, and fonts. Follow these rules: 1. Don't add text if none exists in the original. 2. Make everything highly detailed. 3. If people are present, ensure faces and expressions are extremely detailed. 4. Don't add too much contrast and high colors, keep it natural and well-lighted 4. Add 2px padding on all sides to prevent any elements or text from being cut off."
 
 
 

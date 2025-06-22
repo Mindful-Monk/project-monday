@@ -95,8 +95,6 @@ const page = () => {
             const uploadedImgUrl = res.data.res
             const { originalImageUrl, compressedImageUrl } = uploadedImgUrl
 
-            // console.log("This is imagegenerateion cost sending to api: ", IMAGE_GENERATION_COST)
-
             const saveResponse = await axios.post(
                 `${process.env.NEXT_PUBLIC_API_URL}/api/saveEnhanceImgToDB`,
                 {
@@ -136,7 +134,7 @@ const page = () => {
                 className={`border-2 rounded-xl p-2 transition-all duration-300 backdrop-blur-sm ${
                     isSelected
                         ? "border-blue-400 bg-blue-500/20 shadow-xl shadow-blue-500/30 ring-2 ring-blue-400/20"
-                        : "border-gray-500/50 bg-gray-700/30 hover:border-gray-400 hover:bg-gray-700/50"
+                        : "border-gray-500/50 bg-gray-300/30 dark:bg-gray-700/30 hover:border-gray-400 hover:bg-gray-200/50 dark:hover:bg-gray-700/50"
                 }`}
             >
                 {ratio === "9:16" && <div className="w-4 h-5 bg-gradient-to-b from-blue-400 to-purple-500 rounded-sm shadow-lg"></div>}
@@ -144,7 +142,7 @@ const page = () => {
                 {ratio === "16:9" && <div className="w-5 h-3 bg-gradient-to-r from-blue-400 to-purple-500 rounded-sm shadow-lg"></div>}
             </div>
             <span className={`text-xs font-medium transition-colors ${
-                isSelected ? "text-blue-300" : "text-gray-400"
+                isSelected ? "text-blue-500 dark:text-blue-300" : "text-gray-600 dark:text-gray-400"
             }`}>{label}</span>
         </div>
     );
@@ -160,22 +158,20 @@ const page = () => {
                 className={`relative border-2 rounded-xl p-3 transition-all duration-300 backdrop-blur-sm min-w-[80px] ${
                     isSelected
                         ? "border-purple-400 bg-purple-500/20 shadow-xl shadow-purple-500/30 ring-2 ring-purple-400/20"
-                        : "border-gray-500/50 bg-gray-700/30 hover:border-gray-400 hover:bg-gray-700/50"
+                        : "border-gray-500/50 bg-gray-300/30 dark:bg-gray-700/30 hover:border-gray-400 hover:bg-gray-200/50 dark:hover:bg-gray-700/50"
                 }`}
             >
                 <div className="flex flex-col text-xs items-center gap-1">
-                    <div className={`transition-colors ${isSelected ? "text-purple-300" : "text-gray-400"}`}>
+                    <div className={`transition-colors ${isSelected ? "text-purple-500 dark:text-purple-300" : "text-gray-600 dark:text-gray-400"}`}>
                         {label}
                     </div>
                 </div>
-                
             </div>
-            
         </div>
     );
 
     return (
-        <div className='relative bg-black min-h-screen'>
+        <div className='relative bg-white dark:bg-black min-h-screen'>
             <Sidebar>
                 <div className='relative min-h-screen w-screen'>
                     {/* Enhanced animated background */}
@@ -190,19 +186,19 @@ const page = () => {
                         <Breadcrumb className='hidden md:block'>
                             <BreadcrumbList>
                                 <BreadcrumbItem>
-                                    <BreadcrumbLink href="/dashboard" className="text-gray-400 hover:text-white transition-colors">
+                                    <BreadcrumbLink href="/dashboard" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
                                         Dashboard
                                     </BreadcrumbLink>
                                 </BreadcrumbItem>
-                                <BreadcrumbSeparator className="text-gray-600" />
+                                <BreadcrumbSeparator className="text-gray-400 dark:text-gray-600" />
                                 <BreadcrumbItem>
-                                    <BreadcrumbLink href="/dashboard" className="text-gray-400 hover:text-white transition-colors">
+                                    <BreadcrumbLink href="/dashboard" className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
                                         Thumbnail
                                     </BreadcrumbLink>
                                 </BreadcrumbItem>
-                                <BreadcrumbSeparator className="text-gray-600" />
+                                <BreadcrumbSeparator className="text-gray-400 dark:text-gray-600" />
                                 <BreadcrumbItem>
-                                    <BreadcrumbPage className="text-white font-semibold">Enhance</BreadcrumbPage>
+                                    <BreadcrumbPage className="text-gray-900 dark:text-white font-semibold">Enhance</BreadcrumbPage>
                                 </BreadcrumbItem>
                             </BreadcrumbList>
                         </Breadcrumb>
@@ -228,14 +224,14 @@ const page = () => {
                             <div className='mb-8'>
                                 <div className='relative max-w-2xl mx-auto'>
                                     <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
-                                    <div className='relative bg-gray-900/60 backdrop-blur-3xl border border-gray-600/40 rounded-3xl p-6 text-center shadow-2xl'>
+                                    <div className='relative bg-white/60 dark:bg-gray-900/60 backdrop-blur-3xl border border-gray-300/40 dark:border-gray-600/40 rounded-3xl p-6 text-center shadow-2xl'>
                                         <div className='flex items-center justify-center gap-3 mb-3'>
                                             <div className='p-2 bg-gradient-to-r from-blue-500/20 to-purple-500/20 rounded-xl'>
                                                 <Zap className='w-5 h-5 text-yellow-400' />
                                             </div>
-                                            <span className='text-lg font-semibold text-white'>Buy Credits</span>
+                                            <span className='text-lg font-semibold text-gray-900 dark:text-white'>Buy Credits</span>
                                         </div>
-                                        <p className='text-gray-300 mb-4'>
+                                        <p className='text-gray-700 dark:text-gray-300 mb-4'>
                                             You need credits to get started
                                         </p>
                                         <Link href='/pricing' className='inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 transition-all duration-300 text-white px-6 py-3 rounded-xl font-medium hover:scale-105 shadow-lg'>
@@ -254,23 +250,23 @@ const page = () => {
                                     <Wand2 className='w-10 h-10 text-blue-400' />
                                 </div>
                             </div>
-                            <h1 className='text-5xl md:text-7xl font-bold bg-gradient-to-br from-white via-blue-100 to-purple-200 bg-clip-text text-transparent mb-6 leading-tight'>
+                            <h1 className='text-5xl md:text-7xl font-bold bg-gradient-to-br from-gray-900 via-blue-600 to-purple-600 dark:from-white dark:via-blue-100 dark:to-purple-200 bg-clip-text text-transparent mb-6 leading-tight'>
                                 Enhance Thumbnail
                             </h1>
-                            <p className='text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed'>
+                            <p className='text-xl text-gray-600 dark:text-gray-400 max-w-2xl mx-auto leading-relaxed'>
                                 Transform your thumbnails with NeamX enhancement technology
                             </p>
                         </div>
 
                         {/* Enhanced main form container */}
-                        <div className=' top-6 z-40 max-w-4xl mx-auto mb-12'>    {/* add sticky here------ */}
+                        <div className='top-6 z-40 max-w-4xl mx-auto mb-12'>
                             <Form {...form}>
                                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                                     <div className='relative'>
                                         {/* Enhanced glassmorphism with stronger effects */}
-                                        <div className='absolute inset-0 bg-gradient-to-br from-white/15 via-white/5 to-white/10 rounded-3xl blur-xl'></div>
+                                        <div className='absolute inset-0 bg-gradient-to-br from-white/15 via-white/5 to-white/10 dark:from-white/15 dark:via-white/5 dark:to-white/10 rounded-3xl blur-xl'></div>
                                         <div className='absolute inset-0 bg-gradient-to-r from-blue-500/5 via-purple-500/5 to-pink-500/5 rounded-3xl'></div>
-                                        <div className='relative bg-gray-900/40 backdrop-blur-3xl border border-gray-500/30 rounded-3xl p-8 shadow-2xl shadow-black/50'>
+                                        <div className='relative bg-white/80 dark:bg-gray-900/40 backdrop-blur-3xl border border-gray-300/30 dark:border-gray-500/30 rounded-3xl p-8 shadow-2xl shadow-black/10 dark:shadow-black/50'>
 
                                             {/* Upload section */}
                                             <div className='grid grid-cols-1 lg:grid-cols-3 gap-8 items-start'>
@@ -283,7 +279,7 @@ const page = () => {
                                                             <FormItem>
                                                                 <div className="flex items-center gap-3 mb-6">
                                                                     <ImageIcon className="w-6 h-6 text-blue-400" />
-                                                                    <FormLabel className="text-xl font-semibold text-white">
+                                                                    <FormLabel className="text-xl font-semibold text-gray-900 dark:text-white">
                                                                         Upload Thumbnail to Enhance
                                                                     </FormLabel>
                                                                 </div>
@@ -294,7 +290,7 @@ const page = () => {
                                                                                 ? 'border-blue-400 bg-blue-500/10 shadow-2xl shadow-blue-500/20'
                                                                                 : isDragOver
                                                                                     ? 'border-blue-400 bg-blue-500/10 shadow-2xl shadow-blue-500/20 scale-[1.02]'
-                                                                                    : 'border-gray-500/50 bg-gray-800/20 hover:border-gray-400 hover:bg-gray-800/30'
+                                                                                    : 'border-gray-400/50 dark:border-gray-500/50 bg-gray-200/20 dark:bg-gray-800/20 hover:border-gray-500 dark:hover:border-gray-400 hover:bg-gray-200/30 dark:hover:bg-gray-800/30'
                                                                         }`}
                                                                         onDragOver={(e) => {
                                                                             e.preventDefault();
@@ -345,16 +341,16 @@ const page = () => {
                                                                                 <div className={`mb-8 p-6 rounded-3xl transition-all duration-500 ${
                                                                                     isDragOver
                                                                                         ? 'bg-blue-500/20 scale-110'
-                                                                                        : 'bg-gray-700/30 group-hover:bg-gray-700/50'
+                                                                                        : 'bg-gray-300/30 dark:bg-gray-700/30 group-hover:bg-gray-300/50 dark:group-hover:bg-gray-700/50'
                                                                                 }`}>
                                                                                     <UploadIcon className={`w-16 h-16 transition-all duration-500 ${
-                                                                                        isDragOver ? 'text-blue-400 animate-bounce' : 'text-gray-400 group-hover:text-gray-300'
+                                                                                        isDragOver ? 'text-blue-400 animate-bounce' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'
                                                                                     }`} />
                                                                                 </div>
-                                                                                <p className="text-lg text-gray-300 mb-6 font-medium">
+                                                                                <p className="text-lg text-gray-700 dark:text-gray-300 mb-6 font-medium">
                                                                                     Drag & drop your thumbnail or click to browse
                                                                                 </p>
-                                                                                <p className="text-sm text-gray-500 mb-6">
+                                                                                <p className="text-sm text-gray-500 dark:text-gray-500 mb-6">
                                                                                     Supports JPG, PNG, WebP up to 10MB
                                                                                 </p>
                                                                                 <label htmlFor="face-upload" className="cursor-pointer group/btn">
@@ -396,8 +392,8 @@ const page = () => {
                                                         name="aspectRatio"
                                                         render={({ field }) => (
                                                             <FormItem>
-                                                                <div className="bg-gray-800/40 backdrop-blur-sm rounded-2xl p-5 border border-gray-600/40 shadow-xl">
-                                                                    <FormLabel className="text-base font-semibold text-gray-200 mb-4   flex items-center gap-2">
+                                                                <div className="bg-gray-200/40 dark:bg-gray-800/40 backdrop-blur-sm rounded-2xl p-5 border border-gray-300/40 dark:border-gray-600/40 shadow-xl">
+                                                                    <FormLabel className="text-base font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center gap-2">
                                                                         <div className="w-2 h-2 bg-blue-400 rounded-full"></div>
                                                                         Aspect Ratio
                                                                     </FormLabel>
@@ -428,8 +424,8 @@ const page = () => {
                                                         name="quality"
                                                         render={({ field }) => (
                                                             <FormItem>
-                                                                <div className="bg-gray-800/40 backdrop-blur-sm rounded-2xl p-5 border border-gray-600/40 shadow-xl">
-                                                                    <FormLabel className="text-base font-semibold text-gray-200 mb-4 flex items-center gap-2">
+                                                                <div className="bg-gray-200/40 dark:bg-gray-800/40 backdrop-blur-sm rounded-2xl p-5 border border-gray-300/40 dark:border-gray-600/40 shadow-xl">
+                                                                    <FormLabel className="text-base font-semibold text-gray-800 dark:text-gray-200 mb-4 flex items-center gap-2">
                                                                         <div className="w-2 h-2 bg-purple-400 rounded-full"></div>
                                                                         Quality
                                                                     </FormLabel>
@@ -471,7 +467,7 @@ const page = () => {
                                                         disabled={!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading}
                                                         className={`w-full group relative overflow-hidden py-5 px-6 rounded-2xl text-white font-bold text-lg transition-all duration-300 ${
                                                             !session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading
-                                                                ? 'opacity-50 cursor-not-allowed bg-gray-700'
+                                                                ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
                                                                 : 'bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 hover:from-blue-500 hover:via-purple-500 hover:to-pink-500 shadow-2xl shadow-purple-500/30 hover:shadow-purple-500/50 hover:scale-105 active:scale-95'
                                                         }`}
                                                         type="submit"
@@ -511,12 +507,12 @@ const page = () => {
                                 <div className='max-w-3xl mx-auto'>
                                     <div className='relative'>
                                         <div className='absolute inset-0 bg-gradient-to-br from-green-500/20 via-emerald-500/20 to-teal-500/20 rounded-3xl blur-xl'></div>
-                                        <div className='relative bg-gray-900/50 backdrop-blur-3xl border border-gray-600/40 rounded-3xl p-8 shadow-2xl'>
+                                        <div className='relative bg-white/50 dark:bg-gray-900/50 backdrop-blur-3xl border border-gray-300/40 dark:border-gray-600/40 rounded-3xl p-8 shadow-2xl'>
                                             <div className='flex items-center gap-3 mb-6'>
                                                 <div className='p-2 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-xl'>
                                                     <Sparkles className='w-5 h-5 text-green-400' />
                                                 </div>
-                                                <h3 className='text-xl font-semibold text-white'>Enhanced Result</h3>
+                                                <h3 className='text-xl font-semibold text-gray-900 dark:text-white'>Enhanced Result</h3>
                                             </div>
                                             <div className='aspect-[16/9] w-full relative rounded-2xl overflow-hidden shadow-2xl'>
                                                 <EnhanceImagePopup
@@ -544,10 +540,10 @@ const page = () => {
                         {/* Enhanced Explore Images Section */}
                         <div className='mt-24 mx-auto'>
                             <div className='text-center mb-12'>
-                                <h2 className='text-3xl md:text-4xl font-bold bg-gradient-to-r from-white via-gray-200 to-gray-400 bg-clip-text text-transparent mb-4'>
+                                <h2 className='text-3xl md:text-4xl font-bold bg-gradient-to-r from-gray-900 via-gray-700 to-gray-600 dark:from-white dark:via-gray-200 dark:to-gray-400 bg-clip-text text-transparent mb-4'>
                                     Explore Gallery
                                 </h2>
-                                <p className='text-gray-400 text-lg'>
+                                <p className='text-gray-600 dark:text-gray-400 text-lg'>
                                     Discover amazing enhanced thumbnails created by our community
                                 </p>
                             </div>

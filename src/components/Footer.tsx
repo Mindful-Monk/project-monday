@@ -4,11 +4,11 @@ import React from 'react'
 
 const Footer = () => {
   return (
-    <div className="sticky m-5 mt-30 md:px-40 flex-col md:flex-row flex justify-between w-screen items-center text-gray-500 text-sm">
+    <div className="sticky m-5 mt-30 md:px-40 flex-col md:flex-row flex justify-between w-screen items-center dark:text-gray-500 text-sm">
     <div className='flex flex-col gap-3 ' >
        <Link href='/' >
               <div className="flex gap-0" >
-                <h1 className='text-white/90 md:text-3xl text-xl font-extrabold ' >Neam</h1>
+                <h1 className='dark:text-white/90 md:text-3xl  text-xl font-extrabold ' >Neam</h1>
                 <Image className='w-7 h-7 md:w-10 md:h-10' width={40} height={40} src='/logo1.png' alt=''></Image>
               </div>
               </Link>

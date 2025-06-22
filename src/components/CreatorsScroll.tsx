@@ -57,10 +57,10 @@ const CreatorsScroll = () => {
   return (
     <div className="relative flex w-full  overflow-hidden ">
       {/* Left shadow overlay */}
-      <div className="absolute left-0 top-0 md:w-64 w-16 h-full z-10 bg-gradient-to-r from-black to-transparent pointer-events-none" />
+      {/* <div className="absolute left-0 top-0 md:w-64 w-16 h-full z-10 bg-gradient-to-r from-black to-transparent pointer-events-none" /> */}
       
       {/* Right shadow overlay */}
-      <div className="absolute right-0 top-0 md:w-64 w-16 h-full z-10 bg-gradient-to-l from-black to-transparent pointer-events-none" />
+      {/* <div className="absolute right-0 top-0 md:w-64 w-16 h-full z-10 bg-gradient-to-l from-black to-transparent pointer-events-none" /> */}
       
         <div className="flex animate-infinite-scroll">
           {[...creators, ...creators].map((item, index) => (
@@ -71,11 +71,11 @@ const CreatorsScroll = () => {
               <div className="flex gap-3 items-center md:h-30 h-20" >
               
 
-              <Image className="rounded-full grayscale w-10 h-10 md:w-auto md:h-auto opacity-60" src={item.image} alt="" height={50} width={50} ></Image>
+              <Image className="rounded-full w-10 h-10 md:w-auto md:h-auto" src={item.image} alt="" height={50} width={50} ></Image>
               <div className="flex flex-col" >
 
-              <span className="w-fit md:text-base text-sm">{item.name}</span>
-              <span className="w-fit md:text-sm text-xs text-zinc-500">{item.subs}</span>
+              <span className="w-fit md:text-base font-bold text-sm">{item.name}</span>
+              <span className="w-fit md:text-sm text-xs">{item.subs}</span>
               </div>
             </div>
             </div>

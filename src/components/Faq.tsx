@@ -12,39 +12,34 @@ const Faq = () => {
     {
       question: "Can I try NeamX for free?",
       answer:
-        "Absolutely! Get a 2-day free trial — no charges until it ends. Start instantly."
+        "We currently don’t offer free credits to prevent spam and misuse. But don’t worry — our one-time credit packs are affordable and perfect for getting started, with no commitments. Give them a try and experience the power of Neamx! 💫"
     },
     {
       question: "Do I own the copyright for the thumbnails?",
       answer:
-        "Yes, but only if you're on a paid subscription plan. Free users do not receive commercial rights or copyright ownership for generated thumbnails.",
-      // "Yes, you receive full commercial rights and copyright ownership for the generated thumbnails.",
-    },
-    {
-      question: "Do yearly plans receive all their credits at once?",
-      answer: "Yes! Subscribers to yearly plans get their full credit amount instantly when they subscribe.",
-
+        // "Yes, but only if you're on a paid subscription plan. Free users do not receive commercial rights or copyright ownership for generated thumbnails.",
+      "Yes! You get full copyright and commercial rights for any thumbnails you create using purchased credits.",
     },
     {
       question: "Do you offer subscriptions?",
       answer:
-        "Yes. We offer three subscription plans - basic, plus, pro.",
+        // "Yes. We offer three subscription plans - basic, plus, pro.",
       // "Yes. We offer both subscription plans and pay-as-you-go top-up credits — but you need to have an active subscription to buy extra credits.",
-      // "Currently, we offer pay-as-you-go credits. You can purchase extra credits anytime without committing to a subscription or recurring payments.",
+      "No subscriptions here! Just easy, one-time credit packs. Buy extra credits whenever you need — no commitments, no recurring payments. Simple and flexible!",
     },
     {
       question: "Do credits expire?",
       answer:
-        "Subscription credits expire at the end of each billing cycle.",
+        // "Subscription credits expire at the end of each billing cycle.",
       // "Subscription credits expire at the end of each billing cycle. However, any additional top-up credits you purchase separately will never expire.",
-      // "No extra credits purchased will never expire.",
+      "Yes, but you’ve got plenty of time! Your credits are valid for a full year from the date of purchase.",
     },
     {
-      question: "Can I cancel my subscription?",
+      question: "Can I get a refund?",
       answer: (
         <>
-          You can cancel your subscription anytime. Please click{" "}
-          {/* Yes, we offer refunds — but only for unused credits. Please click{" "} */}
+          {/* You can cancel your subscription anytime. Please click{" "} */}
+          Yes, we offer refunds — but only for unused credits. Please click{" "}
           <Link href="/refund-policy" className="text-blue-800">
             here
           </Link>{" "}
@@ -76,14 +71,14 @@ const Faq = () => {
             <AccordionTrigger className=" md:text-lg text-sm hover:no-underline">
               {item.question}
             </AccordionTrigger>
-            <AccordionContent className="text-zinc-400  md:text-base text-xs">
+            <AccordionContent className="dark:text-zinc-400 text-zinc-700  md:text-base text-xs">
               {item.answer}
             </AccordionContent>
           </AccordionItem>
         ))}
       </Accordion>
 
-      <div className="text-center md:text-base text-xs md:mt-12 mt-4 text-zinc-400">
+      <div className="text-center md:text-base text-xs md:mt-12 mt-4 dark:text-zinc-400 text-zinc-700">
         Have more question? Let us know at: {" "}
         <a href="mailto:support@neamx.com" className="text-blue-500 hover:text-blue-400">
           support@neamx.com

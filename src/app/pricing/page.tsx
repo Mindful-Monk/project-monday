@@ -87,7 +87,7 @@ async function Page() {
   }
 
   return (
-    <div className="relative md:py-7 py-3">
+    <div className="relative ">
       <Header />
       
 
