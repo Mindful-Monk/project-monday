@@ -828,7 +828,7 @@ const page = () => {
                                     
                                     <ImagePopupGeneratedImage
                                         thumbnailSrc={generatedCompressedImage}
-                                        fullImageSrc={generatedOriginalImage}
+                                        fullImageSrc={generatedCompressedImage}
                                         videoTitle={generatedImageData?.videoTitle!}
                                         createdDate={formatTimestamp(Date.now())}
                                         downloadLink={generatedOriginalImage}
