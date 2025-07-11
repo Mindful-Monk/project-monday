@@ -92,7 +92,7 @@ Important: You are giving this prompt to a machine. Be unambiguous and specific.
         prompt += ` 7. ${data.customInstructions}`;
     }
 
-    console.log("This is the prompt sending to ai: ", prompt)
+    // console.log("This is the prompt sending to ai: ", prompt)
 
     try {
 
@@ -128,7 +128,7 @@ Important: You are giving this prompt to a machine. Be unambiguous and specific.
             input: prompt
         });
 
-        console.log("Chatgpt: ", response);
+        // console.log("Chatgpt: ", response);
 
         const reply = response.output_text
 

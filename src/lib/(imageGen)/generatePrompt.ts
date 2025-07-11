@@ -92,7 +92,7 @@ export async function generatePrompt({ data }: any) {
             input: prompt
         });
 
-        console.log("Chatgpt: ", response);
+        // console.log("Chatgpt: ", response);
 
         const reply = response.output_text
 

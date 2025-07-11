@@ -20,8 +20,8 @@ async function sendSegFaceImgV2({ data }:any,reply: any) {
 
 
     
-    console.log("I have entered in face route--------------")
-    console.log("This is data.faceImage in api: ", inputImg)
+    // console.log("I have entered in face route--------------")
+    // console.log("This is data.faceImage in api: ", inputImg)
 
 
     const convertBase64ToBuffer = (base64: string): Buffer => {
