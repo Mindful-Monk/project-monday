@@ -109,6 +109,7 @@ const PricingPlans = () => {
     const data = {
       customer_id: session?.user.id,
       customer_phone: '9898989898',
+      productId: plan.id
     };
 
     try {
