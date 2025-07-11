@@ -86,7 +86,7 @@ export const metadata: Metadata = {
 };
 
 // JSON-LD structured data for better SEO
-export const structuredData = {
+const structuredData = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'NeamX',
@@ -122,7 +122,7 @@ export const structuredData = {
   }
 };
 
-const AboutPage = () => {
+const Page = () => {
   const stats = [
     { number: '400K+', label: 'Active Creators', icon: Users },
     { number: '700K+', label: 'Thumbnails Generated', icon: TrendingUp },
@@ -383,4 +383,4 @@ const AboutPage = () => {
   );
 };
 
-export default AboutPage;
+export default Page;
