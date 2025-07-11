@@ -1,4 +1,5 @@
 import PaymentMethodsSection from '@/app/customElements/PaymentMethodsSection'
+import CountdownTimer from '@/components/CountdownTimer'
 import CreditPlansIndia from '@/components/CreditsPlansIndia'
 import Faq from '@/components/Faq'
 import Footer from '@/components/Footer'
@@ -51,6 +52,10 @@ const page = () => {
   return (
     <div className="relative md:py-7 py-3">
       <Header />
+
+      <div className=" md:w-full my-40 mb-20 md:max-w-3xl  mx-7 md:mx-auto text-xl font-semibold text-white ">
+        <CountdownTimer />
+      </div>
       
       <CreditPlansIndia/>
 
@@ -68,9 +73,6 @@ const page = () => {
 
 
       <div className="items-center flex flex-col w-full md:my-20 my-14" >
-            <span className="md:text-3xl text-xl font-bold"  >Frequently Asked Questions</span>
-            <p className="md:text-lg text-sm text-zinc-300  mt-3 mx-10" >Find quick and clear answers to the most common questions about Neamx</p>
-
             <Faq />
           </div>
 

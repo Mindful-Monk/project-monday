@@ -1,6 +1,6 @@
 'use client'
 
-import {ChevronDown, CircleFadingPlus, Compass, Folder, Home, ImageIcon, Layers2, WandSparkles} from "lucide-react"
+import { ChevronDown, CircleFadingPlus, Compass, Folder, Home, ImageIcon, Layers2, WandSparkles } from "lucide-react"
 
 import {
     Sidebar,
@@ -28,9 +28,9 @@ import DarkModeBtn from "./DarkModeBtn"
 
 export function AppSidebar() {
     const { data: session, status, update } = useSession()
-const userAuthenticated = status
-const isSuperUser = session?.user.isSuperUser
-const credits = session?.user.credits
+    const userAuthenticated = status
+    const isSuperUser = session?.user.isSuperUser
+    const credits = session?.user.credits
 
 
     function handleLogout() {
@@ -38,22 +38,22 @@ const credits = session?.user.credits
     }
 
     return (
-        <Sidebar className="" >
+        <Sidebar className="pl-2" >
 
             <SidebarHeader>
-                            {(isSuperUser && userAuthenticated==="authenticated") && <SuperUserBadge heading = "SuperUser"/>}
+                {(isSuperUser && userAuthenticated === "authenticated") && <SuperUserBadge heading="SuperUser" />}
                 <div className="flex items-center gap-2">
-                <Link href='/' >
-                    <div className='flex ml-2 my-3 items-center mt-6 gap-0' >
-                        <h1 className='dark:text-white/90 text-3xl font-extrabold ' >Neam</h1>
-                        <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
-                    </div>
-                </Link>
-                
-                            {/* {(credits! > 0 && userAuthenticated==="authenticated") && <SuperUserBadge heading = "Pro" />} */}
-                        
-                        {/* { (subscriptionType != "Free" || isSuperUser) && <SuperUserBadge isSuperUser={isSuperUser || false} subscriptionType={subscriptionType} />} */}
+                    <Link href='/' >
+                        <div className='flex ml-2 my-3 items-center mt-6 gap-0' >
+                            <h1 className='dark:text-white/90 text-3xl font-extrabold ' >Neam</h1>
+                            <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
                         </div>
+                    </Link>
+
+                    {/* {(credits! > 0 && userAuthenticated==="authenticated") && <SuperUserBadge heading = "Pro" />} */}
+
+                    {/* { (subscriptionType != "Free" || isSuperUser) && <SuperUserBadge isSuperUser={isSuperUser || false} subscriptionType={subscriptionType} />} */}
+                </div>
             </SidebarHeader>
 
             <SidebarContent>
@@ -71,9 +71,9 @@ const credits = session?.user.credits
                             </SidebarMenuItem>
 
                             {/* Thumbnail here */}
-                            <Collapsible className="group/collapsible">
-                                <SidebarMenuItem>
-                                    <CollapsibleTrigger asChild>
+                            {/* <Collapsible className="group/collapsible"> */}
+                            {/* <SidebarMenuItem> */}
+                            {/* <CollapsibleTrigger asChild>
                                         <div>
                                             <SidebarMenuButton className="rounded-4xl" asChild>
                                                 <div className="cursor-pointer select-none" >
@@ -88,10 +88,10 @@ const credits = session?.user.credits
                                                 </div>
                                             </SidebarMenuButton>
                                         </div>
-                                    </CollapsibleTrigger>
-                                    <CollapsibleContent>
-                                        <SidebarMenuSub>
-                                            <SidebarMenuSubItem>
+                                    </CollapsibleTrigger> */}
+                            {/* <CollapsibleContent> */}
+                            {/* <SidebarMenuSub> */}
+                            {/* <SidebarMenuSubItem>
                                                 <SidebarMenuButton className="rounded-4xl" asChild>
                                                     <Link href='/dashboard/thumbnail-generate'>
                                                         <CircleFadingPlus />
@@ -106,8 +106,8 @@ const credits = session?.user.credits
     New
 </div>
                                                     </Link>
-                                                </SidebarMenuButton>
-                                                {/* <SidebarMenuButton className="rounded-4xl" asChild>
+                                                </SidebarMenuButton> */}
+                            {/* <SidebarMenuButton className="rounded-4xl" asChild>
                                                     <a href='#'>
                                                         <Layers2 />
                                                         <span>Enhance</span>
@@ -119,11 +119,36 @@ const credits = session?.user.credits
                                                         <span>Edit</span>
                                                     </a>
                                                 </SidebarMenuButton> */}
-                                            </SidebarMenuSubItem>
-                                        </SidebarMenuSub>
-                                    </CollapsibleContent>
-                                </SidebarMenuItem>
-                            </Collapsible>
+                            {/* </SidebarMenuSubItem> */}
+                            {/* </SidebarMenuSub> */}
+                            {/* </CollapsibleContent> */}
+                            {/* </SidebarMenuItem> */}
+                            {/* </Collapsible> */}
+
+                            <SidebarMenuItem>
+                                <SidebarMenuButton className="rounded-4xl" asChild>
+                                    <Link href='/dashboard/thumbnail-generate'>
+                                        <CircleFadingPlus />
+                                        <span>Generate</span>
+                                        <div className=" bg-gradient-to-r from-yellow-200 to-orange-300 text-black text-xs px-2 py-1 rounded-full font-bold">
+                                            New V2
+                                        </div>
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
+
+
+                            <SidebarMenuItem>
+                                <SidebarMenuButton className="rounded-4xl" asChild>
+                                    <Link href='/dashboard/thumbnail-enhance'>
+                                        <WandSparkles />
+                                        <span>Enhance</span>
+                                        {/* <div className=" bg-gradient-to-r from-yellow-200 to-orange-300 text-black text-xs px-2 py-1 rounded-full font-bold">
+                                            New
+                                        </div> */}
+                                    </Link>
+                                </SidebarMenuButton>
+                            </SidebarMenuItem>
 
                             <SidebarMenuItem>
                                 <SidebarMenuButton className="rounded-4xl" asChild>
@@ -196,10 +221,7 @@ const credits = session?.user.credits
                                     <CollapsibleContent>
                                         <SidebarMenuSub>
                                             <SidebarMenuSubItem>
-                                            {/* <SidebarMenuButton  asChild>
-                                                            <DarkModeBtn />
-                                                </SidebarMenuButton> */}
-                                            
+
                                                 <SidebarMenuButton className="rounded-4xl" asChild>
                                                     <a href='/about'>
                                                         {/* <Layers2 /> */}
@@ -212,11 +234,14 @@ const credits = session?.user.credits
                                                         <span>Contact</span>
                                                     </a>
                                                 </SidebarMenuButton>
-                                                <SidebarMenuButton className="rounded-4xl" asChild>
+                                                <SidebarMenuButton className="rounded-4xl mb-3" asChild>
                                                     <button className="hover:cursor-pointer" onClick={handleLogout}>
                                                         {/* <CircleFadingPlus /> */}
                                                         <span>Logout</span>
                                                     </button>
+                                                </SidebarMenuButton>
+                                                <SidebarMenuButton asChild>
+                                                    <DarkModeBtn />
                                                 </SidebarMenuButton>
                                             </SidebarMenuSubItem>
                                         </SidebarMenuSub>

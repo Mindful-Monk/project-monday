@@ -83,7 +83,7 @@ const ImagePopupGeneratedImage = ({
                     )}
                 </div>
 
-                <div className="w-full text-gray-300 md:w-1/2 mt-4 md:mt-0 md:pl-6 space-y-6">
+                <div className="w-full dark:text-gray-300 text-gray-900 md:w-1/2 mt-4 md:mt-0 md:pl-6 space-y-6">
                     <button
                         onClick={() => setIsOpen(false)}
                         className="absolute top-2 right-2 text-gray-500 hover:text-red-500"

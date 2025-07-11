@@ -3,7 +3,7 @@ import React from 'react';
 const PaymentMethodsSection = ({paymentMethods}:any) => {
 
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4">
+    <div className="flex flex-col items-center justify-center py-6 px-4">
       {/* Main container with glassmorphism effect */}
       <div className="relative">
         {/* Glassmorphism background */}
@@ -13,10 +13,10 @@ const PaymentMethodsSection = ({paymentMethods}:any) => {
         <div className="relative p-8 md:p-12">
           {/* Title */}
           <div className="text-center mb-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
+            <h2 className="text-2xl md:text-3xl font-bold dark:text-white text-zinc-500 mb-2">
               Secure Payment Methods
             </h2>
-            <p className="text-gray-300 text-sm md:text-base">
+            <p className="dark:text-white text-zinc-500 text-sm md:text-base">
               We support all major payment platforms for your convenience
             </p>
           </div>

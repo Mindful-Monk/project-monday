@@ -273,7 +273,7 @@ function SidebarTrigger({
       }}
       {...props}
     >
-      <Menu style={{ width: '30px', height: '30px' }} />
+      <Menu style={{ width: '25px', height: '25px' }} />
       <span className="sr-only">Toggle Sidebar</span>
     </Button>
   )

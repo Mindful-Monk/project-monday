@@ -17,6 +17,8 @@ interface FaceSwapParams {
 
 async function faceSwap({ bufferImage, faceImage }: FaceSwapParams): Promise<any> {
 
+    // console.log("This is faceImage in swap api: ", faceImage?.substring(0, 30) || "No Image Data")
+
     const session = await getServerSession(authOptions)
 
     if (!session) {
@@ -27,10 +29,7 @@ async function faceSwap({ bufferImage, faceImage }: FaceSwapParams): Promise<any
     if (!Buffer.isBuffer(bufferImage) || bufferImage.length > 5 * 1024 * 1024) {
         throw new Error("Input image must be a Buffer under 5MB.");
     }
-    if (typeof faceImage !== "string" || faceImage.length > 5 * 1024 * 1024) {
-        throw new Error("Face image must be a string under 5MB.");
-    }
-
+    
 
     const api_key = process.env.SEGMIND_API_KEY;
     const url = "https://api.segmind.com/v1/faceswap-v4";
@@ -50,19 +49,31 @@ async function faceSwap({ bufferImage, faceImage }: FaceSwapParams): Promise<any
 
     const cleanFaceImage = faceImage.startsWith('data:') ? faceImage.split(',')[1] : faceImage;
 
-    const basicBase64Regex = /^[A-Za-z0-9+/=]+$/;
-    if (!basicBase64Regex.test(cleanFaceImage)) {
-        throw new Error("Face image is not valid base64.");
-    }
+    // const isValidBase64 = (str:any) => {
+    //     if (typeof str !== 'string') return false;
+    //     // Ensure it has the base64 prefix
+    //     if (!str.startsWith("data:image/")) return false;
+    //     // Basic length check
+    //     if (str.length < 22) return false;
+    //     return true;
+    // };
+    
+    // if (!isValidBase64(cleanFaceImage)) {
+    //     throw new Error("Face image is not valid base64.");
+    // }
 
     const data = {
         "source_image": cleanFaceImage,
         "target_image": targetImageBase64,
+        "source_face_index": 0,
+        "target_face_index": 0,
+        "detection_face_order": "left_to_right",
         "model_type": "speed",
         "swap_type": "head",
-        "style_type": "normal",
+        "style_type": "style",
         "image_format": "jpeg",
-        "image_quality": 90,
+        "image_quality": 99,
+        "hardware": "cost",
         "base64": false
     };
 

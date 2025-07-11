@@ -163,6 +163,7 @@ interface ImageData {
         name: string;
     };
     showInExplore: boolean;
+    modelVersion: string;
 }
 
 interface Pagination {
@@ -359,6 +360,11 @@ const ImageModal: React.FC<{
                             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Aspect Ratio</h3>
                             <p className="text-gray-900 dark:text-white">{image.aspectRatio}</p>
                         </div>
+                        
+                        <div>
+                            <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Model Version</h3>
+                            <p className="text-gray-900 dark:text-white">{image.modelVersion}</p>
+                        </div>
 
                         {image.customInstructions && (
                             <div>
@@ -552,7 +558,7 @@ const MyMedia: React.FC = () => {
 
             <div className="container mx-auto px-4 py-6">
                 <h1 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">
-                    Explore Images
+                    My Thumbnails
                 </h1>
 
                 <MasonryGrid>

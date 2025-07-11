@@ -17,10 +17,11 @@ async function sendSegV2({ data }:any,reply: any) {
     else throw new Error("Invalid quality");
 
     // console.log("This is uploadedImageUrl received in generateSeg", uploadedImageUrl)
+    // console.log("I am going to non-face route--------------")
     
 
     const payload = {
-        "prompt": reply,
+        "prompt": reply += "Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity.",
         "size": resolution || "1536x1024",
         "quality": "medium",
         "background": "opaque",

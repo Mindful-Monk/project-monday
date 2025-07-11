@@ -2,6 +2,8 @@ import OpenAI from "openai";
 
 export async function generatePromptV2({ data }: any) {
 
+    // console.log("This is prompt recieved data:------------------------- ", data)
+
 
     let includeText
     if (data.includeText == 'auto') {
@@ -46,8 +48,6 @@ export async function generatePromptV2({ data }: any) {
         throw new Error("Invalid style type");
     }
 
-    const customInstructions = data.customInstructions || "";
-
     let faceInstructions = "";
     let hasFaceImage;
 
@@ -55,7 +55,8 @@ export async function generatePromptV2({ data }: any) {
         hasFaceImage = false;
     } else {
         hasFaceImage = true;
-        faceInstructions = "You should use the face of the person given in the input image. And it should look natural and as a part of the thumbnail.";
+        // faceInstructions = "You should use the face of the person from the input image. And it should look natural and as a part of the thumbnail. You can change the clothes of the person as if relevent to make the thumbnail feel natural.";
+        faceInstructions = "No text should overlap the face.";
     }
 
     let prompt = `You are a professional thumbnail designer. Suggest a highly attractive and eye-catching YouTube thumbnail for the video titled: ‘${data.videoTitle}’. Your response must begin with the phrase: “An image of”.
@@ -70,7 +71,6 @@ Rules:
 1. Thumbnail must include:
    - Eye-catching, relevant visuals
    - Zoomed-in, focused composition
-   - High contrast and bright colors
 2. Include person: ${includePerson}
 3. Include text: ${includeText}, "${data.textOnThumbnail}"
 4. Strictly follow this design style: ${style}
@@ -82,7 +82,7 @@ Rules:
    - Text ending in both “?!” (e.g., “This happened?!”)
    - Long, unrelated text
 
-Important: You are giving this prompt to a machine. Be unambiguous and specific. Your answer should be a single, detailed paragraph (~100 words) describing exactly how the thumbnail should appear visually. No indecisiveness, no alternatives, no vague terms.`;
+Important: You are giving this prompt to a machine. Be unambiguous and specific. Your answer should be a single, detailed paragraph (~100 words) describing exactly how the thumbnail should appear visually along with whether it should be highly realistic or animated or something else. No indecisiveness, no alternatives, no vague terms. Image should be ultra-realistic 8k, ultra-detailed, crisp, colorful and vivid. No pixelation, hyperreal clarity.`;
 
     if (faceInstructions) {
         prompt += ` 6. ${faceInstructions}`;
@@ -99,32 +99,32 @@ Important: You are giving this prompt to a machine. Be unambiguous and specific.
         const openai = new OpenAI();
 
 
-        if (hasFaceImage) {
+        // if (hasFaceImage) {
 
-            const response = await openai.chat.completions.create({
-                model: "gpt-4.1",
-                messages: [{
-                    role: "user",
-                    content: [
-                        { type: "text", text: prompt },
-                        {
-                            type: "image_url",
-                            image_url: {
-                                url: data.faceImage,
-                                detail: "high"
-                            },
-                        },
-                    ],
-                }],
-            });
+        //     const response = await openai.chat.completions.create({
+        //         model: "o4-mini",
+        //         messages: [{
+        //             role: "user",
+        //             content: [
+        //                 { type: "text", text: prompt },
+        //                 {
+        //                     type: "image_url",
+        //                     image_url: {
+        //                         url: data.faceImage,
+        //                         // detail: "high"
+        //                     },
+        //                 },
+        //             ],
+        //         }],
+        //     });
 
-            const reply = response.choices[0].message.content
-            return reply
+        //     const reply = response.choices[0].message.content
+        //     return reply
 
-        }
+        // }
 
         const response = await openai.responses.create({
-            model: "gpt-4.1",
+            model: "o4-mini",
             input: prompt
         });
 

@@ -35,6 +35,7 @@ const gptDataSchema = z.object({
     .trim()
     .max(MAX_CUSTOM_INSTRUCTION_LENGTH, `Custom instruction must be less than ${MAX_CUSTOM_INSTRUCTION_LENGTH} characters`)
     .optional(),
+  modelVersion: z.string()
 });
 
 const uploadedImgUrlSchema = z.object({
@@ -394,7 +395,7 @@ export async function POST(request: NextRequest) {
         style: gptData.style || undefined,
         aspectRatio: gptData.aspectRatio || undefined,
         customInstruction: gptData.customInstruction || undefined,
-        modelVersion: "1",
+        modelVersion: gptData.modelVersion || "V1",
         isPrivate: false,
         showInExplore: false,
       };

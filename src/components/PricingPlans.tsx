@@ -19,6 +19,7 @@ interface Plan {
   planName: string;
   credits: number;
   price: number;
+  initialPrice: number;
   description: string;
   features: FeatureItem[];
   isMostPopular?: boolean;
@@ -31,38 +32,43 @@ const plansData: Plan[] = [
     id: "prod_1cvErV0CbQbtN8U8IKWDAq",
     planName: 'Starter',
     credits: 30,
-    price: 9,
+    price: 7,
+    initialPrice: 9,
     description: 'Just enough to begin',
     icon: <Sprout className="h-6 w-6 text-emerald-500 dark:text-emerald-400" />,
     features: [
       { text: '30 credits', value: true },
-      { text: 'Generate up to 15 Thumbnails', value: true },
+      { text: 'Generate up to 10 Thumbnails', value: true },
       { text: 'Access to all features', value: true },
     ],
   },
   {
     id: "prod_Ft4WKaxpswNuKvib0qApC",
     planName: 'Basic',
-    credits: 64,
-    price: 19,
+    credits: 133,
+    price: 27,
+    initialPrice: 35,
     description: 'Essentials for casual use',
     icon: <Sparkles className="h-6 w-6 text-cyan-500 dark:text-cyan-400" />,
     features: [
-      { text: '64 credits', value: true },
-      { text: 'Generate up to 32 Thumbnails', value: true },
+      { text: '115 credits', value: true },
+      { text: 'Extra 20 credits', value: true },
+      { text: 'Generate up to 44 Thumbnails', value: true },
       { text: 'Access to all features', value: true },
     ],
   },
   {
     id: "prod_5WNtnHvbBJfYDPc1UqcdFg",
     planName: 'Plus',
-    credits: 132,
-    price: 39,
+    credits: 530,
+    price: 97,
+    initialPrice: 130,
     description: 'Perfect for daily creators',
     icon: <Wand2 className="h-6 w-6 text-red-500 dark:text-red-400" />,
     features: [
-      { text: '132 credits', value: true },
-      { text: 'Generate up to 66 Thumbnails', value: true },
+      { text: '485 credits', value: true },
+      { text: 'Extra 35 credits', value: true },
+      { text: 'Generate up to 176 Thumbnails', value: true },
       { text: 'Access to all features', value: true },
     ],
     highlight: true,
@@ -71,39 +77,15 @@ const plansData: Plan[] = [
   {
     id: "prod_2dMAyU00glhtpHLDwlAmzZ",
     planName: 'Pro',
-    credits: 276,
-    price: 69,
+    credits: 1800,
+    price: 297,
+    initialPrice: 400,
     description: 'Power for serious work',
     icon: <Zap className="h-6 w-6 text-amber-500 dark:text-amber-400" />,
     features: [
-      { text: '276 credits', value: true },
-      { text: 'Generate up to 138 Thumbnails', value: true },
-      { text: 'Access to all features', value: true },
-    ],
-  },
-  {
-    id: "prod_4F0pIvUDSRghCTMiLc4fRd",
-    planName: 'Elite',
-    credits: 356,
-    price: 89,
-    description: 'For ambitious content pros',
-    icon: <Flame className="h-6 w-6 text-orange-500 dark:text-orange-400" />,
-    features: [
-      { text: '356 credits', value: true },
-      { text: 'Generate up to 178 Thumbnails', value: true },
-      { text: 'Access to all features', value: true },
-    ],
-  },
-  {
-    id: "prod_4NpOzSi8HAhR6lkNntx2HT",
-    planName: 'Max',
-    credits: 796,
-    price: 199,
-    description: 'Maximum credits. No limits.',
-    icon: <Rocket className="h-6 w-6 text-rose-500 dark:text-rose-400" />,
-    features: [
-      { text: '796 credits', value: true },
-      { text: 'Generate up to 398 Thumbnails', value: true },
+      { text: '1592 credits', value: true },
+      { text: 'Extra 108 credits', value: true },
+      { text: 'Generate up to 600 Thumbnails', value: true },
       { text: 'Access to all features', value: true },
     ],
   },
@@ -135,7 +117,6 @@ const PricingPlans = () => {
         productId: plan.id,
         userId,
         userEmail,
-        credits: plan.credits,
       });
       const checkout_url = response.data.checkoutUrl.checkout_url;
       window.location.href = checkout_url
@@ -149,7 +130,7 @@ const PricingPlans = () => {
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br pt-20 from-slate-50 to-slate-100 dark:from-black dark:to-black">
+    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br pt-0 from-white to-white dark:from-black dark:to-black">
       {/* Animated Background Elements */}
       <div className="absolute inset-0">
         <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/30 dark:bg-purple-500/30 rounded-full blur-3xl animate-pulse"></div>
@@ -157,14 +138,14 @@ const PricingPlans = () => {
         <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-pink-300/30 dark:bg-pink-500/20 rounded-full blur-3xl animate-pulse delay-2000"></div>
       </div>
 
-      <section className="py-8 md:py-16 flex flex-col items-center relative z-10">
+      <section className="py-8 flex flex-col items-center relative z-10">
         <div className="container mx-auto px-4">
           {/* Header */}
           <div className="text-center mb-12">
             <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-slate-800 via-purple-600 to-cyan-600 dark:from-white dark:via-purple-200 dark:to-cyan-200 bg-clip-text text-transparent mb-4">
               Buy Extra Credits
             </h1>
-            <p className="text-slate-600 dark:text-slate-300 text-lg md:text-xl max-w-2xl mx-auto mb-8">
+            <p className="text-slate-600 dark:text-slate-300 text-sm md:text-xl max-w-2xl mx-auto mb-8">
               No monthly commitments, use them when you need them.
             </p>
 
@@ -172,13 +153,13 @@ const PricingPlans = () => {
             <div className="inline-flex items-center gap-2 backdrop-blur-md bg-white/70 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-full px-6 py-3 shadow-lg">
               <Sparkles className="h-5 w-5 text-cyan-500 dark:text-cyan-400" />
               <span className="text-slate-700 dark:text-white font-medium">
-                Save up to <span className="font-bold text-cyan-600 dark:text-cyan-400">20%</span> on each plan
+                Save up to <span className="font-bold text-cyan-600 dark:text-cyan-400">20%</span> on higher plans
               </span>
             </div>
           </div>
 
           {/* Plans Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 max-w-7xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 max-w-7xl mx-auto">
             {plansData.map((plan) => {
               const isCurrentLoading = isLoading && selectedPlan === plan.id;
 
@@ -217,6 +198,9 @@ const PricingPlans = () => {
                   <CardContent className="flex-grow px-6 relative z-10">
                     <div className="text-center mb-8">
                       <div className="flex items-baseline justify-center gap-1">
+                        <p className="text-3xl  font-semibold text-zinc-400 line-through mr-1 decoration-red-500">
+                          ${plan.initialPrice}
+                        </p>
                         <span className="text-5xl font-extrabold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-200 bg-clip-text text-transparent">
                           ${plan.price}
                         </span>

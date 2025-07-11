@@ -19,7 +19,10 @@ async function sendSegFaceImgV2({ data }:any,reply: any) {
     else throw new Error("Invalid quality");
 
 
-    // console.log("This is data.faceImage in api: ", inputImg)
+    
+    console.log("I have entered in face route--------------")
+    console.log("This is data.faceImage in api: ", inputImg)
+
 
     const convertBase64ToBuffer = (base64: string): Buffer => {
         const base64Data = base64.split(',')[1];
@@ -34,7 +37,7 @@ async function sendSegFaceImgV2({ data }:any,reply: any) {
     
 
     const payload = {
-        "prompt": reply,
+        "prompt": reply += "Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity. Gender should be the same as input image.",
         "image_urls": [
             uploadedImageUrl
         ],
@@ -43,7 +46,7 @@ async function sendSegFaceImgV2({ data }:any,reply: any) {
         "background": "opaque",
         "output_compression": 100,
         "output_format": "jpeg",
-        "moderation": "auto"
+        "moderation": "low"
     };
 
     const api_key = process.env.SEGMIND_API_KEY;

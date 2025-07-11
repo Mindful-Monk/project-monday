@@ -13,10 +13,10 @@ interface CountdownTimerProps {
   className?: string;
 }
 
- const CountdownTimer = ({
-  initialExpiryDate = '2025-06-06T08:38:59',
+const CountdownTimer = ({
+  initialExpiryDate = '2025-07-02T08:38:59',
   title = 'LIMITED TIME OFFER',
-  subtitle = '🔥 50% OFF ALL CREDITS!',
+  subtitle = 'Upto 50% OFF ALL CREDITS 🔥',
   variant = 'default',
   autoReset = true,
   resetIntervalHours = 24,
@@ -66,7 +66,7 @@ interface CountdownTimerProps {
           subtitle: 'text-lg font-extrabold',
           timer: 'bg-black/20 px-2 py-1 rounded text-sm font-mono'
         };
-      
+
       case 'gradient':
         return {
           container: 'bg-gradient-to-r from-purple-600 via-pink-600 to-red-600 text-white rounded-2xl p-6 shadow-2xl',
@@ -74,7 +74,7 @@ interface CountdownTimerProps {
           subtitle: 'text-2xl font-extrabold mb-2',
           timer: 'bg-black/30 px-4 py-2 rounded-lg font-mono text-lg'
         };
-      
+
       case 'neon':
         return {
           container: 'bg-black border-2 border-cyan-400 text-cyan-400 rounded-xl p-4 shadow-2xl shadow-cyan-400/20',
@@ -82,10 +82,10 @@ interface CountdownTimerProps {
           subtitle: 'text-2xl font-extrabold text-white mb-2',
           timer: 'bg-cyan-400/20 border border-cyan-400 px-4 py-2 rounded-lg font-mono text-lg text-cyan-300'
         };
-      
+
       default:
         return {
-          container: 'bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500 text-white rounded-2xl p-4 shadow-2xl',
+          container: '',
           title: 'text-lg font-bold',
           subtitle: 'text-2xl font-extrabold mb-1',
           timer: 'bg-black/20 px-3 py-1 rounded-lg font-mono'
@@ -96,56 +96,33 @@ interface CountdownTimerProps {
   const styles = getVariantStyles();
 
   return (
-    <div className={`relative overflow-hidden ${styles.container} ${className}`}>
-      {/* Background Animation */}
-      <div className="absolute inset-0 bg-black/10 backdrop-blur-sm"></div>
-      
-      {/* Animated background pulse */}
-      {variant === 'default' && (
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
-        </div>
-      )}
-      
-      {/* Neon glow effect */}
-      {variant === 'neon' && (
-        <div className="absolute inset-0 bg-cyan-400/5 animate-pulse"></div>
-      )}
-      
-      <div className="relative z-10 text-center">
-        {/* Header */}
-        <div className="flex items-center justify-center gap-2 mb-2">
-          {showIcon && (
-            <>
-              {variant === 'neon' ? (
-                <Zap className="h-5 w-5 animate-pulse" />
-              ) : (
-                <Clock className="h-5 w-5 animate-pulse" />
-              )}
-            </>
-          )}
-          <span className={styles.title}>{title}</span>
-        </div>
-        
-        {/* Subtitle */}
-        <p className={styles.subtitle}>{subtitle}</p>
-        
-        {/* Countdown */}
-        <div className="flex items-center justify-center gap-2 text-lg font-semibold">
-          <span>Ends in:</span>
-          <div className={styles.timer}>
-            {timeLeft}
+
+
+    <div className="text-center font-bold dark:border-slate-700/50">
+      <div className="relative overflow-hidden rounded-3xl bg-white/40 dark:bg-slate-800/40 backdrop-blur-lg border border-white/30 dark:border-slate-700/30 py-12 lg:py-16 shadow-2xl">
+        {/* Background Pattern */}
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-blue-500/10 to-indigo-500/10 dark:from-purple-400/10 dark:via-blue-400/10 dark:to-indigo-400/10" />
+
+        <div className="relative z-10">
+          <div className="text-sm flex items-center justify-center gap-2 lg:text-base font-bold text-gray-900 dark:text-white mb-3">
+            <Clock className="h-5 w-5 dark:stroke-white  stroke-black animate-pulse" />
+            {title}
+          </div>
+          <p className="md:text-2xl text-gray-900 dark:text-white mb-5 md:max-w-2xl mx-auto">
+            {subtitle}
+          </p>
+          <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+            <div className="flex text-gray-900 dark:text-white items-center justify-center gap-2 text-base font-semibold">
+              <span>Ends in:</span>
+              <div className={styles.timer}>
+                {timeLeft}
+              </div>
+            </div>
           </div>
         </div>
-        
-        {/* Flame icon for emphasis */}
-        {/* {variant === 'default' && (
-          <div className="mt-2">
-            <Flame className="h-6 w-6 mx-auto text-yellow-200 animate-bounce" />
-          </div>
-        )} */}
       </div>
     </div>
+
   );
 };
 
@@ -153,17 +130,17 @@ interface CountdownTimerProps {
 // const TimerExamples = () => {
 //   return (
 //     <div className="min-h-screen bg-slate-900 p-8 space-y-8">
-      {/* <h1 className="text-3xl font-bold text-white text-center mb-8">
+{/* <h1 className="text-3xl font-bold text-white text-center mb-8">
         Countdown Timer Variants
       </h1>
        */}
-      {/* Default Variant */}
-      {/* <div>
+{/* Default Variant */ }
+{/* <div>
         <h2 className="text-xl font-semibold text-white mb-4">Default Variant</h2>
         <CountdownTimer />
       </div> */}
-      
-      {/* Compact Variant
+
+{/* Compact Variant
       <div>
         <h2 className="text-xl font-semibold text-white mb-4">Compact Variant</h2>
         <CountdownTimer 
@@ -172,9 +149,9 @@ interface CountdownTimerProps {
           subtitle="⚡ 30% OFF"
         />
       </div> */}
-      
-      {/* Gradient Variant */}
-      {/* <div>
+
+{/* Gradient Variant */ }
+{/* <div>
         <h2 className="text-xl font-semibold text-white mb-4">Gradient Variant</h2>
         <CountdownTimer 
           variant="gradient"
@@ -182,9 +159,9 @@ interface CountdownTimerProps {
           subtitle="💎 70% OFF PREMIUM"
         />
       </div> */}
-      
-      {/* Neon Variant */}
-      {/* <div>
+
+{/* Neon Variant */ }
+{/* <div>
         <h2 className="text-xl font-semib[text-white mb-4">Neon Variant</h2>
         <CountdownTimer 
           variant="neon"
@@ -192,9 +169,9 @@ interface CountdownTimerProps {
           subtitle="🤖 AI POWERED DEALS"
         />
       </div> */}
-      
-      {/* Custom Usage */}
-      {/* <div>
+
+{/* Custom Usage */ }
+{/* <div>
         <h2 className="text-xl font-semibold text-white mb-4">Custom Configuration</h2>
         <CountdownTimer 
           variant="compact"

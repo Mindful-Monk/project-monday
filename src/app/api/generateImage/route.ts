@@ -8,6 +8,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from '../auth/[...nextauth]/options';
 
 export async function POST(request: NextRequest) {
+
+  const { data } = await request.json();
+
+
   try {
     const session = await getServerSession(authOptions)
     const userId = session?.user.id
@@ -35,8 +39,17 @@ export async function POST(request: NextRequest) {
     }
 
     const userCredits = user.credits;
-    const { data } = await request.json();
-    const cost = data.cost;
+
+    const faceImage = data.faceImage;
+
+    let cost
+    if(faceImage){
+      cost = 3;
+    }
+    else{
+      cost=2
+    }
+
 
     if (userCredits < cost || userCredits < 2) {
       return NextResponse.json({ success: false, message: "Not enough credits. Please buy credits" }, { status: 400 });
@@ -54,12 +67,13 @@ export async function POST(request: NextRequest) {
       
       const aspectRatio = data.aspectRatio;
       const bufferImage = await sendSeg({ reply, aspectRatio });
-      const faceImage = data.faceImage;
+      
 
       let generatedImg;
       if (data.faceImage === null || data.faceImage === undefined || data.faceImage.length < 1) {
         generatedImg = bufferImage;
       } else {
+        console.log("Face Image Preview: ", faceImage?.substring(0, 30) || "No Image Data");
         generatedImg = await faceSwap({ bufferImage, faceImage });
       }
 

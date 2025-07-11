@@ -20,6 +20,7 @@ interface ImageData {
         name: string;
     };
     showInExplore: boolean;
+    isPrivate: boolean;
 }
 
 interface Pagination {
@@ -145,6 +146,9 @@ const ImageModal: React.FC<{
         });
     };
 
+    const { data: session } = useSession()
+            const isSuperUser = session?.user.isSuperUser
+
     if (!isOpen) return null;
     return (
         <div
@@ -233,6 +237,39 @@ const ImageModal: React.FC<{
                             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Date Created</h3>
                             <p className="text-gray-900 dark:text-white">{formatTimestamp(image.createdAt)}</p>
                         </div>
+
+
+                        {isSuperUser && ( <>
+                        <div className="flex items-center gap-2">
+                        <label htmlFor="showExploreImageToggle" className="text-sm font-medium">
+                          Show Explore Image:
+                        </label>
+                        <input
+                          type="checkbox"
+                          id="showExploreImageToggle"
+                          checked={image.showInExplore}
+                          onChange={async (e) => {
+                            const newValue = e.target.checked;
+                    
+                            try {
+                              const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/superUserActions/showInExplore`, {
+                                  imageId: image._id,
+                                  showInExplore: newValue,
+                              });
+                            } catch (err) {
+                              console.error('Error updating:', err);
+                            }
+                          }}
+                        />
+                      </div>
+                      <div>
+                      <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Is Private:</h3>
+                      <p className="text-gray-900 dark:text-white">{image.isPrivate? "true":"false"}</p>
+                  </div>
+                       </> )} 
+
+
+
                     </div>
 
                     <button
@@ -410,12 +447,20 @@ const ExploreImages: React.FC = () => {
     }
 
     return (
-        <div className='flex mx-4 my-4'>
+        <div className=' mx-4 my-4'>
+             <div className="text-center mb-12">
+                                <h2 className="text-3xl font-bold text-gray-900 dark:text-white mb-4">
+                                    Explore Gallery
+                                </h2>
+                                <p className="text-gray-600 md:text-lg text-sm  dark:text-gray-400">
+                                    Get inspired by thumbnails created by our community
+                                </p>
+                            </div>
 
             <div className="container mx-auto px-4 py-6">
-                <h1 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">
+                {/* <h1 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">
                     Explore Images
-                </h1>
+                </h1> */}
 
                 <MasonryGrid>
                     {memoizedImages.map((image) => (

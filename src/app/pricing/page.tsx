@@ -91,24 +91,21 @@ async function Page() {
       <Header />
       
 
-      {/* <div className=" mb-8 w-full mt-20 max-w-3xl mx-auto text-xl font-semibold text-white ">
+      <div className=" md:w-full my-40 mb-20 md:max-w-3xl  mx-7 md:mx-auto text-xl font-semibold text-white ">
         <CountdownTimer />
-      </div> */}
+      </div>
 
       <PricingPlans />
 
       {/* <CreditPlans /> */}
 
-      <p className="text-center text-sm text-slate-500 my-20">
+      <p className="text-center text-sm text-slate-500 ">
         Have any query or need help? <Link href="/contact" className="text-blue-400 hover:underline">Contact us</Link>
       </p>
 
       <PaymentMethodsSection paymentMethods={paymentMethods} />
 
-      <div className="items-center flex flex-col w-full md:my-20 my-14" >
-        <span className="md:text-3xl text-xl font-bold"  >Frequently Asked Questions</span>
-        <p className="md:text-lg text-sm text-zinc-300  mt-3 mx-10" >Find quick and clear answers to the most common questions about Neamx</p>
-
+      <div className="items-center flex flex-col w-full" >
         <Faq />
       </div>
       {/* <PricingCompare /> */}

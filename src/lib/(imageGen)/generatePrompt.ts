@@ -62,7 +62,7 @@ export async function generatePrompt({ data }: any) {
         hasFaceImage = false;
     } else {
         hasFaceImage = true;
-        faceInstructions = "You should describe the face of the person in very detail by taking the attached image as reference. It should match the exact skin color, hairs, hair color, beard (if any), age etc. Though face expression can change as you want to fit for the thumbnail";
+        faceInstructions = "You mention the gender of the person (male or female) by analyzing the attached image as reference. ";
     }
 
     let prompt = `You are an expert of thumbnail designing. Now suggest an attractive, eye-catching YouTube thumbnail for the video title ‘${data.videoTitle}’, your answer should start from ‘An image of’.You should proceed like this: Step 1. Search the topic on the internet to look for the already made popular thumbnails on that topic. Get inspiration from those popular thumbnail styles. Step 2. Now Analyze those thumbnails (example: their color, text style, elements and their positions, etc) Step 3. And try to suggest a thumbnail similar but better to that but keep in mind the rules given to you. Step 4. Now before answering, reverify your answer and improve it. Rules: 1. The thumbnail should have:- eye catching, relevant visuals and elements - zoomed in, focused thumbnail - high contrast, bright colors. 2. Person: ${includePerson}.  3.Text on thumbnail ${includeText}, ${data.textOnThumbnail}.  4. If ‘title’ or ‘text on thumbnail’ is not in english then translate the title into english then proceed and in this case ignore the ‘text on thumbnail’ and do not include any text on thumbnail. 5. Strictly use this style: ${style}
@@ -87,37 +87,12 @@ export async function generatePrompt({ data }: any) {
 
         const openai = new OpenAI();
 
-
-        if (hasFaceImage) {
-
-            const response = await openai.chat.completions.create({
-                model: "gpt-4.1",
-                messages: [{
-                    role: "user",
-                    content: [
-                        { type: "text", text: prompt },
-                        {
-                            type: "image_url",
-                            image_url: {
-                                url: data.faceImage,
-                                detail: "high"
-                            },
-                        },
-                    ],
-                }],
-            });
-
-            const reply = response.choices[0].message.content
-            return reply
-
-        }
-
         const response = await openai.responses.create({
-            model: "gpt-4.1",
+            model: "o4-mini",
             input: prompt
         });
 
-        // console.log("Chatgpt: ", response);
+        console.log("Chatgpt: ", response);
 
         const reply = response.output_text
 
