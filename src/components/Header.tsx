@@ -28,7 +28,7 @@ const Header = () => {
       className={`
         fixed top-0 left-0 right-0 z-50 transition-all duration-300 ease-in-out
         ${isScrolled 
-          ? 'backdrop-blur-md bg-white/70 dark:bg-gray-900/70 shadow-lg shadow-black/5 dark:shadow-white/5' 
+          ? 'backdrop-blur-md bg-white/70 dark:bg-black/30 shadow-lg shadow-black/5 dark:shadow-white/5' 
           : 'backdrop-blur-sm bg-transparent'
         }
         

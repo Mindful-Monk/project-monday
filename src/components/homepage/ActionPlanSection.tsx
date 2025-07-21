@@ -63,9 +63,9 @@ const ActionPlanSection = () => {
                     </div>
 
                     <h2 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
-                        Get Your Perfect{' '}
+                        Create{' '}
                         <span className="bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
-                            AI Thumbnail
+                            Viral Thumbnail
                         </span>
                         <br />
                         in 3 Simple Steps

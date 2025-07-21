@@ -50,7 +50,8 @@ const FeaturesSection = () => {
       imageAlt: 'NeamX AI thumbnail generator interface showing instant thumbnail creation',
       metrics: '3x More Clicks',
       highlight: 'Most Popular',
-      reverse: false
+      reverse: false,
+      isVideo: true
     },
     {
       id: 'face-integration',
@@ -161,12 +162,17 @@ const FeaturesSection = () => {
 
               {/* Image */}
               <div className="relative z-10 rounded-2xl overflow-hidden">
+
+                {feature.isVideo || false ?
+                 <video autoPlay muted loop src="/demoVdo/V2demoshow1.mp4"></video>
+                : 
                 <img
                   src={feature.image}
                   alt={feature.imageAlt}
                   className="w-full h-auto object-cover transition-transform duration-700 group-hover:scale-105"
                   loading="lazy"
                 />
+  }
 
                 {/* Overlay */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />

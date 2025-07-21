@@ -279,6 +279,8 @@ const page = () => {
                 <div className='absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full blur-xl opacity-50'></div>
                 <div className='relative z-10 w-full h-full bg-gradient-to-br p-1 from-white/20 to-white/5 rounded-2xl backdrop-blur-sm border border-white/20 flex items-center justify-center'>
                   <Image className='rounded-2xl' alt='' width={700} height={300} src='/Unknown-34.jpg'></Image>
+                  
+                  {/* <video autoPlay muted loop src="/Unknown-4.mp4"></video> */}
                 </div>
               </div>
             </div>
@@ -353,7 +355,7 @@ const page = () => {
                   </p>
 
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500 dark:text-gray-500 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
+                    <span className="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
                       {tool.category}
                     </span>
                     <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-blue-500 group-hover:translate-x-1 transition-all duration-200" />
