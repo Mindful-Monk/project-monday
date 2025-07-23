@@ -123,7 +123,7 @@ const Toast = ({
           </div>
           
           <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium text-white/90 leading-relaxed">
+            <p className="text-sm font-medium dark:text-white/90 text-black/70 leading-relaxed">
               {message}
             </p>
           </div>
@@ -132,7 +132,7 @@ const Toast = ({
             onClick={handleClose}
             className="flex-shrink-0 ml-2 p-1 rounded-full hover:bg-white/20 transition-colors duration-200 group"
           >
-            <X className="w-4 h-4 text-white/70 group-hover:text-white/90 transition-colors" />
+            <X className="w-4 h-4 dark:text-white/70 text-black/50 group-hover:text-white/90 transition-colors" />
           </button>
         </div>
 

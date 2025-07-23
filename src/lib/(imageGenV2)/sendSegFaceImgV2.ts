@@ -37,7 +37,7 @@ async function sendSegFaceImgV2({ data }:any,reply: any) {
     
 
     const payload = {
-        "prompt": reply += "Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity. Gender should be the same as input image.",
+        "prompt": (reply || "") + "Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity. Gender should be the same as input image.",
         "image_urls": [
             uploadedImageUrl
         ],

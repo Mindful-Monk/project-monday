@@ -21,7 +21,7 @@ async function sendSegV2({ data }:any,reply: any) {
     
 
     const payload = {
-        "prompt": reply += "Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity.",
+        "prompt": (reply || "") + "Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity.",
         "size": resolution || "1536x1024",
         "quality": "medium",
         "background": "opaque",
@@ -35,6 +35,11 @@ async function sendSegV2({ data }:any,reply: any) {
 
     try {
 
+        console.log('Mobile Payload:', JSON.stringify(payload));
+        console.log("Prompt on mobile:", payload.prompt);
+
+
+
         const response = await axios.post(url, payload, { responseType: 'arraybuffer', headers: { 'x-api-key': api_key } });
         const buffer = response.data;
 
@@ -42,8 +47,8 @@ async function sendSegV2({ data }:any,reply: any) {
         return buffer;
 
 
-    } catch (error) {
-        console.error("Error generating or uploading image or some error in sendSeg code:", error);
+    } catch (error:any) {
+        console.error("Error generating or uploading image or some error in sendSeg code:", error.response?.data || error.message);
         throw error;
     }
 }

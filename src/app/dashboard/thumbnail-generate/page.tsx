@@ -149,6 +149,7 @@ const page = () => {
         }, afterInterval);
 
         try {
+
             const res = MODEL_VERSION === "V2"
                 ? await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImageV2`, { data })
                 : await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImage`, { data });
@@ -177,7 +178,8 @@ const page = () => {
             setGeneratedOriginalImage(originalImageUrl)
             setGeneratedCompressedImage(compressedImageUrl)
 
-        } catch (error) {
+        } catch (error:any) {
+            console.error('Mobile Error:', error.response?.data || error.message);
             const message =
                 axios.isAxiosError(error)
                     ? error.response?.data?.message || error.message
