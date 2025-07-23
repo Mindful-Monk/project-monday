@@ -88,8 +88,8 @@ export async function POST(request: NextRequest) {
       // console.log("Face Image Preview: ", data.data.faceImage?.substring(0, 30) || "No Image Data");
 
 
-      console.log('Headers:', request.headers);
-      console.log('Body:', request.body);
+      // console.log('Headers:', request.headers);
+      // console.log('Body:', request.body);
 
       let bufferImg
       const faceImage = data.data.faceImage

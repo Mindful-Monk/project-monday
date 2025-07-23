@@ -20,8 +20,19 @@ async function sendSegV2({ data }:any,reply: any) {
     // console.log("I am going to non-face route--------------")
     
 
+
+    function sanitizePrompt(prompt:any) {
+        return prompt
+            .replace(/[“”]/g, '"') // Replace curly double quotes with straight
+            .replace(/[‘’]/g, "'") // Replace curly single quotes with straight
+            .replace(/\u00A0/g, ' ') // Replace non-breaking spaces
+            .normalize('NFKC');     // Normalize unicode to plain ASCII where possible
+    }
+
     const payload = {
-        "prompt": (reply || "") + "Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity.",
+        "prompt": sanitizePrompt(
+            reply + " Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity."
+        ),
         "size": resolution || "1536x1024",
         "quality": "medium",
         "background": "opaque",
@@ -35,8 +46,8 @@ async function sendSegV2({ data }:any,reply: any) {
 
     try {
 
-        console.log('Mobile Payload:', JSON.stringify(payload));
-        console.log("Prompt on mobile:", payload.prompt);
+        // console.log('Mobile Payload:', JSON.stringify(payload));
+        // console.log("Prompt on mobile:", payload.prompt);
 
 
 
