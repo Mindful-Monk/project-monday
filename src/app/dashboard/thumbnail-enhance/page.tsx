@@ -181,7 +181,7 @@ const page = () => {
     return (
         <div className='relative bg-white dark:bg-black min-h-screen'>
             <Sidebar>
-                <div className='relative min-h-screen w-screen'>
+                <div className='relative min-h-screen'>
                     {/* Enhanced animated background */}
                     {/* <div className="fixed inset-0 overflow-hidden pointer-events-none">
                         <div className="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-to-br from-blue-500/8 to-purple-500/8 rounded-full blur-3xl animate-pulse"></div>

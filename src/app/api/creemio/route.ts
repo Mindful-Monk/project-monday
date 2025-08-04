@@ -36,7 +36,6 @@ export async function POST(request: NextRequest) {
             {
                 product_id: productId,
                 request_id: userId,
-                success_url: `${process.env.NEXT_PUBLIC_API_URL}/payment-success?credits=${credits}`,
                 customer: {
             "email": userEmail.toString()
           },

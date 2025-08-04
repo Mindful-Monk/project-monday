@@ -337,7 +337,7 @@ const ImageModal: React.FC<{
                             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Video Title</h3>
                             <p className="text-gray-900 dark:text-white">{image.videoTitle}</p>
                         </div>
-                        
+
                         <div>
                             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Text on Thumbnail</h3>
                             <p className="text-gray-900 dark:text-white">{image.isTextOnThumbnail}</p>
@@ -360,7 +360,7 @@ const ImageModal: React.FC<{
                             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Aspect Ratio</h3>
                             <p className="text-gray-900 dark:text-white">{image.aspectRatio}</p>
                         </div>
-                        
+
                         <div>
                             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Model Version</h3>
                             <p className="text-gray-900 dark:text-white">{image.modelVersion}</p>
@@ -451,7 +451,7 @@ const MyMedia: React.FC = () => {
 
         try {
             const response = await fetch(
-               `${process.env.NEXT_PUBLIC_API_URL}/api/getMyMedia?page=${pageNumber}`,
+                `${process.env.NEXT_PUBLIC_API_URL}/api/getMyMedia?page=${pageNumber}`,
             );
 
             if (!response.ok) {
@@ -576,13 +576,15 @@ const MyMedia: React.FC = () => {
                     ))}
                 </MasonryGrid>
 
-                {loading && (
+                {loading ?
                     <div className="flex justify-center items-center py-8">
                         <Loader2 className="animate-spin mr-2" size={24} />
                         <span>Loading more images...</span>
-                    </div>
-                )}
-
+                    </div> : images.length==0 ? <div className="flex justify-center items-center py-8">
+                        <span className='text-gray-500/30 font-bold text-4xl'>Your generated thumbnails will show here...</span>
+                    </div> : ""
+                
+            }
                 {error && images.length > 0 && (
                     <div className="text-center py-4 text-red-500">
                         {error}
@@ -602,5 +604,5 @@ const MyMedia: React.FC = () => {
         </div>
     );
 };
- 
+
 export default MyMedia;

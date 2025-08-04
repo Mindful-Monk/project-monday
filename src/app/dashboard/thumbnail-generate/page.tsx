@@ -346,9 +346,9 @@ const page = () => {
     }
 
     return (
-        <div className='relative text-sm min-h-screen'>
+        <div className='relative text-sm min-h-screen w-screen'>
             <Sidebar>
-                <div className='relative min-h-screen w-screen'>
+                <div className='relative min-h-screen'>
                     {/* Header */}
                     <div className='flex md:mx-6 mx-3 py-3 justify-between items-center backdrop-blur-sm'>
                         <div className=" hidden md:flex items-center gap-4">
@@ -1000,7 +1000,7 @@ const page = () => {
                         </div>
                     </div>
                 </div>
-            </Sidebar>
+                </Sidebar>
         </div>
     )
 }

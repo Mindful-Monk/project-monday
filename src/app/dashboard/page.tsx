@@ -148,8 +148,8 @@ const page = () => {
   const { data: session } = useSession()
 
   return (
-    <Sidebar>
-      <div className='w-screen' >
+    <div className='w-screen relative' >
+      <Sidebar>
 
         {/* Header */}
         <div className='flex md:mx-6 mx-3 py-3 justify-between items-center backdrop-blur-sm'>
@@ -368,10 +368,9 @@ const page = () => {
 
         <div className='flex mt-20 mr-2'  >
           <ExploreImages />
-
         </div>
+        </Sidebar>
       </div>
-    </Sidebar>
   )
 }
 

@@ -24,7 +24,7 @@ const page = () => {
   return (
     <div className='relative'>
       <Sidebar>
-      <div className='relative min-h-screen w-screen'>
+      <div className='relative min-h-screen'>
         <div className='flex md:mx-6 mx-3 py-3 justify-between items-center backdrop-blur-sm'>
           <div className=" hidden md:flex items-center gap-4">
             <Breadcrumb>

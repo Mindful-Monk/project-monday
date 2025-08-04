@@ -133,7 +133,7 @@ export default async function RootLayout({
               <Script id="crisp-widget" strategy="afterInteractive">
                 {`
                   window.$crisp=[];
-                  window.CRISP_WEBSITE_ID="dacc208f-c400-439c-9be5-c304c61186e3";
+                  window.CRISP_WEBSITE_ID="bb73413f-4d33-4622-9b5b-c14adfd99552";
                   (function(){
                     const d = document;
                     const s = d.createElement("script");

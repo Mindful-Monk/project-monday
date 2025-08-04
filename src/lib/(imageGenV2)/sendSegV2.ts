@@ -38,7 +38,7 @@ async function sendSegV2({ data }:any,reply: any) {
         "background": "opaque",
         "output_compression": 100,
         "output_format": "jpeg",
-        "moderation": "auto"
+        "moderation": "low"
     };
 
     const api_key = process.env.SEGMIND_API_KEY;
