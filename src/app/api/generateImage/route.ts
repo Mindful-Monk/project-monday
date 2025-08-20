@@ -64,6 +64,8 @@ export async function POST(request: NextRequest) {
     try {
       const response = await generatePrompt({data});
       const reply = response;
+
+      // console.log("This is reply: ", reply)
       
       const aspectRatio = data.aspectRatio;
       const bufferImage = await sendSeg({ reply, aspectRatio });

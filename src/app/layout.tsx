@@ -5,6 +5,9 @@ import AuthProvider from "@/context/AuthProvider";
 import Script from "next/script";
 import { ToastProvider } from "@/context/ToastContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import FeaturebaseSupport from "@/components/FeaturebaseSupport";
+import FeaturebaseAuth from "@/components/FeaturebaseAuth";
+import FeaturebaseSurvey from "@/components/FeaturebaseSurvey";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -94,9 +97,9 @@ export default async function RootLayout({
           <ToastProvider>
           <ThemeProvider
             attribute="class"
-            defaultTheme="dark"
-            enableSystem
-            disableTransitionOnChange
+            defaultTheme="light"
+            // enableSystem
+            // disableTransitionOnChange
           >
         {/* Accessibility */}
         <a
@@ -130,7 +133,7 @@ export default async function RootLayout({
                 `}
               </Script>
 
-              <Script id="crisp-widget" strategy="afterInteractive">
+              {/* <Script id="crisp-widget" strategy="afterInteractive">
                 {`
                   window.$crisp=[];
                   window.CRISP_WEBSITE_ID="bb73413f-4d33-4622-9b5b-c14adfd99552";
@@ -142,7 +145,10 @@ export default async function RootLayout({
                     d.getElementsByTagName("head")[0].appendChild(s);
                   })();
                 `}
-              </Script>
+              </Script> */}
+              <FeaturebaseAuth/>
+              <FeaturebaseSupport/>
+              <FeaturebaseSurvey/>
 
               <Script
                 id="structured-data"

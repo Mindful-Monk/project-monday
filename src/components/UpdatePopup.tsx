@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Sparkles, ArrowRight, ChevronRight, Video, FileText, Mic, Layers, Zap, Palette, Volume2, ChevronLeft, BadgeDollarSign, LayoutDashboard, Sun, Dot, Radar } from 'lucide-react';
+import { X, Sparkles, ArrowRight, ChevronRight, Video, FileText, Mic, Layers, Zap, Palette, Volume2, ChevronLeft, BadgeDollarSign, LayoutDashboard, Sun, Dot, Radar, MessageCircle, Wrench } from 'lucide-react';
 import Link from 'next/link';
 
 const UpdatePopup = () => {
@@ -10,78 +10,49 @@ const UpdatePopup = () => {
   const popupRef = useRef<HTMLDivElement>(null);
 
   // Current version - update this when you have a new version
-  const CURRENT_VERSION = '2.0.0';
+  const CURRENT_VERSION = '2.2.1';
   const STORAGE_KEY = 'update_popup_last_shown_version';
 
   // Feature data
   const features = [
     {
-      id: 'version-2.o',
-      title: 'NeamX V2.0',
+      id: 'keyword-generator',
+      title: 'AI Keyword Generator - New',
       icon: Zap,
-      description: 'We reimagined every detail to make your thumbnails sharper, smarter, and impossibly dynamic. With deeper analysis, NeamX 2.0 thinks longer to create visuals that stop the scroll. Text is placed with flawless precision. Faces look alive, with breathtaking clarity and depth. This isn’t just an upgrade — it’s a whole new way to stand out.',
+      description: 'We rebuilt keyword research from the ground up. NeamX Keyword Generator 2.0 doesn’t just suggest words — it understands search intent, audience behavior, and trending topics. Every result is powered by real-time data and advanced AI analysis, helping you uncover hidden opportunities and rank faster. This isn’t just keyword research — it’s your growth engine.',
       content: {
         type: 'video',
-        src: '/demoVdo/V2demoshow1.mp4',
+        src: '/demoVdo/keywordgeneratordemo.mp4',
         thumbnail: '/demoVdo/V2demoshow1.jpg'
       }
     },
     {
-      id: 'affordable-prices',
-      title: 'Affordable Prices',
-      icon: BadgeDollarSign,
-      description: 'We’ve redefined what’s possible—and made it available to more creators than ever. NeamX now starts at a lower price, so you can unlock powerful AI thumbnail generation without limits.',
+      id: 'ai-chatbot-support',
+      title: 'AI Chatbot Support',
+      icon: MessageCircle,
+      description: 'Get instant answers anytime with our new AI-powered support chatbot. Whether you need guidance on features, billing, or best practices, NeamX Chatbot is here to assist you directly within the platform.',
       content: {
-        type: 'text',
+        type: 'list',
         details: [
-          'New, more affordable plans for every creator',
-          'Automatic content structuring for video creation',
-          'No compromise on quality or performance',
-          'Designed to scale with your creative journey',
+          '24/7 instant support for common questions',
+          'Seamless integration within the NeamX dashboard',
+          'Smart guidance for using tools and features effectively',
+          'Continuously learning to provide more accurate help over time'
         ]
       }
     },
     {
-      id: 'new-ui-design',
-      title: 'New Improved UI',
-      icon: LayoutDashboard,
-      description: 'We’ve refined every detail of NeamX to make your creative flow seamless. The new interface is cleaner, faster, and more intuitive—so you can focus on creating, not figuring things out.',
+      id: 'minor-improvements',
+      title: 'Minor Improvements',
+      icon: Wrench,
+      description: 'We’ve made several enhancements to improve your overall experience:',
       content: {
         type: 'text',
         details: [
-          'Redesigned UI for a smoother workflow',
-          'Faster navigation with a minimal, elegant layout',
-          'Enhanced visuals for an immersive experience',
-          'Built for speed, clarity, and ease of use'
-        ]
-      }
-    },
-    {
-      id: 'light-mode',
-      title: 'Light Mode',
-      icon: Sun,
-      description: 'NeamX now shines in a whole new light. Switch to Light Mode for a clean, fresh experience that feels just as refined and intuitive as Dark Mode. It’s designed to match your environment—and your mood.',
-      content: {
-        type: 'text',
-        details: [
-          'All-new Light Mode for a brighter workspace',
-          'Seamlessly switch between Light and Dark',
-          'Designed for focus, clarity, and comfort',
-          'Every detail reimagined for both theme'
-        ]
-      }
-    },
-    {
-      id: 'smart-indicator',
-      title: 'Smart Indicator',
-      icon: Radar,
-      description: 'We’ve added a subtle yet powerful touch to keep you in control. Now, whenever you adjust a setting—whether it’s text, style, or version—a blue dot appears to remind you of the change. So you never lose track, and your workflow stays seamless.',
-      content: {
-        type: 'text',
-        details: [
-          'Smart indicators for modified settings',
-          'Designed to prevent accidental oversights',
-          'Every change, clearly visible at a glance',
+          'Our thumbnail generator just got more smarter. Better context understanding and sharper visuals',
+          'Dedicated feedback and feature request option to shape future updates',
+          'New Help Center to quickly answer your questions',
+          'Some improvements in UI for a smoother and more intuitive workflow'
         ]
       }
     },
@@ -281,7 +252,7 @@ const UpdatePopup = () => {
                     What's New
                   </h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Version {CURRENT_VERSION} • 2025-07-11
+                    Version {CURRENT_VERSION} • 2025-08-21
                   </p>
                 </div>
               </div>
@@ -347,7 +318,7 @@ const UpdatePopup = () => {
                               Video Preview
                             </p>
                           </div> */}
-                           <video autoPlay muted loop src="/demoVdo/V2demoshow1.mp4"></video>
+                           <video autoPlay muted loop src={currentFeature.content.src}></video>
                         </div>
                       </div>
                     ) : (
@@ -401,7 +372,7 @@ const UpdatePopup = () => {
                       What's New
                     </h3>
                     <p className="text-sm text-gray-500 dark:text-gray-400">
-                      Version {CURRENT_VERSION} • 2025-07-11
+                      Version {CURRENT_VERSION} • 2025-08-21
                     </p>
                   </div>
                 </div>
@@ -465,7 +436,7 @@ const UpdatePopup = () => {
                               Video Preview
                             </p>
                           </div> */}
-                          <video autoPlay muted loop src="/demoVdo/V2demoshow1.mp4"></video>
+                          <video autoPlay muted loop src={currentFeature.content.src}></video>
                         </div>
                     </div>
                   ) : (
@@ -484,20 +455,21 @@ const UpdatePopup = () => {
 
                 {/* Action Buttons */}
                 <div className="mt-6 flex gap-3">
+                <Link href='https://help.neamx.com/articles/1262867-keyword-generator'>
                   <button
+                    className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center gap-2"
+                  >
+                    Learn more
+                    <ArrowRight size={16} />
+                  </button>
+                  </Link> 
+                   <button
                     onClick={closePopup}
                     className="px-6 py-2.5 rounded-lg font-medium transition-colors bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
                   >
                     Got it
-                  </button>
-                  <Link href='/dashboard/thumbnail-generate'>
-                  <button
-                    className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center gap-2"
-                  >
-                    Try V2.O Now
-                    <ArrowRight size={16} />
-                  </button>
-                  </Link>
+                  </button> 
+                 
                 </div>
               </div>
             </div>

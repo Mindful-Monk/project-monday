@@ -12,7 +12,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { ArrowUpRight, Camera, CircleFadingPlus, Edit, ImageIcon, Palette, PlusCircle, Sparkles, Stars, TrendingUp, Video, WandSparkles } from 'lucide-react'
+import { ArrowUpRight, Camera, CircleFadingPlus, Edit, ImageIcon, Palette, PlusCircle, SearchCode, Sparkles, Stars, TrendingUp, Video, WandSparkles } from 'lucide-react'
 import Image from 'next/image'
 import ExploreImages from '@/components/ExploreImages'
 import Link from 'next/link'
@@ -72,26 +72,28 @@ const page = () => {
       action: 'dashboard/thumbnail-enhance'
     },
     {
-      id: 'edit-thumbnail',
-      title: 'Edit Thumbnail',
-      description: 'Make changes to your thumbnail like they always existed',
-      icon: ImageIcon,
+      id: 'keyword-generator',
+      title: 'Keyword Generator',
+      description: 'Generate YouTube keywords to boost views and grow your channel.',
+      icon: SearchCode,
       gradient: 'from-green-500 to-teal-600',
       bgGradient: 'from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20',
       isNew: true,
-      category: 'Thumbnail',
-      action: ''
+      category: 'YouTube',
+      action: 'dashboard/keyword-generator'
     },
     // {
-    //   id: 'translate',
-    //   title: 'Translate Video',
-    //   description: 'Break language barriers with AI-powered translation',
-    //   icon: Globe,
+    //   id: 'edit-thumbnail',
+    //   title: 'Edit Thumbnail',
+    //   description: 'Make changes to your thumbnail like they always existed',
+    //   icon: ImageIcon,
     //   gradient: 'from-orange-500 to-red-600',
     //   bgGradient: 'from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20',
-    //   isNew: false,
-    //   category: 'Translation'
+    //   isNew: true,
+    //   category: 'Thumbnail',
+    //   action: ''
     // },
+   
     // {
     //   id: 'create-avatar',
     //   title: 'Create Your Avatar',
@@ -337,9 +339,17 @@ const page = () => {
               >
                 <Link href={tool.action} >
                   {tool.isNew && (
-                    <div className="absolute top-4 right-4 bg-red-500 text-white text-xs px-2 py-1 rounded-full font-medium">
-                      Soon
-                    </div>
+                    <div className="absolute top-3 right-3 inline-flex items-center px-2 bg-gradient-to-r from-blue-500/15 via-purple-500/15 to-indigo-500/15 dark:from-blue-400/20 dark:via-purple-400/20 dark:to-indigo-400/20 border border-blue-400/30 dark:border-blue-300/40 rounded-md backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
+                    {/* Subtle inner highlight */}
+                    <div className="absolute top-0 right-0 inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
+    
+                    <span className="relative text-xs font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
+                      New
+                    </span>
+    
+                    {/* Subtle outer glow - only visible in dark mode */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-blue-400/10 via-purple-400/10 to-indigo-400/10 rounded-md blur-sm opacity-0 dark:opacity-100 -z-10"></div>
+                  </div>
                   )}
 
                   <div className={`w-12 h-12 bg-gradient-to-r ${tool.gradient} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>

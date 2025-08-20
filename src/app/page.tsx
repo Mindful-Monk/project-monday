@@ -4,7 +4,6 @@ import Faq from "@/components/Faq";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import ActionPlanSection from "@/components/homepage/ActionPlanSection";
-import Demo from "@/components/homepage/Demo";
 import FeaturesSection from "@/components/homepage/FeaturesSection";
 import HeroSection from "@/components/homepage/HeroSection";
 import TestimonialCarousel from "@/components/TestimonialCarousel";
@@ -21,8 +20,8 @@ export default function Home() {
       </div> */}
 
       <Header />
-       <div className="pt-20">
-        {/* <UpdatePopup/> */}
+      <div className="pt-20">
+        <UpdatePopup/>
         <HeroSection />
         <div className="flex flex-col items-center md:mt-12 mt-10" >
           <div className="relative md:my-16 my-12 text-center w-screen" >
@@ -46,7 +45,7 @@ export default function Home() {
             <Footer />
           </div>
         </div>
-      </div> 
+      </div>
     </div>
   );
 }

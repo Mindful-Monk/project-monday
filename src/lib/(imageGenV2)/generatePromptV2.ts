@@ -124,7 +124,7 @@ Important: You are giving this prompt to a machine. Be unambiguous and specific.
         // }
 
         const response = await openai.responses.create({
-            model: "o4-mini",
+            model: "gpt-5",
             input: prompt
         });
 

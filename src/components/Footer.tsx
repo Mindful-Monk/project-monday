@@ -207,8 +207,8 @@ const Footer = () => {
               <nav className="space-y-3">
                 {[
                   // { href: '/blog', label: 'Blog', desc: 'Tips & tutorials' },
-                  // { href: '/help', label: 'Help Center', desc: 'Get support' },
-                  { href: '/explore', label: 'Community', desc: 'Connect with creators' },
+                  { href: 'https://help.neamx.com/', label: 'Help Center', desc: 'Get support' },
+                  { href: '/explore', label: 'Community', desc: 'Explore community creations' },
                   // { href: '/case-studies', label: 'Case Studies', desc: 'Success stories' }
                 ].map((link, index) => (
                   <Link 

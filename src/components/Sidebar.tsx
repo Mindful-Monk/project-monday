@@ -1,18 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   Home,
-  Music,
-  Video,
-  Zap,
-  Mic,
-  Palette,
-  FileText,
-  Pipette,
-  Wrench,
-  Star,
-  Download,
-  Flashlight,
-  Plus,
   Menu,
   X,
   CircleFadingPlus,
@@ -20,7 +8,8 @@ import {
   Compass,
   Folder,
   ChevronUpIcon,
-  Sparkles
+  SearchCode,
+  ImageIcon,
 } from 'lucide-react';
 import { CreditCard, Info, MessageCircle, LogOut, Trash2 } from "lucide-react";
 
@@ -49,9 +38,11 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
   const menuItems = [
     { name: 'Home', icon: Home, href: '/dashboard' },
-    { name: 'Generate', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
-    { name: 'Enhance', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
-    { name: 'Explore', icon: Compass, href: '/explore' },
+    { name: 'Thumbnail Creator', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
+    { name: 'Thumbnail Enhancer', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
+    { name: 'Keyword Generator', beta: true, icon: SearchCode, href: '/dashboard/keyword-generator' },
+    // { name: 'Generate Image', new: true, icon: ImageIcon, href: '/dashboard/generate-image' },
+    { name: 'Explore Ideas', icon: Compass, href: '/explore' },
   ];
 
   function handleLogout() {
@@ -60,6 +51,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
   const bottomItems = [
     { name: 'My Media', icon: Folder, href: '/library' },
+    { name: 'Feedback', icon: MessageCircle, href: '/settings/feedback' },
     // { name: 'Favorites', icon: Star, href: '/favorites' },
     // { name: 'Downloads', icon: Download, href: '/downloads' },
     // { name: 'Spotlight', icon: Flashlight, href: '/spotlight' },
@@ -88,7 +80,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
       <Link href={item.href}>
         <button
           onClick={handleItemClick}
-          className={`w-full flex items-center hover:cursor-pointer gap-3 px-4 py-3 text-left rounded-lg transition-all duration-200 group hover:bg-gray-100 dark:hover:bg-gray-800 ${isActive
+          className={`w-full flex items-center hover:cursor-pointer gap-2 my-1  px-4 py-3 text-left rounded-lg transition-all duration-200 group hover:bg-gray-100 dark:hover:bg-gray-800 ${isActive
             ? 'bg-gray-100 dark:bg-gray-800/50 text-blue-600 dark:text-blue-400'
             : 'text-gray-700 dark:text-gray-300'
             }`}
@@ -101,7 +93,36 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
               : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-200'
               }`}
           />
-          <span className="font-medium text-sm">{item.name}</span>
+          <div className='flex justify-between w-full'  >
+
+            <span className="font-medium text-sm">{item.name}</span>
+            {item.beta && (
+              <div className="relative inline-flex items-center px-2 bg-gradient-to-r from-blue-500/15 via-purple-500/15 to-indigo-500/15 dark:from-blue-400/20 dark:via-purple-400/20 dark:to-indigo-400/20 border border-blue-400/30 dark:border-blue-300/40 rounded-md backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
+                {/* Subtle inner highlight */}
+                <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
+
+                <span className="relative text-xs font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
+                  New
+                </span>
+
+                {/* Subtle outer glow - only visible in dark mode */}
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-400/10 via-purple-400/10 to-indigo-400/10 rounded-md blur-sm opacity-0 dark:opacity-100 -z-10"></div>
+              </div>
+            )}
+            {item.new && (
+              <div className="relative inline-flex items-center px-2 bg-gradient-to-r from-blue-500/15 via-purple-500/15 to-indigo-500/15 dark:from-blue-400/20 dark:via-purple-400/20 dark:to-indigo-400/20 border border-blue-400/30 dark:border-blue-300/40 rounded-md backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
+                {/* Subtle inner highlight */}
+                <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
+
+                <span className="relative text-xs font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
+                  New
+                </span>
+
+                {/* Subtle outer glow - only visible in dark mode */}
+                <div className="absolute inset-0 bg-gradient-to-r from-blue-400/10 via-purple-400/10 to-indigo-400/10 rounded-md blur-sm opacity-0 dark:opacity-100 -z-10"></div>
+              </div>
+            )}
+          </div>
         </button>
       </Link>
     );
@@ -148,7 +169,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
           </div>
 
           {/* Main Navigation */}
-          <nav className="flex-1 px-4 overflow-y-auto">
+          <nav className="flex-1 px-1 overflow-y-auto">
             <div className="space-y-1">
               {menuItems.map((item) => (
                 <MenuItem
@@ -184,7 +205,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
               </button>
             </div> */}
 
-            
+
           </nav>
 
 

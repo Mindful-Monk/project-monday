@@ -1,5 +1,4 @@
 import faceSwap from '@/lib/(imageGen)/faceSwap';
-import sendSeg from '@/lib/(imageGen)/sendSeg'
 import { generatePromptV2 } from '@/lib/(imageGenV2)/generatePromptV2';
 import sendSegFaceImgV2 from '@/lib/(imageGenV2)/sendSegFaceImgV2';
 import sendSegV2 from '@/lib/(imageGenV2)/sendSegV2';
@@ -42,8 +41,6 @@ export async function POST(request: NextRequest) {
     const userCredits = user.credits;
     const data = await request.json()
 
-
-
     let hasFaceImage
 
     if (data.data.faceImage === null || data.data.faceImage === undefined || data.data.faceImage.length < 1) {
@@ -53,10 +50,10 @@ export async function POST(request: NextRequest) {
     }
 
     let cost
-    if(hasFaceImage){
+    if (hasFaceImage) {
       cost = 4;
     }
-    else{
+    else {
       cost = 3
     }
 
@@ -78,7 +75,7 @@ export async function POST(request: NextRequest) {
 
       // console.log("This is data recieved from the client in enhanceImage api: ", data)
 
-      // console.log("This is data recieved from the generatePromptV2 in generateImage api: ", reply)
+      // console.log("This is chat gpt recieved from the generatePromptV2 in generateImage api: ", reply)
 
       const receivedData = { data }
       // console.log('This is receivedData: ', receivedData)
@@ -101,6 +98,8 @@ export async function POST(request: NextRequest) {
       else {
         bufferImg = await sendSegV2(data, reply)
       }
+
+      // console.log('This is bufferImg: ', bufferImg)
 
       // const bufferImg = hasFaceImage ? (await sendSegFaceImgV2(data, reply)) : (await sendSegV2(data, reply))
 
