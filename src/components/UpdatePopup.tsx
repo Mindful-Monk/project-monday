@@ -19,7 +19,7 @@ const UpdatePopup = () => {
       id: 'keyword-generator',
       title: 'AI Keyword Generator - New',
       icon: Zap,
-      description: 'We rebuilt keyword research from the ground up. NeamX Keyword Generator 2.0 doesn’t just suggest words — it understands search intent, audience behavior, and trending topics. Every result is powered by real-time data and advanced AI analysis, helping you uncover hidden opportunities and rank faster. This isn’t just keyword research — it’s your growth engine.',
+      description: 'We rebuilt keyword research from the ground up. NeamX Keyword Generator doesn’t just suggest words — it understands search intent, audience behavior, and trending topics. Every result is powered by real-time data and advanced AI analysis, helping you uncover hidden opportunities and rank faster. This isn’t just keyword research — it’s your growth engine.',
       content: {
         type: 'video',
         src: '/demoVdo/keywordgeneratordemo.mp4',
