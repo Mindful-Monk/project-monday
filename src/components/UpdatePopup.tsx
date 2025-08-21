@@ -203,10 +203,10 @@ const UpdatePopup = () => {
   const IconComponent = currentFeature.icon;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
+    <div className="md:min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
       {/* Backdrop */}
       <div 
-        className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 transition-opacity duration-300"
+        className="fixed inset-0 bg-black/30 bg-opacity-50 backdrop-blur-sm z-50 transition-opacity duration-300"
         style={{ animation: 'fadeIn 0.3s ease-out' }}
       />
       
@@ -216,7 +216,7 @@ const UpdatePopup = () => {
           ref={popupRef}
           className={`relative w-full mx-auto rounded-lg sm:rounded-2xl shadow-2xl border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 transition-all duration-300 ${
             isMobile 
-              ? 'h-full max-h-none rounded-none sm:rounded-lg sm:max-h-[90vh] sm:h-auto' 
+              ? 'h-fit max-h-none rounded-none sm:rounded-lg sm:max-h-fit sm:h-auto' 
               : 'max-w-6xl h-[80vh] max-h-[700px]'
           }`}
           style={{ 
@@ -233,7 +233,7 @@ const UpdatePopup = () => {
 
           {/* Mobile Layout */}
           {isMobile ? (
-            <div className="flex flex-col h-full">
+            <div className="flex flex-col h-fit">
               {/* Header */}
               <div className="flex items-center gap-3 p-4 pb-2 border-b border-gray-200 dark:border-gray-700">
                 {showFeatureDetail && (
@@ -340,20 +340,20 @@ const UpdatePopup = () => {
               {/* Bottom Action Buttons */}
               <div className="p-4 border-t border-gray-200 dark:border-gray-700">
                 <div className="flex gap-3">
+                  <Link href='https://help.neamx.com/articles/1262867-keyword-generator'>
+                  <button
+                    className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center justify-center gap-2"
+                  >
+                    <span className="text-sm">Learn more</span>
+                    <ArrowRight size={16} />
+                  </button>
+                  </Link>
                   <button
                     onClick={closePopup}
                     className="flex-1 px-4 py-3 rounded-lg font-medium transition-colors bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
                   >
                     Got it
                   </button>
-                  <Link href='/dashboard/thumbnail-generate'>
-                  <button
-                    className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center justify-center gap-2"
-                  >
-                    <span className="text-sm">Try V2.O Now</span>
-                    <ArrowRight size={16} />
-                  </button>
-                  </Link>
                 </div>
               </div>
             </div>
