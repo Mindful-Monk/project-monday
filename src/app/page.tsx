@@ -21,7 +21,7 @@ export default function Home() {
 
       <Header />
       <div className="pt-20">
-        <UpdatePopup/>
+        {/* <UpdatePopup/> */}
         <HeroSection />
         <div className="flex flex-col items-center md:mt-12 mt-10" >
           <div className="relative md:my-16 my-12 text-center w-screen" >
