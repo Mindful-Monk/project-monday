@@ -50,6 +50,17 @@ const page = () => {
 
   const featuredTools = [
     {
+      id: 'edit-thumbnail',
+      title: 'Image Edit',
+      description: 'Edit your images with just your words',
+      icon: ImageIcon,
+      gradient: 'from-orange-500 to-red-600',
+      bgGradient: 'from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20',
+      isNew: true,
+      category: 'Image',
+      action: 'dashboard/image-edit'
+    },
+    {
       id: 'generate-thumbnail',
       title: 'Generate Thumbnail',
       description: 'Try the new V2 model - more advanced and better',
@@ -78,21 +89,11 @@ const page = () => {
       icon: SearchCode,
       gradient: 'from-green-500 to-teal-600',
       bgGradient: 'from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20',
-      isNew: true,
+      isNew: false,
       category: 'YouTube',
       action: 'dashboard/keyword-generator'
     },
-    // {
-    //   id: 'edit-thumbnail',
-    //   title: 'Edit Thumbnail',
-    //   description: 'Make changes to your thumbnail like they always existed',
-    //   icon: ImageIcon,
-    //   gradient: 'from-orange-500 to-red-600',
-    //   bgGradient: 'from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20',
-    //   isNew: true,
-    //   category: 'Thumbnail',
-    //   action: ''
-    // },
+    
    
     // {
     //   id: 'create-avatar',
@@ -344,7 +345,7 @@ const page = () => {
                     <div className="absolute top-0 right-0 inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
     
                     <span className="relative text-xs font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                      New
+                      Beta
                     </span>
     
                     {/* Subtle outer glow - only visible in dark mode */}

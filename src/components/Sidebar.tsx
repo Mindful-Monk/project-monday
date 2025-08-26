@@ -40,7 +40,8 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
     { name: 'Home', icon: Home, href: '/dashboard' },
     { name: 'Thumbnail Creator', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
     { name: 'Thumbnail Enhancer', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
-    { name: 'Keyword Generator', beta: true, icon: SearchCode, href: '/dashboard/keyword-generator' },
+    { name: 'Keyword Generator', icon: SearchCode, href: '/dashboard/keyword-generator' },
+    { name: 'Image Edit', beta: true, icon: ImageIcon, href: '/dashboard/image-edit' },
     // { name: 'Generate Image', new: true, icon: ImageIcon, href: '/dashboard/generate-image' },
     { name: 'Explore Ideas', icon: Compass, href: '/explore' },
   ];
@@ -102,7 +103,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                 <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
 
                 <span className="relative text-xs font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                  New
+                  Beta
                 </span>
 
                 {/* Subtle outer glow - only visible in dark mode */}
