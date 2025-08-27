@@ -10,6 +10,7 @@ import TestimonialCarousel from "@/components/TestimonialCarousel";
 import ThumbnailScrollLeft from "@/components/ThumbnailScrollLeft";
 import ThumbnailScrollRight from "@/components/ThumbnailScrollRight";
 import UpdatePopup from "@/components/UpdatePopup";
+import UpdatePopup2 from "@/components/UpdatePopup2";
 export default function Home() {
 
   return (

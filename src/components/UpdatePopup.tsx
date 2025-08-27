@@ -10,7 +10,7 @@ const UpdatePopup = () => {
   const popupRef = useRef<HTMLDivElement>(null);
 
   // Current version - update this when you have a new version
-  const CURRENT_VERSION = '2.2.1';
+  const CURRENT_VERSION = '2.2.2';
   const STORAGE_KEY = 'update_popup_last_shown_version';
 
   // Feature data
