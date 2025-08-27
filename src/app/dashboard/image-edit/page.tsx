@@ -146,9 +146,6 @@ const Page = () => {
       return;
   }
 
-    if (!session?.user.credits || session?.user.credits <= IMAGE_GENERATION_COST) {
-      return;
-    }
     setProgress(0)
     setIsLoading(true)
     setFormData(data)
@@ -529,8 +526,8 @@ const Page = () => {
                       {/* Generate Button */}
                       <div className="mt-6 sm:mt-8">
                         <button
-                          disabled={!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading || images.length === 0}
-                          className={`w-full group relative overflow-hidden py-3 sm:py-5 px-4 sm:px-6 rounded-xl sm:rounded-2xl text-white font-bold text-sm sm:text-lg transition-all duration-300 ${!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading || images.length === 0
+                          // disabled={!session?.user.credits || session?.user.credits! < 0 || isLoading || images.length === 0}
+                          className={`w-full group relative overflow-hidden py-3 sm:py-5 px-4 sm:px-6 rounded-xl sm:rounded-2xl text-white font-bold text-sm sm:text-lg transition-all duration-300 ${ session?.user.credits! < 0 || isLoading || images.length === 0
                             ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
                             : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-lg sm:shadow-2xl hover:scale-[1.02] active:scale-95'
                             }`}
