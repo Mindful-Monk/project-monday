@@ -24,8 +24,7 @@ const NeamXHeroSection = () => {
   ];
 
   return (
-    <section className="relative min-h-screen max-w-screen flex items-center justify-center px-4 md:py-20 py-10 ">
-
+    <section className="relative max-w-screen flex items-center justify-center px-4 md:pt-20 py-5 ">
       {/* Animated Background Elements */}
       <div className="absolute top-0 left-1/4  hidden md:block w-96 h-96 bg-gradient-to-r from-purple-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse" />
       <div className="absolute hidden md:block bottom-0 right-1/4 w-80 h-80 bg-gradient-to-r from-pink-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse delay-1000" />
@@ -118,8 +117,8 @@ const NeamXHeroSection = () => {
         </div>
 
         {/* Demo Preview */}
-        <div className={`max-w-6xl mx-auto transform transition-all mt-24 duration-700 delay-500 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}>
-          <div className="relative rounded-2xl bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-2xl overflow-hidden">
+        {/* <div className={`max-w-6xl mx-auto transform transition-all mt-24 duration-700 delay-500 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}> */}
+          {/* <div className="relative rounded-2xl bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-2xl overflow-hidden"> */}
 
             {/* Demo Video Placeholder */}
             {/* <div className="relative aspect-video bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center">
@@ -157,23 +156,23 @@ const NeamXHeroSection = () => {
                 </div>
               </div>
             </div> */}
-            <Demo />
-          </div>
+            {/* <Demo /> */}
+          {/* </div> */}
 
           {/* Floating Stats */}
-          <div className="flex flex-wrap justify-center gap-4 mt-8">
-            <div className="md:flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-md">
+          {/* <div className="flex flex-wrap justify-center gap-4 mt-8">
+            <div className="md:flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-md"> */}
               {/* <Users className="w-4 h-4 text-blue-600" /> */}
-              <span className="text-sm font-bold text-gray-700 dark:text-gray-300">Turn your own video title into a thumbnail</span>
+              {/* <span className="text-sm font-bold text-gray-700 dark:text-gray-300">Turn your own video title into a thumbnail</span>
               <a className='mx-2' href="/dashboard">
                 <button className="group bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-2 px-5 rounded-full transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
                   <span className="flex text-sm items-center justify-center gap-2">
-                    Log in
+                    Log in */}
                     {/* <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" /> */}
-                  </span>
+                  {/* </span>
                 </button>
               </a>
-            </div>
+            </div> */}
             {/* <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-md">
               <TrendingUp className="w-4 h-4 text-green-600" />
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">700K+ Generated</span>
@@ -182,8 +181,8 @@ const NeamXHeroSection = () => {
               <Star className="w-4 h-4 text-yellow-500" />
               <span className="text-sm font-medium text-gray-700 dark:text-gray-300">4.9/5 Rating</span>
             </div> */}
-          </div>
-        </div>
+          {/* </div> */}
+        {/* </div> */}
       </div>
     </section>
   );
