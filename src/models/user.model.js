@@ -28,6 +28,15 @@ const userSchema = new mongoose.Schema({
         type: Number,
         required: [true, 'Credits amount is required.'],
     },
+    
+    imageEditUsed: {
+        type: Number,
+        required: [ true, 'Set a imageEditLimit']
+    },
+    usageLastResetDate: {
+        type: Date,
+        default: null
+    },
 
     isSuperUser: {
         type: Boolean,

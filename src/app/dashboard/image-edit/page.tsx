@@ -42,9 +42,14 @@ const formSchema = z.object({
   textPrompt: z.string().min(1, "Prompt is required"),
   images: z
     .array(z.string())
-    .min(0, "At least one image is required")
+    .min(1, "At least one image is required")
     .max(7, "You can upload up to 7 images"),
 })
+
+type UploadError = {
+  title?: string;
+  message: string;
+};
 
 const Page = () => {
   const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
@@ -56,7 +61,9 @@ const Page = () => {
   const [isDragOver, setIsDragOver] = useState(false)
   const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState(0)
   const [images, setImages] = useState<string[]>([]);
-  const [uploadErrors, setUploadErrors] = useState<string[]>([]);
+
+
+  const [uploadErrors, setUploadErrors] = useState<UploadError[]>([]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -66,11 +73,15 @@ const Page = () => {
     },
   });
 
-  // Update form when images state changes
   useEffect(() => {
-    form.setValue("images", images, { shouldValidate: true });
+    if (images.length > 0) {
+      form.setValue("images", images, { shouldValidate: true });
+    } else {
+      form.setValue("images", images, { shouldValidate: false });
+    }
   }, [images, form]);
-
+  
+  
   const { data: session, status, update } = useSession()
   const currentPlan = session?.user.subscriptionType
   const userAuthenticated = status
@@ -78,34 +89,40 @@ const Page = () => {
 
   // Handle new image upload with better error handling
   const handleImageUpload = (file: File) => {
-    const errors: string[] = [];
 
     if (!file || !file.type.startsWith("image/")) {
-      errors.push(`${file?.name || 'File'} is not a valid image format`);
-      setUploadErrors(errors);
+      setUploadErrors([{
+        title: "Invalid Image Format",
+        message: `${file?.name || 'File'} is not a valid image format`
+      }]);
       return;
     }
 
     if (file.size > 10 * 1024 * 1024) {
-      errors.push(`${file.name} is too large. Maximum size is 10MB`);
-      setUploadErrors(errors);
+      setUploadErrors([{
+        title: "File too large",
+        message: `${file.name} is too large. Maximum size is 10MB`
+      }]);
       return;
     }
 
     if (images.length >= 7) {
-      errors.push("Maximum 7 images allowed");
-      setUploadErrors(errors);
+      setUploadErrors([{
+        message: "Maximum 7 images allowed"
+      }]);
       return;
     }
 
-    setUploadErrors([]);
+    // setUploadErrors([]);
     const reader = new FileReader();
     reader.onload = (event) => {
       const result = event.target?.result as string;
       setImages((prev) => [...prev, result]);
     };
     reader.onerror = () => {
-      setUploadErrors([`Failed to read ${file.name}`]);
+      setUploadErrors([{
+        message: `Failed to read ${file.name}`
+      }]);
     };
     reader.readAsDataURL(file);
   };
@@ -144,7 +161,7 @@ const Page = () => {
 
     if (!(status === "authenticated")) {
       return;
-  }
+    }
 
     setProgress(0)
     setIsLoading(true)
@@ -185,9 +202,27 @@ const Page = () => {
       setGeneratedOriginalImage(originalImageUrl)
       setGeneratedCompressedImage(compressedImageUrl)
 
-    } catch (error) {
+    } catch (error: any) {
       console.error(error)
-      setUploadErrors(["Failed to process images. Please try again."]);
+      // setUploadErrors(["Failed to process images. Please try again."]);
+      const status = error.response.status;
+      const data = error.response.data;
+
+      if (status === 403) {
+        // Daily limit
+        setUploadErrors([{ title: "Daily Limit Reached", message: data.error }]);
+        setIMAGE_GENERATION_COST(1)
+        // } else if (status === 400) {
+        // Validation / image too large
+        // setUploadErrors([{ code: "VALIDATION_ERROR", message: data.error }]);
+        // } else if (status === 401) {
+        // Unauthorized
+        // setUploadErrors([{ code: "UNAUTHORIZED", message: data.error }]);
+      } else {
+        // Generic fallback
+        setUploadErrors([{ title: "Server Error", message: "Failed to process images. Please try again." }]);
+      }
+
     } finally {
       clearInterval(interval);
       await new Promise((resolve) => setTimeout(resolve, 400));
@@ -281,39 +316,13 @@ const Page = () => {
               <h1 className='  text-2xl sm:text-3xl mt-3 sm:mt-5 font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 dark:from-white dark:via-blue-100 dark:to-purple-100 bg-clip-text text-transparent mb-3 sm:mb-4'>
                 Image Edit
                 <span className="relative text-lg m-4 font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                                    Beta
-                                </span>
+                  Beta
+                </span>
               </h1>
               <p className="text-sm sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto px-4">
-              Edit your image with just your words
+                Edit your image with just your words
               </p>
             </div>
-
-            {/* Error Messages */}
-            {uploadErrors.length > 0 && (
-              <div className='mb-6 max-w-4xl mx-auto'>
-                <div className='bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4'>
-                  <div className='flex items-start gap-3'>
-                    <X className='w-5 h-5 text-red-500 mt-0.5 flex-shrink-0' />
-                    <div>
-                      <h4 className='text-red-800 dark:text-red-200 font-medium mb-1'>Upload Errors</h4>
-                      <ul className='text-sm text-red-700 dark:text-red-300 space-y-1'>
-                        {uploadErrors.map((error, idx) => (
-                          <li key={idx}>• {error}</li>
-                        ))}
-                      </ul>
-                    </div>
-                    <button
-                      onClick={() => setUploadErrors([])}
-                      className='ml-auto text-red-400 hover:text-red-600 transition-colors'
-                      aria-label="Dismiss errors"
-                    >
-                      <X className='w-4 h-4' />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
 
             {/* Main form container */}
             <div className='top-6 z-40 max-w-4xl mx-auto mb-8 sm:mb-12'>
@@ -527,7 +536,7 @@ const Page = () => {
                       <div className="mt-6 sm:mt-8">
                         <button
                           // disabled={!session?.user.credits || session?.user.credits! < 0 || isLoading || images.length === 0}
-                          className={`w-full group relative overflow-hidden py-3 sm:py-5 px-4 sm:px-6 rounded-xl sm:rounded-2xl text-white font-bold text-sm sm:text-lg transition-all duration-300 ${ session?.user.credits! < 0 || isLoading || images.length === 0
+                          className={`w-full group relative overflow-hidden py-3 sm:py-5 px-4 sm:px-6 rounded-xl sm:rounded-2xl text-white font-bold text-sm sm:text-lg transition-all duration-300 ${session?.user.credits! < 0 || isLoading
                             ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
                             : 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 shadow-lg sm:shadow-2xl hover:scale-[1.02] active:scale-95'
                             }`}
@@ -537,11 +546,11 @@ const Page = () => {
                           <div className='flex justify-center items-center gap-2 sm:gap-3'>
                             <Wand2 className="w-4 h-4 sm:w-6 sm:h-6" />
                             <span>{isLoading ? 'Processing...' : 'Edit Image'}</span>
-                            <div className='flex gap-1 items-center text-xs sm:text-sm opacity-90 bg-white/20 px-2 sm:px-3 py-1 rounded-lg backdrop-blur-sm'>
+                            {/* <div className='flex gap-1 items-center text-xs sm:text-sm opacity-90 bg-white/20 px-2 sm:px-3 py-1 rounded-lg backdrop-blur-sm'>
                               <Sparkles className="w-3 h-3 sm:w-4 sm:h-4" />
-                              {/* <span>{IMAGE_GENERATION_COST}</span> */}
-                              <span>Free</span>
-                            </div>
+                              {IMAGE_GENERATION_COST===0? "Free": <span>{IMAGE_GENERATION_COST}</span>}
+                              
+                            </div> */}
                           </div>
                           {!isLoading && (
                             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/15 to-transparent -skew-x-12 -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
@@ -563,51 +572,78 @@ const Page = () => {
               </div>
             )}
 
+            {/* Error Messages */}
+            {uploadErrors.length > 0 && (
+              <div className='mb-6 max-w-4xl mx-auto'>
+                <div className='bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4'>
+                  <div className='flex items-start gap-3'>
+                    {/* <X className='w-5 h-5 text-red-500 mt-0.5 flex-shrink-0' /> */}
+                    <div>
+                      <h4 className='text-red-800 dark:text-red-200 font-medium mb-1'>{uploadErrors[0].title}</h4>
+                      <ul className='text-sm text-red-700 dark:text-red-300 space-y-1'>
+                        {/* {uploadErrors.map((error, idx) => (
+                          <li key={idx}>• {error}</li>
+                        ))} */}
+                        {uploadErrors[0].message}
+                      </ul>
+                    </div>
+                    <button
+                      onClick={() => setUploadErrors([])}
+                      className='ml-auto text-red-400 hover:text-red-600 transition-colors'
+                      aria-label="Dismiss errors"
+                    >
+                      <X className='w-4 h-4' />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Generated Image Result */}
-{(!isLoading && generatedCompressedImage.length > 1) && (
-  <div className='mt-8 sm:mt-16 flex justify-center items-center w-full'>
-    <div className='w-full max-w-2xl mx-auto px-4'>
-      <div className='relative w-full'>
-        {/* Optional gradient background - uncomment if needed */}
-        {/* <div className='absolute inset-0 bg-gradient-to-br from-green-500/20 via-emerald-500/20 to-teal-500/20 rounded-2xl sm:rounded-3xl blur-xl'></div> */}
-        <div className='relative w-full bg-white/50 dark:bg-gray-900/50 backdrop-blur-3xl border border-gray-300/40 dark:border-gray-600/40 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl'>
-          
-          {/* Header */}
-          <div className='flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-6'>
-            <div className='p-1.5 sm:p-2 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-lg sm:rounded-xl'>
-              <Sparkles className='w-4 h-4 sm:w-5 sm:h-5 text-green-400' />
-            </div>
-            <h3 className='text-lg sm:text-xl font-semibold text-gray-900 dark:text-white'>Result</h3>
-          </div>
-          
-          {/* Image Container */}
-          <div className='relative rounded-xl sm:rounded-2xl overflow-hidden shadow-lg sm:shadow-2xl mb-4 sm:mb-6'>
-            <EnhanceImagePopup
-              thumbnailSrc={generatedCompressedImage}
-              fullImageSrc={generatedCompressedImage}
-              createdDate={formatTimestamp(Date.now())}
-              downloadLink={generatedOriginalImage}
-            />
-          </div>
-          
-          {/* Download Button - Centered */}
-          <div className='flex justify-center'>
-            <button
-              className='flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 transition-all duration-300 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold hover:scale-105 shadow-lg sm:shadow-xl hover:shadow-green-500/30 text-sm sm:text-base'
-              onClick={() => handleDownload(generatedOriginalImage)}
-              aria-label="Download enhanced image in high definition"
-            >
-              <ArrowDownToLine className="w-4 h-4 sm:w-5 sm:h-5" />
-              <span className="hidden sm:inline">Download</span>
-              <span className="sm:hidden">Download</span>
-            </button>
-          </div>
-          
-        </div>
-      </div>
-    </div>
-  </div>
-)}
+            {(!isLoading && generatedCompressedImage.length > 1) && (
+              <div className='mt-8 sm:mt-16 flex justify-center items-center w-full'>
+                <div className='w-full max-w-2xl mx-auto px-4'>
+                  <div className='relative w-full'>
+                    {/* Optional gradient background - uncomment if needed */}
+                    {/* <div className='absolute inset-0 bg-gradient-to-br from-green-500/20 via-emerald-500/20 to-teal-500/20 rounded-2xl sm:rounded-3xl blur-xl'></div> */}
+                    <div className='relative w-full bg-white/50 dark:bg-gray-900/50 backdrop-blur-3xl border border-gray-300/40 dark:border-gray-600/40 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl'>
+
+                      {/* Header */}
+                      <div className='flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-6'>
+                        <div className='p-1.5 sm:p-2 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-lg sm:rounded-xl'>
+                          <Sparkles className='w-4 h-4 sm:w-5 sm:h-5 text-green-400' />
+                        </div>
+                        <h3 className='text-lg sm:text-xl font-semibold text-gray-900 dark:text-white'>Result</h3>
+                      </div>
+
+                      {/* Image Container */}
+                      <div className='relative rounded-xl sm:rounded-2xl overflow-hidden shadow-lg sm:shadow-2xl mb-4 sm:mb-6'>
+                        <EnhanceImagePopup
+                          thumbnailSrc={generatedCompressedImage}
+                          fullImageSrc={generatedCompressedImage}
+                          createdDate={formatTimestamp(Date.now())}
+                          downloadLink={generatedOriginalImage}
+                        />
+                      </div>
+
+                      {/* Download Button - Centered */}
+                      <div className='flex justify-center'>
+                        <button
+                          className='flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 transition-all duration-300 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold hover:scale-105 shadow-lg sm:shadow-xl hover:shadow-green-500/30 text-sm sm:text-base'
+                          onClick={() => handleDownload(generatedOriginalImage)}
+                          aria-label="Download enhanced image in high definition"
+                        >
+                          <ArrowDownToLine className="w-4 h-4 sm:w-5 sm:h-5" />
+                          <span className="hidden sm:inline">Download</span>
+                          <span className="sm:hidden">Download</span>
+                        </button>
+                      </div>
+
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Explore Images Section */}
             <div className='mt-12 sm:mt-24 mx-auto'>
