@@ -31,7 +31,8 @@ const userSchema = new mongoose.Schema({
     
     imageEditUsed: {
         type: Number,
-        required: [ true, 'Set a imageEditLimit']
+        required: [ true, 'Set a imageEditLimit'],
+        default: 0,
     },
     usageLastResetDate: {
         type: Date,
