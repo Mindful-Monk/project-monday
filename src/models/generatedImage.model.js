@@ -65,6 +65,11 @@ const generatedImageSchema = mongoose.Schema({
     showInExplore:{
         type: Boolean,
         default: false,
+    },
+
+    category: {
+        type: [String],
+        default: ["all"]
     }
 
 

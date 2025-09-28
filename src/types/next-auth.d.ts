@@ -14,6 +14,7 @@ declare module "next-auth" {
       isSubscribed?: boolean;
       subscriptionType?: string;
       isSuperUser?: boolean;
+      imageEditUsed?:number
     };
   }
 

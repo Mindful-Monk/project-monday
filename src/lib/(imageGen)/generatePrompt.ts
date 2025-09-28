@@ -1,14 +1,11 @@
-import { authOptions } from "@/app/api/auth/[...nextauth]/options";
-import { getServerSession } from "next-auth";
 import OpenAI from "openai";
+import { z } from "zod";
+import { zodTextFormat } from "openai/helpers/zod";
 
 export async function generatePrompt({ data }: any) {
 
-    const session = await getServerSession(authOptions)
+    // console.log("This is prompt recieved data:------------------------- ", data)
 
-    if (!session) {
-        return
-    }
 
     let includeText
     if (data.includeText == 'auto') {
@@ -53,55 +50,134 @@ export async function generatePrompt({ data }: any) {
         throw new Error("Invalid style type");
     }
 
-    const customInstructions = data.customInstructions || "";
-
     let faceInstructions = "";
-    let hasFaceImage
+    let hasFaceImage;
 
     if (data.faceImage === null || data.faceImage === undefined || data.faceImage.length < 1) {
         hasFaceImage = false;
     } else {
         hasFaceImage = true;
-        faceInstructions = "You mention the gender of the person (male or female) by analyzing the attached image as reference. ";
+        faceInstructions = "You should use the face of the person from the input image. The face should look natural and integrated as part of the thumbnail. You may change the person's clothing, pose, or expression to make it relevant to the thumbnail content while maintaining the person's facial features. Ensure the face is clearly visible and well-lit. No text should overlap the face area.";
     }
 
-    let prompt = `You are an expert of thumbnail designing. Now suggest an attractive, eye-catching YouTube thumbnail for the video title ‘${data.videoTitle}’, your answer should start from ‘An image of’.You should proceed like this: Step 1. Search the topic on the internet to look for the already made popular thumbnails on that topic. Get inspiration from those popular thumbnail styles. Step 2. Now Analyze those thumbnails (example: their color, text style, elements and their positions, etc) Step 3. And try to suggest a thumbnail similar but better to that but keep in mind the rules given to you. Step 4. Now before answering, reverify your answer and improve it. Rules: 1. The thumbnail should have:- eye catching, relevant visuals and elements - zoomed in, focused thumbnail - high contrast, bright colors. 2. Person: ${includePerson}.  3.Text on thumbnail ${includeText}, ${data.textOnThumbnail}.  4. If ‘title’ or ‘text on thumbnail’ is not in english then translate the title into english then proceed and in this case ignore the ‘text on thumbnail’ and do not include any text on thumbnail. 5. Strictly use this style: ${style}
-6. Your answer should not include: -Multiple suggestions - name of any youtuber, or something like ‘big youtubers’ - irrelevant information -  too many elements - dull or not clearly visible text - words like youtube or thumbnail - text ending with both ‘?!’ together for example ‘Sample text?!’ - lengthy or irrelevant text on the thumbnail. 7. Keep in mind you are suggesting this to a machine so keep your answer simple and clearly understandable. It should be the exact as the thumbnail will appear. No dillema, no choices, no confusion in the answer you are giving. Your answer should be very detailed (giving every fine detail in a single 100 words paragraph.)`;
+    let prompt = `You are a professional thumbnail designer. Suggest a highly attractive and eye-catching YouTube thumbnail for the video titled: ‘${data.videoTitle}’. Your response must begin with the phrase: “An image of”.
 
+Follow these steps:
+1. Search online for existing popular thumbnails on this topic and take inspiration from their style.
+2. Analyze key visual elements (such as colors, composition, text placement, and design hierarchy).
+3. Create a thumbnail idea that improves upon the most effective ones while strictly following the rules below.
+4. Before responding, reverify and refine your final suggestion.
+
+Rules:
+1. Thumbnail must include:
+   - Eye-catching, relevant visuals
+   - Zoomed-in, focused composition
+2. Include person: ${includePerson}
+3. Include text: ${includeText}, "${data.textOnThumbnail}"
+4. Strictly follow this design style: ${style}
+5. Do NOT include:
+   - Multiple suggestions
+   - YouTuber names or phrases like “big YouTubers”
+   - Irrelevant or excessive visual elements
+   - Dull, unclear, or hard-to-read text
+   - Text ending in both “?!” (e.g., “This happened?!”)
+   - Long, unrelated text
+
+Important: You are giving this prompt to a machine. Be unambiguous and specific. Your answer should be a single, detailed paragraph (~100 words) describing exactly how the thumbnail should appear visually along with whether it should be highly realistic or animated or something else. No indecisiveness, no alternatives, no vague terms. Image should be ultra-realistic 8k, ultra-detailed, crisp, colorful and vivid. No pixelation, hyperreal clarity.
+Also please choose one or many categories from the prompt which suits best the prompt is about. Choose categories from these only- ['gaming',
+    'vlogs',
+    'comedy',
+    'fitness',
+    'education',
+    'travel',
+    'sports',
+    'science',
+    'tutorials',
+    'business',
+    'finance',
+    'documentary']
+`;
 
     if (faceInstructions) {
-        prompt += ` 7. ${faceInstructions}`;
+        prompt += ` 6. ${faceInstructions}`;
     }
 
     if (data.customInstructions) {
-        prompt += ` 8. ${customInstructions}`;
+        prompt += ` 7. ${data.customInstructions}`;
     }
 
     // console.log("This is the prompt sending to ai: ", prompt)
 
-
-
-
-
     try {
-
         const openai = new OpenAI();
 
-        const response = await openai.responses.create({
-            model: "o4-mini",
-            input: prompt
+        const outputFormat = z.object({
+            prompt: z.string(),
+            category: z.array(z.string()),
         });
 
-        // console.log("Chatgpt: ", response);
+        if (hasFaceImage) {
+            // Use ChatGPT 5 with image input for face integration
+            // Note: Response API doesn't support image input, so we use chat completions
+            const enhancedPrompt = `${prompt}\n\nPlease respond with a JSON object containing:\n- "prompt": the thumbnail description\n- "category": an array of relevant categories from the list provided`;
+            
+            const response = await openai.chat.completions.create({
+                model: "gpt-5",
+                messages: [{
+                    role: "user",
+                    content: [
+                        { 
+                            type: "text", 
+                            text: enhancedPrompt
+                        },
+                        {
+                            type: "image_url",
+                            image_url: {
+                                url: data.faceImage,
+                                detail: "high"
+                            },
+                        },
+                    ],
+                }],
+                response_format: {
+                    type: "json_object"
+                }
+            });
 
-        const reply = response.output_text
+            // console.log("ChatGPT 5 with image (chat completions): ", response);
+            const reply = JSON.parse(response.choices[0].message.content || "{}");
+            
+            // Ensure category is included, fallback to empty array if missing
+            if (!reply.category || !Array.isArray(reply.category)) {
+                reply.category = [];
+            }
+            
+            return reply;
 
-        return reply
+        } else {
+            // Use regular ChatGPT 5 for text-only prompts
+            const response = await openai.responses.create({
+                model: "gpt-5",
+                input: prompt,
+                text: {
+                    format: zodTextFormat(outputFormat, "event"),
+                },
+            });
 
+            // console.log("ChatGPT 5 text-only: ", response);
+            const reply = JSON.parse(response.output_text);
+            
+            // Ensure category is included, fallback to empty array if missing
+            if (!reply.category || !Array.isArray(reply.category)) {
+                reply.category = [];
+            }
+            
+            return reply;
+        }
 
     } catch (error) {
-        console.log(error)
-        throw error; // Crucial
+        console.log(error);
+        throw error;
     }
 
 

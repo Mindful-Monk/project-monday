@@ -1,4 +1,6 @@
 import OpenAI from "openai";
+import { z } from "zod";
+import { zodTextFormat } from "openai/helpers/zod";
 
 export async function generatePromptV2({ data }: any) {
 
@@ -55,8 +57,7 @@ export async function generatePromptV2({ data }: any) {
         hasFaceImage = false;
     } else {
         hasFaceImage = true;
-        // faceInstructions = "You should use the face of the person from the input image. And it should look natural and as a part of the thumbnail. You can change the clothes of the person as if relevent to make the thumbnail feel natural.";
-        faceInstructions = "No text should overlap the face.";
+        faceInstructions = "You should use the face of the person from the input image. The face should look natural and integrated as part of the thumbnail. You may change the person's clothing, pose, or expression to make it relevant to the thumbnail content while maintaining the person's facial features. Ensure the face is clearly visible and well-lit. No text should overlap the face area.";
     }
 
     let prompt = `You are a professional thumbnail designer. Suggest a highly attractive and eye-catching YouTube thumbnail for the video titled: ‘${data.videoTitle}’. Your response must begin with the phrase: “An image of”.
@@ -82,7 +83,20 @@ Rules:
    - Text ending in both “?!” (e.g., “This happened?!”)
    - Long, unrelated text
 
-Important: You are giving this prompt to a machine. Be unambiguous and specific. Your answer should be a single, detailed paragraph (~100 words) describing exactly how the thumbnail should appear visually along with whether it should be highly realistic or animated or something else. No indecisiveness, no alternatives, no vague terms. Image should be ultra-realistic 8k, ultra-detailed, crisp, colorful and vivid. No pixelation, hyperreal clarity.`;
+Important: You are giving this prompt to a machine. Be unambiguous and specific. Your answer should be a single, detailed paragraph (~100 words) describing exactly how the thumbnail should appear visually along with whether it should be highly realistic or animated or something else. No indecisiveness, no alternatives, no vague terms. Image should be ultra-realistic 8k, ultra-detailed, crisp, colorful and vivid. No pixelation, hyperreal clarity.
+Also please choose one or many categories from the prompt which suits best the prompt is about. Choose categories from these only- ['gaming',
+    'vlogs',
+    'comedy',
+    'fitness',
+    'education',
+    'travel',
+    'sports',
+    'science',
+    'tutorials',
+    'business',
+    'finance',
+    'documentary']
+`;
 
     if (faceInstructions) {
         prompt += ` 6. ${faceInstructions}`;
@@ -95,49 +109,75 @@ Important: You are giving this prompt to a machine. Be unambiguous and specific.
     // console.log("This is the prompt sending to ai: ", prompt)
 
     try {
-
         const openai = new OpenAI();
 
-
-        // if (hasFaceImage) {
-
-        //     const response = await openai.chat.completions.create({
-        //         model: "o4-mini",
-        //         messages: [{
-        //             role: "user",
-        //             content: [
-        //                 { type: "text", text: prompt },
-        //                 {
-        //                     type: "image_url",
-        //                     image_url: {
-        //                         url: data.faceImage,
-        //                         // detail: "high"
-        //                     },
-        //                 },
-        //             ],
-        //         }],
-        //     });
-
-        //     const reply = response.choices[0].message.content
-        //     return reply
-
-        // }
-
-        const response = await openai.responses.create({
-            model: "gpt-5",
-            input: prompt
+        const outputFormat = z.object({
+            prompt: z.string(),
+            category: z.array(z.string()),
         });
 
-        // console.log("Chatgpt: ", response);
+        if (hasFaceImage) {
+            // Use ChatGPT 5 with image input for face integration
+            // Note: Response API doesn't support image input, so we use chat completions
+            const enhancedPrompt = `${prompt}\n\nPlease respond with a JSON object containing:\n- "prompt": the thumbnail description\n- "category": an array of relevant categories from the list provided`;
+            
+            const response = await openai.chat.completions.create({
+                model: "gpt-5",
+                messages: [{
+                    role: "user",
+                    content: [
+                        { 
+                            type: "text", 
+                            text: enhancedPrompt
+                        },
+                        {
+                            type: "image_url",
+                            image_url: {
+                                url: data.faceImage,
+                                detail: "high"
+                            },
+                        },
+                    ],
+                }],
+                response_format: {
+                    type: "json_object"
+                }
+            });
 
-        const reply = response.output_text
+            // console.log("ChatGPT 5 with image (chat completions): ", response);
+            const reply = JSON.parse(response.choices[0].message.content || "{}");
+            
+            // Ensure category is included, fallback to empty array if missing
+            if (!reply.category || !Array.isArray(reply.category)) {
+                reply.category = [];
+            }
+            
+            return reply;
 
-        return reply
+        } else {
+            // Use regular ChatGPT 5 for text-only prompts
+            const response = await openai.responses.create({
+                model: "gpt-5",
+                input: prompt,
+                text: {
+                    format: zodTextFormat(outputFormat, "event"),
+                },
+            });
 
+            // console.log("ChatGPT 5 text-only: ", response);
+            const reply = JSON.parse(response.output_text);
+            
+            // Ensure category is included, fallback to empty array if missing
+            if (!reply.category || !Array.isArray(reply.category)) {
+                reply.category = [];
+            }
+            
+            return reply;
+        }
 
     } catch (error) {
-        console.log(error)
-        throw error; // Crucial
+        console.log(error);
+        throw error;
     }
 
 

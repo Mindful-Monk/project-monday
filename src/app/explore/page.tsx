@@ -1,25 +1,6 @@
-'use client'
-import ExploreImages from '@/components/ExploreImages'
-import Header from '@/components/Header'
-import Sidebar from '@/components/Sidebar'
-import { Sparkles } from 'lucide-react'
-import { useSession } from 'next-auth/react'
-import Link from 'next/link'
-import React from 'react'
+// app/explore/page.tsx
+import { redirect } from 'next/navigation';
 
-const page = () => {
-  const { data: session } = useSession()
-  return (
-    <div className='w-full relative'>
-
-      <Header/>
-
-        <div className='my-20 md:mr-6 mr-2'  >
-          <ExploreImages />
-
-        </div>
-      </div>
-  )
+export default function ExplorePage() {
+  redirect('/explore/all');
 }
-
-export default page

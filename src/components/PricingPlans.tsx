@@ -143,7 +143,7 @@ const PricingPlans = () => {
           {/* Header */}
           <div className="text-center mb-12">
             <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-slate-800 via-purple-600 to-cyan-600 dark:from-white dark:via-purple-200 dark:to-cyan-200 bg-clip-text text-transparent mb-4">
-              Buy Extra Credits
+              Buy Credits
             </h1>
             <p className="text-slate-600 dark:text-slate-300 text-sm md:text-xl max-w-2xl mx-auto mb-8">
               No monthly commitments, use them when you need them.

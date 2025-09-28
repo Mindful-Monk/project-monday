@@ -10,6 +10,8 @@ import {
   ChevronUpIcon,
   SearchCode,
   ImageIcon,
+  Repeat2,
+  Pencil,
 } from 'lucide-react';
 import { CreditCard, Info, MessageCircle, LogOut, Trash2 } from "lucide-react";
 
@@ -38,19 +40,20 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
   const menuItems = [
     { name: 'Home', icon: Home, href: '/dashboard' },
-    { name: 'Thumbnail Creator', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
-    { name: 'Thumbnail Enhancer', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
+    { name: 'Generate Thumbnail', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
+    { name: 'Edit Thumbnail', icon: Pencil, href: '/dashboard/thumbnail-edit' },
+    { name: 'Enhance Thumbnail', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
     { name: 'Keyword Generator', icon: SearchCode, href: '/dashboard/keyword-generator' },
-    { name: 'Image Edit', beta: true, icon: ImageIcon, href: '/dashboard/image-edit' },
+    { name: 'Recreate', new: true, icon: Repeat2, href: '/dashboard/recreate' },
     // { name: 'Generate Image', new: true, icon: ImageIcon, href: '/dashboard/generate-image' },
-    { name: 'Explore Ideas', icon: Compass, href: '/explore' },
   ];
-
+  
   function handleLogout() {
     signOut();
   }
-
+  
   const bottomItems = [
+    { name: 'Explore', icon: Compass, href: '/explore' },
     { name: 'My Media', icon: Folder, href: '/library' },
     { name: 'Feedback', icon: MessageCircle, href: '/settings/feedback' },
     // { name: 'Favorites', icon: Star, href: '/favorites' },

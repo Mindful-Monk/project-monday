@@ -13,30 +13,7 @@ const rateLimitStore = new Map<string, { count: number; resetTime: number }>();
 // Constants
 const RATE_LIMIT_WINDOW = 15 * 60 * 1000; // 15 minutes
 const RATE_LIMIT_MAX_REQUESTS = 20; // Max 20 image saves per window
-const MAX_TEXT_LENGTH = 500;
-const MAX_CUSTOM_INSTRUCTION_LENGTH = 1000;
-const MAX_VIDEO_TITLE_LENGTH = 200;
 
-// Validation schemas
-const gptDataSchema = z.object({
-  videoTitle: z.string()
-    .trim()
-    .max(MAX_VIDEO_TITLE_LENGTH, `Video title must be less than ${MAX_VIDEO_TITLE_LENGTH} characters`)
-    .optional(),
-  includeText: z.union([z.string(), z.boolean()]).optional(),
-  textOnThumbnail: z.string()
-    .trim()
-    .max(MAX_TEXT_LENGTH, `Text on thumbnail must be less than ${MAX_TEXT_LENGTH} characters`)
-    .optional(),
-  includePerson: z.union([z.string(), z.boolean()]).optional(),
-  style: z.string().trim().optional(),
-  aspectRatio: z.string().trim().optional(),
-  customInstruction: z.string()
-    .trim()
-    .max(MAX_CUSTOM_INSTRUCTION_LENGTH, `Custom instruction must be less than ${MAX_CUSTOM_INSTRUCTION_LENGTH} characters`)
-    .optional(),
-  modelVersion: z.string()
-});
 
 const uploadedImgUrlSchema = z.object({
   originalImageUrl: z.string()
@@ -50,7 +27,7 @@ const uploadedImgUrlSchema = z.object({
 
 const requestBodySchema = z.object({
   uploadedImgUrl: uploadedImgUrlSchema,
-  gptData: gptDataSchema,
+  category: z.array(z.string()), 
 });
 
 // Types
@@ -92,52 +69,6 @@ class RateLimitError extends ApiError {
     this.name = 'RateLimitError';
   }
 }
-
-// Structured logging
-interface LogContext {
-  requestId: string;
-  userId?: string;
-  userAgent?: string;
-  ip?: string;
-  timestamp: string;
-  [key: string]: any;
-}
-
-const logger = {
-  info: (message: string, context: Partial<LogContext> = {}) => {
-    console.log(JSON.stringify({
-      level: 'info',
-      message,
-      ...context,
-      timestamp: new Date().toISOString(),
-    }));
-  },
-  
-  error: (message: string, error?: any, context: Partial<LogContext> = {}) => {
-    console.error(JSON.stringify({
-      level: 'error',
-      message,
-      error: error?.message || error,
-      stack: error?.stack,
-      ...context,
-      timestamp: new Date().toISOString(),
-    }));
-  },
-  
-  warn: (message: string, context: Partial<LogContext> = {}) => {
-    console.warn(JSON.stringify({
-      level: 'warn',
-      message,
-      ...context,
-      timestamp: new Date().toISOString(),
-    }));
-  }
-};
-
-// Generate request ID
-const generateRequestId = (): string => {
-  return Math.random().toString(36).substring(2, 15) + Math.random().toString(36).substring(2, 15);
-};
 
 // Rate limiting function
 const checkRateLimit = (identifier: string): RateLimitResult => {
@@ -188,38 +119,7 @@ const cleanupRateLimit = () => {
 
 // Cleanup every 5 minutes
 setInterval(cleanupRateLimit, 5 * 60 * 1000);
-
-// Validate and sanitize input
-const validateAndSanitizeInput = (body: any) => {
-  try {
-    const validated = requestBodySchema.parse(body);
-    
-    // Additional sanitization
-    if (validated.gptData.videoTitle) {
-      validated.gptData.videoTitle = validated.gptData.videoTitle.replace(/[<>]/g, '');
-    }
-    
-    if (validated.gptData.textOnThumbnail) {
-      validated.gptData.textOnThumbnail = validated.gptData.textOnThumbnail.replace(/[<>]/g, '');
-    }
-    
-    if (validated.gptData.customInstruction) {
-      validated.gptData.customInstruction = validated.gptData.customInstruction.replace(/[<>]/g, '');
-    }
-    
-    return validated;
-  } catch (error) {
-    if (error instanceof z.ZodError) {
-      const firstError = error.errors[0];
-      throw new ValidationError(
-        `${firstError.path.join('.')}: ${firstError.message}`,
-        firstError.path.join('.')
-      );
-    }
-    throw new ValidationError('Invalid input data');
-  }
-};
-
+  
 // Types for database operations
 interface UserDocument {
   _id: string;
@@ -260,7 +160,7 @@ const checkDuplicateImage = async (userId: string, originalImageUrl: string): Pr
     
     return !!existingImage;
   } catch (error) {
-    logger.error('Error checking for duplicate image', error, { userId, originalImageUrl });
+    console.log('Error checking for duplicate image', error, { userId, originalImageUrl });
     // Don't throw error here, just log it and continue
     return false;
   }
@@ -273,22 +173,8 @@ const isValidObjectId = (id: string): boolean => {
 
 // Main POST handler
 export async function POST(request: NextRequest) {
-  const requestId = generateRequestId();
+
   const startTime = Date.now();
-  
-  // Extract request metadata
-  const userAgent = request.headers.get('user-agent') || 'unknown';
-  const ip = request.headers.get('x-forwarded-for') || 
-            request.headers.get('x-real-ip') || 
-            'unknown';
-  
-  const logContext: Partial<LogContext> = {
-    requestId,
-    userAgent,
-    ip,
-  };
-  
-  logger.info('Image save request started', logContext);
   
   try {
     // Ensure database connection
@@ -301,9 +187,7 @@ export async function POST(request: NextRequest) {
     } catch (error) {
       throw new ValidationError('Invalid JSON in request body');
     }
-    
-    const validatedData = validateAndSanitizeInput(body);
-    const { uploadedImgUrl, gptData } = validatedData;
+    const { uploadedImgUrl, imageData, category, type } = body;
     const { originalImageUrl, compressedImageUrl } = uploadedImgUrl;
     
     // Get user session
@@ -319,17 +203,9 @@ export async function POST(request: NextRequest) {
       throw new AuthenticationError('Invalid user session');
     }
     
-    logContext.userId = userId;
-    
     // Rate limiting
     const rateLimitResult = checkRateLimit(userId);
     if (!rateLimitResult.allowed) {
-      logger.warn('Rate limit exceeded', {
-        ...logContext,
-        remainingRequests: rateLimitResult.remainingRequests,
-        resetTime: new Date(rateLimitResult.resetTime).toISOString()
-      });
-      
       const response = NextResponse.json(
         {
           message: "Rate limit exceeded. Please try again later.",
@@ -357,11 +233,6 @@ export async function POST(request: NextRequest) {
     // Check for duplicate image
     const isDuplicate = await checkDuplicateImage(userId, originalImageUrl);
     if (isDuplicate) {
-      logger.warn('Duplicate image upload attempt', {
-        ...logContext,
-        originalImageUrl
-      });
-      
       return NextResponse.json(
         {
           message: "This image has already been saved to your account.",
@@ -384,22 +255,68 @@ export async function POST(request: NextRequest) {
     
     try {
       // Create and save new image document
-      const newImageData = {
-        userId: new mongoose.Types.ObjectId(userId),
-        url: originalImageUrl,
-        compressedUrl: compressedImageUrl || undefined,
-        videoTitle: gptData.videoTitle || undefined,
-        isTextOnThumbnail: gptData.includeText?.toString() || undefined,
-        textOnThumbnail: gptData.textOnThumbnail || undefined,
-        includePerson: gptData.includePerson?.toString() || undefined,
-        style: gptData.style || undefined,
-        aspectRatio: gptData.aspectRatio || undefined,
-        customInstruction: gptData.customInstruction || undefined,
-        modelVersion: gptData.modelVersion || "V1",
-        isPrivate: false,
-        showInExplore: false,
-      };
+      let newImageData ={}
+      if(type==="thumbnail-generate"){
+        newImageData = {
+          userId: new mongoose.Types.ObjectId(userId),
+          url: originalImageUrl,
+          compressedUrl: compressedImageUrl || undefined,
+          videoTitle: imageData.videoTitle || undefined,
+          isTextOnThumbnail: imageData.includeText?.toString() || undefined,
+          textOnThumbnail: imageData.textOnThumbnail || undefined,
+          includePerson: imageData.includePerson?.toString() || undefined,
+          style: imageData.style || undefined,
+          aspectRatio: imageData.aspectRatio || undefined,
+          customInstruction: imageData.customInstruction || undefined,
+          modelVersion: imageData.modelVersion || "V1" ,
+          isPrivate: imageData.isPrivate || false,
+          showInExplore: false,
+          category: ["all", ...(category ?? [])],
+        };
+      }
+
+      else if(type==="thumbnail-edit"){
+        newImageData = {
+          userId: new mongoose.Types.ObjectId(userId),
+          url: originalImageUrl,
+          compressedUrl: compressedImageUrl || undefined,
+          aspectRatio: imageData.aspectRatio || undefined,
+          customInstruction: imageData.textPrompt || undefined,
+          modelVersion: "V1",
+          isPrivate: imageData.isPrivate || false,
+          showInExplore: false,
+        };
+      }
       
+      else if(type==="recreate"){
+        newImageData = {
+          userId: new mongoose.Types.ObjectId(userId),
+          url: originalImageUrl,
+          compressedUrl: compressedImageUrl || undefined,
+          style: imageData,
+          modelVersion: "V1",
+          isPrivate: imageData.isPrivate || false,
+          showInExplore: false,
+        };
+      }
+      
+      else if(type==="thumbnail-enhance"){
+        newImageData = {
+          userId: new mongoose.Types.ObjectId(userId),
+          url: originalImageUrl,
+          compressedUrl: compressedImageUrl || undefined,
+          modelVersion: "V1",
+          isPrivate: true,
+          showInExplore: false,
+        };
+      }
+
+      else{
+        console.log("Invalid type")
+        return
+      }
+      
+
       // Remove undefined values
       Object.keys(newImageData).forEach(key => {
         if (newImageData[key as keyof typeof newImageData] === undefined) {
@@ -417,13 +334,6 @@ export async function POST(request: NextRequest) {
       }, { new: true }) as UserDocument | null;
       
       const processingTime = Date.now() - startTime;
-      
-      logger.info('Image saved successfully', {
-        ...logContext,
-        imageId: savedImage._id.toString(),
-        processingTime,
-        hasCompressedUrl: !!compressedImageUrl
-      });
       
       const response = NextResponse.json(
         {
@@ -450,7 +360,7 @@ export async function POST(request: NextRequest) {
         isProcessing: false,
         processingStartedAt: null
       }, { new: true }).catch(updateError => {
-        logger.error('Failed to clear processing flag', updateError, logContext);
+        console.error('Failed to clear processing flag', updateError);
       }) as UserDocument | null;
       
       throw saveError;
@@ -458,11 +368,6 @@ export async function POST(request: NextRequest) {
     
   } catch (error: unknown) {
     const processingTime = Date.now() - startTime;
-    
-    logger.error('Image save request failed', error, {
-      ...logContext,
-      processingTime
-    });
     
     // Handle specific error types
     if (error instanceof ValidationError) {
@@ -512,6 +417,7 @@ export async function POST(request: NextRequest) {
       );
     }
     
+    console.log(error)
     // Generic error response (don't expose internal details)
     return NextResponse.json(
       {

@@ -134,9 +134,9 @@ const Faq = () => {
           </Accordion>
 
           {/* Contact Section */}
-          <div className="mt-16 sm:mt-20 text-center">
+          {/* <div className="mt-16 sm:mt-20 text-center">
             <div className="relative group">
-              {/* Background Blur */}
+
               <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-blue-500/10 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-300"></div>
 
               <div className="relative bg-white/70 dark:bg-gray-900/70 backdrop-blur-xl rounded-2xl border border-white/20 dark:border-white/10 p-8 sm:p-10 lg:p-12 shadow-xl">
@@ -170,7 +170,7 @@ const Faq = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </div> */}
         </div>
         {/* Bottom CTA Section */}
         <div className="text-center mt-24 pt-16  md:mx-20 border-gray-200/50 dark:border-slate-700/50">

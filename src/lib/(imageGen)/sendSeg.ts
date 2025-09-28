@@ -1,42 +1,65 @@
-import { authOptions } from "@/app/api/auth/[...nextauth]/options";
-import axios from "axios";
-import { getServerSession } from "next-auth";
+import { GoogleGenAI } from "@google/genai";
+import * as fs from "node:fs";
+import fetch from "node-fetch";
 
-async function sendSeg({reply, aspectRatio }:any) {
+async function sendSeg({
+  reply,
+  aspectRatio,
+}: {
+  reply: string;
+  aspectRatio: "16:9" | "9:16" | "1:1";
+}) {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY environment variable is missing");
 
-  const session = await getServerSession(authOptions)
-  
-      if (!session) {
-          return
-      }
-
-  let resolution;
-  if (aspectRatio === "16:9") resolution = "1312x736";
-  else if (aspectRatio === "9:16") resolution = "736x1312";
-  else if (aspectRatio === "1:1") resolution = "1024x1024";
-  else throw new Error("Invalid aspect ratio");
-
-  const data = {
-    "prompt": reply,
-    "resolution": resolution,
-    "rendering_speed": "QUALITY", //Need to change this-------------------------------------------
-    "magic_prompt": "AUTO",
-    "negative_prompt": "",
-    "style_codes": [],
-    "style_type": "REALISTIC"
-  };
-
-  const api_key = process.env.SEGMIND_API_KEY;
-  const url = "https://api.segmind.com/v1/ideogram-3";
+  const ai = new GoogleGenAI({ apiKey });
 
   try {
+    const response: any = await ai.models.generateImages({
+      model: "imagen-4.0-fast-generate-001",
+      prompt: reply,
+      config: {
+        numberOfImages: 1,
+        aspectRatio: aspectRatio,
+      },
+    });
 
-    const response = await axios.post(url, data, { responseType: 'arraybuffer', headers: { 'x-api-key': api_key } });
-    const buffer = response.data;
+    const images =
+      response?.generatedImages ||
+      response?.images ||
+      response?.data ||
+      [];
 
-    return buffer;
-   
+    if (!images.length) throw new Error("No images returned from Imagen");
 
+    let idx = 1;
+    let finalBuffer: Buffer | null = null;
+
+    for (const img of images) {
+      let b64 =
+        img?.image?.imageBytes ||
+        img?.imageBytes ||
+        img?.bytesBase64Encoded ||
+        img?.b64Json;
+
+      if (b64) {
+        finalBuffer = Buffer.from(b64, "base64");
+      } else if (img?.uri) {
+        // fallback: fetch from uri
+        const res = await fetch(img.uri);
+        const arrBuf = await res.arrayBuffer();
+        finalBuffer = Buffer.from(arrBuf);
+      }
+
+      if (finalBuffer) {
+        fs.writeFileSync(`imagen-${idx}.png`, finalBuffer);
+        idx++;
+      }
+    }
+
+    if (!finalBuffer) throw new Error("Imagen did not return usable image data");
+
+    return finalBuffer;
   } catch (error) {
     console.error("sendSeg error:", error);
     throw error;

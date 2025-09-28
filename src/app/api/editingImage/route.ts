@@ -22,7 +22,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "Unknown request" }, { status: 403 });
   }
 
-
   const user = await User.findById(userId);
   if (!user) {
     return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
@@ -36,7 +35,6 @@ export async function POST(request: NextRequest) {
     }, { status: 429 });
   }
 
-  // const DAILY_LIMIT = 4;
   const DAILY_LIMIT = parseInt(process.env.DAILY_IMAGE_EDIT_LIMIT || "5");
 
   async function checkUsageLimit(user: any) {
@@ -54,47 +52,24 @@ export async function POST(request: NextRequest) {
     const resetAt = new Date();
     resetAt.setUTCHours(24, 0, 0, 0); // midnight UTC, adjust if needed
 
-     // Case 1: User still within free daily limit
-  if (user.imageEditUsed < DAILY_LIMIT) {
-    user.imageEditUsed += 1;
-    await user.save();
+    // Case 1: User still within free daily limit
+    if (user.imageEditUsed < DAILY_LIMIT) {
+      return { success: true, usedCredits: false };
+    }
 
-    return { success: true, usedCredits: false };
-  }
-
-   // Case 2: Daily free limit reached, but user has credits
-   if (user.credits > 0) {
-    user.credits -= 1;
-    await user.save();
-
-    return { 
-      success: true, 
-      usedCredits: true,
-      message: "Free limit reached, used 1 credit instead." 
+    // Case 2: Daily free limit reached, but user has credits
+    if (user.credits > 0) {
+      return {
+        success: true,
+        usedCredits: true,
+        message: "Free limit reached, used 1 credit instead."
+      };
+    }
+      
+    return {
+      success: false,
+      error: `Your daily limit resets at ${resetAt.toLocaleString()}, or buy credits to continue editing.`,
     };
-  }
-
-   // Case 3: Limit reached AND no credits left
-   return {
-    success: false,
-    error: `Your daily limit resets at ${resetAt.toLocaleString()}, or buy credits to continue editing.`,
-  };
-
-
-    // Enforce limit
-    // if (user.imageEditUsed >= DAILY_LIMIT) {
-    //   return {
-    //     success: false,
-    //     error: `Your daily limit resets at ${resetAt.toLocaleString()}, or you can buy credits to continue editing.`,
-    //     code: "LIMIT_REACHED",
-    //   };
-    // }
-
-    // Increment usage
-    // user.imageEditUsed += 1;
-    // await user.save();
-
-    // return { success: true, used: user.imageEditUsed, limit: DAILY_LIMIT };
   }
 
   const usage = await checkUsageLimit(user);
@@ -113,54 +88,57 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const data = await request.json();
+  // Set processing state
+  user.isProcessing = true;
+  await user.save();
 
-  const prompt = data.data.textPrompt;
-  const images: string[] = data.data.images || [];
-  // const image: string = data.data.image || "";
+  try {
+    const data = await request.json();
 
-  // ✅ Validation
-  if (images.length > MAX_IMAGES) {
-    return NextResponse.json(
-      {
-        success: false,
-        error: `You can only upload up to ${MAX_IMAGES} images.`,
-        code: "TOO_MANY_IMAGES",
-      },
-      { status: 400 }
-    );
-  }
+    const prompt = data.data.textPrompt;
+    const images: string[] = data.data.images || [];
 
-  const imageParts: any[] = [{ text: prompt }];
-
-  for (const img of images) {
-    // remove base64 header
-    const base64Data = img.replace(/^data:image\/\w+;base64,/, "");
-    const buffer = Buffer.from(base64Data, "base64");
-
-    // check size (bytes → MB)
-    const sizeMB = buffer.length / (1024 * 1024);
-    if (sizeMB > MAX_SIZE_MB) {
+    // ✅ Validation
+    if (images.length > MAX_IMAGES) {
       return NextResponse.json(
         {
           success: false,
-          error: `Each image must be less than ${MAX_SIZE_MB}MB.`,
-          code: "IMAGE_TOO_LARGE",
+          error: `You can only upload up to ${MAX_IMAGES} images.`,
+          code: "TOO_MANY_IMAGES",
         },
         { status: 400 }
       );
     }
 
-    imageParts.push({
-      inlineData: { mimeType: "image/png", data: base64Data },
+    const imageParts: any[] = [{ text: prompt }];
+
+    for (const img of images) {
+      // remove base64 header
+      const base64Data = img.replace(/^data:image\/\w+;base64,/, "");
+      const buffer = Buffer.from(base64Data, "base64");
+
+      // check size (bytes → MB)
+      const sizeMB = buffer.length / (1024 * 1024);
+      if (sizeMB > MAX_SIZE_MB) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Each image must be less than ${MAX_SIZE_MB}MB.`,
+            code: "IMAGE_TOO_LARGE",
+          },
+          { status: 400 }
+        );
+      }
+
+      imageParts.push({
+        inlineData: { mimeType: "image/png", data: base64Data },
+      });
+    }
+
+    const ai = new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
     });
-  }
 
-  const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY,
-  });
-
-  try {
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash-image-preview",
       contents: [
@@ -197,10 +175,21 @@ export async function POST(request: NextRequest) {
 
     const uploadedImgUrl = { originalImageUrl, compressedImageUrl }
 
+    // Update user usage/credits based on earlier check
+    if (usage.usedCredits) {
+      user.credits -= 1;
+    } else {
+      user.imageEditUsed += 1;
+    }
+
+    await user.save();
+
     return NextResponse.json({
       success: true,
       res: uploadedImgUrl,
+      message: usage.message || undefined
     });
+
   } catch (err: any) {
     console.error("error:", err);
     return NextResponse.json(
@@ -211,5 +200,9 @@ export async function POST(request: NextRequest) {
       },
       { status: 500 }
     );
+  } finally {
+    // Always reset processing state
+    user.isProcessing = false;
+    await user.save();
   }
 }

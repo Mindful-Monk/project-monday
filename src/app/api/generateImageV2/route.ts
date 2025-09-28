@@ -49,21 +49,15 @@ export async function POST(request: NextRequest) {
       hasFaceImage = true;
     }
 
-    let cost
-    if (hasFaceImage) {
-      cost = 4;
-    }
-    else {
-      cost = 3
-    }
+    // Dynamic cost: 4 credits when using custom face, otherwise 3
+    const cost = hasFaceImage ? 4 : 3
 
 
 
     if (userCredits < cost || userCredits < 3) {
       return NextResponse.json({ success: false, message: "Not enough credits. Please buy credits" }, { status: 400 });
     }
-
-    // Mark user as processing in database
+    
     await User.findByIdAndUpdate(userId, {
       isProcessing: true,
       processingStartedAt: new Date()
@@ -71,22 +65,14 @@ export async function POST(request: NextRequest) {
 
     try {
 
-      const reply = await generatePromptV2(data)
-
-      // console.log("This is data recieved from the client in enhanceImage api: ", data)
+      const res = await generatePromptV2(data)
+      
+      const reply = res.prompt
+      const category = res.category
 
       // console.log("This is chat gpt recieved from the generatePromptV2 in generateImage api: ", reply)
 
       const receivedData = { data }
-      // console.log('This is receivedData: ', receivedData)
-
-      // console.log("THis has face: ", hasFaceImage)
-      // console.log("Face Image Length: ", data.data.faceImage?.length || 0);
-      // console.log("Face Image Preview: ", data.data.faceImage?.substring(0, 30) || "No Image Data");
-
-
-      // console.log('Headers:', request.headers);
-      // console.log('Body:', request.body);
 
       let bufferImg
       const faceImage = data.data.faceImage
@@ -99,31 +85,15 @@ export async function POST(request: NextRequest) {
         bufferImg = await sendSegV2(data, reply)
       }
 
-      // console.log('This is bufferImg: ', bufferImg)
-
-      // const bufferImg = hasFaceImage ? (await sendSegFaceImgV2(data, reply)) : (await sendSegV2(data, reply))
-
-      //  let generatedImg;
-      //       if (data.faceImage === null || data.faceImage === undefined || data.faceImage.length < 1) {
-      //         generatedImg = bufferImage;
-      //       } else {
-      //         generatedImg = await faceSwap({ bufferImage, faceImage });
-      //       }
-
       const aspectRatio = data.data.aspectRatio
-      // const quality = data.data.quality
       const quality = "standard"
 
 
       const generatedImg = aspectRatio === "16:9" ? await reframeSeg({ bufferImg, aspectRatio, quality }) : bufferImg
 
-
-      // const uploadedImgUrl = await uploadImgToCloudinary({generatedImg})
       const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({ generatedImg })
 
       const uploadedImgUrl = { originalImageUrl, compressedImageUrl }
-
-      // console.log("This is uploadedImgUrl in generateImage api: ", uploadedImgUrl)
 
       await User.findByIdAndUpdate(userId, {
         $inc: { credits: -cost },
@@ -133,16 +103,16 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        res: uploadedImgUrl
+        res: uploadedImgUrl,
+        category: category
       }, { status: 200 });
 
     } catch (processingError) {
-      // Clear processing flag on error
       await User.findByIdAndUpdate(userId, {
         isProcessing: false,
         processingStartedAt: null
       });
-      throw processingError; // Re-throw to be caught by outer catch
+      throw processingError;
     }
 
   } catch (error) {

@@ -1,6 +1,6 @@
 "use client"
 import Sidebar from '@/components/Sidebar'
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -9,16 +9,10 @@ import {
     FormControl,
     FormField,
     FormItem,
-    FormLabel,
     FormMessage,
 } from "@/components/ui/form"
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover"
 import Image from 'next/image'
-import { ArrowDownToLine, Sparkles, UploadIcon, X, Zap, ImageIcon, Wand2, Star, Crown, Crop, Settings2 } from 'lucide-react'
+import { ArrowDownToLine, Sparkles, UploadIcon, X, Zap, Wand2, } from 'lucide-react'
 import axios from 'axios'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
 import {
@@ -35,11 +29,10 @@ import ExploreImages from '@/components/ExploreImages'
 import Link from 'next/link'
 import handleDownload from '@/lib/handleDownload'
 import EnhanceImagePopup from '@/components/EnhanceImagePopup'
+import { useSearchParams } from 'next/navigation'
 
 const formSchema = z.object({
     faceImage: z.string().min(3, "Please upload a thumbnail first"),
-    aspectRatio: z.string(),
-    quality: z.string()
 })
 
 const page = () => {
@@ -56,24 +49,34 @@ const page = () => {
         resolver: zodResolver(formSchema),
         defaultValues: {
             faceImage: "",
-            aspectRatio: "16:9",
-            quality: "standard"
         },
     })
 
     const { data: session, status, update } = useSession()
-    const currentPlan = session?.user.subscriptionType
-    const userAuthenticated = status
     const credits = session?.user.credits
+    const searchParams = useSearchParams()
+
+    useEffect(() => {
+        const imgUrl = searchParams.get("img")
+        if (imgUrl) {
+            imageUrlToBase64(imgUrl).then((base64) => {
+                form.setValue("faceImage", base64)
+            })
+        }
+    }, [searchParams, form])
+
+    async function imageUrlToBase64(imgUrl: string) {
+        const response = await fetch(imgUrl)
+        const blob = await response.blob()
+        return new Promise<string>((resolve, reject) => {
+            const reader = new FileReader()
+            reader.onloadend = () => resolve(reader.result as string)
+            reader.onerror = reject
+            reader.readAsDataURL(blob)
+        })
+    }
 
     async function onSubmit(data: z.infer<typeof formSchema>) {
-
-        let afterInterval;
-        if (data.quality === "high") {
-            afterInterval = 1200
-        } else {
-            afterInterval = 900
-        }
 
         if (!session?.user.credits || session?.user.credits <= IMAGE_GENERATION_COST) {
             return;
@@ -81,8 +84,6 @@ const page = () => {
         setProgress(0)
         setIsLoading(true)
         setFormData(data)
-
-
 
         const interval = setInterval(() => {
             setProgress((prev) => {
@@ -93,18 +94,24 @@ const page = () => {
                 }
                 return newProgress;
             });
-        }, afterInterval);
+        }, 600);
 
         try {
             const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/enhanceImage`, { data })
             const uploadedImgUrl = res.data.res
             const { originalImageUrl, compressedImageUrl } = uploadedImgUrl
 
+            const category = null
+            const imageData = null
+            const type = "thumbnail-enhance"
+
             const saveResponse = await axios.post(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/saveEnhanceImgToDB`,
+                `${process.env.NEXT_PUBLIC_API_URL}/api/saveImgToDB`,
                 {
                     uploadedImgUrl,
-                    IMAGE_GENERATION_COST
+                    imageData,
+                    category,
+                    type
                 }
             );
 
@@ -128,66 +135,60 @@ const page = () => {
         }
     }
 
-    const AspectRatioOption = ({ ratio, label, isSelected, onClick }: any) => (
-        <div
-            className={`flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 hover:scale-110 ${isSelected ? "opacity-100" : "opacity-60 hover:opacity-90"
-                }`}
-            onClick={onClick}
-        >
-            <div
-                className={`border-2 transition-all duration-300 rounded-lg p-2 ${isSelected
-                    ? "border-blue-500 bg-blue-500/20 shadow-lg shadow-blue-500/30"
-                    : "dark:border-gray-500 border-gray-300 hover:border-gray-400 dark:hover:border-gray-400"
-                    }`}
-            >
-                {ratio === "9:16" && (
-                    <div className={`w-4 h-6 rounded-sm ${isSelected ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
-                )}
-                {ratio === "1:1" && (
-                    <div className={`w-5 h-5 rounded-sm ${isSelected ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
-                )}
-                {ratio === "16:9" && (
-                    <div className={`w-6 h-4 rounded-sm ${isSelected ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
-                )}
-            </div>
-            <span className={`text-sm font-medium transition-colors ${isSelected ? 'text-blue-400' : 'dark:text-gray-300 text-gray-600'
-                }`}>
-                {label}
-            </span>
-        </div>
-    );
+    // const AspectRatioOption = ({ ratio, label, isSelected, onClick }: any) => (
+    //     <div
+    //         className={`flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 hover:scale-110 ${isSelected ? "opacity-100" : "opacity-60 hover:opacity-90"
+    //             }`}
+    //         onClick={onClick}
+    //     >
+    //         <div
+    //             className={`border-2 transition-all duration-300 rounded-lg p-2 ${isSelected
+    //                 ? "border-blue-500 bg-blue-500/20 shadow-lg shadow-blue-500/30"
+    //                 : "dark:border-gray-500 border-gray-300 hover:border-gray-400 dark:hover:border-gray-400"
+    //                 }`}
+    //         >
+    //             {ratio === "9:16" && (
+    //                 <div className={`w-4 h-6 rounded-sm ${isSelected ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
+    //             )}
+    //             {ratio === "1:1" && (
+    //                 <div className={`w-5 h-5 rounded-sm ${isSelected ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
+    //             )}
+    //             {ratio === "16:9" && (
+    //                 <div className={`w-6 h-4 rounded-sm ${isSelected ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
+    //             )}
+    //         </div>
+    //         <span className={`text-sm font-medium transition-colors ${isSelected ? 'text-blue-400' : 'dark:text-gray-300 text-gray-600'
+    //             }`}>
+    //             {label}
+    //         </span>
+    //     </div>
+    // );
 
-    const QualityOption = ({ value, label, isSelected, onClick, cost, icon }: any) => (
-        <div
-            className={`relative flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 transform hover:scale-105 ${isSelected ? "opacity-100" : "opacity-70 hover:opacity-90"
-                }`}
-            onClick={onClick}
-        >
-            <div
-                className={`relative border-2 rounded-xl p-3 transition-all duration-300 backdrop-blur-sm min-w-[80px] ${isSelected
-                        ? "border-blue-500 bg-blue-500/20 shadow-xl ring-2 ring-blue-500/20"
-                        : "border-gray-500/50 bg-gray-300/30 dark:bg-gray-700/30 hover:border-gray-400 hover:bg-gray-200/50 dark:hover:bg-gray-700/50"
-                    }`}
-            >
-                <div className="flex flex-col text-xs items-center gap-1">
-                    <div className={`transition-colors ${isSelected ? "text-blue-500 dark:text-white" : "text-gray-600 dark:text-gray-400"}`}>
-                        {label}
-                    </div>
-                </div>
-            </div>
-        </div>
-    );
+    // const QualityOption = ({ value, label, isSelected, onClick, cost, icon }: any) => (
+    //     <div
+    //         className={`relative flex flex-col items-center gap-2 cursor-pointer transition-all duration-300 transform hover:scale-105 ${isSelected ? "opacity-100" : "opacity-70 hover:opacity-90"
+    //             }`}
+    //         onClick={onClick}
+    //     >
+    //         <div
+    //             className={`relative border-2 rounded-xl p-3 transition-all duration-300 backdrop-blur-sm min-w-[80px] ${isSelected
+    //                 ? "border-blue-500 bg-blue-500/20 shadow-xl ring-2 ring-blue-500/20"
+    //                 : "border-gray-500/50 bg-gray-300/30 dark:bg-gray-700/30 hover:border-gray-400 hover:bg-gray-200/50 dark:hover:bg-gray-700/50"
+    //                 }`}
+    //         >
+    //             <div className="flex flex-col text-xs items-center gap-1">
+    //                 <div className={`transition-colors ${isSelected ? "text-blue-500 dark:text-white" : "text-gray-600 dark:text-gray-400"}`}>
+    //                     {label}
+    //                 </div>
+    //             </div>
+    //         </div>
+    //     </div>
+    // );
 
     return (
         <div className='relative bg-white dark:bg-black min-h-screen'>
             <Sidebar>
                 <div className='relative min-h-screen'>
-                    {/* Enhanced animated background */}
-                    {/* <div className="fixed inset-0 overflow-hidden pointer-events-none">
-                        <div className="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-to-br from-blue-500/8 to-purple-500/8 rounded-full blur-3xl animate-pulse"></div>
-                        <div className="absolute -bottom-1/2 -right-1/2 w-full h-full bg-gradient-to-tl from-purple-500/8 to-pink-500/8 rounded-full blur-3xl animate-pulse delay-1000"></div>
-                        <div className="absolute top-1/4 left-1/4 w-1/3 h-1/3 bg-gradient-to-r from-cyan-500/5 to-teal-500/5 rounded-full blur-2xl animate-pulse delay-500"></div>
-                    </div> */}
 
                     {/* Header */}
                     <div className='flex mx-6 py-3 justify-between items-center relative z-10'>
@@ -217,18 +218,18 @@ const page = () => {
                             aria-label="NeamX - Go to homepage"
                         >
                             <h1 className="text-xl font-extrabold bg-gradient-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent">
-                            Neam
+                                Neam
                             </h1>
                             <div className="relative">
-                            <Image
-                                className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 transition-transform duration-200 group-hover:rotate-12"
-                                width={40}
-                                height={40}
-                                src="/logo1.png"
-                                alt="Neam logo"
-                                priority
-                            />
-                            <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
+                                <Image
+                                    className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 transition-transform duration-200 group-hover:rotate-12"
+                                    width={40}
+                                    height={40}
+                                    src="/logo1.png"
+                                    alt="Neam logo"
+                                    priority
+                                />
+                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
                             </div>
                         </Link>
 
@@ -249,25 +250,18 @@ const page = () => {
                     <div className='relative z-10 mx-6'>
 
                         {/* Low Credits Warning */}
-                        {credits! < 2 && (
-                            <div className='mb-8'>
-                                <div className='relative max-w-2xl mx-auto'>
-                                    <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
-                                    <div className='relative bg-white/80 dark:bg-gray-900/80 backdrop-blur-3xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl p-8 text-center shadow-2xl'>
-                                        <div className='flex items-center justify-center gap-3 mb-4'>
-                                            <div className='p-3 bg-gradient-to-r from-yellow-400/20 to-orange-500/20 md:rounded-2xl rounded-xl'>
-                                                <Zap className='md:w-6 md:h-6 w-4 h-4 text-yellow-500' />
-                                            </div>
-                                            <span className='md:text-xl text-lg font-bold text-gray-900 dark:text-white'>Buy Credits</span>
-                                        </div>
-                                        <p className='text-gray-600 text-sm dark:text-gray-300 mb-6 md:text-lg'>
-                                            You need credits to get started with AI thumbnail generation
-                                        </p>
-                                        <Link href='/pricing' className='inline-flex items-center gap-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 transition-all duration-300 text-white px-8 py-4 rounded-2xl font-semibold hover:scale-105 shadow-lg hover:shadow-xl'>
-                                            <Sparkles className='w-5 h-5' />
-                                            View Plans
+                        {(credits! < 2) && (
+                            <div className='mb-8 relative w-fit m-auto'>
+                                <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
+                                <div className='relative bg-white/80 flex justify-center dark:bg-gray-900/80 backdrop-blur-3xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl px-8 py-2 text-center shadow-2xl'>
+
+                                    <p className='text-gray-600 text-sm dark:text-gray-300 md:text-base'>
+                                        Access the most advanced version and create without limits.
+                                        <Link href="/pricing" className=" mx-1 text-blue-400 font-bold hover:text-blue-500">
+                                            Buy Credits
                                         </Link>
-                                    </div>
+                                    </p>
+
                                 </div>
                             </div>
                         )}
@@ -287,10 +281,6 @@ const page = () => {
                             <Form {...form}>
                                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                                     <div className='relative group'>
-                                        {/* Enhanced glassmorphism with stronger effects */}
-                                        {/* <div className='absolute inset-0 bg-gradient-to-br from-white/15 via-white/5 to-white/10 dark:from-white/15 dark:via-white/5 dark:to-white/10 rounded-3xl blur-xl'></div>
-                                        <div className='absolute inset-0 bg-gradient-to-r from-blue-500/5 via-purple-500/5 to-pink-500/5 rounded-3xl'></div> */}
-
                                         <div className='relative bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl p-8 shadow-2xl'>
                                             {/* Upload section */}
                                             <div>
@@ -301,19 +291,13 @@ const page = () => {
                                                         name="faceImage"
                                                         render={({ field }) => (
                                                             <FormItem>
-                                                                {/* <div className="flex items-center gap-3 mb-6">
-                                                                    <ImageIcon className="w-6 h-6 text-blue-400" />
-                                                                    <FormLabel className="text-xl font-semibold text-gray-900 dark:text-white">
-                                                                        Upload Thumbnail to Enhance
-                                                                    </FormLabel>
-                                                                </div> */}
                                                                 <FormControl>
                                                                     <div
                                                                         className={`relative border-2 h-full border-dashed rounded-2xl p-6 transition-all duration-500 group ${field.value
-                                                                                ? 'border-blue-400 bg-blue-500/10 shadow-2xl shadow-blue-500/20'
-                                                                                : isDragOver
-                                                                                    ? 'border-blue-400 bg-blue-500/10 shadow-2xl shadow-blue-500/20 scale-[1.02]'
-                                                                                    : 'border-gray-400/50 dark:border-gray-500/50 bg-gray-200/20 dark:bg-gray-800/20 hover:border-gray-500 dark:hover:border-gray-400 hover:bg-gray-200/30 dark:hover:bg-gray-800/30'
+                                                                            ? 'border-blue-400 bg-blue-500/10 shadow-2xl shadow-blue-500/20'
+                                                                            : isDragOver
+                                                                                ? 'border-blue-400 bg-blue-500/10 shadow-2xl shadow-blue-500/20 scale-[1.02]'
+                                                                                : 'border-gray-400/50 dark:border-gray-500/50 bg-gray-200/20 dark:bg-gray-800/20 hover:border-gray-500 dark:hover:border-gray-400 hover:bg-gray-200/30 dark:hover:bg-gray-800/30'
                                                                             }`}
                                                                         onDragOver={(e) => {
                                                                             e.preventDefault();
@@ -362,8 +346,8 @@ const page = () => {
                                                                         ) : (
                                                                             <div className="flex flex-col items-center justify-center h-72 text-center">
                                                                                 <div className={`mb-8 p-6 rounded-3xl transition-all duration-500 ${isDragOver
-                                                                                        ? 'bg-blue-500/20 scale-110'
-                                                                                        : 'bg-gray-300/30 dark:bg-gray-700/30 group-hover:bg-gray-300/50 dark:group-hover:bg-gray-700/50'
+                                                                                    ? 'bg-blue-500/20 scale-110'
+                                                                                    : 'bg-gray-300/30 dark:bg-gray-700/30 group-hover:bg-gray-300/50 dark:group-hover:bg-gray-700/50'
                                                                                     }`}>
                                                                                     <UploadIcon className={`md:w-16 md:h-16 w-8 h-8 transition-all duration-500 ${isDragOver ? 'text-blue-400 animate-bounce' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'
                                                                                         }`} />
@@ -407,10 +391,10 @@ const page = () => {
 
                                                 {/* Options Bar */}
                                                 <div className='flex flex-wrap gap-3 justify-between mx-auto w-full mt-5 items-center'>
-                                                    <div className='flex flex-wrap gap-5'>
+                                                    {/* <div className='flex flex-wrap gap-5'> */}
 
-                                                        {/* Aspect Ratio */}
-                                                        <Popover>
+                                                    {/* Aspect Ratio */}
+                                                    {/* <Popover>
                                                             <PopoverTrigger className='group relative overflow-hidden bg-gray-100/80 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 data-[state=open]:bg-gray-200 dark:data-[state=open]:bg-gray-700 px-5 py-3 rounded-2xl transition-all duration-300 hover:scale-105 border border-gray-200/50 dark:border-gray-700/50'>
                                                                 <div className='flex items-center gap-2 font-semibold text-gray-700 dark:text-gray-300'>
                                                                     <Crop className="w-4 h-4" />
@@ -452,10 +436,10 @@ const page = () => {
                                                                     )}
                                                                 />
                                                             </PopoverContent>
-                                                        </Popover>
+                                                        </Popover> */}
 
-                                                        {/* Quality Selection */}
-                                                        <Popover>
+                                                    {/* Quality Selection */}
+                                                    {/* <Popover>
                                                             <PopoverTrigger className='group relative overflow-hidden bg-gray-100/80 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 data-[state=open]:bg-gray-200 dark:data-[state=open]:bg-gray-700 px-5 py-3 rounded-2xl transition-all duration-300 hover:scale-105 border border-gray-200/50 dark:border-gray-700/50'>
                                                                 <div className='flex items-center gap-2 font-semibold text-gray-700 dark:text-gray-300'>
                                                                     <Settings2 className="w-4 h-4" />
@@ -513,13 +497,13 @@ const page = () => {
                                                             </PopoverContent>
                                                         </Popover>
 
-                                                    </div>
+                                                    </div> */}
                                                     {/* Enhanced Generate Button */}
                                                     <button
                                                         disabled={!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading}
                                                         className={`w-full mt-3 group relative overflow-hidden py-5 px-6 rounded-2xl text-white font-bold text-lg transition-all duration-300 ${!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading
-                                                                ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
-                                                                : 'bg-blue-700 shadow-2xl hover:scale-105 active:scale-95'
+                                                            ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
+                                                            : 'bg-blue-700 shadow-2xl hover:scale-105 active:scale-95'
                                                             }`}
                                                         type="submit"
                                                     >
@@ -528,7 +512,7 @@ const page = () => {
                                                             <span>Enhance</span>
                                                             <div className='flex gap-1 items-center text-sm opacity-90 bg-white/20 px-3 py-1 rounded-lg backdrop-blur-sm'>
                                                                 <Sparkles className="w-4 h-4" />
-                                                                <span>{form.watch("quality") === "high" ? "6" : "3"}</span>
+                                                                1
                                                             </div>
                                                         </div>
                                                         {!isLoading && (
@@ -579,7 +563,7 @@ const page = () => {
                                                     onClick={() => handleDownload(generatedOriginalImage)}
                                                 >
                                                     <ArrowDownToLine className="w-5 h-5" />
-                                                    Download HD
+                                                    Download
                                                 </button>
                                             </div>
                                         </div>
@@ -589,8 +573,12 @@ const page = () => {
                         )}
 
                         {/* Enhanced Explore Images Section */}
-                        <div className='mt-24 mx-auto'>
-                            
+                        <div className='mt-64'>
+                            <div className="text-center mb-12">
+                                <h2 className="md:text-3xl text-base font-bold text-gray-600  dark:text-gray-400 mb-4">
+                                    Community
+                                </h2>
+                            </div>
                             <ExploreImages />
                         </div>
                     </div>

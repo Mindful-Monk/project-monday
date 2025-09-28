@@ -12,7 +12,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { ArrowUpRight, Camera, CircleFadingPlus, Edit, ImageIcon, Palette, PlusCircle, SearchCode, Sparkles, Stars, TrendingUp, Video, WandSparkles } from 'lucide-react'
+import { ArrowUpRight, Camera, CircleFadingPlus, Edit, ImageIcon, Palette, Pencil, PlusCircle, Repeat2, SearchCode, Sparkles, Stars, TrendingUp, Video, WandSparkles } from 'lucide-react'
 import Image from 'next/image'
 import ExploreImages from '@/components/ExploreImages'
 import Link from 'next/link'
@@ -51,26 +51,37 @@ const page = () => {
 
   const featuredTools = [
     {
-      id: 'edit-thumbnail',
-      title: 'Image Edit',
-      description: 'Edit your images with just your words',
-      icon: ImageIcon,
-      gradient: 'from-orange-500 to-red-600',
-      bgGradient: 'from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20',
-      isNew: true,
-      category: 'Image',
-      action: 'dashboard/image-edit'
-    },
-    {
       id: 'generate-thumbnail',
       title: 'Generate Thumbnail',
-      description: 'Try the new V2 model - more advanced and better',
+      description: 'Turn you video title into an eye-catching thumbnail',
       icon: CircleFadingPlus,
       gradient: 'from-blue-500 to-purple-600',
       bgGradient: 'from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20',
       isNew: false,
       category: 'Thumbnail',
       action: 'dashboard/thumbnail-generate'
+    },
+    {
+      id: 'recreate',
+      title: 'Recreate',
+      description: 'Recreate viral images without any prompt',
+      icon: Repeat2,
+      gradient: 'from-green-500 to-teal-600',
+      bgGradient: 'from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 ',
+      isNew: true,
+      category: 'Image',
+      action: 'dashboard/recreate'
+    },
+    {
+      id: 'edit-thumbnail',
+      title: 'Edit Thumbnail',
+      description: 'Edit your thumbnails with just your words',
+      icon: Pencil,
+      gradient: 'from-orange-500 to-red-600',
+      bgGradient: 'from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20',
+      isNew: false,
+      category: 'Thumbnail',
+      action: 'dashboard/thumbnail-edit'
     },
     {
       id: 'enhance-thumbnail',
@@ -86,26 +97,16 @@ const page = () => {
     {
       id: 'keyword-generator',
       title: 'Keyword Generator',
-      description: 'Generate YouTube keywords to boost views and grow your channel.',
+      description: 'Generate YouTube keywords to boost views and grow your channel',
       icon: SearchCode,
-      gradient: 'from-green-500 to-teal-600',
-      bgGradient: 'from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20',
+      gradient: 'from-yellow-500 to-orange-600',
+      bgGradient: 'from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20',
       isNew: false,
       category: 'YouTube',
       action: 'dashboard/keyword-generator'
     },
     
    
-    // {
-    //   id: 'create-avatar',
-    //   title: 'Create Your Avatar',
-    //   description: 'Design personalized AI avatars that represent you',
-    //   icon: User,
-    //   gradient: 'from-indigo-500 to-blue-600',
-    //   bgGradient: 'from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20',
-    //   isNew: false,
-    //   category: 'Avatar Creation'
-    // },
     // {
     //   id: 'interactive-avatar',
     //   title: 'Interactive Avatar',
@@ -347,7 +348,7 @@ const page = () => {
                     <div className="absolute top-0 right-0 inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
     
                     <span className="relative text-xs font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                      Beta
+                      New
                     </span>
     
                     {/* Subtle outer glow - only visible in dark mode */}
@@ -379,9 +380,14 @@ const page = () => {
           </div>
         </div>
 
-        <div className='flex mt-20 mr-2'  >
-          <ExploreImages />
-        </div>
+        <div className='mt-40 md:mx-5 mx-2'>
+              <div className="text-center mb-12">
+                <h2 className="md:text-3xl text-base font-bold text-gray-600  dark:text-gray-400 mb-4">
+                  Community
+                </h2>
+              </div>
+              <ExploreImages />
+            </div>
         </Sidebar>
       </div>
   )

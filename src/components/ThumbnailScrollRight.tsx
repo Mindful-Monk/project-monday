@@ -12,11 +12,6 @@ const ThumbnailScrollRight = () => {
     "/showcaseImg/down/8.webp",
     "/showcaseImg/down/9.webp",
     "/showcaseImg/down/10.webp",
-    "/showcaseImg/down/11.webp",
-    "/showcaseImg/down/12.webp",
-    "/showcaseImg/down/13.webp",
-    "/showcaseImg/down/14.webp",
-    "/showcaseImg/down/15.webp",
   ];
 
   return (
@@ -28,13 +23,13 @@ const ThumbnailScrollRight = () => {
     {/* Right shadow overlay */}
     <div className="absolute right-0 top-0 md:w-64 w-16 h-full z-10 bg-gradient-to-l from-black to-transparent pointer-events-none" />
 
-    <div className=" md:w-[calc(370px*15)] w-[calc(300px*15)]  flex relative">
+    <div className=" md:w-[calc(470px*10)] w-[calc(300px*10)]  flex relative">
       {/* First set of images */}
       <div className="flex min-w-[100%] animate-infinite-scroll-opposite ">
         {images.map((image, index) => (
           <div
             key={`first-${index}`}
-            className="md:w-[370px] w-[300px] flex-shrink-0 px-2"
+            className="md:w-[470px] w-[300px] flex-shrink-0 px-2"
           >
             <img
               src={image}
@@ -49,7 +44,7 @@ const ThumbnailScrollRight = () => {
         {images.map((image, index) => (
           <div
             key={`second-${index}`}
-            className="md:w-[370px] w-[300px] flex-shrink-0 px-2"
+            className="md:w-[470px] w-[300px] flex-shrink-0 px-2"
           >
             <img
               src={image}

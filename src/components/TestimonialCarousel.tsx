@@ -154,7 +154,7 @@ const TestimonialCarousel = () => {
           </h2>
 
           <p className="text-xl md:text-2xl mb-6 text-gray-700 dark:text-gray-300">
-            Join 400,000+ creators using NeamX AI thumbnail generator
+            Join 450,000+ creators using NeamX AI thumbnail generator
           </p>
 
           {/* Trust Indicators */}

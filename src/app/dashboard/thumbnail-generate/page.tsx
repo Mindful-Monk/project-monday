@@ -19,7 +19,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 import Image from 'next/image'
-import { ArrowDownToLine, Crop, Sparkles, TextIcon, UploadIcon, X, Zap, Wand2, Palette, User, Settings, Info } from 'lucide-react'
+import { Crop, Sparkles, TextIcon, UploadIcon, X, Wand2, Palette, User, Settings, Info } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import axios from 'axios'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
@@ -36,7 +36,6 @@ import { useSession } from 'next-auth/react'
 import formatTimestamp from '@/lib/formatTimestamp'
 import ExploreImages from '@/components/ExploreImages'
 import Link from 'next/link'
-import handleDownload from '@/lib/handleDownload'
 import { useToast } from '@/context/ToastContext'
 import {
     Tooltip,
@@ -44,6 +43,7 @@ import {
     TooltipProvider,
     TooltipTrigger,
 } from "@/components/ui/tooltip"
+import GeneratedImgBtns from '@/components/GeneratedImgBtns'
 
 
 const page = () => {
@@ -53,9 +53,18 @@ const page = () => {
     const [formData, setFormData] = useState<z.infer<typeof formSchema>>()
     const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
     const [progress, setProgress] = useState(0);
-    const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState(2)
+    const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState("2")
     const [MODEL_VERSION, setMODEL_VERSION] = useState("V2")
     const [showBetaFeatures, setShowBetaFeatures] = useState(true)
+    const { data: session, status, update } = useSession()
+    const imageEditUsed = session?.user?.imageEditUsed || 0
+    const [imageEditLimit, setImageEditLimit] = useState(0); // Store limit from server
+    const [uploadErrors, setUploadErrors] = useState<{ title?: string; message: string }[]>([]);
+    const [showLimitMessage, setShowLimitMessage] = useState(false)
+    const [isFree, setIsFree] = useState(false)
+
+    const credits = session?.user.credits
+
     const toast = useToast();
 
     const formSchema = z.object({
@@ -66,6 +75,7 @@ const page = () => {
         faceImage: z.string().nullable().optional(),
         style: z.string(),
         aspectRatio: z.string(),
+        isPrivate: z.boolean(),
         customInstructions: z.string().max(1000, "Video title must not be more than 170 characters.").optional(),
         modelVersion: z.string(),
     })
@@ -80,9 +90,65 @@ const page = () => {
             style: "auto",
             aspectRatio: "16:9",
             customInstructions: "",
-            modelVersion: "V2",
+            isPrivate: false,
+            modelVersion: ((credits || 0) <= 0 ? "V1" : "V2"),
         },
     })
+
+
+  useEffect(() => {
+
+    // Fetch server-side "isFree"
+    const fetchisFree = async () => {
+      try {
+        const response = await axios.post(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/fetchIsFree`
+        );
+        // console.log("API says isFree:", response.data.isFree);
+        setIsFree(response.data.isFree);
+      } catch (error) {
+        console.error("Failed to fetch imageEditUsed: ", error);
+      }
+    };
+
+    fetchisFree();
+  }, [imageEditUsed, credits])
+
+    // Update cost calculation with proper dependencies and logic
+    useEffect(() => {
+        const currentModelVersion = form.watch("modelVersion");
+
+        // Check if user is within free daily limit for V1 (limit is 2)
+        if (isFree && currentModelVersion === 'V1') {
+            setIMAGE_GENERATION_COST("Free")
+        }
+        else if (!isFree && currentModelVersion === 'V1') {
+            setIMAGE_GENERATION_COST("2")
+        }
+
+        // V2 model costs credits
+        else {
+            // V2 pricing: 4 if custom face is used, otherwise 3
+            const faceImgVal = form.watch("faceImage")
+            const hasFace = !!faceImgVal && faceImgVal.length > 0
+            setIMAGE_GENERATION_COST(hasFace ? "4" : "3")
+        }
+        // console.log("This is cost, ", IMAGE_GENERATION_COST)
+        // ✅ dynamically update isPrivate based on cost
+        form.setValue("isPrivate", IMAGE_GENERATION_COST !== "Free");
+
+    }, [isFree, imageEditUsed, imageEditLimit, credits, form.watch("modelVersion"), form.watch("faceImage")])
+
+    // Only set initial model version based on credits, don't change it automatically
+    useEffect(() => {
+        // Only set initial value if form hasn't been touched yet
+        if (!form.formState.isDirty) {
+            const initialModelVersion = (credits || 0) <= 0 ? 'V1' : 'V2';
+            setMODEL_VERSION(initialModelVersion);
+            form.setValue("modelVersion", initialModelVersion);
+        }
+    }, [credits, form])
+
 
     const validateImageFile = (file: File): { isValid: boolean; error?: string } => {
         // Check file type
@@ -94,46 +160,43 @@ const page = () => {
             };
         }
 
-        // Check file size (5MB = 5 * 1024 * 1024 bytes)
-        const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+        // Check file size (10MB = 10 * 1024 * 1024 bytes)
+        const maxSize = 10 * 1024 * 1024; // 10MB in bytes
         if (file.size > maxSize) {
             return {
                 isValid: false,
-                error: 'Image size must be less than 5MB.'
+                error: 'Image size must be less than 10MB.'
             };
         }
 
         return { isValid: true };
     };
 
-    const { data: session, status, update } = useSession()
-    const credits = session?.user.credits
+
 
     async function onSubmit(data: z.infer<typeof formSchema>) {
-        if (!session?.user.credits || session?.user.credits <= 0) {
+
+        if (!(status === "authenticated")) {
             return;
         }
         setProgress(0)
         setIsLoading(true)
         setFormData(data)
+        setUploadErrors([]);
 
         let afterInterval;
-        if (MODEL_VERSION === "V1") {
+        if (data.modelVersion === "V1") {
             if (data.faceImage === null || data.faceImage === undefined) {
-                afterInterval = 200;
-                setIMAGE_GENERATION_COST(IMAGE_GENERATION_COST)
+                afterInterval = 600;
             } else {
                 afterInterval = 1400;
-                setIMAGE_GENERATION_COST(3)
             }
         }
         else {
             if (data.faceImage === null || data.faceImage === undefined) {
                 afterInterval = 700;
-                setIMAGE_GENERATION_COST(3)
             } else {
                 afterInterval = 3000;
-                setIMAGE_GENERATION_COST(4)
             }
         }
 
@@ -149,19 +212,26 @@ const page = () => {
         }, afterInterval);
 
         try {
-
-            const res = MODEL_VERSION === "V2"
-                ? await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImageV2`, { data })
-                : await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImage`, { data });
+            let res;
+            if (data.modelVersion === "V2") {
+                res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImageV2`, { data });
+            } else if (data.modelVersion === "V1") {
+                res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImage`, { data });
+            }
 
             const uploadedImgUrl = res?.data.res
-            const gptData = data
+            const category = res?.data.category
+            const imageData = data
+            const type = "thumbnail-generate"
+            // console.log("This is category in client to sent to saveDb", category)
 
             const saveResponse = await axios.post(
                 `${process.env.NEXT_PUBLIC_API_URL}/api/saveImgToDB`,
                 {
                     uploadedImgUrl,
-                    gptData,
+                    imageData,
+                    category,
+                    type
                 }
             );
 
@@ -178,14 +248,23 @@ const page = () => {
             setGeneratedOriginalImage(originalImageUrl)
             setGeneratedCompressedImage(compressedImageUrl)
 
-        } catch (error:any) {
+        } catch (error: any) {
             console.error('Mobile Error:', error.response?.data || error.message);
-            const message =
-                axios.isAxiosError(error)
-                    ? error.response?.data?.message || error.message
-                    : 'Internal server error. Please try again.';
+            const status = error.response?.status;
+            const data = error.response?.data;
 
-            toast.showError(message);
+            if (status === 403) {
+                // Daily limit reached
+                setShowLimitMessage(true)
+                setUploadErrors([{ title: "Daily Limit Reached", message: data.error }]);
+            } else {
+                // Generic fallback
+                const message =
+                    axios.isAxiosError(error)
+                        ? error.response?.data?.message || error.message
+                        : 'Internal server error. Please try again.';
+                toast.showError(message);
+            }
         } finally {
             clearInterval(interval);
             await new Promise((resolve) => setTimeout(resolve, 400));
@@ -281,31 +360,61 @@ const page = () => {
         </div>
     );
 
-    const ModelVersionOption = ({ value, label, isSelected, onClick }: any) => (
-        <div
-            className={`relative flex flex-col items-center gap-3 cursor-pointer transition-all duration-300 transform hover:scale-105 ${isSelected ? "opacity-100" : "opacity-70 hover:opacity-90"
-                }`}
-            onClick={onClick}
-        >
+
+
+    const ModelVersionOption = ({ value, label, isSelected, onClick }: any) => {
+        const getModelInfo = (version: string) => {
+            if (version === "V2") {
+                return {
+                    name: "V2",
+                    description: "Advanced model for higher quality and more creative results",
+                    badge: "Best"
+                };
+            }
+            return {
+                name: "V1",
+                description: "Fast, reliable, and cost-effective. Great for most thumbnails",
+                badge: null
+            };
+        };
+
+        const modelInfo = getModelInfo(label);
+
+        return (
             <div
-                className={`relative border-2 rounded-xl p-2 transition-all duration-300 backdrop-blur-sm min-w-[60px] ${isSelected
-                    ? "border-blue-500 bg-gradient-to-br from-blue-500/20 to-blue-500/20 shadow-xl shadow-blue-500/30 ring-2 ring-purple-400/20"
-                    : "border-gray-500/50 dark:bg-gray-700/30 bg-zinc-500/10 hover:border-gray-400 "
+                className={`relative flex items-center justify-between w-full cursor-pointer transition-all duration-200 py-3 px-4 rounded-lg group ${isSelected
+                    ? "bg-blue-50 dark:bg-blue-900/20"
+                    : "hover:bg-gray-50 dark:hover:bg-gray-800/50"
                     }`}
+                onClick={onClick}
             >
-                <div className="flex flex-col text-sm items-center gap-2">
-                    <div className={`font-bold transition-colors ${isSelected ? "text-blue-500" : "text-zinc-500"}`}>
-                        {label === "V1" ? "V1" : "V2"}
+                <div className="flex flex-col flex-1">
+                    <div className="flex items-center gap-2">
+                        <span className={`font-semibold text-base ${isSelected ? "text-blue-600 dark:text-blue-400" : "text-gray-900 dark:text-gray-100"}`}>
+                            {modelInfo.name}
+                        </span>
+                        {modelInfo.badge && (
+                            <span className="text-xs bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent font-medium">
+                                {modelInfo.badge}
+                            </span>
+                        )}
                     </div>
-                    {/* {label === "V2" && (
-                        <div className="text-xs bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent font-medium">
-                            Beta
-                        </div>
-                    )} */}
+                    <p className={`text-sm mt-1 ${isSelected ? "text-blue-600/80 dark:text-blue-400/80" : "text-gray-600 dark:text-gray-400"}`}>
+                        {modelInfo.description}
+                    </p>
                 </div>
+                {isSelected && (
+                    <div className="flex items-center">
+                        <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center">
+                            <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                            </svg>
+                        </div>
+                    </div>
+                )}
             </div>
-        </div>
-    );
+        );
+    };
 
     const InfoTooltip = ({ content }: any) => (
         <TooltipProvider>
@@ -319,31 +428,6 @@ const page = () => {
             </Tooltip>
         </TooltipProvider>
     );
-
-
-    function recalculateCost({ modelVersion, faceImage }: { modelVersion: string, faceImage: string | null | undefined }) {
-        const isV2 = modelVersion === "V2";
-        const hasFace = faceImage && faceImage.length > 0;
-        let newCost;
-        if(isV2){
-            newCost = hasFace? 4: 3
-        }
-        else{
-            newCost = hasFace? 3: 2
-        }
-        setIMAGE_GENERATION_COST(newCost);
-    }
-
-    useEffect(() => {
-        recalculateCost({
-            modelVersion: form.watch("modelVersion"),
-            faceImage: form.watch("faceImage"),
-        });
-    }, [form.watch("modelVersion"), form.watch("faceImage")]);
-
-    async function handleclick() {
-        toast.showSuccess('Image generated successfully! 🎉');
-    }
 
     return (
         <div className='relative text-sm min-h-screen w-screen'>
@@ -407,30 +491,44 @@ const page = () => {
                         </Link>
                     </div>
 
-                    <div className='mx-6 relative'>
+                    <div className='md:mx-6 mx-3 relative'>
                         {/* Low Credits Warning */}
-                        {(credits! < 2 || credits == undefined || credits== null)  && (
-                            <div className='mb-8'>
-                                <div className='relative max-w-2xl mx-auto'>
-                                    <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
-                                    <div className='relative bg-white/80 dark:bg-gray-900/80 backdrop-blur-3xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl p-8 text-center shadow-2xl'>
-                                        <div className='flex items-center justify-center gap-3 mb-4'>
-                                            <div className='p-3 bg-gradient-to-r from-yellow-400/20 to-orange-500/20 md:rounded-2xl rounded-xl'>
-                                                <Zap className='md:w-6 md:h-6 w-4 h-4 text-yellow-500' />
-                                            </div>
-                                            <span className='md:text-xl text-lg font-bold text-gray-900 dark:text-white'>Buy Credits</span>
-                                        </div>
-                                        <p className='text-gray-600 text-sm dark:text-gray-300 mb-6 md:text-lg'>
-                                            You need credits to get started with AI thumbnail generation
-                                        </p>
-                                        <Link href='/pricing' className='inline-flex items-center gap-3 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-500 hover:to-purple-500 transition-all duration-300 text-white px-8 py-4 rounded-2xl font-semibold hover:scale-105 shadow-lg hover:shadow-xl'>
-                                            <Sparkles className='w-5 h-5' />
-                                            View Plans
+                        {(credits! < 2) && (
+                            <div className='mb-8 relative w-fit m-auto'>
+                                <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
+                                <div className='relative bg-white/80 flex justify-center dark:bg-gray-900/80 backdrop-blur-3xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl px-8 py-2 text-center shadow-2xl'>
+
+                                    <p className='text-gray-600 text-sm dark:text-gray-300 md:text-base'>
+                                        Access the most advanced version and create without limits.
+                                        <Link href="/pricing" className=" mx-1 text-blue-400 font-bold hover:text-blue-500">
+                                            Buy Credits
                                         </Link>
-                                    </div>
+                                    </p>
+
                                 </div>
                             </div>
                         )}
+
+                        {/* Free Usage Indicator */}
+                        {/* {IMAGE_GENERATION_COST === "Free" && (
+                            <div className='mb-6 max-w-2xl mx-auto'>
+                                <div className='bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4'>
+                                    <div className='flex items-center gap-3'>
+                                        <div className='p-2 bg-green-100 dark:bg-green-800 rounded-lg'>
+                                            <Sparkles className='w-4 h-4 text-green-600 dark:text-green-400' />
+                                        </div>
+                                        <div>
+                                            <h4 className='text-green-800 dark:text-green-200 font-medium'>
+                                                Free Generation Available
+                                            </h4>
+                                            <p className='text-sm text-green-700 dark:text-green-300'>
+                                                You have {2 - imageEditUsed} free V1 generation{2 - imageEditUsed !== 1 ? 's' : ''} remaining today
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )} */}
 
                         {/* Main Title */}
                         <div className="text-center my-12">
@@ -585,150 +683,167 @@ const page = () => {
                                                                 )}
                                                             />
 
-                                                            {/* Face Upload */}
-                                                            <FormField
-                                                                control={form.control}
-                                                                name="faceImage"
-                                                                render={({ field }) => (
-                                                                    <FormItem className="mt-6">
-                                                                        <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">
-                                                                            Custom Face Image
-                                                                            <InfoTooltip
-                                                                                content={
-                                                                                    <div className="flex flex-col gap-3">
-                                                                                        <p>Upload a clear face image for your thumbnail:</p>
-                                                                                        <div className="grid grid-cols-2 gap-2">
-                                                                                            <div className="flex flex-col items-center">
-                                                                                                <Image src="/face-examples/good.jpg" width={100} height={100} alt="Good example" className="rounded-md" />
-                                                                                                <span className="text-xs text-green-400 mt-1">✓ Clear face</span>
-                                                                                            </div>
-                                                                                            <div className="flex flex-col items-center">
-                                                                                                <Image src="/face-examples/bad-blur.jpeg" width={100} height={100} alt="Blurry example" className="rounded-md" />
-                                                                                                <span className="text-xs text-red-400 mt-1">✗ Too blurry</span>
-                                                                                            </div>
-                                                                                            <div className="flex flex-col items-center">
-                                                                                                <Image src="/face-examples/good-lighting.png" width={100} height={100} alt="Good lighting" className="rounded-md" />
-                                                                                                <span className="text-xs text-green-400 mt-1">✓ Good lighting</span>
-                                                                                            </div>
-                                                                                            <div className="flex flex-col items-center">
-                                                                                                <Image src="/face-examples/bad-multiple.jpeg" width={100} height={100} alt="Multiple faces" className="rounded-md" />
-                                                                                                <span className="text-xs text-red-400 mt-1">✗ Multiple faces</span>
-                                                                                            </div>
-                                                                                        </div>
-                                                                                    </div>
-                                                                                }
-                                                                            />
-                                                                        </FormLabel>
-                                                                        <FormControl>
-                                                                            <div
-                                                                                className={`relative mt-3 border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center h-40 transition-all duration-300 ${field.value
-                                                                                    ? 'border-blue-400 bg-blue-50 dark:bg-blue-500/10'
-                                                                                    : 'border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50 hover:border-gray-400 dark:hover:border-gray-500'
-                                                                                    }`}
-                                                                                onDragOver={(e) => {
-                                                                                    e.preventDefault();
-                                                                                    e.currentTarget.classList.add('border-blue-400', 'bg-blue-50', 'dark:bg-blue-500/10');
-                                                                                }}
-                                                                                onDragLeave={(e) => {
-                                                                                    e.preventDefault();
-                                                                                    if (!field.value) {
-                                                                                        e.currentTarget.classList.remove('border-blue-400', 'bg-blue-50', 'dark:bg-blue-500/10');
-                                                                                    }
-                                                                                }}
-                                                                                onDrop={(e) => {
-                                                                                    e.preventDefault();
-                                                                                    const file = e.dataTransfer.files[0];
-                                                                                    if (file) {
-                                                                                        const validation = validateImageFile(file);
-                                                                                        if (!validation.isValid) {
-                                                                                            // You can use toast or form.setError to show the error
-                                                                                            form.setError('faceImage', { message: validation.error });
-                                                                                            return;
-                                                                                        }
-
-                                                                                        const reader = new FileReader();
-                                                                                        reader.onload = (event) => {
-                                                                                            const imageValue = event.target?.result as string | null;
-                                                                                            field.onChange(imageValue);
-                                                                                            recalculateCost({
-                                                                                                modelVersion: form.watch("modelVersion"),
-                                                                                                faceImage: imageValue,
-                                                                                            });
-                                                                                        };
-                                                                                        reader.readAsDataURL(file);
-                                                                                    }
-                                                                                }}
+                                                            {/* Face Upload - Only available in V2 */}
+                                                            {form.watch("modelVersion") === "V1" ? (
+                                                                <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20 border border-blue-200 dark:border-blue-800 rounded-xl">
+                                                                    <div className="flex items-center gap-3">
+                                                                        <div className="p-2 bg-blue-100 dark:bg-blue-800 rounded-lg">
+                                                                            <Sparkles className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                                                                        </div>
+                                                                        <div className="flex-1">
+                                                                            <h4 className="text-blue-800 dark:text-blue-200 font-semibold mb-1">
+                                                                                Custom Face Available in Higher Version
+                                                                            </h4>
+                                                                            <p className="text-sm text-blue-700 dark:text-blue-300 mb-3">
+                                                                                Use your own face in the thumbnails—available in V2.
+                                                                            </p>
+                                                                            <button
+                                                                                type="button"
+                                                                                onClick={() => window.location.href = '/pricing'}
+                                                                                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
                                                                             >
-                                                                                {field.value ? (
-                                                                                    <div className="relative w-full h-full flex items-center justify-center">
-                                                                                        <Image
-                                                                                            src={field.value}
-                                                                                            alt="Face preview"
-                                                                                            layout="fill"
-                                                                                            objectFit="contain"
-                                                                                            className="rounded-xl"
-                                                                                        />
-                                                                                        <button
-                                                                                            type="button"
-                                                                                            onClick={() => {
-                                                                                                field.onChange(null);
-                                                                                                form.clearErrors('faceImage');
-                                                                                            }}
-                                                                                            className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 transition-colors shadow-lg"
-                                                                                        >
-                                                                                            <X size={16} />
-                                                                                        </button>
-                                                                                    </div>
-                                                                                ) : (
-                                                                                    <div className="flex flex-col items-center">
-                                                                                        <div className="p-3 bg-gray-200 dark:bg-gray-700 rounded-xl mb-3">
-                                                                                            <UploadIcon className="w-6 h-6 text-gray-500" />
+                                                                                Upgrade Now
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            ) : (
+                                                                <FormField
+                                                                    control={form.control}
+                                                                    name="faceImage"
+                                                                    render={({ field }) => (
+                                                                        <FormItem className="mt-6">
+                                                                            <FormLabel className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                                                                                Custom Face Image
+                                                                                <InfoTooltip
+                                                                                    content={
+                                                                                        <div className="flex flex-col gap-3">
+                                                                                            <p>Upload a clear face image for your thumbnail:</p>
+                                                                                            <div className="grid grid-cols-2 gap-2">
+                                                                                                <div className="flex flex-col items-center">
+                                                                                                    <Image src="/face-examples/good.jpg" width={100} height={100} alt="Good example" className="rounded-md" />
+                                                                                                    <span className="text-xs text-green-400 mt-1">✓ Clear face</span>
+                                                                                                </div>
+                                                                                                <div className="flex flex-col items-center">
+                                                                                                    <Image src="/face-examples/bad-blur.jpeg" width={100} height={100} alt="Blurry example" className="rounded-md" />
+                                                                                                    <span className="text-xs text-red-400 mt-1">✗ Too blurry</span>
+                                                                                                </div>
+                                                                                                <div className="flex flex-col items-center">
+                                                                                                    <Image src="/face-examples/good-lighting.png" width={100} height={100} alt="Good lighting" className="rounded-md" />
+                                                                                                    <span className="text-xs text-green-400 mt-1">✓ Good lighting</span>
+                                                                                                </div>
+                                                                                                <div className="flex flex-col items-center">
+                                                                                                    <Image src="/face-examples/bad-multiple.jpeg" width={100} height={100} alt="Multiple faces" className="rounded-md" />
+                                                                                                    <span className="text-xs text-red-400 mt-1">✗ Multiple faces</span>
+                                                                                                </div>
+                                                                                            </div>
                                                                                         </div>
-                                                                                        <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Drop your image here</p>
-                                                                                        <p className="text-xs text-gray-500 mb-1">or</p>
-                                                                                        <label htmlFor="face-upload" className="cursor-pointer">
-                                                                                            <span className="px-4 py-2 text-sm bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-xl transition-colors font-medium">
-                                                                                                Choose File
-                                                                                            </span>
-                                                                                            <input
-                                                                                                id="face-upload"
-                                                                                                type="file"
-                                                                                                accept="image/jpeg,image/jpg,image/png,image/webp"
-                                                                                                className="hidden"
-                                                                                                onChange={(e) => {
-                                                                                                    const file = e.target.files?.[0];
-                                                                                                    if (file) {
-                                                                                                        const validation = validateImageFile(file);
-                                                                                                        if (!validation.isValid) {
-                                                                                                            form.setError('faceImage', { message: validation.error });
-                                                                                                            // Clear the input
-                                                                                                            e.target.value = '';
-                                                                                                            return;
-                                                                                                        }
+                                                                                    }
+                                                                                />
+                                                                            </FormLabel>
+                                                                            <FormControl>
+                                                                                <div
+                                                                                    className={`relative mt-3 border-2 border-dashed rounded-2xl p-6 flex flex-col items-center justify-center h-40 transition-all duration-300 ${field.value
+                                                                                        ? 'border-blue-400 bg-blue-50 dark:bg-blue-500/10'
+                                                                                        : 'border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-800/50 hover:border-gray-400 dark:hover:border-gray-500'
+                                                                                        }`}
+                                                                                    onDragOver={(e) => {
+                                                                                        e.preventDefault();
+                                                                                        e.currentTarget.classList.add('border-blue-400', 'bg-blue-50', 'dark:bg-blue-500/10');
+                                                                                    }}
+                                                                                    onDragLeave={(e) => {
+                                                                                        e.preventDefault();
+                                                                                        if (!field.value) {
+                                                                                            e.currentTarget.classList.remove('border-blue-400', 'bg-blue-50', 'dark:bg-blue-500/10');
+                                                                                        }
+                                                                                    }}
+                                                                                    onDrop={(e) => {
+                                                                                        e.preventDefault();
+                                                                                        const file = e.dataTransfer.files[0];
+                                                                                        if (file) {
+                                                                                            const validation = validateImageFile(file);
+                                                                                            if (!validation.isValid) {
+                                                                                                // You can use toast or form.setError to show the error
+                                                                                                form.setError('faceImage', { message: validation.error });
+                                                                                                return;
+                                                                                            }
 
-                                                                                                        const reader = new FileReader();
-                                                                                                        reader.onload = (event) => {
-                                                                                                            field.onChange(event.target?.result);
-                                                                                                            form.clearErrors('faceImage');
-                                                                                                            recalculateCost({
-                                                                                                                modelVersion: form.watch("modelVersion"),
-                                                                                                                faceImage: event.target?.result as string,
-                                                                                                            });
-                                                                                                        };
-                                                                                                        reader.readAsDataURL(file);
-                                                                                                    }
-                                                                                                }}
+                                                                                            const reader = new FileReader();
+                                                                                            reader.onload = (event) => {
+                                                                                                const imageValue = event.target?.result as string | null;
+                                                                                                field.onChange(imageValue);
+                                                                                            };
+                                                                                            reader.readAsDataURL(file);
+                                                                                        }
+                                                                                    }}
+                                                                                >
+                                                                                    {field.value ? (
+                                                                                        <div className="relative w-full h-full flex items-center justify-center">
+                                                                                            <Image
+                                                                                                src={field.value}
+                                                                                                alt="Face preview"
+                                                                                                layout="fill"
+                                                                                                objectFit="contain"
+                                                                                                className="rounded-xl"
                                                                                             />
-                                                                                        </label>
-                                                                                        <p className="text-xs text-gray-500 mt-2">JPEG, PNG, WebP • Max 5MB</p>
-                                                                                    </div>
-                                                                                )}
-                                                                            </div>
-                                                                        </FormControl>
-                                                                        <FormMessage />
-                                                                    </FormItem>
-                                                                )}
-                                                            />
+                                                                                            <button
+                                                                                                type="button"
+                                                                                                onClick={() => {
+                                                                                                    field.onChange(null);
+                                                                                                    form.clearErrors('faceImage');
+                                                                                                }}
+                                                                                                className="absolute -top-2 -right-2 bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 transition-colors shadow-lg"
+                                                                                            >
+                                                                                                <X size={16} />
+                                                                                            </button>
+                                                                                        </div>
+                                                                                    ) : (
+                                                                                        <div className="flex flex-col items-center">
+                                                                                            <div className="p-3 bg-gray-200 dark:bg-gray-700 rounded-xl mb-3">
+                                                                                                <UploadIcon className="w-6 h-6 text-gray-500" />
+                                                                                            </div>
+                                                                                            <p className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Drop your image here</p>
+                                                                                            <p className="text-xs text-gray-500 mb-1">or</p>
+                                                                                            <label htmlFor="face-upload" className="cursor-pointer">
+                                                                                                <span className="px-4 py-2 text-sm bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 rounded-xl transition-colors font-medium">
+                                                                                                    Choose File
+                                                                                                </span>
+                                                                                                <input
+                                                                                                    id="face-upload"
+                                                                                                    type="file"
+                                                                                                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                                                                                                    className="hidden"
+                                                                                                    onChange={(e) => {
+                                                                                                        const file = e.target.files?.[0];
+                                                                                                        if (file) {
+                                                                                                            const validation = validateImageFile(file);
+                                                                                                            if (!validation.isValid) {
+                                                                                                                form.setError('faceImage', { message: validation.error });
+                                                                                                                // Clear the input
+                                                                                                                e.target.value = '';
+                                                                                                                return;
+                                                                                                            }
+
+                                                                                                            const reader = new FileReader();
+                                                                                                            reader.onload = (event) => {
+                                                                                                                field.onChange(event.target?.result);
+                                                                                                                form.clearErrors('faceImage');
+                                                                                                            };
+                                                                                                            reader.readAsDataURL(file);
+                                                                                                        }
+                                                                                                    }}
+                                                                                                />
+                                                                                            </label>
+                                                                                            <p className="text-xs text-gray-500 mt-2">JPEG, PNG, WebP • Max 5MB</p>
+                                                                                        </div>
+                                                                                    )}
+                                                                                </div>
+                                                                            </FormControl>
+                                                                            <FormMessage />
+                                                                        </FormItem>
+                                                                    )}
+                                                                />
+                                                            )}
                                                         </PopoverContent>
                                                     </Popover>
                                                     {/* Style Popup */}
@@ -751,7 +866,7 @@ const page = () => {
                                                                         <FormLabel className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
                                                                             <Palette className="w-4 h-4" />
                                                                             Choose Style
-                                                                             <InfoTooltip content="Click a style tile below to apply it to your thumbnail" />
+                                                                            <InfoTooltip content="Click a style tile below to apply it to your thumbnail" />
                                                                         </FormLabel>
                                                                         <div className="grid md:grid-cols-3 grid-cols-2 gap-4">
                                                                             {[
@@ -805,7 +920,7 @@ const page = () => {
                                                                         <FormLabel className="text-base font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
                                                                             <Crop className="w-4 h-4" />
                                                                             Aspect Ratio
-                                                                             <InfoTooltip content="Click 16:9 for YouTube, 1:1 for Instagram post, 9:16 for reels or tiktok." />
+                                                                            <InfoTooltip content="Click 16:9 for YouTube, 1:1 for Instagram post, 9:16 for reels or tiktok." />
                                                                         </FormLabel>
                                                                         <div className="flex justify-center gap-8">
                                                                             {[
@@ -834,34 +949,34 @@ const page = () => {
                                                         <Popover>
                                                             <PopoverTrigger className='group relative overflow-hidden bg-gray-100/80 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 data-[state=open]:bg-gray-200 dark:data-[state=open]:bg-gray-700 px-5 py-3 rounded-2xl transition-all duration-300 hover:scale-105 border border-gray-200/50 dark:border-gray-700/50'>
                                                                 <div className='flex items-center gap-2 font-semibold text-gray-700 dark:text-gray-300'>
-                                                                    <span>{form.watch("modelVersion") || "V1"}</span>
+                                                                    <span>{form.watch("modelVersion")}</span>
                                                                     {(form.watch("modelVersion") !== "V2") && (
                                                                         <div className="w-1 h-1 dark:bg-blue-300 bg-blue-500 rounded-full"></div>
                                                                     )}
                                                                 </div>
                                                             </PopoverTrigger>
-                                                            <PopoverContent className='w-[250px] p-6 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-2xl'>
+                                                            <PopoverContent className='w-[320px] p-4 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-2xl'>
                                                                 <FormField
                                                                     control={form.control}
                                                                     name="modelVersion"
                                                                     render={({ field }) => (
                                                                         <FormItem>
-                                                                            <FormLabel className="text-base font-semibold text-gray-900 dark:text-white mb-4">
+                                                                            <FormLabel className="text-base font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
                                                                                 Model Version
-                                                                                <InfoTooltip content="Click V2 for highest quality or V1 to save time and credits." />
+                                                                                <InfoTooltip content="V1: Basic & fast. V2: Advanced & High quality." />
                                                                             </FormLabel>
-                                                                            <div className="flex justify-center gap-6">
+                                                                            <div className="space-y-1">
                                                                                 {[
                                                                                     ["V2", "V2"],
                                                                                     ["V1", "V1"],
                                                                                 ].map(([value, label]) => (
                                                                                     <div key={value} onClick={() => {
-                                                                                        field.onChange(value)
+                                                                                        if ((credits || 0) <= 0 && value === "V2") {
+                                                                                            window.location.href = '/pricing';
+                                                                                            return;
+                                                                                        }
+                                                                                        field.onChange(value);
                                                                                         setMODEL_VERSION(value);
-                                                                                        recalculateCost({
-                                                                                            modelVersion: value,
-                                                                                            faceImage: form.watch("faceImage"),
-                                                                                        });
                                                                                     }}>
                                                                                         <ModelVersionOption
                                                                                             value={value}
@@ -917,10 +1032,13 @@ const page = () => {
 
                                                 {/* Generate Button */}
                                                 <button
-                                                    disabled={!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading}
-                                                    className={`group relative overflow-hidden font-semibold w-full md:w-fit mt-3 md:mt-0 text-lg px-8 py-4 rounded-2xl transition-all duration-300 ${!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading
-                                                        ? 'opacity-50 cursor-not-allowed bg-gray-400'
-                                                        : 'bg-blue-700 text-white shadow-lg hover:shadow-xl hover:scale-105'
+                                                    disabled={
+                                                        isLoading ||
+                                                        (session?.user.credits! < 0) || showLimitMessage
+                                                    }
+                                                    className={`group relative overflow-hidden font-semibold w-full md:w-fit mt-3 md:mt-0 text-lg px-8 py-4 rounded-2xl transition-all duration-300 ${isLoading || (session?.user.credits! < 0) || showLimitMessage
+                                                        ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
+                                                        : 'bg-blue-600 hover:bg-blue-700 shadow-xl hover:shadow-2xl hover:shadow-purple-500/25 hover:scale-[1.02] active:scale-[0.98]'
                                                         }`}
                                                     type="submit"
                                                 >
@@ -946,6 +1064,33 @@ const page = () => {
                             <div className='my-16 flex items-center justify-center'>
                                 <div className='w-full max-w-2xl'>
                                     <GeneratingImageAnimation loading={isLoading} aspectRatio={formData?.aspectRatio} progress={progress} />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Error Messages */}
+                        {uploadErrors.length > 0 && (
+                            <div className='my-6 max-w-4xl mx-auto'>
+                                <div className='bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4'>
+                                    <div className='flex items-start gap-3'>
+                                        {/* <X className='w-5 h-5 text-red-500 mt-0.5 flex-shrink-0' /> */}
+                                        <div>
+                                            <h4 className='text-red-800 dark:text-red-200 font-medium mb-1'>{uploadErrors[0].title}</h4>
+                                            <ul className='text-sm text-red-700 dark:text-red-300 space-y-1'>
+                                                {/* {uploadErrors.map((error, idx) => (
+                                                  <li key={idx}>• {error}</li>
+                                                ))} */}
+                                                {uploadErrors[0].message}
+                                            </ul>
+                                        </div>
+                                        <button
+                                            onClick={() => setUploadErrors([])}
+                                            className='ml-auto text-red-400 hover:text-red-600 transition-colors'
+                                            aria-label="Dismiss errors"
+                                        >
+                                            <X className='w-4 h-4' />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -976,31 +1121,26 @@ const page = () => {
                                             customInstructions={generatedImageData?.customInstructions!}
                                         />
 
-                                        <div className='absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 via-transparent to-transparent p-6'>
-                                            <div className='flex justify-between items-center'>
-                                                <div></div>
-                                                <button
-                                                    className='flex items-center gap-2 bg-white/20 backdrop-blur-sm hover:bg-white/30 transition-all duration-300 px-4 py-2 rounded-xl text-white font-medium hover:scale-105'
-                                                    onClick={() => handleDownload(generatedOriginalImage)}
-                                                >
-                                                    <ArrowDownToLine className="w-4 h-4" />
-                                                    Download
-                                                </button>
-                                            </div>
-                                        </div>
+                                        {/* <div className='absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 via-transparent to-transparent p-6'>
+                                        </div> */}
                                     </div>
+                                    <GeneratedImgBtns generatedOriginalImage={generatedOriginalImage} />
                                 </div>
                             </div>
                         )}
 
                         {/* Explore Section */}
-                        <div className='mt-36'>
-
+                        <div className='mt-64'>
+                            <div className="text-center mb-12">
+                                <h2 className="md:text-3xl text-base font-bold text-gray-600  dark:text-gray-400 mb-4">
+                                    Community
+                                </h2>
+                            </div>
                             <ExploreImages />
                         </div>
                     </div>
                 </div>
-                </Sidebar>
+            </Sidebar>
         </div>
     )
 }

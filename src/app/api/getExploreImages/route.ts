@@ -16,15 +16,27 @@ export async function GET(request: Request) {
 
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get("page") || "1", 10); // Default to page 1
+    const category = searchParams.get("category") || "all"; // Default to all
     const limit = 36; // Number of images per page
     const skip = (page - 1) * limit; // Calculate how many documents to skip
-    
+
+    // console.log('This is api cateogry', category)
+
     const images = await GeneratedImage.aggregate([
       {
         $match: {
           showInExplore: true,
-          isPrivate: false
-        }
+          isPrivate: false,
+          ...(category === "all"
+            ? {
+                $or: [
+                  { category: "all" },
+                  { category: { $exists: false } },
+                  { category: null }
+                ]
+              }
+            : { category: category || null })
+      }
       },
       { $sort: { createdAt: -1 } },
       { $skip: skip },
@@ -39,36 +51,38 @@ export async function GET(request: Request) {
       },
       {
         $unwind: { // Deconstructs the authorDetails array
-            path: "$authorDetails",
-            preserveNullAndEmptyArrays: true // Keep images even if author is not found (optional, for robustness)
+          path: "$authorDetails",
+          preserveNullAndEmptyArrays: true // Keep images even if author is not found (optional, for robustness)
         }
       },
       {
         $addFields: { // Add new fields or overwrite existing ones
-            author: {
-                name: "$authorDetails.name",
-                avatar: "$authorDetails.avatar"
-            }
+          author: {
+            name: "$authorDetails.name",
+            avatar: "$authorDetails.avatar"
+          }
         }
-    },
-    {
+      },
+      {
         $project: { // Remove the temporary authorDetails array if desired
-            authorDetails: 0 // Exclude this field
+          authorDetails: 0 // Exclude this field
         }
-    }
+      }
     ]);
 
     const totalImages = await GeneratedImage.countDocuments({
-       showInExplore: true ,
+      showInExplore: true,
       isPrivate: false
-      
+
     });
-    
+
     const paginationData: Pagination = {
       currentPage: page,
       totalPages: Math.ceil(totalImages / limit),
       totalItems: totalImages,
     };
+
+    // console.log("This is data to be sent from api: ", images)
 
     return NextResponse.json(
       {

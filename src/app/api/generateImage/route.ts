@@ -1,4 +1,3 @@
-import faceSwap from '@/lib/(imageGen)/faceSwap';
 import { generatePrompt } from '@/lib/(imageGen)/generatePrompt';
 import sendSeg from '@/lib/(imageGen)/sendSeg'
 import uploadImgToS3 from '@/lib/uploadImgToS3';
@@ -10,7 +9,7 @@ import { authOptions } from '../auth/[...nextauth]/options';
 export async function POST(request: NextRequest) {
 
   const { data } = await request.json();
-
+  const cost = 2;
 
   try {
     const session = await getServerSession(authOptions)
@@ -38,21 +37,47 @@ export async function POST(request: NextRequest) {
       }, { status: 429 });
     }
 
-    const userCredits = user.credits;
+    // Check free usage limit for V1
+    const DAILY_FREE_LIMIT = process.env.DAILY_IMAGE_EDIT_LIMIT || "2";
+    
+    async function checkUsageLimit(user: any) {
+      const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+      const lastReset = user.usageLastResetDate
+        ? user.usageLastResetDate.toISOString().slice(0, 10)
+        : null;
 
-    const faceImage = data.faceImage;
+      // Reset daily counter if new day
+      if (lastReset !== today) {
+        user.imageEditUsed = 0;
+        user.usageLastResetDate = new Date();
+      }
 
-    let cost
-    if(faceImage){
-      cost = 3;
+      const resetAt = new Date();
+      resetAt.setUTCHours(24, 0, 0, 0); // midnight UTC
+
+      // Case 1: User still within free daily limit
+      if (user.imageEditUsed < DAILY_FREE_LIMIT) {
+        return { success: true, usedCredits: false };
+      }
+
+      if (user.credits >= cost) {
+        return {
+          success: true,
+          usedCredits: true,
+          cost: cost,
+          message: "Free limit reached, used credits instead."
+        };
+      }
+        
+      return {
+        success: false,
+        error: `Your daily limit resets at ${resetAt.toLocaleString()}, or buy credits to continue generating.`,
+      };
     }
-    else{
-      cost=2
-    }
 
-
-    if (userCredits < cost || userCredits < 2) {
-      return NextResponse.json({ success: false, message: "Not enough credits. Please buy credits" }, { status: 400 });
+    const usage = await checkUsageLimit(user);
+    if (!usage.success) {
+      return NextResponse.json(usage, { status: 403 });
     }
 
     // Mark user as processing in database
@@ -62,45 +87,43 @@ export async function POST(request: NextRequest) {
     });
 
     try {
-      const response = await generatePrompt({data});
-      const reply = response;
+      const res = await generatePrompt({data});
+      const reply = res.prompt;
+      const category = res.category;
 
-      // console.log("This is reply: ", reply)
+      // console.log("This is chat gpt received from the generatePrompt in generateImage api: ", reply)
       
       const aspectRatio = data.aspectRatio;
-      const bufferImage = await sendSeg({ reply, aspectRatio });
-      
-
-      let generatedImg;
-      if (data.faceImage === null || data.faceImage === undefined || data.faceImage.length < 1) {
-        generatedImg = bufferImage;
-      } else {
-        console.log("Face Image Preview: ", faceImage?.substring(0, 30) || "No Image Data");
-        generatedImg = await faceSwap({ bufferImage, faceImage });
-      }
+      const generatedImg = await sendSeg({ reply, aspectRatio });
 
       const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({ generatedImg });
       const uploadedImgUrl = { originalImageUrl, compressedImageUrl };
 
-      // Update user: deduct credits and clear processing flag
-      await User.findByIdAndUpdate(userId, { 
-        $inc: { credits: -cost },
+      // Update user: deduct credits only if used, increment usage counter, and clear processing flag
+      const updateData: any = {
+        $inc: { imageEditUsed: 1 },
         isProcessing: false,
         processingStartedAt: null
-      });
+      };
+      
+      if (usage.usedCredits) {
+        updateData.$inc.credits = -cost;
+      }
+      
+      await User.findByIdAndUpdate(userId, updateData);
 
       return NextResponse.json({
         success: true,
-        res: uploadedImgUrl
+        res: uploadedImgUrl,
+        category: category
       }, { status: 200 });
 
     } catch (processingError) {
-      // Clear processing flag on error
       await User.findByIdAndUpdate(userId, { 
         isProcessing: false,
         processingStartedAt: null
       });
-      throw processingError; // Re-throw to be caught by outer catch
+      throw processingError;
     }
 
   } catch (error) {

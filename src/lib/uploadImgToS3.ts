@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { performance } from "perf_hooks";
 
 // Configuration constants
-const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const MIN_FILE_SIZE = 1024; // 1KB
 const ALLOWED_FORMATS = ['jpeg', 'jpg', 'png', 'webp', 'gif'] as const;
 const WEBP_QUALITY = parseInt('70');

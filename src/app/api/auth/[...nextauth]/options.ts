@@ -57,6 +57,7 @@ export const authOptions: NextAuthOptions = {
           session.user.isSubscribed = sessionUser.isSubscribed;
           session.user.subscriptionType = sessionUser.subscriptionType;
           session.user.isSuperUser = sessionUser.isSuperUser;
+          session.user.imageEditUsed = sessionUser.imageEditUsed;
         }
         return session;
       } catch (error) {
