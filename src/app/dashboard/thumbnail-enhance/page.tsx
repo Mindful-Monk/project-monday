@@ -1,6 +1,6 @@
 "use client"
 import Sidebar from '@/components/Sidebar'
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, Suspense } from 'react'
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -35,7 +35,7 @@ const formSchema = z.object({
     faceImage: z.string().min(3, "Please upload a thumbnail first"),
 })
 
-const page = () => {
+const EnhancePageContent = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
     const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
     const [isLoading, setIsLoading] = useState(false);
@@ -588,4 +588,22 @@ const page = () => {
     )
 }
 
-export default page
+
+
+// Loading fallback component
+const LoadingFallback = () => (
+  <div className="flex items-center justify-center min-h-screen">
+    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+  </div>
+);
+
+// Main Page component with Suspense wrapper
+const Page = () => {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <EnhancePageContent />
+    </Suspense>
+  );
+};
+
+export default Page;

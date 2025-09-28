@@ -1,6 +1,6 @@
 "use client"
 import Sidebar from '@/components/Sidebar'
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, useEffect, useState } from 'react'
 import { boolean, z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -52,7 +52,7 @@ type UploadError = {
   message: string;
 };
 
-const Page = () => {
+const EditPageContent = () => {
   const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
   const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
   const [isLoading, setIsLoading] = useState(false);
@@ -752,4 +752,20 @@ const Page = () => {
   )
 }
 
-export default Page
+// Loading fallback component
+const LoadingFallback = () => (
+  <div className="flex items-center justify-center min-h-screen">
+    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+  </div>
+);
+
+// Main Page component with Suspense wrapper
+const Page = () => {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <EditPageContent />
+    </Suspense>
+  );
+};
+
+export default Page;
