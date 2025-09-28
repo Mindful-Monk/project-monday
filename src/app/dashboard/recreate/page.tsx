@@ -1,6 +1,6 @@
 "use client"
 import Sidebar from '@/components/Sidebar'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, Suspense } from 'react'
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -52,7 +52,25 @@ type UploadError = {
   message: string;
 };
 
-const Page = () => {
+const allowedStyles = [
+  { value: "3DFigurine", label: "3D Figurine", img: "/recreateImgs/3DFigurine.webp" },
+  { value: "viralHug", label: "Viral Hug", img: "/recreateImgs/viralHug.webp" },
+  { value: "partyHug", label: "Party Hug", img: "/recreateImgs/partyHug.webp" },
+  { value: "retroRedBoy", label: "Retro Red Boy", img: "/recreateImgs/retroRedBoy.webp" },
+  { value: "celebrityNightSelfie", label: "Celebrity Night Selfie", img: "/recreateImgs/celebrityNightSelfie.webp" },
+  { value: "moodyMirror", label: "Moody Mirror", img: "/recreateImgs/moodyMirror.webp" },
+  { value: "floatingBooks", label: "Floating Books", img: "/recreateImgs/floatingBooks.webp" },
+  { value: "vintageBloomSaree", label: "Vintage Bloom Saree", img: "/recreateImgs/vintageBloomSaree.webp" },
+  { value: "vintageShadowCouple", label: "Vintage Shadow Couple", img: "/recreateImgs/vintageShadowCouple.webp" },
+  { value: "garbaLook", label: "Garba Look", img: "/recreateImgs/garbaLook.webp" },
+  { value: "retroSareeCouple", label: "Retro Saree Couple", img: "/recreateImgs/retroSareeCouple.webp" },
+  { value: "retroRedSaree", label: "Retro Red Saree", img: "/recreateImgs/retroRedSaree.webp" },
+] as const
+
+const StyleSchema = z.enum(allowedStyles.map(m => m.value) as [string, ...string[]])
+
+// Create a separate component for the main page content that uses useSearchParams
+const RecreatePageContent = () => {
   const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
   const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
   const [isLoading, setIsLoading] = useState(false);
@@ -64,30 +82,11 @@ const Page = () => {
   const [images, setImages] = useState<string[]>([]);
   const [selectedStyle, setSelectedStyle] = useState<(typeof allowedStyles)[number] | null>(null)
   const [imageEditLimit, setImageEditLimit] = useState(0); // Store limit from server
-    const [isFree, setIsFree] = useState(false)
+  const [isFree, setIsFree] = useState(false)
 
   const router = useRouter()
-
   const [uploadErrors, setUploadErrors] = useState<UploadError[]>([]);
-
   const searchParams = useSearchParams()
-
-  const allowedStyles = [
-    { value: "3DFigurine", label: "3D Figurine", img: "/recreateImgs/3DFigurine.webp" },
-    { value: "viralHug", label: "Viral Hug", img: "/recreateImgs/viralHug.webp" },
-    { value: "partyHug", label: "Party Hug", img: "/recreateImgs/partyHug.webp" },
-    { value: "retroRedBoy", label: "Retro Red Boy", img: "/recreateImgs/retroRedBoy.webp" },
-    { value: "celebrityNightSelfie", label: "Celebrity Night Selfie", img: "/recreateImgs/celebrityNightSelfie.webp" },
-    { value: "moodyMirror", label: "Moody Mirror", img: "/recreateImgs/moodyMirror.webp" },
-    { value: "floatingBooks", label: "Floating Books", img: "/recreateImgs/floatingBooks.webp" },
-    { value: "vintageBloomSaree", label: "Vintage Bloom Saree", img: "/recreateImgs/vintageBloomSaree.webp" },
-    { value: "vintageShadowCouple", label: "Vintage Shadow Couple", img: "/recreateImgs/vintageShadowCouple.webp" },
-    { value: "garbaLook", label: "Garba Look", img: "/recreateImgs/garbaLook.webp" },
-    { value: "retroSareeCouple", label: "Retro Saree Couple", img: "/recreateImgs/retroSareeCouple.webp" },
-    { value: "retroRedSaree", label: "Retro Red Saree", img: "/recreateImgs/retroRedSaree.webp" },
-  ] as const
-
-  const StyleSchema = z.enum(allowedStyles.map(m => m.value) as [string, ...string[]])
 
   const { data: session, status, update } = useSession()
   const currentPlan = session?.user.subscriptionType
@@ -96,7 +95,6 @@ const Page = () => {
   const userCredits = session?.user?.credits || 0
 
   useEffect(() => {
-    
     // Fetch server-side "isFree"
     const fetchisFree = async () => {
      try {
@@ -159,9 +157,12 @@ const Page = () => {
     }
   }, [searchParams])
 
-  if (!searchParams.get("style")) {
-    redirect("/dashboard/recreate?style=viralHug");
-  }
+  // Handle redirect on client side instead of during SSR
+  useEffect(() => {
+    if (!searchParams.get("style")) {
+      router.replace("/dashboard/recreate?style=viralHug");
+    }
+  }, [searchParams, router]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -328,47 +329,45 @@ const Page = () => {
     }
   }
 
-
   // Individual grid item component
-const StyleCard = ({ item, onClick }:any) => {
-  return (
-    <div 
-      className="cursor-pointer relative group break-inside-avoid mb-4 transform transition-all duration-500 hover:scale-[1.02] hover:z-10"
-      onClick={() => onClick(item.value)}
-    >
-      {/* Main image container with enhanced styling */}
-      <div className="relative overflow-hidden rounded-xl shadow-lg group-hover:shadow-2xl transition-all duration-500">
-        <img
-          src={item.img}
-          alt={item.value}
-          className="w-full h-auto object-cover transition-all duration-500 group-hover:scale-105"
-          loading="lazy"
-        />
-        
-        {/* Gradient overlay for better text readability */}
-        <div className="absolute inset-0 bg-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
-        
-        {/* Shimmer effect on hover */}
-        {/* <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12" /> */}
-      </div>
+  const StyleCard = ({ item, onClick }:any) => {
+    return (
+      <div 
+        className="cursor-pointer relative group break-inside-avoid mb-4 transform transition-all duration-500 hover:scale-[1.02] hover:z-10"
+        onClick={() => onClick(item.value)}
+      >
+        {/* Main image container with enhanced styling */}
+        <div className="relative overflow-hidden rounded-xl shadow-lg group-hover:shadow-2xl transition-all duration-500">
+          <img
+            src={item.img}
+            alt={item.value}
+            className="w-full h-auto object-cover transition-all duration-500 group-hover:scale-105"
+            loading="lazy"
+          />
+          
+          {/* Gradient overlay for better text readability */}
+          <div className="absolute inset-0 bg-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
+          
+          {/* Shimmer effect on hover */}
+          {/* <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12" /> */}
+        </div>
 
-      {/* Center label with enhanced styling */}
-      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
-        <div className="text-center transform -translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-          <span className="text-white text-xl font-bold drop-shadow-2xl tracking-wide">
-            {item.label}
-          </span>
-          <div className="mt-2 flex items-center justify-center space-x-1 text-white/80">
-            <Repeat2 size={16} />
-            <span className="text-sm font-medium">Recreate</span>
+        {/* Center label with enhanced styling */}
+        <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+          <div className="text-center transform -translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+            <span className="text-white text-xl font-bold drop-shadow-2xl tracking-wide">
+              {item.label}
+            </span>
+            <div className="mt-2 flex items-center justify-center space-x-1 text-white/80">
+              <Repeat2 size={16} />
+              <span className="text-sm font-medium">Recreate</span>
+            </div>
           </div>
         </div>
+        
       </div>
-      
-    </div>
-  );
-};
-
+    );
+  };
 
   return (
     <div className='relative bg-white dark:bg-black min-h-screen'>
@@ -893,7 +892,23 @@ const StyleCard = ({ item, onClick }:any) => {
         </div>
       </Sidebar>
     </div>
-  )
-}
+  );
+};
 
-export default Page
+// Loading fallback component
+const LoadingFallback = () => (
+  <div className="flex items-center justify-center min-h-screen">
+    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+  </div>
+);
+
+// Main Page component with Suspense wrapper
+const Page = () => {
+  return (
+    <Suspense fallback={<LoadingFallback />}>
+      <RecreatePageContent />
+    </Suspense>
+  );
+};
+
+export default Page;
