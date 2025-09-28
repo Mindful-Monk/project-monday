@@ -1,16 +1,14 @@
-import Image from "next/image";
-
 const EnhanceThumbnailScrollRight = () => {
 
 const images = [
-    "/showcaseImg/enhance/1.png",
-    "/showcaseImg/enhance/3.png",
-    "/showcaseImg/enhance/6.png",
-    "/showcaseImg/enhance/7.png",
-    "/showcaseImg/enhance/8.png",
-    "/showcaseImg/enhance/9.png",
-    "/showcaseImg/enhance/10.png",
-    "/showcaseImg/enhance/11.png",
+    "/showcaseImg/enhance/1.webp",
+    "/showcaseImg/enhance/2.webp",
+    "/showcaseImg/enhance/3.webp",
+    "/showcaseImg/enhance/4.webp",
+    "/showcaseImg/enhance/5.webp",
+    "/showcaseImg/enhance/6.webp",
+    "/showcaseImg/enhance/7.webp",
+    "/showcaseImg/enhance/8.webp",
   ];
 
 

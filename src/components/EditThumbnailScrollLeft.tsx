@@ -3,15 +3,15 @@ import Image from "next/image";
 const EditThumbnailScrollLeft = () => {
 
 const images = [
-    "/showcaseImg/up/1.png",
-    "/showcaseImg/up/2.png",
-    "/showcaseImg/up/3.png",
-    "/showcaseImg/up/4.png",
-    "/showcaseImg/up/5.png",
-    "/showcaseImg/up/6.png",
-    "/showcaseImg/up/7.png",
-    "/showcaseImg/up/8.png",
-    "/showcaseImg/up/9.png",
+    "/showcaseImg/edit/1.webp",
+    "/showcaseImg/edit/2.webp",
+    "/showcaseImg/edit/4.webp",
+    "/showcaseImg/edit/3.webp",
+    "/showcaseImg/edit/5.webp",
+    "/showcaseImg/edit/6.webp",
+    "/showcaseImg/edit/7.webp",
+    "/showcaseImg/edit/8.webp",
+    "/showcaseImg/edit/9.webp",
   ];
 
 
