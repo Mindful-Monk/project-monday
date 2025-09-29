@@ -18,7 +18,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import Image from 'next/image'
-import { ArrowDownToLine, Sparkles, UploadIcon, X, PlusIcon, Pencil } from 'lucide-react'
+import { ArrowDownToLine, Sparkles, UploadIcon, X, PlusIcon, Pencil, ArrowRight, Zap } from 'lucide-react'
 import axios from 'axios'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
 import {
@@ -60,34 +60,16 @@ const EditPageContent = () => {
   const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
   const [progress, setProgress] = useState(0);
   const [isDragOver, setIsDragOver] = useState(false)
-  const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState("Free")
+  const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState("1")
   const [images, setImages] = useState<string[]>([]);
   const { data: session, status, update } = useSession()
   const [uploadErrors, setUploadErrors] = useState<UploadError[]>([]);
-  const [isFree, setIsFree] = useState(false)
+  const [showCreditMessage, setShowCreditMessage] = useState(false)
 
   const searchParams = useSearchParams()
-  const imageEditUsed = session?.user?.imageEditUsed || 0
   const userCredits = session?.user?.credits || 0
 
 
-  useEffect(() => {
-
-    // Fetch server-side "isFree"
-    const fetchisFree = async () => {
-      try {
-        const response = await axios.post(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/fetchIsFree`
-        );
-        // console.log("API says isFree:", response.data.isFree);
-        setIsFree(response.data.isFree);
-      } catch (error) {
-        console.error("Failed to fetch imageEditUsed: ", error);
-      }
-    };
-
-    fetchisFree();
-  }, [imageEditUsed, userCredits])
 
 
   useEffect(() => {
@@ -98,15 +80,6 @@ const EditPageContent = () => {
       })
     }
   }, [searchParams])
-
-  // Recalculate IMAGE_GENERATION_COST whenever dependencies change
-  useEffect(() => {
-    if (isFree) {
-      setIMAGE_GENERATION_COST("Free");
-    } else {
-      setIMAGE_GENERATION_COST("1");
-    }
-  }, [isFree, userCredits]);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -207,6 +180,11 @@ const EditPageContent = () => {
 
     if (!(status === "authenticated")) {
       return;
+    }
+
+    if (!session?.user.credits || session?.user.credits <= (parseInt(IMAGE_GENERATION_COST) || 1)) {
+      setShowCreditMessage(true)
+      return
     }
 
     setProgress(0)
@@ -341,22 +319,6 @@ const EditPageContent = () => {
           </div>
 
           <div className='relative z-10 mx-3 sm:mx-6'>
-            {/* Low Credits Warning */}
-            {(userCredits! < 2) && (
-              <div className='mb-8 relative w-fit m-auto'>
-                <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
-                <div className='relative bg-white/80 flex justify-center dark:bg-gray-900/80 backdrop-blur-3xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl px-8 py-2 text-center shadow-2xl'>
-
-                  <p className='text-gray-600 text-sm dark:text-gray-300 md:text-base'>
-                    Access the most advanced version and create without limits.
-                    <Link href="/pricing" className=" mx-1 text-blue-400 font-bold hover:text-blue-500">
-                      Buy Credits
-                    </Link>
-                  </p>
-
-                </div>
-              </div>
-            )}
 
             {/* Main Title */}
             <div className="text-center my-8 sm:my-12">
@@ -604,9 +566,9 @@ const EditPageContent = () => {
                                     />
 
                                     {/* Character count indicator */}
-                                    <div className="absolute bottom-4 right-4 text-xs sm:text-sm text-gray-400 dark:text-gray-500 bg-white/60 dark:bg-gray-800/60 px-3 py-1 rounded-full backdrop-blur-sm">
+                                    {/* <div className="absolute top-4 right-4 text-xs sm:text-sm text-gray-400 dark:text-gray-500 bg-white/60 dark:bg-gray-800/60 px-3 py-1 rounded-full backdrop-blur-sm">
                                       {field.value?.length || 0}/500
-                                    </div>
+                                    </div> */}
                                   </div>
                                 </FormControl>
                                 <FormMessage className="text-base text-red-500 dark:text-red-400" />
@@ -615,7 +577,7 @@ const EditPageContent = () => {
                           />
                         </div>
 
-                        {/* Enhanced Generate Button */}
+                        {/* Generate Button */}
                         <div>
                           <button
                             className={`w-full group/submit relative overflow-hidden py-2.5 sm:py-3 lg:py-4 px-8 sm:px-10 lg:px-12 rounded-2xl sm:rounded-3xl lg:rounded-[2rem] text-white font-bold text-base sm:text-lg lg:text-xl transition-all duration-500 ${session?.user.credits! < 0 || isLoading
@@ -664,31 +626,42 @@ const EditPageContent = () => {
             )}
 
             {/* Error Messages */}
-            {uploadErrors.length > 0 && (
-              <div className='mb-6 max-w-4xl mx-auto'>
-                <div className='bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4'>
-                  <div className='flex items-start gap-3'>
-                    {/* <X className='w-5 h-5 text-red-500 mt-0.5 flex-shrink-0' /> */}
-                    <div>
-                      <h4 className='text-red-800 dark:text-red-200 font-medium mb-1'>{uploadErrors[0].title}</h4>
-                      <ul className='text-sm text-red-700 dark:text-red-300 space-y-1'>
-                        {/* {uploadErrors.map((error, idx) => (
-                          <li key={idx}>• {error}</li>
-                        ))} */}
-                        {uploadErrors[0].message}
-                      </ul>
-                    </div>
-                    <button
-                      onClick={() => setUploadErrors([])}
-                      className='ml-auto text-red-400 hover:text-red-600 transition-colors'
-                      aria-label="Dismiss errors"
-                    >
-                      <X className='w-4 h-4' />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            {showCreditMessage && (
+                            <div className='my-6 max-w-4xl mx-auto'>
+                                <div className='bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 dark:from-purple-950/30 dark:via-blue-950/30 dark:to-indigo-950/30 border-2 border-purple-200 dark:border-purple-800 rounded-2xl p-6 shadow-lg relative overflow-hidden'>
+                                    {/* Decorative background element */}
+                                    <div className='absolute top-0 right-0 w-32 h-32 bg-purple-200 dark:bg-purple-800 rounded-full blur-3xl opacity-20 -mr-16 -mt-16'></div>
+
+                                    <div className='flex items-start gap-4 relative'>
+                                        {/* Icon */}
+                                        <div className='flex-shrink-0 w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md'>
+                                            <Zap className='w-6 h-6 text-white fill-white' />
+                                        </div>
+
+                                        {/* Content */}
+                                        <div className='flex-1'>
+                                            <div className='flex items-center gap-2 mb-2'>
+                                                <h4 className='text-gray-900 dark:text-white font-semibold text-lg'>
+                                                    Add Credits to Edit Thumbnails
+                                                </h4>
+                                            </div>
+
+                                            <p className='text-gray-700 dark:text-gray-300 text-sm mb-4 leading-relaxed'>
+                                                Your next viral thumbnail is just one click away. Add credits and start creating now.
+                                            </p>
+
+                                            {/* CTA Button */}
+                                            <Link href='/pricing'>
+                                                <button className='group bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-xl flex items-center gap-2 text-sm'>
+                                                    Get Credits
+                                                    <ArrowRight className='w-4 h-4 group-hover:translate-x-1 transition-transform' />
+                                                </button>
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
 
             {/* Generated Image Result */}
             {(!isLoading && generatedCompressedImage.length > 1) && (

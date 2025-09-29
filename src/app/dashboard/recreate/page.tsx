@@ -18,7 +18,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import Image from 'next/image'
-import { ArrowDownToLine, Sparkles, UploadIcon, X, Wand2, PlusIcon, Repeat2 } from 'lucide-react'
+import { ArrowDownToLine, Sparkles, UploadIcon, X, Wand2, PlusIcon, Repeat2, Zap, ArrowRight } from 'lucide-react'
 import axios from 'axios'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
 import {
@@ -44,7 +44,7 @@ const formSchema = z.object({
     .array(z.string())
     .min(1, "At least one image is required")
     .max(7, "You can upload up to 7 images"),
-    isPrivate: z.boolean(),
+  isPrivate: z.boolean(),
 })
 
 type UploadError = {
@@ -78,11 +78,10 @@ const RecreatePageContent = () => {
   const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
   const [progress, setProgress] = useState(0);
   const [isDragOver, setIsDragOver] = useState(false)
-  const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState("Free")
+  const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState("1")
   const [images, setImages] = useState<string[]>([]);
   const [selectedStyle, setSelectedStyle] = useState<(typeof allowedStyles)[number] | null>(null)
-  const [imageEditLimit, setImageEditLimit] = useState(0); // Store limit from server
-  const [isFree, setIsFree] = useState(false)
+  const [showCreditMessage, setShowCreditMessage] = useState(false)
 
   const router = useRouter()
   const [uploadErrors, setUploadErrors] = useState<UploadError[]>([]);
@@ -94,32 +93,6 @@ const RecreatePageContent = () => {
   const imageEditUsed = session?.user?.imageEditUsed || 0
   const userCredits = session?.user?.credits || 0
 
-  useEffect(() => {
-    // Fetch server-side "isFree"
-    const fetchisFree = async () => {
-     try {
-       const response = await axios.post(
-         `${process.env.NEXT_PUBLIC_API_URL}/api/fetchIsFree`
-       );
-      //  console.log("API says isFree:", response.data.isFree);
-       setIsFree(response.data.isFree);
-     } catch (error) {
-       console.error("Failed to fetch imageEditUsed: ", error);
-     }
-   };
- 
-   fetchisFree();
-   }, [imageEditUsed, userCredits])
-
-  // Recalculate IMAGE_GENERATION_COST whenever dependencies change
-    useEffect(() => {
-      if (isFree) {
-        setIMAGE_GENERATION_COST("Free");
-      } else {
-        setIMAGE_GENERATION_COST("1");
-      }
-      form.setValue("isPrivate", IMAGE_GENERATION_COST !== "Free");
-    }, [isFree, userCredits]);
 
   const scrollToTemplates = () => {
     const templatesSection = document.getElementById('templates-section');
@@ -256,6 +229,11 @@ const RecreatePageContent = () => {
       return;
     }
 
+    if (!session?.user.credits || session?.user.credits <= (parseInt(IMAGE_GENERATION_COST) || 1)) {
+      setShowCreditMessage(true)
+      return
+    }
+
     setProgress(0)
     setIsLoading(true)
     setFormData(data)
@@ -282,17 +260,17 @@ const RecreatePageContent = () => {
 
       const category = null
       const imageData = selectedStyle?.value
-      const type="recreate"
+      const type = "recreate"
 
       const saveResponse = await axios.post(
         `${process.env.NEXT_PUBLIC_API_URL}/api/saveImgToDB`,
         {
-            uploadedImgUrl,
-            imageData,
-            category,
-            type
+          uploadedImgUrl,
+          imageData,
+          category,
+          type
         }
-    );
+      );
 
       if (!saveResponse.data?.success) {
         console.log("Internal server error")
@@ -301,7 +279,7 @@ const RecreatePageContent = () => {
 
       // Update session to get latest usage/credit data
       await update()
-      
+
       setGeneratedImageData(data)
       setGeneratedOriginalImage(originalImageUrl)
       setGeneratedCompressedImage(compressedImageUrl)
@@ -330,9 +308,9 @@ const RecreatePageContent = () => {
   }
 
   // Individual grid item component
-  const StyleCard = ({ item, onClick }:any) => {
+  const StyleCard = ({ item, onClick }: any) => {
     return (
-      <div 
+      <div
         className="cursor-pointer relative group break-inside-avoid mb-4 transform transition-all duration-500 hover:scale-[1.02] hover:z-10"
         onClick={() => onClick(item.value)}
       >
@@ -344,10 +322,10 @@ const RecreatePageContent = () => {
             className="w-full h-auto object-cover transition-all duration-500 group-hover:scale-105"
             loading="lazy"
           />
-          
+
           {/* Gradient overlay for better text readability */}
           <div className="absolute inset-0 bg-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
-          
+
           {/* Shimmer effect on hover */}
           {/* <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12" /> */}
         </div>
@@ -364,7 +342,7 @@ const RecreatePageContent = () => {
             </div>
           </div>
         </div>
-        
+
       </div>
     );
   };
@@ -424,22 +402,6 @@ const RecreatePageContent = () => {
           </div>
 
           <div className='relative z-10 mx-3 sm:mx-6'>
-            {/* Low Credits Warning */}
-            {(userCredits! < 2) && (
-              <div className='mb-8 relative w-fit m-auto'>
-                <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
-                <div className='relative bg-white/80 flex justify-center dark:bg-gray-900/80 backdrop-blur-3xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl px-8 py-2 text-center shadow-2xl'>
-
-                  <p className='text-gray-600 text-sm dark:text-gray-300 md:text-base'>
-                    Access the most advanced version and create without limits.
-                    <Link href="/pricing" className=" mx-1 text-blue-400 font-bold hover:text-blue-500">
-                      Buy Credits
-                    </Link>
-                  </p>
-
-                </div>
-              </div>
-            )}
 
             {/* Main Title */}
             <div className="text-center my-8 sm:my-12">
@@ -450,7 +412,7 @@ const RecreatePageContent = () => {
                 </span> */}
               </h1>
               <p className="text-sm sm:text-lg text-gray-600 dark:text-gray-400 max-w-2xl mx-auto px-4">
-              Recreate viral images—no prompt needed.
+                Recreate viral images—no prompt needed.
               </p>
             </div>
 
@@ -481,10 +443,10 @@ const RecreatePageContent = () => {
                                 <FormControl>
                                   <div
                                     className={`relative border-2 border-dashed rounded-xl sm:rounded-2xl lg:rounded-3xl p-6 sm:p-8 lg:p-10 transition-all duration-500 ${images.length > 0
-                                        ? 'border-blue-400/60 bg-blue-500/5 shadow-lg shadow-blue-500/10 ring-1 ring-blue-400/20'
-                                        : isDragOver
-                                          ? 'border-blue-400/60 bg-blue-500/5 shadow-lg shadow-blue-500/10 scale-[1.01] ring-1 ring-blue-400/20'
-                                          : 'border-gray-300/60 dark:border-gray-600/60 bg-gray-100/30 dark:bg-gray-800/30 hover:border-gray-400/80 dark:hover:border-gray-500/80 hover:bg-gray-100/50 dark:hover:bg-gray-800/50'
+                                      ? 'border-blue-400/60 bg-blue-500/5 shadow-lg shadow-blue-500/10 ring-1 ring-blue-400/20'
+                                      : isDragOver
+                                        ? 'border-blue-400/60 bg-blue-500/5 shadow-lg shadow-blue-500/10 scale-[1.01] ring-1 ring-blue-400/20'
+                                        : 'border-gray-300/60 dark:border-gray-600/60 bg-gray-100/30 dark:bg-gray-800/30 hover:border-gray-400/80 dark:hover:border-gray-500/80 hover:bg-gray-100/50 dark:hover:bg-gray-800/50'
                                       }`}
                                     onDragOver={handleDragOver}
                                     onDragLeave={handleDragLeave}
@@ -494,12 +456,12 @@ const RecreatePageContent = () => {
                                       <div className="flex flex-col items-center justify-center min-h-[200px] sm:min-h-[280px] lg:min-h-[320px] text-center">
                                         {/* Upload icon with animation */}
                                         <div className={`mb-6 sm:mb-8 p-4 sm:p-6 lg:p-8 rounded-2xl sm:rounded-3xl transition-all duration-500 ${isDragOver
-                                            ? 'bg-blue-500/20 scale-110'
-                                            : 'bg-gray-200/50 dark:bg-gray-700/50 group-hover:bg-gray-200/70 dark:group-hover:bg-gray-700/70'
+                                          ? 'bg-blue-500/20 scale-110'
+                                          : 'bg-gray-200/50 dark:bg-gray-700/50 group-hover:bg-gray-200/70 dark:group-hover:bg-gray-700/70'
                                           }`}>
                                           <UploadIcon className={`w-12 h-12 sm:w-16 sm:h-16 lg:w-20 lg:h-20 transition-all duration-500 ${isDragOver
-                                              ? 'text-blue-400 animate-bounce'
-                                              : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'
+                                            ? 'text-blue-400 animate-bounce'
+                                            : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'
                                             }`} />
                                         </div>
 
@@ -754,8 +716,8 @@ const RecreatePageContent = () => {
                       <div className="mt-8 sm:mt-10 lg:mt-12">
                         <button
                           className={`w-full group/submit relative overflow-hidden py-4 sm:py-5 lg:py-6 px-6 sm:px-8 lg:px-10 rounded-xl sm:rounded-2xl lg:rounded-3xl text-white font-bold text-base sm:text-lg lg:text-xl transition-all duration-300 ${session?.user.credits! < 0 || isLoading
-                              ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
-                              : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg sm:shadow-xl lg:shadow-2xl hover:scale-[1.02] active:scale-95 hover:shadow-blue-500/25'
+                            ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
+                            : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg sm:shadow-xl lg:shadow-2xl hover:scale-[1.02] active:scale-95 hover:shadow-blue-500/25'
                             }`}
                           type="submit"
                           disabled={session?.user.credits! < 0 || isLoading || images.length === 0}
@@ -765,9 +727,9 @@ const RecreatePageContent = () => {
                             <Repeat2 className={`w-5 h-5 sm:w-6 sm:h-6 lg:w-7 lg:h-7 ${isLoading ? 'animate-spin' : ''}`} />
                             <span>{isLoading ? 'Recreating...' : 'Recreate'}</span>
                             <span className='flex gap-1 items-center opacity-90 bg-white/20 text-sm rounded-lg px-2 py-1'>
-                                                              <Sparkles className="w-4 h-4" />
-                                                              {IMAGE_GENERATION_COST}
-                                                            </span>
+                              <Sparkles className="w-4 h-4" />
+                              {IMAGE_GENERATION_COST}
+                            </span>
                           </div>
                           {!isLoading && (
                             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 -translate-x-full group-hover/submit:translate-x-full transition-transform duration-1000"></div>
@@ -791,27 +753,38 @@ const RecreatePageContent = () => {
             )}
 
             {/* Error Messages */}
-            {uploadErrors.length > 0 && (
-              <div className='mb-6 max-w-4xl mx-auto'>
-                <div className='bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4'>
-                  <div className='flex items-start gap-3'>
-                    {/* <X className='w-5 h-5 text-red-500 mt-0.5 flex-shrink-0' /> */}
-                    <div>
-                      <h4 className='text-red-800 dark:text-red-200 font-medium mb-1'>{uploadErrors[0].title}</h4>
-                      <ul className='text-sm text-red-700 dark:text-red-300 space-y-1'>
-                        {/* {uploadErrors.map((error, idx) => (
-                          <li key={idx}>• {error}</li>
-                        ))} */}
-                        {uploadErrors[0].message}
-                      </ul>
+            {showCreditMessage && (
+              <div className='my-6 max-w-4xl mx-auto'>
+                <div className='bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 dark:from-purple-950/30 dark:via-blue-950/30 dark:to-indigo-950/30 border-2 border-purple-200 dark:border-purple-800 rounded-2xl p-6 shadow-lg relative overflow-hidden'>
+                  {/* Decorative background element */}
+                  <div className='absolute top-0 right-0 w-32 h-32 bg-purple-200 dark:bg-purple-800 rounded-full blur-3xl opacity-20 -mr-16 -mt-16'></div>
+
+                  <div className='flex items-start gap-4 relative'>
+                    {/* Icon */}
+                    <div className='flex-shrink-0 w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md'>
+                      <Zap className='w-6 h-6 text-white fill-white' />
                     </div>
-                    <button
-                      onClick={() => setUploadErrors([])}
-                      className='ml-auto text-red-400 hover:text-red-600 transition-colors'
-                      aria-label="Dismiss errors"
-                    >
-                      <X className='w-4 h-4' />
-                    </button>
+
+                    {/* Content */}
+                    <div className='flex-1'>
+                      <div className='flex items-center gap-2 mb-2'>
+                        <h4 className='text-gray-900 dark:text-white font-semibold text-lg'>
+                          Add Credits to Recreate Images
+                        </h4>
+                      </div>
+
+                      <p className='text-gray-700 dark:text-gray-300 text-sm mb-4 leading-relaxed'>
+                        Your next viral image is just one click away. Add credits and start creating now.
+                      </p>
+
+                      {/* CTA Button */}
+                      <Link href='/pricing'>
+                        <button className='group bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-xl flex items-center gap-2 text-sm'>
+                          Get Credits
+                          <ArrowRight className='w-4 h-4 group-hover:translate-x-1 transition-transform' />
+                        </button>
+                      </Link>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -868,7 +841,7 @@ const RecreatePageContent = () => {
               <div className='mt-64' id="templates-section">
                 <div className="text-center mb-12">
                   <h2 className="md:text-3xl text-base font-bold text-gray-600  dark:text-gray-400 mb-4">
-                  Choose a Style
+                    Choose a Style
                   </h2>
                   {/* <p className="text-gray-600 md:text-lg text-sm dark:text-gray-400">
                         See What Others are Creating
@@ -877,14 +850,14 @@ const RecreatePageContent = () => {
               </div>
               {/* <div className=' gap-4 items-start flex-1 flex-col  grid grid-cols-3' > */}
               <MasonryGrid >
-        {allowedStyles?.map((item, index) => (
-          <StyleCard
-            key={index}
-            item={item}
-            onClick={handleClick}
-          />
-        ))}
-      </MasonryGrid>
+                {allowedStyles?.map((item, index) => (
+                  <StyleCard
+                    key={index}
+                    item={item}
+                    onClick={handleClick}
+                  />
+                ))}
+              </MasonryGrid>
 
               {/* </div> */}
             </div>

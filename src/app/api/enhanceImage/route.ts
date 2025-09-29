@@ -1,25 +1,32 @@
-import generateSeg from '@/lib/(imageEnhance)/generateSeg'
+import generateSeg from '@/lib/(imageEnhance)/generateSeg';
 import uploadImgToS3 from '@/lib/uploadImgToS3';
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../auth/[...nextauth]/options';
 import User from '@/models/user.model';
 
+const COST = 1;
+
 export async function POST(request: NextRequest) {
   try {
-
-    const session = await getServerSession(authOptions)
-    const userId = session?.user.id
-
+    // Check session
+    const session = await getServerSession(authOptions);
     if (!session) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
+    const userId = session?.user.id;
+
+    // Validate origin
     const allowedOrigin = process.env.NEXT_PUBLIC_API_URL;
     if (request.headers.get("origin") !== allowedOrigin) {
-      return NextResponse.json({ success: false, message: "Unknown request" }, { status: 403 });
+      return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
     }
 
+    // Parse request body
+    const data = await request.json();
+
+    // Get user
     const user = await User.findById(userId);
     if (!user) {
       return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
@@ -33,30 +40,31 @@ export async function POST(request: NextRequest) {
       }, { status: 429 });
     }
 
+    // Check if user has enough credits
+    if (user.credits < COST) {
+      return NextResponse.json({ 
+        success: false, 
+        message: "Not enough credits. Please buy credits" 
+      }, { status: 402 });
+    }
+
+    // Mark user as processing
+    await User.findByIdAndUpdate(userId, {
+      isProcessing: true,
+      processingStartedAt: new Date()
+    });
+
     try {
-      const userCredits = user.credits;
+      // Generate enhanced image
+      const generatedImg = await generateSeg(data);
 
-      const data = await request.json()
+      // Upload to S3
+      const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({ generatedImg });
+      const uploadedImgUrl = { originalImageUrl, compressedImageUrl };
 
-      const cost = 1
-
-      if (userCredits < cost || userCredits < 1) {
-        return NextResponse.json({ success: false, message: "Not enough credits. Please buy credits" }, { status: 400 });
-      }
-
+      // Update user: deduct credits and clear processing flag
       await User.findByIdAndUpdate(userId, {
-        isProcessing: true,
-        processingStartedAt: new Date()
-      });
-
-      const generatedImg = await generateSeg(data)
-
-      const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({ generatedImg })
-
-      const uploadedImgUrl = { originalImageUrl, compressedImageUrl }
-
-      await User.findByIdAndUpdate(userId, {
-        $inc: { credits: -cost },
+        $inc: { credits: -COST },
         isProcessing: false,
         processingStartedAt: null
       });
@@ -64,9 +72,10 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         res: uploadedImgUrl
-      }, { status: 200 })
+      }, { status: 200 });
 
     } catch (processingError) {
+      // Reset processing flag on error (credits NOT deducted)
       await User.findByIdAndUpdate(userId, {
         isProcessing: false,
         processingStartedAt: null
@@ -75,10 +84,10 @@ export async function POST(request: NextRequest) {
     }
 
   } catch (error) {
-    console.log(error);
+    console.error("Image enhancement error:", error);
     return NextResponse.json({
       success: false,
       message: "Internal server error. Please try again",
-    }, { status: 400 });
+    }, { status: 500 }); // Changed from 400 to 500
   }
 }

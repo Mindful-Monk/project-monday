@@ -157,7 +157,7 @@ export default function Home() {
 
           <div className="relative md:my-10 my-0 w-screen" >
             <div className='flex items-center justify-center text-center text-3xl md:text-7xl xl:text-6xl m-5  font-bold'>
-              AI Thumbnail Maker
+              Generate Thumbnails
             </div>
             <div className="flex mx-5 justify-center gap-2 text-center overflow-x-scroll">
               <p

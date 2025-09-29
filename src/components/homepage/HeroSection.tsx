@@ -163,7 +163,7 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
                   className="md:text-sm text-xs text-gray-600 dark:text-gray-300 font-medium"
                   itemProp="reviewCount"
                 >
-                  <span className="hidden md:inline">Trusted by over </span>
+                  <span className="hidden md:inline">Trusted by </span>
                   <span itemProp="ratingCount">{userCount}</span> creators
                 </p>
               </div>
@@ -177,15 +177,15 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
               className={`${roboto.className} text-5xl md:text-7xl xl:text-9xl font-semibold leading-tight tracking-tight text-slate-900 dark:text-slate-50 mb-6`}
               itemProp="name"
             >
-              Ready to go{' '}
+              Viral Thumbnails <br />
               <span className="relative inline-block">
                 <span 
                   className="bg-gradient-to-r my-4 from-purple-600 via-fuchsia-600 to-blue-600 dark:from-purple-400 dark:via-fuchsia-400 dark:to-blue-400 bg-clip-text text-transparent font-bold relative"
                   aria-label="Viral content creation"
                 >
-                  Viral?
+                  in Seconds
                 </span>
-                <svg 
+                {/* <svg 
                   className="absolute -bottom-4 left-0 w-full h-8" 
                   viewBox="0 0 200 24" 
                   fill="none"
@@ -207,7 +207,7 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
                       <stop offset="100%" stopColor="rgb(37 99 235)" />
                     </linearGradient>
                   </defs>
-                </svg>
+                </svg> */}
               </span>
             </h1>
           </header>
@@ -219,9 +219,9 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
               itemProp="description"
             >
               {/* Built for creators. Let AI create viral thumbnails, generate{' '} */}
-              The most popular AI thumbnail maker in the world ever.
+              The world’s most popular AI thumbnail maker.
               <br className="hidden md:block" />
-              Inspired by the creators you love!
+              Built for creators, by creators.
             </p>
           </div>
 
@@ -249,9 +249,9 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
             className="flex mt-3 flex-wrap items-center justify-center gap-6 md:text-sm text-xs text-gray-500 dark:text-gray-400"
             aria-label="Platform features and benefits"
           >
-            <div className="flex items-center gap-2">
+            {/* <div className="flex items-center gap-2">
               <span>Try for free</span>
-            </div>
+            </div> */}
           </div>
 
           </div>

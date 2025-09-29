@@ -11,20 +11,24 @@ import User from '@/models/user.model';
 
 export async function POST(request: NextRequest) {
   try {
-
-    const session = await getServerSession(authOptions)
-    const userId = session?.user.id
-
+    // Check session first
+    const session = await getServerSession(authOptions);
     if (!session) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
+    const userId = session?.user.id;
+
+    // Validate origin
     const allowedOrigin = process.env.NEXT_PUBLIC_API_URL;
     if (request.headers.get("origin") !== allowedOrigin) {
-      return NextResponse.json({ success: false, message: "Unknown request" }, { status: 403 });
+      return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
     }
 
+    // Parse request data
+    const data = await request.json();
 
+    // Get user
     const user = await User.findById(userId);
     if (!user) {
       return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
@@ -38,63 +42,54 @@ export async function POST(request: NextRequest) {
       }, { status: 429 });
     }
 
-    const userCredits = user.credits;
-    const data = await request.json()
-
-    let hasFaceImage
-
-    if (data.data.faceImage === null || data.data.faceImage === undefined || data.data.faceImage.length < 1) {
-      hasFaceImage = false;
-    } else {
-      hasFaceImage = true;
-    }
+    // Determine if face image is present
+    const hasFaceImage = !!(data.data.faceImage && data.data.faceImage.length > 0);
 
     // Dynamic cost: 4 credits when using custom face, otherwise 3
-    const cost = hasFaceImage ? 4 : 3
+    const cost = hasFaceImage ? 4 : 3;
 
-
-
-    if (userCredits < cost || userCredits < 3) {
-      return NextResponse.json({ success: false, message: "Not enough credits. Please buy credits" }, { status: 400 });
+    // Check if user has enough credits
+    if (user.credits < cost) {
+      return NextResponse.json({ 
+        success: false, 
+        message: "Not enough credits. Please buy credits" 
+      }, { status: 402 });
     }
-    
+
+    // Mark user as processing
     await User.findByIdAndUpdate(userId, {
       isProcessing: true,
       processingStartedAt: new Date()
     });
 
     try {
+      // Generate prompt
+      const res = await generatePromptV2(data);
+      const reply = res.prompt;
+      const category = res.category;
 
-      const res = await generatePromptV2(data)
-      
-      const reply = res.prompt
-      const category = res.category
-
-      // console.log("This is chat gpt recieved from the generatePromptV2 in generateImage api: ", reply)
-
-      const receivedData = { data }
-
-      let bufferImg
-      const faceImage = data.data.faceImage
+      // Generate image with or without face swap
+      let bufferImg;
       if (hasFaceImage) {
-        const res = await sendSegFaceImgV2(data, reply)
-        bufferImg = await faceSwap({ bufferImage: res, faceImage })
-
+        const faceImage = data.data.faceImage;
+        const res = await sendSegFaceImgV2(data, reply);
+        bufferImg = await faceSwap({ bufferImage: res, faceImage });
+      } else {
+        bufferImg = await sendSegV2(data, reply);
       }
-      else {
-        bufferImg = await sendSegV2(data, reply)
-      }
 
-      const aspectRatio = data.data.aspectRatio
-      const quality = "standard"
+      // Reframe if needed
+      const aspectRatio = data.data.aspectRatio;
+      const quality = "standard";
+      const generatedImg = aspectRatio === "16:9" 
+        ? await reframeSeg({ bufferImg, aspectRatio, quality }) 
+        : bufferImg;
 
+      // Upload to S3
+      const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({ generatedImg });
+      const uploadedImgUrl = { originalImageUrl, compressedImageUrl };
 
-      const generatedImg = aspectRatio === "16:9" ? await reframeSeg({ bufferImg, aspectRatio, quality }) : bufferImg
-
-      const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({ generatedImg })
-
-      const uploadedImgUrl = { originalImageUrl, compressedImageUrl }
-
+      // Update user: deduct credits and clear processing flag
       await User.findByIdAndUpdate(userId, {
         $inc: { credits: -cost },
         isProcessing: false,
@@ -108,6 +103,7 @@ export async function POST(request: NextRequest) {
       }, { status: 200 });
 
     } catch (processingError) {
+      // Reset processing flag on error (credits NOT deducted)
       await User.findByIdAndUpdate(userId, {
         isProcessing: false,
         processingStartedAt: null
@@ -116,10 +112,10 @@ export async function POST(request: NextRequest) {
     }
 
   } catch (error) {
-    console.log(error);
+    console.error("Image generation error:", error);
     return NextResponse.json({
       success: false,
       message: "Internal server error. Please try again",
-    }, { status: 400 });
+    }, { status: 500 });
   }
 }

@@ -19,7 +19,7 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 import Image from 'next/image'
-import { Crop, Sparkles, TextIcon, UploadIcon, X, Wand2, Palette, User, Settings, Info } from 'lucide-react'
+import { Crop, Sparkles, TextIcon, UploadIcon, X, Wand2, Palette, User, Settings, Info, Zap, ArrowRight } from 'lucide-react'
 import { Textarea } from '@/components/ui/textarea'
 import axios from 'axios'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
@@ -55,16 +55,11 @@ const page = () => {
     const [progress, setProgress] = useState(0);
     const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState("2")
     const [MODEL_VERSION, setMODEL_VERSION] = useState("V2")
-    const [showBetaFeatures, setShowBetaFeatures] = useState(true)
     const { data: session, status, update } = useSession()
-    const imageEditUsed = session?.user?.imageEditUsed || 0
-    const [imageEditLimit, setImageEditLimit] = useState(0); // Store limit from server
     const [uploadErrors, setUploadErrors] = useState<{ title?: string; message: string }[]>([]);
-    const [showLimitMessage, setShowLimitMessage] = useState(false)
-    const [isFree, setIsFree] = useState(false)
+    const [showCreditMessage, setShowCreditMessage] = useState(false)
 
     const credits = session?.user.credits
-
     const toast = useToast();
 
     const formSchema = z.object({
@@ -75,7 +70,6 @@ const page = () => {
         faceImage: z.string().nullable().optional(),
         style: z.string(),
         aspectRatio: z.string(),
-        isPrivate: z.boolean(),
         customInstructions: z.string().max(1000, "Video title must not be more than 170 characters.").optional(),
         modelVersion: z.string(),
     })
@@ -90,68 +84,23 @@ const page = () => {
             style: "auto",
             aspectRatio: "16:9",
             customInstructions: "",
-            isPrivate: false,
-            modelVersion: ((credits || 0) <= 0 ? "V1" : "V2"),
+            modelVersion: "V2",
         },
     })
 
-
-  useEffect(() => {
-
-    // Fetch server-side "isFree"
-    const fetchisFree = async () => {
-      try {
-        const response = await axios.post(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/fetchIsFree`
-        );
-        // console.log("API says isFree:", response.data.isFree);
-        setIsFree(response.data.isFree);
-      } catch (error) {
-        console.error("Failed to fetch imageEditUsed: ", error);
-      }
-    };
-
-    fetchisFree();
-  }, [imageEditUsed, credits])
-
-    // Update cost calculation with proper dependencies and logic
     useEffect(() => {
         const currentModelVersion = form.watch("modelVersion");
-
-        // Check if user is within free daily limit for V1 (limit is 2)
-        if (isFree && currentModelVersion === 'V1') {
-            setIMAGE_GENERATION_COST("Free")
-        }
-        else if (!isFree && currentModelVersion === 'V1') {
+        if (currentModelVersion === 'V1') {
             setIMAGE_GENERATION_COST("2")
         }
-
-        // V2 model costs credits
         else {
-            // V2 pricing: 4 if custom face is used, otherwise 3
             const faceImgVal = form.watch("faceImage")
             const hasFace = !!faceImgVal && faceImgVal.length > 0
             setIMAGE_GENERATION_COST(hasFace ? "4" : "3")
         }
-        // console.log("This is cost, ", IMAGE_GENERATION_COST)
-        // ✅ dynamically update isPrivate based on cost
-        form.setValue("isPrivate", IMAGE_GENERATION_COST !== "Free");
-
-    }, [isFree, imageEditUsed, imageEditLimit, credits, form.watch("modelVersion"), form.watch("faceImage")])
-
-    // Only set initial model version based on credits, don't change it automatically
-    useEffect(() => {
-        // Only set initial value if form hasn't been touched yet
-        if (!form.formState.isDirty) {
-            const initialModelVersion = (credits || 0) <= 0 ? 'V1' : 'V2';
-            setMODEL_VERSION(initialModelVersion);
-            form.setValue("modelVersion", initialModelVersion);
-        }
-    }, [credits, form])
-
+    }, [credits, form.watch("modelVersion"), form.watch("faceImage")])
 
     const validateImageFile = (file: File): { isValid: boolean; error?: string } => {
-        // Check file type
         const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
         if (!allowedTypes.includes(file.type)) {
             return {
@@ -160,7 +109,6 @@ const page = () => {
             };
         }
 
-        // Check file size (10MB = 10 * 1024 * 1024 bytes)
         const maxSize = 10 * 1024 * 1024; // 10MB in bytes
         if (file.size > maxSize) {
             return {
@@ -179,6 +127,12 @@ const page = () => {
         if (!(status === "authenticated")) {
             return;
         }
+
+        if (!session?.user.credits || session?.user.credits <= (parseInt(IMAGE_GENERATION_COST) || 2)) {
+            setShowCreditMessage(true)
+            return
+        }
+
         setProgress(0)
         setIsLoading(true)
         setFormData(data)
@@ -223,7 +177,6 @@ const page = () => {
             const category = res?.data.category
             const imageData = data
             const type = "thumbnail-generate"
-            // console.log("This is category in client to sent to saveDb", category)
 
             const saveResponse = await axios.post(
                 `${process.env.NEXT_PUBLIC_API_URL}/api/saveImgToDB`,
@@ -250,21 +203,11 @@ const page = () => {
 
         } catch (error: any) {
             console.error('Mobile Error:', error.response?.data || error.message);
-            const status = error.response?.status;
-            const data = error.response?.data;
-
-            if (status === 403) {
-                // Daily limit reached
-                setShowLimitMessage(true)
-                setUploadErrors([{ title: "Daily Limit Reached", message: data.error }]);
-            } else {
-                // Generic fallback
-                const message =
-                    axios.isAxiosError(error)
-                        ? error.response?.data?.message || error.message
-                        : 'Internal server error. Please try again.';
-                toast.showError(message);
-            }
+            const message =
+                axios.isAxiosError(error)
+                    ? error.response?.data?.message || error.message
+                    : 'Internal server error. Please try again.';
+            toast.showError(message);
         } finally {
             clearInterval(interval);
             await new Promise((resolve) => setTimeout(resolve, 400));
@@ -273,7 +216,7 @@ const page = () => {
         }
     }
 
-    const TextOption = ({ value, label, isSelected, onClick }: any) => {
+    const TextOption = ({ label, isSelected, onClick }: any) => {
         return (
             <div
                 className={`flex items-center justify-center md:p-3 md:text-base text-sm py-2 rounded-xl cursor-pointer transition-all duration-300 hover:scale-105 ${isSelected
@@ -287,7 +230,7 @@ const page = () => {
         );
     };
 
-    const StyleOption = ({ style, img, label, isSelected, onClick }: any) => {
+    const StyleOption = ({ img, label, isSelected, onClick }: any) => {
         return (
             <div
                 className={`relative flex flex-col m-1 items-center justify-center cursor-pointer transition-all duration-300 hover:scale-105 group`}
@@ -317,7 +260,7 @@ const page = () => {
         );
     };
 
-    const PersonOption = ({ value, label, isSelected, onClick }: any) => {
+    const PersonOption = ({ label, isSelected, onClick }: any) => {
         return (
             <div
                 className={`flex items-center justify-center md:p-3 p-2 md:text-base text-sm  rounded-xl cursor-pointer transition-all duration-300 hover:scale-105 ${isSelected
@@ -362,7 +305,7 @@ const page = () => {
 
 
 
-    const ModelVersionOption = ({ value, label, isSelected, onClick }: any) => {
+    const ModelVersionOption = ({ label, isSelected, onClick }: any) => {
         const getModelInfo = (version: string) => {
             if (version === "V2") {
                 return {
@@ -493,7 +436,7 @@ const page = () => {
 
                     <div className='md:mx-6 mx-3 relative'>
                         {/* Low Credits Warning */}
-                        {(credits! < 2) && (
+                        {/* {(credits! < 2) && (
                             <div className='mb-8 relative w-fit m-auto'>
                                 <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
                                 <div className='relative bg-white/80 flex justify-center dark:bg-gray-900/80 backdrop-blur-3xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl px-8 py-2 text-center shadow-2xl'>
@@ -507,11 +450,10 @@ const page = () => {
 
                                 </div>
                             </div>
-                        )}
+                        )} */}
 
                         {/* Free Usage Indicator */}
-                        {/* {IMAGE_GENERATION_COST === "Free" && (
-                            <div className='mb-6 max-w-2xl mx-auto'>
+                            {/* <div className='mb-6 max-w-2xl mx-auto'>
                                 <div className='bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl p-4'>
                                     <div className='flex items-center gap-3'>
                                         <div className='p-2 bg-green-100 dark:bg-green-800 rounded-lg'>
@@ -522,13 +464,12 @@ const page = () => {
                                                 Free Generation Available
                                             </h4>
                                             <p className='text-sm text-green-700 dark:text-green-300'>
-                                                You have {2 - imageEditUsed} free V1 generation{2 - imageEditUsed !== 1 ? 's' : ''} remaining today
+                                                You have 2 free V1 generation remaining today
                                             </p>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
-                        )} */}
+                            </div> */}
 
                         {/* Main Title */}
                         <div className="text-center my-12">
@@ -944,55 +885,49 @@ const page = () => {
                                                         </PopoverContent>
                                                     </Popover>
 
-                                                    {/* Model Version (if beta features enabled) */}
-                                                    {showBetaFeatures && (
-                                                        <Popover>
-                                                            <PopoverTrigger className='group relative overflow-hidden bg-gray-100/80 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 data-[state=open]:bg-gray-200 dark:data-[state=open]:bg-gray-700 px-5 py-3 rounded-2xl transition-all duration-300 hover:scale-105 border border-gray-200/50 dark:border-gray-700/50'>
-                                                                <div className='flex items-center gap-2 font-semibold text-gray-700 dark:text-gray-300'>
-                                                                    <span>{form.watch("modelVersion")}</span>
-                                                                    {(form.watch("modelVersion") !== "V2") && (
-                                                                        <div className="w-1 h-1 dark:bg-blue-300 bg-blue-500 rounded-full"></div>
-                                                                    )}
-                                                                </div>
-                                                            </PopoverTrigger>
-                                                            <PopoverContent className='w-[320px] p-4 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-2xl'>
-                                                                <FormField
-                                                                    control={form.control}
-                                                                    name="modelVersion"
-                                                                    render={({ field }) => (
-                                                                        <FormItem>
-                                                                            <FormLabel className="text-base font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                                                                                Model Version
-                                                                                <InfoTooltip content="V1: Basic & fast. V2: Advanced & High quality." />
-                                                                            </FormLabel>
-                                                                            <div className="space-y-1">
-                                                                                {[
-                                                                                    ["V2", "V2"],
-                                                                                    ["V1", "V1"],
-                                                                                ].map(([value, label]) => (
-                                                                                    <div key={value} onClick={() => {
-                                                                                        if ((credits || 0) <= 0 && value === "V2") {
-                                                                                            window.location.href = '/pricing';
-                                                                                            return;
-                                                                                        }
-                                                                                        field.onChange(value);
-                                                                                        setMODEL_VERSION(value);
-                                                                                    }}>
-                                                                                        <ModelVersionOption
-                                                                                            value={value}
-                                                                                            label={label}
-                                                                                            isSelected={field.value === value}
-                                                                                        />
-                                                                                    </div>
-                                                                                ))}
-                                                                            </div>
-                                                                            <FormMessage />
-                                                                        </FormItem>
-                                                                    )}
-                                                                />
-                                                            </PopoverContent>
-                                                        </Popover>
-                                                    )}
+                                                    {/* Model Version */}
+                                                    <Popover>
+                                                        <PopoverTrigger className='group relative overflow-hidden bg-gray-100/80 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 data-[state=open]:bg-gray-200 dark:data-[state=open]:bg-gray-700 px-5 py-3 rounded-2xl transition-all duration-300 hover:scale-105 border border-gray-200/50 dark:border-gray-700/50'>
+                                                            <div className='flex items-center gap-2 font-semibold text-gray-700 dark:text-gray-300'>
+                                                                <span>{form.watch("modelVersion")}</span>
+                                                                {(form.watch("modelVersion") !== "V2") && (
+                                                                    <div className="w-1 h-1 dark:bg-blue-300 bg-blue-500 rounded-full"></div>
+                                                                )}
+                                                            </div>
+                                                        </PopoverTrigger>
+                                                        <PopoverContent className='w-[320px] p-4 bg-white/95 dark:bg-gray-900/95 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-2xl shadow-2xl'>
+                                                            <FormField
+                                                                control={form.control}
+                                                                name="modelVersion"
+                                                                render={({ field }) => (
+                                                                    <FormItem>
+                                                                        <FormLabel className="text-base font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                                                                            Model Version
+                                                                            <InfoTooltip content="V1: Basic & fast. V2: Advanced & High quality." />
+                                                                        </FormLabel>
+                                                                        <div className="space-y-1">
+                                                                            {[
+                                                                                ["V2", "V2"],
+                                                                                ["V1", "V1"],
+                                                                            ].map(([value, label]) => (
+                                                                                <div key={value} onClick={() => {
+                                                                                    field.onChange(value);
+                                                                                    setMODEL_VERSION(value);
+                                                                                }}>
+                                                                                    <ModelVersionOption
+                                                                                        value={value}
+                                                                                        label={label}
+                                                                                        isSelected={field.value === value}
+                                                                                    />
+                                                                                </div>
+                                                                            ))}
+                                                                        </div>
+                                                                        <FormMessage />
+                                                                    </FormItem>
+                                                                )}
+                                                            />
+                                                        </PopoverContent>
+                                                    </Popover>
 
                                                     {/* Custom Instructions */}
                                                     <Popover>
@@ -1034,9 +969,9 @@ const page = () => {
                                                 <button
                                                     disabled={
                                                         isLoading ||
-                                                        (session?.user.credits! < 0) || showLimitMessage
+                                                        (session?.user.credits! < 0)
                                                     }
-                                                    className={`group relative overflow-hidden font-semibold w-full md:w-fit mt-3 md:mt-0 text-lg px-8 py-4 rounded-2xl transition-all duration-300 ${isLoading || (session?.user.credits! < 0) || showLimitMessage
+                                                    className={`group relative overflow-hidden text-white font-semibold w-full md:w-fit mt-3 md:mt-0 text-lg px-8 py-4 rounded-2xl transition-all duration-300 ${isLoading || (session?.user.credits! < 0)
                                                         ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
                                                         : 'bg-blue-600 hover:bg-blue-700 shadow-xl hover:shadow-2xl hover:shadow-purple-500/25 hover:scale-[1.02] active:scale-[0.98]'
                                                         }`}
@@ -1069,27 +1004,38 @@ const page = () => {
                         )}
 
                         {/* Error Messages */}
-                        {uploadErrors.length > 0 && (
+                        {showCreditMessage && (
                             <div className='my-6 max-w-4xl mx-auto'>
-                                <div className='bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl p-4'>
-                                    <div className='flex items-start gap-3'>
-                                        {/* <X className='w-5 h-5 text-red-500 mt-0.5 flex-shrink-0' /> */}
-                                        <div>
-                                            <h4 className='text-red-800 dark:text-red-200 font-medium mb-1'>{uploadErrors[0].title}</h4>
-                                            <ul className='text-sm text-red-700 dark:text-red-300 space-y-1'>
-                                                {/* {uploadErrors.map((error, idx) => (
-                                                  <li key={idx}>• {error}</li>
-                                                ))} */}
-                                                {uploadErrors[0].message}
-                                            </ul>
+                                <div className='bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 dark:from-purple-950/30 dark:via-blue-950/30 dark:to-indigo-950/30 border-2 border-purple-200 dark:border-purple-800 rounded-2xl p-6 shadow-lg relative overflow-hidden'>
+                                    {/* Decorative background element */}
+                                    <div className='absolute top-0 right-0 w-32 h-32 bg-purple-200 dark:bg-purple-800 rounded-full blur-3xl opacity-20 -mr-16 -mt-16'></div>
+
+                                    <div className='flex items-start gap-4 relative'>
+                                        {/* Icon */}
+                                        <div className='flex-shrink-0 w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md'>
+                                            <Zap className='w-6 h-6 text-white fill-white' />
                                         </div>
-                                        <button
-                                            onClick={() => setUploadErrors([])}
-                                            className='ml-auto text-red-400 hover:text-red-600 transition-colors'
-                                            aria-label="Dismiss errors"
-                                        >
-                                            <X className='w-4 h-4' />
-                                        </button>
+
+                                        {/* Content */}
+                                        <div className='flex-1'>
+                                            <div className='flex items-center gap-2 mb-2'>
+                                                <h4 className='text-gray-900 dark:text-white font-semibold text-lg'>
+                                                    Add Credits to Generate Thumbnails
+                                                </h4>
+                                            </div>
+
+                                            <p className='text-gray-700 dark:text-gray-300 text-sm mb-4 leading-relaxed'>
+                                                Your next viral thumbnail is just one click away. Add credits and start creating now.
+                                            </p>
+
+                                            {/* CTA Button */}
+                                            <Link href='/pricing'>
+                                                <button className='group bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-xl flex items-center gap-2 text-sm'>
+                                                    Get Credits
+                                                    <ArrowRight className='w-4 h-4 group-hover:translate-x-1 transition-transform' />
+                                                </button>
+                                            </Link>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

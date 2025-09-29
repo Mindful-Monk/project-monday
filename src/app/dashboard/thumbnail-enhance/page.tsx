@@ -12,7 +12,7 @@ import {
     FormMessage,
 } from "@/components/ui/form"
 import Image from 'next/image'
-import { ArrowDownToLine, Sparkles, UploadIcon, X, Zap, Wand2, } from 'lucide-react'
+import { ArrowDownToLine, Sparkles, UploadIcon, X, Zap, Wand2, ArrowRight, } from 'lucide-react'
 import axios from 'axios'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
 import {
@@ -44,6 +44,8 @@ const EnhancePageContent = () => {
     const [progress, setProgress] = useState(0);
     const [isDragOver, setIsDragOver] = useState(false)
     const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState(3)
+
+    const [showCreditMessage, setShowCreditMessage] = useState(false)
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -78,9 +80,15 @@ const EnhancePageContent = () => {
 
     async function onSubmit(data: z.infer<typeof formSchema>) {
 
-        if (!session?.user.credits || session?.user.credits <= IMAGE_GENERATION_COST) {
+        if (!(status === "authenticated")) {
             return;
         }
+
+        if (!session?.user.credits || session?.user.credits <= ((IMAGE_GENERATION_COST) || 1)) {
+            setShowCreditMessage(true)
+            return
+        }
+
         setProgress(0)
         setIsLoading(true)
         setFormData(data)
@@ -248,23 +256,6 @@ const EnhancePageContent = () => {
                     </div>
 
                     <div className='relative z-10 mx-6'>
-
-                        {/* Low Credits Warning */}
-                        {(credits! < 2) && (
-                            <div className='mb-8 relative w-fit m-auto'>
-                                <div className='absolute inset-0 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-3xl blur-xl'></div>
-                                <div className='relative bg-white/80 flex justify-center dark:bg-gray-900/80 backdrop-blur-3xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl px-8 py-2 text-center shadow-2xl'>
-
-                                    <p className='text-gray-600 text-sm dark:text-gray-300 md:text-base'>
-                                        Access the most advanced version and create without limits.
-                                        <Link href="/pricing" className=" mx-1 text-blue-400 font-bold hover:text-blue-500">
-                                            Buy Credits
-                                        </Link>
-                                    </p>
-
-                                </div>
-                            </div>
-                        )}
 
                         {/* Main Title */}
                         <div className="text-center my-12">
@@ -500,8 +491,9 @@ const EnhancePageContent = () => {
                                                     </div> */}
                                                     {/* Enhanced Generate Button */}
                                                     <button
-                                                        disabled={!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading}
-                                                        className={`w-full mt-3 group relative overflow-hidden py-5 px-6 rounded-2xl text-white font-bold text-lg transition-all duration-300 ${!session?.user.credits || session?.user.credits! < IMAGE_GENERATION_COST || isLoading
+                                                        disabled={isLoading ||
+                                                            (session?.user.credits! < 0)}
+                                                        className={`w-full mt-3 group relative overflow-hidden py-5 px-6 rounded-2xl text-white font-bold text-lg transition-all duration-300 ${isLoading || (session?.user.credits! < 0)
                                                             ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
                                                             : 'bg-blue-700 shadow-2xl hover:scale-105 active:scale-95'
                                                             }`}
@@ -532,6 +524,44 @@ const EnhancePageContent = () => {
                             <div className='mt-16 flex justify-center'>
                                 <div className='w-full max-w-3xl'>
                                     <GeneratingImageAnimation loading={isLoading} aspectRatio="16:9" progress={progress} />
+                                </div>
+                            </div>
+                        )}
+
+                        {/* Error Messages */}
+                        {showCreditMessage && (
+                            <div className='my-6 max-w-4xl mx-auto'>
+                                <div className='bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 dark:from-purple-950/30 dark:via-blue-950/30 dark:to-indigo-950/30 border-2 border-purple-200 dark:border-purple-800 rounded-2xl p-6 shadow-lg relative overflow-hidden'>
+                                    {/* Decorative background element */}
+                                    <div className='absolute top-0 right-0 w-32 h-32 bg-purple-200 dark:bg-purple-800 rounded-full blur-3xl opacity-20 -mr-16 -mt-16'></div>
+
+                                    <div className='flex items-start gap-4 relative'>
+                                        {/* Icon */}
+                                        <div className='flex-shrink-0 w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md'>
+                                            <Zap className='w-6 h-6 text-white fill-white' />
+                                        </div>
+
+                                        {/* Content */}
+                                        <div className='flex-1'>
+                                            <div className='flex items-center gap-2 mb-2'>
+                                                <h4 className='text-gray-900 dark:text-white font-semibold text-lg'>
+                                                    Add Credits to Enhance Thumbnails
+                                                </h4>
+                                            </div>
+
+                                            <p className='text-gray-700 dark:text-gray-300 text-sm mb-4 leading-relaxed'>
+                                                Your next viral thumbnail is just one click away. Add credits and start creating now.
+                                            </p>
+
+                                            {/* CTA Button */}
+                                            <Link href='/pricing'>
+                                                <button className='group bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-xl flex items-center gap-2 text-sm'>
+                                                    Get Credits
+                                                    <ArrowRight className='w-4 h-4 group-hover:translate-x-1 transition-transform' />
+                                                </button>
+                                            </Link>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         )}
@@ -592,18 +622,18 @@ const EnhancePageContent = () => {
 
 // Loading fallback component
 const LoadingFallback = () => (
-  <div className="flex items-center justify-center min-h-screen">
-    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
-  </div>
+    <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+    </div>
 );
 
 // Main Page component with Suspense wrapper
 const Page = () => {
-  return (
-    <Suspense fallback={<LoadingFallback />}>
-      <EnhancePageContent />
-    </Suspense>
-  );
+    return (
+        <Suspense fallback={<LoadingFallback />}>
+            <EnhancePageContent />
+        </Suspense>
+    );
 };
 
 export default Page;
