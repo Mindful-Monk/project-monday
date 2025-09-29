@@ -36,7 +36,7 @@ const userSchema = new mongoose.Schema({
     },
     usageLastResetDate: {
         type: Date,
-        default: null
+        default: Date.now,
     },
 
     isSuperUser: {
