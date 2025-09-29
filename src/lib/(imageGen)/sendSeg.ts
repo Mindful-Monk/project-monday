@@ -16,7 +16,7 @@ async function sendSeg({
 
   try {
     const response: any = await ai.models.generateImages({
-      model: "imagen-4.0-fast-generate-001",
+      model: "imagen-4.0-generate-001",
       prompt: reply,
       config: {
         numberOfImages: 1,

@@ -157,7 +157,7 @@ Also please choose one or many categories from the prompt which suits best the p
         } else {
             // Use regular ChatGPT 5 for text-only prompts
             const response = await openai.responses.create({
-                model: "gpt-5",
+                model: "gpt-5-mini",
                 input: prompt,
                 text: {
                     format: zodTextFormat(outputFormat, "event"),
