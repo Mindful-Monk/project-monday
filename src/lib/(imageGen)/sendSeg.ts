@@ -9,44 +9,14 @@ async function sendSeg({
   reply: string;
   aspectRatio: "16:9" | "9:16" | "1:1";
 }) {
-  const projectId = process.env.GOOGLE_CLOUD_PROJECT;
-  const location = process.env.GOOGLE_CLOUD_LOCATION || "us-central1";
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey) throw new Error("GEMINI_API_KEY environment variable is missing");
 
-  if (!projectId) {
-    throw new Error("GOOGLE_CLOUD_PROJECT environment variable is missing");
-  }
-
-  // Parse credentials from base64 or JSON
-  let credentials;
-  
-  if (process.env.GOOGLE_CREDENTIALS_BASE64) {
-    try {
-      const decoded = Buffer.from(
-        process.env.GOOGLE_CREDENTIALS_BASE64,
-        'base64'
-      ).toString('utf-8');
-      credentials = JSON.parse(decoded);
-    } catch (error) {
-      throw new Error("Failed to parse GOOGLE_CREDENTIALS_BASE64");
-    }
-  } else if (process.env.GOOGLE_CREDENTIALS) {
-    try {
-      credentials = JSON.parse(process.env.GOOGLE_CREDENTIALS);
-    } catch (error) {
-      throw new Error("Failed to parse GOOGLE_CREDENTIALS");
-    }
-  }
-
-  const ai = new GoogleGenAI({
-    vertexai: true,
-    project: projectId,
-    location: location,
-    ...(credentials && { credentials }),
-  });
+  const ai = new GoogleGenAI({ apiKey });
 
   try {
     const response: any = await ai.models.generateImages({
-      model: "imagen-4.0-fast-generate-001",
+      model: "imagen-4.0-ultra-generate-001",
       prompt: reply,
       config: {
         numberOfImages: 1,
