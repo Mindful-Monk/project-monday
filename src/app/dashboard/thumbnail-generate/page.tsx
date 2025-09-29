@@ -413,8 +413,8 @@ const page = () => {
                                     className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 transition-transform duration-200 group-hover:rotate-12"
                                     width={40}
                                     height={40}
-                                    src="/logo1.png"
-                                    alt="Neam logo"
+                                    src="/logo.webp"
+                                    alt="NeamX logo"
                                     priority
                                 />
                                 <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
@@ -662,19 +662,19 @@ const page = () => {
                                                                                             <p>Upload a clear face image for your thumbnail:</p>
                                                                                             <div className="grid grid-cols-2 gap-2">
                                                                                                 <div className="flex flex-col items-center">
-                                                                                                    <Image src="/face-examples/good.jpg" width={100} height={100} alt="Good example" className="rounded-md" />
+                                                                                                    <Image src="/face-examples/good.webp" width={100} height={100} alt="Good example" className="rounded-md" />
                                                                                                     <span className="text-xs text-green-400 mt-1">✓ Clear face</span>
                                                                                                 </div>
                                                                                                 <div className="flex flex-col items-center">
-                                                                                                    <Image src="/face-examples/bad-blur.jpeg" width={100} height={100} alt="Blurry example" className="rounded-md" />
+                                                                                                    <Image src="/face-examples/bad-blur.webp" width={100} height={100} alt="Blurry example" className="rounded-md" />
                                                                                                     <span className="text-xs text-red-400 mt-1">✗ Too blurry</span>
                                                                                                 </div>
                                                                                                 <div className="flex flex-col items-center">
-                                                                                                    <Image src="/face-examples/good-lighting.png" width={100} height={100} alt="Good lighting" className="rounded-md" />
+                                                                                                    <Image src="/face-examples/good-lighting.webp" width={100} height={100} alt="Good lighting" className="rounded-md" />
                                                                                                     <span className="text-xs text-green-400 mt-1">✓ Good lighting</span>
                                                                                                 </div>
                                                                                                 <div className="flex flex-col items-center">
-                                                                                                    <Image src="/face-examples/bad-multiple.jpeg" width={100} height={100} alt="Multiple faces" className="rounded-md" />
+                                                                                                    <Image src="/face-examples/bad-multiple.webp" width={100} height={100} alt="Multiple faces" className="rounded-md" />
                                                                                                     <span className="text-xs text-red-400 mt-1">✗ Multiple faces</span>
                                                                                                 </div>
                                                                                             </div>
@@ -811,18 +811,18 @@ const page = () => {
                                                                         </FormLabel>
                                                                         <div className="grid md:grid-cols-3 grid-cols-2 gap-4">
                                                                             {[
-                                                                                ["auto", "Auto", "/style/auto.jpg"],
-                                                                                ["textFocused", "Text Focused", "/style/textFocused.jpg"],
-                                                                                ["reactionFace", "Reaction Face", "/style/reactionFace.jpg"],
-                                                                                ["redArrows", "Red Arrows", "/style/redArrows.jpg"],
-                                                                                ["beforeAfter", "Before & After", "/style/beforeAfter.jpg"],
-                                                                                ["neonGlow", "Neon Glow", "/style/neonGlow.jpg"],
+                                                                                ["auto", "Auto", "/style/auto.webp"],
+                                                                                ["textFocused", "Text Focused", "/style/textFocused.webp"],
+                                                                                ["reactionFace", "Reaction Face", "/style/reactionFace.webp"],
+                                                                                ["redArrows", "Red Arrows", "/style/redArrows.webp"],
+                                                                                ["beforeAfter", "Before & After", "/style/beforeAfter.webp"],
+                                                                                ["neonGlow", "Neon Glow", "/style/neonGlow.webp"],
                                                                                 ["darkContrast", "Dark Contrast", "/style/darkContrast.webp"],
-                                                                                ["numberedList", "Numbered List", "/style/numberedList.jpg"],
-                                                                                ["3DPop-Out", "3D Pop-Out", "/style/3DPop-Out.jpg"],
-                                                                                ["minimalistClean", "Minimalist Clean", "/style/minimalistClean.jpg"],
-                                                                                ["animatedConcept", "Animated Concept", "/style/animatedConcept.jpg"],
-                                                                                ["mrbeast", "MrBeast", "/style/mrbeast.jpg"],
+                                                                                ["numberedList", "Numbered List", "/style/numberedList.webp"],
+                                                                                ["3DPop-Out", "3D Pop-Out", "/style/3DPop-Out.webp"],
+                                                                                ["minimalistClean", "Minimalist Clean", "/style/minimalistClean.webp"],
+                                                                                ["animatedConcept", "Animated Concept", "/style/animatedConcept.webp"],
+                                                                                ["mrbeast", "MrBeast", "/style/mrbeast.webp"],
                                                                             ].map(([style, label, img]) => (
                                                                                 <StyleOption
                                                                                     key={style}

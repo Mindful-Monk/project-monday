@@ -102,7 +102,6 @@ const CreatorsScroll = () => {
           height={56}
           width={56}
           loading="lazy"
-          quality={85}
         />
         {creator.verified && (
           <div className="absolute -bottom-1 -right-1 bg-white dark:bg-gray-800 rounded-full p-0.5">

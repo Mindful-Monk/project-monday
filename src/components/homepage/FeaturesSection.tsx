@@ -58,7 +58,7 @@ const FeaturesSection = () => {
       icon: Layers,
       title: 'Add Your Face, Perfectly',
       description: 'Personalize your thumbnails by adding your own face with a single image. Our AI handles the rest with perfect face integration.',
-      image: '/media/feature2.png',
+      image: '/media/feature2.webp',
       imageAlt: 'NeamX face integration feature demo showing personalized thumbnails',
       metrics: '97% Accuracy',
       highlight: 'AI Powered',

@@ -62,24 +62,13 @@ const page = () => {
       action: 'dashboard/thumbnail-generate'
     },
     {
-      id: 'recreate',
-      title: 'Recreate',
-      description: 'Recreate viral images without any prompt',
-      icon: Repeat2,
-      gradient: 'from-green-500 to-teal-600',
-      bgGradient: 'from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 ',
-      isNew: true,
-      category: 'Image',
-      action: 'dashboard/recreate'
-    },
-    {
       id: 'edit-thumbnail',
       title: 'Edit Thumbnail',
       description: 'Edit your thumbnails with just your words',
       icon: Pencil,
       gradient: 'from-orange-500 to-red-600',
       bgGradient: 'from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20',
-      isNew: false,
+      label: null,
       category: 'Thumbnail',
       action: 'dashboard/thumbnail-edit'
     },
@@ -90,7 +79,7 @@ const page = () => {
       icon: WandSparkles,
       gradient: 'from-purple-500 to-pink-600',
       bgGradient: 'from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20',
-      isNew: false,
+      label: null,
       category: 'Thumbnail',
       action: 'dashboard/thumbnail-enhance'
     },
@@ -101,9 +90,21 @@ const page = () => {
       icon: SearchCode,
       gradient: 'from-yellow-500 to-orange-600',
       bgGradient: 'from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20',
-      isNew: false,
+      label: "Free",
       category: 'YouTube',
       action: 'dashboard/keyword-generator'
+    },
+
+    {
+      id: 'recreate',
+      title: 'Recreate',
+      description: 'Recreate viral images without any prompt',
+      icon: Repeat2,
+      gradient: 'from-green-500 to-teal-600',
+      bgGradient: 'from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 ',
+      label: "New",
+      category: 'Image',
+      action: 'dashboard/recreate'
     },
     
    
@@ -184,8 +185,8 @@ const page = () => {
                 className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 transition-transform duration-200 group-hover:rotate-12"
                 width={40}
                 height={40}
-                src="/logo1.png"
-                alt="Neam logo"
+                src="/logo.webp"
+                alt="NeamX logo"
                 priority
               />
               <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
@@ -222,7 +223,7 @@ const page = () => {
                     alt='AI Content Creation Preview'
                     width={700}
                     height={300}
-                    src='/Unknown-34.jpg'
+                    src='/Unknown-34.webp'
                   />
                 </div>
               </div>
@@ -284,7 +285,7 @@ const page = () => {
               <div className='w-64 md:w-96 relative animate-float'>
                 <div className='absolute inset-0 bg-gradient-to-r from-blue-400 to-purple-500 rounded-full blur-xl opacity-50'></div>
                 <div className='relative z-10 w-full h-full bg-gradient-to-br p-1 from-white/20 to-white/5 rounded-2xl backdrop-blur-sm border border-white/20 flex items-center justify-center'>
-                  <Image className='rounded-2xl' alt='' width={700} height={300} src='/Unknown-34.jpg'></Image>
+                  <Image className='rounded-2xl' alt='' width={700} height={300} src='/Unknown-34.webp'></Image>
                   
                   {/* <video autoPlay muted loop src="/Unknown-4.mp4"></video> */}
                 </div>
@@ -342,13 +343,13 @@ const page = () => {
                 className="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl border border-gray-200 dark:border-gray-700 transition-all duration-300 hover:scale-105 cursor-pointer"
               >
                 <Link href={tool.action} >
-                  {tool.isNew && (
+                  {tool.label && (
                     <div className="absolute top-3 right-3 inline-flex items-center px-2 bg-gradient-to-r from-blue-500/15 via-purple-500/15 to-indigo-500/15 dark:from-blue-400/20 dark:via-purple-400/20 dark:to-indigo-400/20 border border-blue-400/30 dark:border-blue-300/40 rounded-md backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
                     {/* Subtle inner highlight */}
                     <div className="absolute top-0 right-0 inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
     
                     <span className="relative text-xs font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                      New
+                      {tool.label}
                     </span>
     
                     {/* Subtle outer glow - only visible in dark mode */}

@@ -82,8 +82,8 @@ export default async function RootLayout({
 
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/manifest.json" />
+        {/* <link rel="apple-touch-icon" href="/apple-touch-icon.png" /> */}
+        {/* <link rel="manifest" href="/manifest.json" /> */}
 
         {/* Meta tags */}
         <meta name="theme-color" content="#000000" />
@@ -175,8 +175,9 @@ export default async function RootLayout({
                     aggregateRating: {
                       "@type": "AggregateRating",
                       ratingValue: "4.8",
-                      ratingCount: "150",
-                    },
+                      reviewCount: "150",
+                      ratingCount: "150"
+                    }
                   }),
                 }}
               />

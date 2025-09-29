@@ -43,8 +43,8 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
     { name: 'Generate Thumbnail', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
     { name: 'Edit Thumbnail', icon: Pencil, href: '/dashboard/thumbnail-edit' },
     { name: 'Enhance Thumbnail', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
-    { name: 'Keyword Generator', icon: SearchCode, href: '/dashboard/keyword-generator' },
-    { name: 'Recreate', new: true, icon: Repeat2, href: '/dashboard/recreate' },
+    { name: 'Keyword Generator', label: "Free", icon: SearchCode, href: '/dashboard/keyword-generator' },
+    { name: 'Recreate', label: "New", icon: Repeat2, href: '/dashboard/recreate' },
     // { name: 'Generate Image', new: true, icon: ImageIcon, href: '/dashboard/generate-image' },
   ];
   
@@ -100,26 +100,13 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
           <div className='flex justify-between w-full'  >
 
             <span className="font-medium text-sm">{item.name}</span>
-            {item.beta && (
+            {item.label && (
               <div className="relative inline-flex items-center px-2 bg-gradient-to-r from-blue-500/15 via-purple-500/15 to-indigo-500/15 dark:from-blue-400/20 dark:via-purple-400/20 dark:to-indigo-400/20 border border-blue-400/30 dark:border-blue-300/40 rounded-md backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
                 {/* Subtle inner highlight */}
                 <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
 
                 <span className="relative text-xs font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                  Beta
-                </span>
-
-                {/* Subtle outer glow - only visible in dark mode */}
-                <div className="absolute inset-0 bg-gradient-to-r from-blue-400/10 via-purple-400/10 to-indigo-400/10 rounded-md blur-sm opacity-0 dark:opacity-100 -z-10"></div>
-              </div>
-            )}
-            {item.new && (
-              <div className="relative inline-flex items-center px-2 bg-gradient-to-r from-blue-500/15 via-purple-500/15 to-indigo-500/15 dark:from-blue-400/20 dark:via-purple-400/20 dark:to-indigo-400/20 border border-blue-400/30 dark:border-blue-300/40 rounded-md backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
-                {/* Subtle inner highlight */}
-                <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
-
-                <span className="relative text-xs font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                  New
+                  {item.label}
                 </span>
 
                 {/* Subtle outer glow - only visible in dark mode */}
@@ -166,7 +153,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
               <Link href='/'>
                 <div className='flex ml-2 my-3 items-center mt-6 gap-0'>
                   <h1 className='dark:text-white/90 text-3xl font-extrabold'>Neam</h1>
-                  <Image className='' width={40} height={40} src='/logo1.png' alt=''></Image>
+                  <Image className='' width={40} height={40} src='/logo.webp' alt=''></Image>
                 </div>
               </Link>
             </div>

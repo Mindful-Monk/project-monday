@@ -135,7 +135,6 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
                       alt={avatar.alt}
                       loading="eager"
                       priority={index < 2}
-                      quality={85}
                       sizes="40px"
                     />
                   </div>

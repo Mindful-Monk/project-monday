@@ -99,7 +99,7 @@ const Header = () => {
     "@type": "Organization",
     "name": "NeamX",
     "url": typeof window !== 'undefined' ? window.location.origin : '',
-    "logo": typeof window !== 'undefined' ? `${window.location.origin}/logo1.png` : '',
+    "logo": typeof window !== 'undefined' ? `${window.location.origin}/logo.webp` : '',
     "description": "AI tools for content creators to create thumbnails, generate keywords, edit images, and much more"
   }), [])
 
@@ -182,11 +182,10 @@ const Header = () => {
                   className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 transition-transform duration-200 group-hover:rotate-12"
                   width={40}
                   height={40}
-                  src="/logo1.png"
+                  src="/logo.webp"
                   alt="NeamX - AI content creation platform logo"
                   priority
                   loading="eager"
-                  quality={90}
                   sizes="(max-width: 640px) 24px, (max-width: 1024px) 32px, 40px"
                 />
                 <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200" aria-hidden="true"></div>

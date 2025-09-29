@@ -23,7 +23,7 @@ const page = () => {
     },
     {
       name: 'RuPay',
-      logo: '/media/icons8-rupay-100.png',
+      logo: '/media/icons8-rupay-100.webp',
       bgClass: 'bg-gradient-to-br from-white/90 to-white/40'
     },
     {
