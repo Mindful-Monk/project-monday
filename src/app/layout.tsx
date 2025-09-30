@@ -13,14 +13,14 @@ const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: {
-    default: "Neamx - AI for Content Creators | Generate Thumbnails in Seconds",
-    template: "%s | Neamx - AI for Content Creator",
+    default: "NeamX - AI Thumbnail Maker | Viral Thumbnails in Seconds",
+    template: "%s | NeamX - AI Thumbnail Maker",
   },
-  description: "The most popular AI thumbnail maker. Get more views on youtube, instagram and facebook with Neamx's advanced AI tools. Generate high-quality thumbnails. Boost productivity with our intelligent content creation platform designed for creators, marketers, and businesses.",
-  keywords: "AI thumbnail maker, AI thumbnail generator tool, ai youtube thumbnail generator, AI content generator, social media content generate with ai, video content creation, AI marketing tools, content automation, creative AI, digital content creator",
-  authors: [{ name: "Neamx" }],
-  creator: "Neamx",
-  publisher: "Neamx",
+  description: "AI Thumbnail Maker for YouTube, Instagram & Facebook. NeamX helps you generate high-quality thumbnails fast and boost engagement with AI.",
+  keywords: "AI thumbnail maker, AI thumbnail generator tool, AI YouTube thumbnail generator, YouTube thumbnail maker, YouTube thumbnail generator, AI video thumbnail creator, AI thumbnail design tool, Viral thumbnail generator, Social media thumbnail generator, Thumbnail creator with AI",
+  authors: [{ name: "NeamX" }],
+  creator: "NeamX",
+  publisher: "NeamX",
   formatDetection: {
     email: false,
     address: false,
@@ -31,16 +31,16 @@ export const metadata: Metadata = {
     canonical: "https://neamx.com",
   },
   openGraph: {
-    title: "Neamx - AI for Content Creators",
-    description: "The most popular AI thumbnail maker. Get more views on youtube, instagram and facebook with Neamx's advanced AI tools.",
+    title: "NeamX - AI Thumbnail Maker",
+    description: "AI Thumbnail Maker for YouTube, Instagram & Facebook. NeamX helps you generate high-quality thumbnails fast and boost engagement with AI",
     url: "https://neamx.com",
-    siteName: "Neamx",
+    siteName: "NeamX",
     images: [
       {
         url: "/og-image.webp",
         width: 1200,
         height: 630,
-        alt: "Neamx AI Content Creation Platform",
+        alt: "NeamX AI Content Creation Platform",
       },
     ],
     locale: "en_US",
@@ -48,8 +48,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Neamx - AI Content Creation Platform",
-    description: "Transform your content creation with AI-powered tools. Generate amazing content in minutes.",
+    title: "NeamX - AI Content Creation Platform",
+    description: "Create viral thumbnails with NeamX. Boost views, save time, and grow faster.",
     images: ["/og-image.webp"],
     creator: "@neamxai",
   },
@@ -73,17 +73,14 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="scroll-smooth light" suppressHydrationWarning={true} >
+    <html lang="en" className="scroll-smooth" suppressHydrationWarning={true} >
       <head>
-        {/* Preconnects and favicon */}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
 
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        {/* <link rel="apple-touch-icon" href="/apple-touch-icon.png" /> */}
-        {/* <link rel="manifest" href="/manifest.json" /> */}
 
         {/* Meta tags */}
         <meta name="theme-color" content="#000000" />
@@ -93,26 +90,21 @@ export default async function RootLayout({
       </head>
       <body className={`${inter.className} antialiased`} suppressHydrationWarning={true}>
 
-      <AuthProvider>
+        <AuthProvider>
           <ToastProvider>
-          <ThemeProvider
-            attribute="class"
-            defaultTheme="light"
-            // enableSystem
-            // disableTransitionOnChange
-          >
-        {/* Accessibility */}
-        <a
-          href="#main-content"
-          className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 text-white px-4 py-2 rounded"
-        >
-          Skip to main content
-        </a>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="light"
+            >
 
-              {/* Main Content */}
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 text-white px-4 py-2 rounded"
+              >
+                Skip to main content
+              </a>
               <main id="main-content">{children}</main>
 
-              {/* Scripts - must go here in body */}
               <Script
                 src="https://www.googletagmanager.com/gtag/js?id=G-WQ5D6VEKJV"
                 strategy="afterInteractive"
@@ -132,23 +124,9 @@ export default async function RootLayout({
                   });
                 `}
               </Script>
-
-              {/* <Script id="crisp-widget" strategy="afterInteractive">
-                {`
-                  window.$crisp=[];
-                  window.CRISP_WEBSITE_ID="bb73413f-4d33-4622-9b5b-c14adfd99552";
-                  (function(){
-                    const d = document;
-                    const s = d.createElement("script");
-                    s.src = "https://client.crisp.chat/l.js";
-                    s.async = 1;
-                    d.getElementsByTagName("head")[0].appendChild(s);
-                  })();
-                `}
-              </Script> */}
-              <FeaturebaseAuth/>
-              <FeaturebaseSupport/>
-              <FeaturebaseSurvey/>
+              <FeaturebaseAuth />
+              <FeaturebaseSupport />
+              <FeaturebaseSurvey />
 
               <Script
                 id="structured-data"
@@ -158,14 +136,14 @@ export default async function RootLayout({
                   __html: JSON.stringify({
                     "@context": "https://schema.org",
                     "@type": "SoftwareApplication",
-                    name: "Neamx",
+                    name: "NeamX",
                     applicationCategory: "BusinessApplication",
                     operatingSystem: "Web",
-                    description: "AI-powered content creation platform for generating high-quality viral thumbnails.",
+                    description: "AI Thumbnail Maker for YouTube, Instagram & Facebook. NeamX helps you generate high-quality thumbnails fast and boost engagement with AI.",
                     url: "https://neamx.com",
                     author: {
                       "@type": "Organization",
-                      name: "Neamx",
+                      name: "NeamX",
                     },
                     offers: {
                       "@type": "Offer",
