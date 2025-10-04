@@ -10,63 +10,63 @@ const CreatorsScroll = () => {
 
   const creators = [
     {
-      image: "/usedByCreators/SearchParty.jpg",
-      name: "Search Party",
-      subs: "711K+ subscribers",
+      image: "/usedByCreators/5MinuteCrafts.webp",
+      name: "5-Minute Crafts",
+      subs: "82M+ subscribers",
       verified: true
     },
     {
-      image: "/usedByCreators/ThinkSchool.jpg",
-      name: "Think School",
-      subs: "4.5M+ subscribers",
+      image: "/usedByCreators/AlejoIgoa.webp",
+      name: "Alejo Igoa",
+      subs: "92M+ subscribers",
       verified: true
     },
     {
-      image: "/usedByCreators/DhruvRathee.jpg",
-      name: "Dhruv Rathee",
-      subs: "28.6M+ subscribers",
+      image: "/usedByCreators/MrBeast.webp",
+      name: "MrBeast",
+      subs: "441M+ subscribers",
       verified: true
     },
     {
-      image: "/usedByCreators/MegaBuilds.jpg",
-      name: "MegaBuilds",
-      subs: "1.5M+ subscribers",
+      image: "/usedByCreators/TopperGuild.webp",
+      name: "Topper Guild",
+      subs: "78M+ subscribers",
       verified: true
     },
     {
-      image: "/usedByCreators/BranchEducation.jpg",
-      name: "Branch Education",
-      subs: "2.4M+ subscribers",
+      image: "/usedByCreators/MarkRober.webp",
+      name: "Mark Rober",
+      subs: "72M+ subscribers",
       verified: true
     },
     {
-      image: "/usedByCreators/JohnnyHarris.jpg",
-      name: "Johnny Harris",
-      subs: "6.6M+ subscribers",
+      image: "/usedByCreators/URCristiano.webp",
+      name: "UR · Cristiano",
+      subs: "78M+ subscribers",
       verified: true
     },
     {
-      image: "/usedByCreators/ZemTV.jpg",
-      name: "Zem TV",
-      subs: "5.5M+ subscribers",
+      image: "/usedByCreators/DudePerfect.webp",
+      name: "Dude Perfect",
+      subs: "62M+ subscribers",
       verified: true
     },
     {
-      image: "/usedByCreators/Yarnhub.jpg",
-      name: "Yarnhub",
-      subs: "2.2M+ subscribers",
+      image: "/usedByCreators/FedeVigevani.webp",
+      name: "Fede Vigevani",
+      subs: "70M+ subscribers",
       verified: true
     },
     {
-      image: "/usedByCreators/Vox.jpg",
-      name: "Vox",
-      subs: "12.6M+ subscribers",
+      image: "/usedByCreators/PANDABOI.webp",
+      name: "PANDA BOI",
+      subs: "60M+ subscribers",
       verified: true
     },
     {
-      image: "/usedByCreators/Moon.jpg",
-      name: "Moon",
-      subs: "1.5M+ subscribers",
+      image: "/usedByCreators/BispoBrunoLeonardo.webp",
+      name: "Bispo Bruno Leonardo",
+      subs: "62M+ subscribers",
       verified: true
     },
   ];
