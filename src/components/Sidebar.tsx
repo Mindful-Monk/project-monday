@@ -12,6 +12,7 @@ import {
   ImageIcon,
   Repeat2,
   Pencil,
+  Settings,
 } from 'lucide-react';
 import { CreditCard, Info, MessageCircle, LogOut, Trash2 } from "lucide-react";
 
@@ -291,6 +292,20 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
               <div className="p-2 space-y-1">
 
                 {/* Navigation Items */}
+
+                <Link href="/settings">
+                  <DropdownMenuItem className="group flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 dark:hover:from-blue-900/20 dark:hover:to-purple-900/20 transition-all duration-200">
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
+                      <Settings className="w-4 h-4 " />
+                    </div>
+                    <div className="flex-1">
+                      <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Manage Account</span>
+                      {/* <p className="text-xs text-gray-500 dark:text-gray-400">Buy Credits</p> */}
+                    </div>
+                  </DropdownMenuItem>
+                </Link>
+
+
                 <Link href="/pricing">
                   <DropdownMenuItem className="group flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gradient-to-r hover:from-blue-50 hover:to-purple-50 dark:hover:from-blue-900/20 dark:hover:to-purple-900/20 transition-all duration-200">
                     <div className="w-8 h-8 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
