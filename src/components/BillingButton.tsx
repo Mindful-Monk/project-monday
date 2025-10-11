@@ -1,4 +1,3 @@
-// components/BillingButton.tsx
 'use client';
 
 import { useState } from 'react';
@@ -42,7 +41,7 @@ export default function BillingButton({ className = '', children = 'Billing' }: 
     } catch (err: any) {
       console.error('Billing redirect error:', err);
       setError(err.message || 'Something went wrong');
-      
+
       // Clear error after 5 seconds
       setTimeout(() => setError(null), 5000);
     } finally {
@@ -56,10 +55,10 @@ export default function BillingButton({ className = '', children = 'Billing' }: 
         onClick={handleBillingClick}
         disabled={isLoading}
         className={`
-           transition-all cursor-pointer duration-200
-          ${isLoading 
-            ? 'bg-gray-400 cursor-not-allowed text-gray-600' 
-            : ' text-white shadow-md hover:shadow-lg'
+           transition-all cursor-pointer duration-200 text-blue-600 dark:text-blue-400 text-xs sm:text-sm font-medium group-hover:underline flex-shrink-0
+          ${isLoading
+            ? 'bg-gray-400 cursor-not-allowed text-gray-600'
+            : ' text-white '
           }
           ${className}
         `}
@@ -73,7 +72,7 @@ export default function BillingButton({ className = '', children = 'Billing' }: 
           children
         )}
       </button>
-      
+
       {error && (
         <div className="mt-2 p-2 bg-red-100 border border-red-300 text-red-700 rounded-md text-sm max-w-xs text-center">
           {error}

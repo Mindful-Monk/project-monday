@@ -94,7 +94,7 @@ export default async function RootLayout({
           <ToastProvider>
             <ThemeProvider
               attribute="class"
-              defaultTheme="light"
+              defaultTheme="dark"
             >
 
               <a

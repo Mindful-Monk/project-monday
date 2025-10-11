@@ -52,6 +52,10 @@ const userSchema = new mongoose.Schema({
     processingStartedAt: {
         type: Date,
         default: null
+    },
+    
+    customerId: {
+        type: String,
     }
 
 }, { timestamps: true })

@@ -2,14 +2,6 @@
 import MyMedia from '@/components/MyMedia'
 import Sidebar from '@/components/Sidebar'
 import React from 'react'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import Link from 'next/link'
 import Image from 'next/image'
 import { Sparkles } from 'lucide-react'
@@ -27,25 +19,6 @@ const page = () => {
       <div className='relative min-h-screen'>
         <div className='flex md:mx-6 mx-3 py-3 justify-between items-center backdrop-blur-sm'>
           <div className=" hidden md:flex items-center gap-4">
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink href="/dashboard" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
-                    Dashboard
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbLink href="/dashboard" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
-                    Thumbnail
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbPage className="text-gray-900 dark:text-white font-medium">Generate</BreadcrumbPage>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
           </div>
 
           <Link
@@ -62,7 +35,7 @@ const page = () => {
                 width={40}
                 height={40}
                 src="/logo1.png"
-                alt="Neam logo"
+                alt="NeamX logo"
                 priority
               />
               <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>

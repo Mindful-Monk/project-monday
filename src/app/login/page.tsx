@@ -42,8 +42,8 @@ const LoginPage = () => {
                                             className="w-10 h-10 sm:w-7 sm:h-7 lg:w-10 lg:h-10 transition-transform duration-200 group-hover:rotate-12"
                                             width={40}
                                             height={40}
-                                            src="/logo1.png"
-                                            alt="Neam logo"
+                                            src="/logo.webp"
+                                            alt="NeamX logo"
                                             priority
                                           />
                                           <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>

@@ -36,7 +36,6 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const { data: session } = useSession()
   const user = session?.user
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const menuItems = [
     { name: 'Home', icon: Home, href: '/dashboard' },
@@ -47,11 +46,11 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
     { name: 'Recreate', label: "New", icon: Repeat2, href: '/dashboard/recreate' },
     // { name: 'Generate Image', new: true, icon: ImageIcon, href: '/dashboard/generate-image' },
   ];
-  
+
   function handleLogout() {
     signOut();
   }
-  
+
   const bottomItems = [
     { name: 'Explore', icon: Compass, href: '/explore' },
     { name: 'My Media', icon: Folder, href: '/library' },
@@ -334,25 +333,6 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                   <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Logout</span>
                 </DropdownMenuItem>
 
-                {/* Delete Account - Danger style */}
-                <DropdownMenuItem
-                  onClick={() => setIsDeleteModalOpen(true)}
-                  className="group flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-gradient-to-r hover:from-red-100 hover:to-red-50 dark:hover:from-red-900/30 dark:hover:to-red-800/30 transition-all duration-200"
-                >
-                  <div className="w-8 h-8 rounded-lg  flex items-center justify-center group-hover:scale-110 transition-transform duration-200">
-                    <Trash2 className="w-4 h-4 " />
-                  </div>
-                  <div className="flex-1">
-                    <span className="text-sm ">Delete Account</span>
-                    {/* <p className="text-xs text-red-500 dark:text-red-400">Permanent action</p> */}
-                  </div>
-                </DropdownMenuItem>
-
-                {/* Theme Toggle - Special styling */}
-                <div className="px-3 py-2 pl-4 rounded-lg">
-                  <DarkModeBtn />
-                </div>
-
               </div>
 
             </DropdownMenuContent>
@@ -361,11 +341,6 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
         </div>
       </aside>
-
-      <DeleteAccountModal
-        isOpen={isDeleteModalOpen}
-        onClose={() => setIsDeleteModalOpen(false)}
-      />
 
       {/* Main Content Area */}
       <main className="flex-1 overflow-auto">
