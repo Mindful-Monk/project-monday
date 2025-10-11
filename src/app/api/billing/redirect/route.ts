@@ -34,7 +34,6 @@ interface LeanUser {
   customerId?: string;
 }
 
-
 const rateLimitMap = new Map<string, RateLimitEntry>();
 const RATE_LIMIT_WINDOW = 60 * 1000; // 1 minute
 const MAX_REQUESTS = 5; // Max 5 requests per minute
@@ -269,7 +268,6 @@ export async function POST(request: NextRequest) {
   }
 }
 
-// Export cleanup function for testing or manual cleanup if needed
-export function cleanupBillingRateLimit(): void {
-  rateLimitMap.clear();
-}
+// Note: Manual cleanup function removed to comply with Next.js Route requirements
+// The cleanupRateLimitMap() is called on-demand within the POST handler
+// For testing, you can access the rateLimitMap directly if needed
