@@ -111,6 +111,8 @@ Also please choose one or many categories from the prompt which suits best the p
     try {
         const openai = new OpenAI();
 
+        // console.log("This is the prompt sending: ", prompt)
+
         const outputFormat = z.object({
             prompt: z.string(),
             category: z.array(z.string()),

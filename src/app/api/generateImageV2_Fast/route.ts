@@ -1,15 +1,11 @@
-import faceSwap from '@/lib/(imageGen)/faceSwap';
-import { generatePromptV2 } from '@/lib/(imageGenV2)/generatePromptV2';
-import sendSegV2 from '@/lib/(imageGenV2)/sendSegV2';
-import reframeSeg from '@/lib/reframeSeg';
 import uploadImgToS3 from '@/lib/uploadImgToS3';
 import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from '../auth/[...nextauth]/options';
 import User from '@/models/user.model';
-import sendSegFaceImgV2_1 from '@/lib/(imageGenV2_1)/sendSegFaceImgV2_1';
-import sendSegV2_1 from '@/lib/(imageGenV2_1)/sendSegV2_1';
-import { generatePromptV2_1 } from '@/lib/(imageGenV2_1)/generatePromptV2_1';
+import sendSegFaceImgV2_Fast from '@/lib/(imageGenV2_Fast)/sendSegFaceImgV2_Fast';
+import sendSegV2_Fast from '@/lib/(imageGenV2_Fast)/sendSegV2_Fast';
+import { generatePromptV2_Fast} from '@/lib/(imageGenV2_Fast)/generatePromptV2_Fast';
 
 export async function POST(request: NextRequest) {
   try {
@@ -51,8 +47,8 @@ export async function POST(request: NextRequest) {
       hasFaceImage = true;
     }
 
-    // Dynamic cost: 4 credits when using custom face, otherwise 3
-    const cost = hasFaceImage ? 4 : 3
+    // Dynamic cost: 3 credits when using custom face, otherwise 2
+    const cost = hasFaceImage ? 3 : 2
 
 
     if (userCredits < cost || userCredits < 3) {
@@ -66,17 +62,22 @@ export async function POST(request: NextRequest) {
 
     try {
 
-      const res = await generatePromptV2_1(data)
+      const res = await generatePromptV2_Fast(data)
+
+      // console.log("This is res: ", res)
       
       const reply = res.prompt
       const category = res.category
+      
+      // console.log("This is reply: ", res.prompt)
+      // console.log("This is category: ", res.category)
 
       let generatedImg
       if (hasFaceImage) {
-        generatedImg = await sendSegFaceImgV2_1(data, reply)
+        generatedImg = await sendSegFaceImgV2_Fast(data, reply)
       }
       else {
-        generatedImg = await sendSegV2_1(data, reply)
+        generatedImg = await sendSegV2_Fast(data, reply)
       }
 
 

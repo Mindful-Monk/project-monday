@@ -1,9 +1,19 @@
 import axios from "axios";
+import convertBufferToPublicUrl from "../convertBufferToPublicUrl";
 
-async function sendSegV2_1({ data }: any,reply: any) {
+async function sendSegFaceImgV2_Fast({ data }: any,reply: any) {
 
     const inputImg = data.faceImage
     const aspectRatio = data.aspectRatio
+
+    const convertBase64ToBuffer = (base64: string): Buffer => {
+        const base64Data = base64.split(',')[1];
+        return Buffer.from(base64Data, 'base64');
+    };
+
+    const bufferImg = convertBase64ToBuffer(inputImg);
+
+    const uploadedImageUrl = await convertBufferToPublicUrl({ bufferImg })
 
 
     function sanitizePrompt(prompt:any) {
@@ -20,9 +30,12 @@ async function sendSegV2_1({ data }: any,reply: any) {
         "width": 4096,
         "height": 4096,
         "prompt": sanitizePrompt(
-            reply + " Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity."
+            reply
         ),
         "max_images": 1,
+        "image_input": [
+            uploadedImageUrl
+        ],
         "aspect_ratio": aspectRatio,
         "sequential_image_generation": "disabled"
     };
@@ -45,4 +58,4 @@ async function sendSegV2_1({ data }: any,reply: any) {
     }
 }
 
-export default sendSegV2_1;
+export default sendSegFaceImgV2_Fast;

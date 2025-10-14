@@ -84,7 +84,7 @@ const page = () => {
             style: "auto",
             aspectRatio: "16:9",
             customInstructions: "",
-            modelVersion: "V2",
+            modelVersion: "V2_Fast",
         },
     })
 
@@ -93,10 +93,15 @@ const page = () => {
         if (currentModelVersion === 'V1') {
             setIMAGE_GENERATION_COST("2")
         }
-        else {
+        else if(currentModelVersion === 'V2') {
             const faceImgVal = form.watch("faceImage")
             const hasFace = !!faceImgVal && faceImgVal.length > 0
             setIMAGE_GENERATION_COST(hasFace ? "4" : "3")
+        }
+        else if(currentModelVersion === 'V2_Fast') {
+            const faceImgVal = form.watch("faceImage")
+            const hasFace = !!faceImgVal && faceImgVal.length > 0
+            setIMAGE_GENERATION_COST(hasFace ? "3" : "2")
         }
     }, [credits, form.watch("modelVersion"), form.watch("faceImage")])
 
@@ -146,7 +151,14 @@ const page = () => {
                 afterInterval = 1400;
             }
         }
-        else {
+        else if(data.modelVersion === "V2_Fast") {
+            if (data.faceImage === null || data.faceImage === undefined) {
+                afterInterval = 300;
+            } else {
+                afterInterval = 700;
+            }
+        }
+        else if(data.modelVersion === "V2"){
             if (data.faceImage === null || data.faceImage === undefined) {
                 afterInterval = 700;
             } else {
@@ -167,7 +179,9 @@ const page = () => {
 
         try {
             let res;
-            if (data.modelVersion === "V2") {
+            if (data.modelVersion === "V2_Fast") {
+                res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImageV2_Fast`, { data });
+            } else if (data.modelVersion === "V2") {
                 res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImageV2`, { data });
             } else if (data.modelVersion === "V1") {
                 res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/generateImage`, { data });
@@ -305,13 +319,20 @@ const page = () => {
 
 
 
-    const ModelVersionOption = ({ label, isSelected, onClick }: any) => {
+    const ModelVersionOption = ({ value, isSelected, onClick }: any) => {
         const getModelInfo = (version: string) => {
             if (version === "V2") {
                 return {
                     name: "V2",
                     description: "Advanced model for higher quality and more creative results",
                     badge: "Best"
+                };
+            }
+            else if (version === "V2_Fast") {
+                return {
+                    name: "V2 Fast",
+                    description: "Faster generation, better face integration, 4K quality",
+                    badge: 'New'
                 };
             }
             return {
@@ -321,7 +342,7 @@ const page = () => {
             };
         };
 
-        const modelInfo = getModelInfo(label);
+        const modelInfo = getModelInfo(value);
 
         return (
             <div
@@ -482,7 +503,7 @@ const page = () => {
                         </div>
 
                         {/* Form Container */}
-                        <div className='max-w-4xl mx-auto'>
+                        <div className='max-w-5xl mx-auto'>
                             <Form {...form}>
                                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                                     <div className='relative group'>
@@ -889,7 +910,7 @@ const page = () => {
                                                     <Popover>
                                                         <PopoverTrigger className='group relative overflow-hidden bg-gray-100/80 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 data-[state=open]:bg-gray-200 dark:data-[state=open]:bg-gray-700 px-5 py-3 rounded-2xl transition-all duration-300 hover:scale-105 border border-gray-200/50 dark:border-gray-700/50'>
                                                             <div className='flex items-center gap-2 font-semibold text-gray-700 dark:text-gray-300'>
-                                                                <span>{form.watch("modelVersion")}</span>
+                                                                <span>{form.watch("modelVersion")==="V2_Fast"?"V2 Fast": form.watch("modelVersion")}</span>
                                                                 {(form.watch("modelVersion") !== "V2") && (
                                                                     <div className="w-1 h-1 dark:bg-blue-300 bg-blue-500 rounded-full"></div>
                                                                 )}
@@ -907,6 +928,7 @@ const page = () => {
                                                                         </FormLabel>
                                                                         <div className="space-y-1">
                                                                             {[
+                                                                                ["V2_Fast", "V2 Fast"],
                                                                                 ["V2", "V2"],
                                                                                 ["V1", "V1"],
                                                                             ].map(([value, label]) => (

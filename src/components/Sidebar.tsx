@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import {
   Home,
   Menu,
@@ -9,13 +9,11 @@ import {
   Folder,
   ChevronUpIcon,
   SearchCode,
-  ImageIcon,
   Repeat2,
   Pencil,
   Settings,
 } from 'lucide-react';
-import { CreditCard, Info, MessageCircle, LogOut, Trash2 } from "lucide-react";
-
+import { CreditCard, Info, MessageCircle, LogOut } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,12 +26,9 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
-import DarkModeBtn from './DarkModeBtn';
-import DeleteAccountModal from './DeleteAccountModal';
 
 const Sidebar = ({ children }: { children: React.ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const router = useRouter(); // Add router hook
   const pathname = usePathname();
   const { data: session } = useSession()
   const user = session?.user
@@ -45,7 +40,6 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
     { name: 'Enhance Thumbnail', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
     { name: 'Keyword Generator', label: "Free", icon: SearchCode, href: '/dashboard/keyword-generator' },
     { name: 'Recreate', label: "New", icon: Repeat2, href: '/dashboard/recreate' },
-    // { name: 'Generate Image', new: true, icon: ImageIcon, href: '/dashboard/generate-image' },
   ];
 
   function handleLogout() {
@@ -56,9 +50,6 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
     { name: 'Explore', icon: Compass, href: '/explore' },
     { name: 'My Media', icon: Folder, href: '/library' },
     { name: 'Feedback', icon: MessageCircle, href: '/settings/feedback' },
-    // { name: 'Favorites', icon: Star, href: '/favorites' },
-    // { name: 'Downloads', icon: Download, href: '/downloads' },
-    // { name: 'Spotlight', icon: Flashlight, href: '/spotlight' },
   ];
 
   const toggleSidebar = () => {
@@ -79,7 +70,6 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
   const MenuItem = ({ item }: { item: any }) => {
     const isActive = isMenuItemActive(item.href);
-
     return (
       <Link href={item.href}>
         <button
@@ -98,17 +88,14 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
               }`}
           />
           <div className='flex justify-between w-full'  >
-
             <span className="font-medium text-sm">{item.name}</span>
             {item.label && (
               <div className="relative inline-flex items-center px-2 bg-gradient-to-r from-blue-500/15 via-purple-500/15 to-indigo-500/15 dark:from-blue-400/20 dark:via-purple-400/20 dark:to-indigo-400/20 border border-blue-400/30 dark:border-blue-300/40 rounded-md backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
                 {/* Subtle inner highlight */}
                 <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
-
                 <span className="relative text-xs font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
                   {item.label}
                 </span>
-
                 {/* Subtle outer glow - only visible in dark mode */}
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-400/10 via-purple-400/10 to-indigo-400/10 rounded-md blur-sm opacity-0 dark:opacity-100 -z-10"></div>
               </div>
@@ -159,10 +146,63 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </div>
           </div>
 
-          {/* Main Navigation */}
           <nav className="flex-1 px-1 overflow-y-auto">
+
+            <div className="space-y-1 mb-5">
+              {[
+                { name: 'Home', icon: Home, href: '/dashboard' },
+              ].map((item) => (
+                <MenuItem
+                  key={item.name}
+                  item={item}
+                />
+              ))}
+            </div>
+
+            <p className="px-3 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              Thumbnail
+            </p>
+            <div className="space-y-1 mb-5">
+              {[
+                { name: 'Generate', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
+                { name: 'Edit', icon: Pencil, href: '/dashboard/thumbnail-edit' },
+                { name: 'Enhance', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
+              ].map((item) => (
+                <MenuItem
+                  key={item.name}
+                  item={item}
+                />
+              ))}
+            </div>
+
+            {/* Main Navigation */}
+            <p className="px-3 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              Other Tools
+            </p>
+            <div className="space-y-1 mb-5">
+              {
+              [
+                { name: 'Keywords', label: "Free", icon: SearchCode, href: '/dashboard/keyword-generator' },
+                { name: 'Recreate', label: "New", icon: Repeat2, href: '/dashboard/recreate' },
+              ].map((item) => (
+                <MenuItem
+                  key={item.name}
+                  item={item}
+                />
+              ))}
+            </div>
+
+            {/* Main Navigation */}
+            <p className="px-3 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+              Library
+            </p>
             <div className="space-y-1">
-              {menuItems.map((item) => (
+              {
+              [
+                { name: 'Explore', icon: Compass, href: '/explore' },
+                { name: 'My Media', icon: Folder, href: '/library' },
+                { name: 'Feedback', icon: MessageCircle, href: '/settings/feedback' },
+              ].map((item) => (
                 <MenuItem
                   key={item.name}
                   item={item}
@@ -171,7 +211,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </div>
 
             {/* Bottom Navigation */}
-            <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-800">
+            {/* <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-800">
               <div className="space-y-1">
                 {bottomItems.map((item) => (
                   <MenuItem
@@ -180,7 +220,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                   />
                 ))}
               </div>
-            </div>
+            </div> */}
 
 
             {/* <div className="bg-gray-50 mt-12 my-auto dark:bg-gray-800/50 rounded-lg p-4 text-center">

@@ -56,15 +56,30 @@ const allowedStyles = [
   { value: "3DFigurine", label: "3D Figurine", img: "/recreateImgs/3DFigurine.webp" },
   { value: "viralHug", label: "Viral Hug", img: "/recreateImgs/viralHug.webp" },
   { value: "partyHug", label: "Party Hug", img: "/recreateImgs/partyHug.webp" },
+  { value: "cyberBlur", label: "Cyber Blur", img: "/recreateImgs/cyberBlur.webp" },
+  { value: "dreamscape", label: "Dreamscape", img: "/recreateImgs/dreamscape.webp" },
+  { value: "goldenShadow", label: "Golden Shadow", img: "/recreateImgs/goldenShadow.webp" },
+  { value: "urbanNeon", label: "Urban Neon", img: "/recreateImgs/urbanNeon.webp" },
+  { value: "monochromeEditorial", label: "Monochrome Editorial", img: "/recreateImgs/monochromeEditorial.webp" },
+  { value: "playfulEditorial", label: "Playful Editorial", img: "/recreateImgs/playfulEditorial.webp" },
+  { value: "minimalVogue", label: "Minimal Vogue", img: "/recreateImgs/minimalVogue.webp" },
+  { value: "highFashionClassic", label: "High-Fashion Classic", img: "/recreateImgs/highFashionClassic.webp" },
+  { value: "goldenSerenity", label: "Golden Serenity", img: "/recreateImgs/goldenSerenity.webp" },
+  { value: " reflectiveEditorial", label: "Reflective Editorial", img: "/recreateImgs/reflectiveEditorial.webp" },
   { value: "retroRedBoy", label: "Retro Red Boy", img: "/recreateImgs/retroRedBoy.webp" },
   { value: "celebrityNightSelfie", label: "Celebrity Night Selfie", img: "/recreateImgs/celebrityNightSelfie.webp" },
-  { value: "moodyMirror", label: "Moody Mirror", img: "/recreateImgs/moodyMirror.webp" },
   { value: "floatingBooks", label: "Floating Books", img: "/recreateImgs/floatingBooks.webp" },
+  { value: "moodyMirror", label: "Moody Mirror", img: "/recreateImgs/moodyMirror.webp" },
   { value: "vintageBloomSaree", label: "Vintage Bloom Saree", img: "/recreateImgs/vintageBloomSaree.webp" },
   { value: "vintageShadowCouple", label: "Vintage Shadow Couple", img: "/recreateImgs/vintageShadowCouple.webp" },
+  { value: "retroRedSaree", label: "Retro Red Saree", img: "/recreateImgs/retroRedSaree.webp" },
   { value: "garbaLook", label: "Garba Look", img: "/recreateImgs/garbaLook.webp" },
   { value: "retroSareeCouple", label: "Retro Saree Couple", img: "/recreateImgs/retroSareeCouple.webp" },
-  { value: "retroRedSaree", label: "Retro Red Saree", img: "/recreateImgs/retroRedSaree.webp" },
+  
+  
+  
+
+
 ] as const
 
 const StyleSchema = z.enum(allowedStyles.map(m => m.value) as [string, ...string[]])

@@ -9,46 +9,65 @@ import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from '../auth/[...nextauth]/options';
 import User from '@/models/user.model';
 
+// CONFIGURABLE: Maximum processing time before lock expires (in minutes)
+const MAX_PROCESSING_TIME_MINUTES = 5;
+
 export async function POST(request: NextRequest) {
+  let userId: string | null = null;
+  let lockAcquired = false;
+
   try {
-    // Check session first
     const session = await getServerSession(authOptions);
     if (!session) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    const userId = session?.user.id;
+    userId = session?.user.id;
 
-    // Validate origin
     const allowedOrigin = process.env.NEXT_PUBLIC_API_URL;
     if (request.headers.get("origin") !== allowedOrigin) {
       return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
     }
 
-    // Parse request data
     const data = await request.json();
 
-    // Get user
+    // console.log('This is the data: ', data)
+
     const user = await User.findById(userId);
     if (!user) {
       return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
     }
 
-    // Check if user is already processing a request
-    if (user.isProcessing) {
-      return NextResponse.json({
-        success: false,
-        message: "Please wait for your current request to complete before submitting another one"
-      }, { status: 429 });
+    // FIX #1: Check if lock is expired (stale lock detection)
+    if (user.isProcessing && user.processingStartedAt) {
+      const lockAge = Date.now() - new Date(user.processingStartedAt).getTime();
+      const maxLockAge = MAX_PROCESSING_TIME_MINUTES * 60 * 1000;
+      
+      if (lockAge > maxLockAge) {
+        console.warn(`Stale lock detected for user ${userId}. Auto-releasing.`);
+        // Release stale lock
+        await User.findByIdAndUpdate(userId, {
+          isProcessing: false,
+          processingStartedAt: null
+        });
+      } else {
+        return NextResponse.json({
+          success: false,
+          message: "Please wait for your current request to complete before submitting another one"
+        }, { status: 429 });
+      }
+    } else if (user.isProcessing) {
+      // Lock exists but no timestamp - treat as stale
+      console.warn(`Lock without timestamp detected for user ${userId}. Auto-releasing.`);
+      await User.findByIdAndUpdate(userId, {
+        isProcessing: false,
+        processingStartedAt: null
+      });
     }
 
-    // Determine if face image is present
     const hasFaceImage = !!(data.data.faceImage && data.data.faceImage.length > 0);
-
-    // Dynamic cost: 4 credits when using custom face, otherwise 3
     const cost = hasFaceImage ? 4 : 3;
 
-    // Check if user has enough credits
     if (user.credits < cost) {
       return NextResponse.json({ 
         success: false, 
@@ -56,19 +75,36 @@ export async function POST(request: NextRequest) {
       }, { status: 402 });
     }
 
-    // Mark user as processing
-    await User.findByIdAndUpdate(userId, {
-      isProcessing: true,
-      processingStartedAt: new Date()
-    });
+    // FIX #2: Atomic lock acquisition with findOneAndUpdate
+    const lockedUser = await User.findOneAndUpdate(
+      { 
+        _id: userId, 
+        isProcessing: false // Only acquire if not already processing
+      },
+      {
+        isProcessing: true,
+        processingStartedAt: new Date()
+      },
+      { new: true }
+    );
 
+    if (!lockedUser) {
+      // Another request beat us to it
+      return NextResponse.json({
+        success: false,
+        message: "Another request is already being processed"
+      }, { status: 429 });
+    }
+
+    lockAcquired = true;
+
+    // FIX #3: Wrap ALL processing in try/finally
     try {
-      // Generate prompt
       const res = await generatePromptV2(data);
       const reply = res.prompt;
+      // console.log("This is the reply: ", reply)
       const category = res.category;
 
-      // Generate image with or without face swap
       let bufferImg;
       if (hasFaceImage) {
         const faceImage = data.data.faceImage;
@@ -78,23 +114,23 @@ export async function POST(request: NextRequest) {
         bufferImg = await sendSegV2(data, reply);
       }
 
-      // Reframe if needed
       const aspectRatio = data.data.aspectRatio;
       const quality = "standard";
       const generatedImg = aspectRatio === "16:9" 
         ? await reframeSeg({ bufferImg, aspectRatio, quality }) 
         : bufferImg;
 
-      // Upload to S3
       const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({ generatedImg });
       const uploadedImgUrl = { originalImageUrl, compressedImageUrl };
 
-      // Update user: deduct credits and clear processing flag
+      // Success: deduct credits and clear lock
       await User.findByIdAndUpdate(userId, {
         $inc: { credits: -cost },
         isProcessing: false,
         processingStartedAt: null
       });
+
+      lockAcquired = false; // Mark as released
 
       return NextResponse.json({
         success: true,
@@ -103,11 +139,8 @@ export async function POST(request: NextRequest) {
       }, { status: 200 });
 
     } catch (processingError) {
-      // Reset processing flag on error (credits NOT deducted)
-      await User.findByIdAndUpdate(userId, {
-        isProcessing: false,
-        processingStartedAt: null
-      });
+      console.error("Processing error:", processingError);
+      // Credits NOT deducted on failure
       throw processingError;
     }
 
@@ -117,5 +150,19 @@ export async function POST(request: NextRequest) {
       success: false,
       message: "Internal server error. Please try again",
     }, { status: 500 });
+  } finally {
+    // FIX #4: GUARANTEED lock release in finally block
+    if (lockAcquired && userId) {
+      try {
+        await User.findByIdAndUpdate(userId, {
+          isProcessing: false,
+          processingStartedAt: null
+        });
+        console.log(`Lock released for user ${userId}`);
+      } catch (unlockError) {
+        console.error(`CRITICAL: Failed to release lock for user ${userId}:`, unlockError);
+        // Consider sending an alert here (email, Sentry, etc.)
+      }
+    }
   }
 }
