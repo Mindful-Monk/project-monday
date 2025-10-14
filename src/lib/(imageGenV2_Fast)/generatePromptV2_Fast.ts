@@ -143,6 +143,7 @@ Please respond with a JSON object containing:
                     content: messageContent
                 }
             ],
+            
             response_format: {
                 type: "json_object"
             }
