@@ -1,0 +1,5 @@
+[phases.setup]
+nixPkgs = ["bash"]
+
+[phases.install]
+cmd = "npm ci"
