@@ -4,3 +4,11 @@ nixPkgs = ["bash"]
 [phases.install]
 cmd = "npm ci"
 shell = "/bin/sh"
+
+[phases.build]
+cmd = "npm run build"
+shell = "/bin/sh"
+
+[start]
+cmd = "npm run start"
+shell = "/bin/sh"
