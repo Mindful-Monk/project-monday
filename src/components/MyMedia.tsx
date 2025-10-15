@@ -127,7 +127,7 @@ const ImageModal: React.FC<{
             const downloadUrl = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = downloadUrl;
-            link.download = `${image.videoTitle}-neamx.png`;
+            link.download = `${image.videoTitle}`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
