@@ -238,7 +238,7 @@ const PricingPlans = () => {
                           ? 'bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-xl shadow-purple-200/50 dark:shadow-purple-500/25 border-0'
                           : 'bg-slate-100/80 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/20 backdrop-blur-md border border-slate-200 hover:border-slate-300 dark:border-white/30 dark:hover:border-white/50 text-slate-700 dark:text-white'
                       } ${isCurrentLoading ? 'opacity-80 cursor-not-allowed hover:scale-100' : ''} rounded-xl`}
-                      onClick={() => handlePlanButtonClick(plan)}
+                      // onClick={() => handlePlanButtonClick(plan)}
                       disabled={isLoading}
                     >
                       <div className="flex items-center justify-center relative z-10">
