@@ -61,7 +61,7 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
             const downloadUrl = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = downloadUrl;
-            link.download = `${videoTitle}-neamx.png`;
+            link.download = `${videoTitle}`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);

@@ -16,7 +16,7 @@ const ImageCard: React.FC<ImageCardProps> = ({
 }) => {
     const handleDownload = (e: React.MouseEvent) => {
         e.stopPropagation();
-        onDownload(image.url, `${image.videoTitle}-neamx.png`);
+        onDownload(image.url, `${image.videoTitle}`);
     };
 
     return (

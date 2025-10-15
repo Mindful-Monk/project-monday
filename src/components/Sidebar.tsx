@@ -183,7 +183,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
               {
               [
                 { name: 'Keywords', label: "Free", icon: SearchCode, href: '/dashboard/keyword-generator' },
-                { name: 'Recreate', label: "New", icon: Repeat2, href: '/dashboard/recreate' },
+                { name: 'Recreate', icon: Repeat2, href: '/dashboard/recreate' },
               ].map((item) => (
                 <MenuItem
                   key={item.name}

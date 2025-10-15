@@ -1,4 +1,5 @@
 'use client'
+import AnnouncementBar from "@/components/AnnouncementBar";
 import CreatorsScroll from "@/components/CreatorsScroll";
 import EditThumbnailScrollLeft from "@/components/EditThumbnailScrollLeft";
 import EnhanceThumbnailScrollRight from "@/components/EnhanceThumbnailScrollRight";
@@ -117,36 +118,11 @@ export default function Home() {
 
   return (
     <div className="">
-      <Link href='/dashboard/recreate' >
-        <div className="relative w-full z-50 hover:opacity-70">
-          <div className="absolute inset-0 overflow-hidden">
-            <div className="absolute -top-2 -left-4 w-8 h-8 bg-purple-500/20 rounded-full blur-xl animate-float"></div>
-            <div className="absolute top-4 right-8 w-6 h-6 bg-blue-500/20 rounded-full blur-lg animate-float-delayed"></div>
-            <div className="absolute -bottom-1 left-1/3 w-4 h-4 bg-indigo-500/20 rounded-full blur-md animate-float"></div>
-          </div>
-          <div className="relative flex items-center justify-center px-4 py-3 sm:py-4">
-            <div className="text-center flex items-center justify-center gap-3 text-white">
-              <div className="inline-flex items-center px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-600 via-purple-500 to-indigo-600 text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-purple-500/25">
-                <span className="relative">
-                  NEW
 
-                </span>
-              </div>
-              <div className="flex items-center gap-2 text-sm sm:text-base">
-                <span className="font-medium dark:text-gray-200 text-black">
-                  Recreate viral images without prompts
-                </span>
-              </div>
-              <div className="relative group">
-                <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5 text-gray-300 group-hover:text-white transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                <div className="absolute inset-0 bg-white/20 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </Link>
-      
-      <Header/>
+      {/* announcement bar */}
+      <AnnouncementBar/>
+
+      <Header />
       <div className="pt-20">
 
         {/* <UpdatePopup/> */}
@@ -286,7 +262,7 @@ export default function Home() {
           </a>
 
 
-
+          
           <div className="relative md:my-16 my-0 w-screen" >
             <div className='flex items-center justify-center text-center text-3xl md:text-7xl xl:text-6xl m-5  font-bold'>
               Recreate
@@ -319,23 +295,23 @@ export default function Home() {
             </div>
 
             <div className="ml-2 mt-10 dark:absolute md:bottom-20 bottom-10 z-20 flex justify-center items-center w-full  md:mt-0 mb-5">
-            <a href="/dashboard/recreate" className="ml-2 mt-10 md:mt-0 mb-5">
-            <button className="group relative border  hover:from-purple-700 hover:to-blue-700 dark:text-white text-black font-semibold py-3 px-4 rounded-full text-base md:text-lg transition-all duration-500 transform hover:scale-[1.02] shadow-2xl hover:shadow-indigo-500/25 backdrop-blur-sm overflow-hidden">
-              {/* Animated background overlay */}
-              <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-out"></div>
+              <a href="/dashboard/recreate" className="ml-2 mt-10 md:mt-0 mb-5">
+                <button className="group relative border  hover:from-purple-700 hover:to-blue-700 dark:text-white text-black font-semibold py-3 px-4 rounded-full text-base md:text-lg transition-all duration-500 transform hover:scale-[1.02] shadow-2xl hover:shadow-indigo-500/25 backdrop-blur-sm overflow-hidden">
+                  {/* Animated background overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-out"></div>
 
-              {/* Button content */}
-              <span className="relative flex items-center justify-center gap-3">
-                <span className="tracking-wide ">Recreate Now</span>
-                <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors duration-300">
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-300" />
-                </div>
-              </span>
+                  {/* Button content */}
+                  <span className="relative flex items-center justify-center gap-3">
+                    <span className="tracking-wide ">Recreate Now</span>
+                    <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors duration-300">
+                      <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-300" />
+                    </div>
+                  </span>
 
-              {/* Subtle glow effect */}
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-600/20 via-purple-600/20 to-blue-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10"></div>
-            </button>
-          </a>
+                  {/* Subtle glow effect */}
+                  <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-600/20 via-purple-600/20 to-blue-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10"></div>
+                </button>
+              </a>
             </div>
           </div>
 

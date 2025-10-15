@@ -1,7 +1,5 @@
 'use client'
-import Header from '@/components/Header'
 import Sidebar from '@/components/Sidebar'
-import { Button } from '@/components/ui/button'
 import { signOut, useSession } from 'next-auth/react'
 import React from 'react'
 import {
@@ -9,45 +7,17 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb"
-import { ArrowUpRight, Camera, CircleFadingPlus, Edit, ImageIcon, Palette, Pencil, PlusCircle, Repeat2, SearchCode, Sparkles, Stars, TrendingUp, Video, WandSparkles } from 'lucide-react'
+import { CircleFadingPlus, Pencil, Repeat2, SearchCode, Sparkles, WandSparkles } from 'lucide-react'
 import Image from 'next/image'
 import ExploreImages from '@/components/ExploreImages'
 import Link from 'next/link'
 import {
-
-  PlayCircle,
-  FileText,
-  Zap,
-  Globe,
-  PenTool,
-  Search,
-  Bell,
-  Settings,
-  User,
   ChevronRight,
-  Mic,
-  Film,
-  Type,
-  Layers,
-  Download,
-  Share,
-  Heart,
-  Eye,
-  MoreHorizontal,
-  Plus,
-  Upload
 } from 'lucide-react';
 import UpdatePopup2 from '@/components/UpdatePopup2'
 
 const page = () => {
-
-  function handleLogout() {
-
-    signOut();
-  }
 
   const featuredTools = [
     {
@@ -102,7 +72,7 @@ const page = () => {
       icon: Repeat2,
       gradient: 'from-green-500 to-teal-600',
       bgGradient: 'from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 ',
-      label: "New",
+      label: null,
       category: 'Image',
       action: 'dashboard/recreate'
     },
