@@ -133,7 +133,7 @@ const page = () => {
             return;
         }
 
-        if (!session?.user.credits || session?.user.credits <= (parseInt(IMAGE_GENERATION_COST) || 2)) {
+        if (!session?.user.credits || session?.user.credits < (parseInt(IMAGE_GENERATION_COST) || 2)) {
             setShowCreditMessage(true)
             return
         }

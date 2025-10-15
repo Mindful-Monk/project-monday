@@ -50,8 +50,10 @@ export async function POST(request: NextRequest) {
     // Dynamic cost: 3 credits when using custom face, otherwise 2
     const cost = hasFaceImage ? 3 : 2
 
+    console.log("These are user credits: ", userCredits)
 
-    if (userCredits < cost || userCredits < 3) {
+
+    if (userCredits < cost) {
       return NextResponse.json({ success: false, message: "Not enough credits. Please buy credits" }, { status: 400 });
     }
     
