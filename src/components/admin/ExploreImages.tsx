@@ -128,7 +128,7 @@ const ImageModal: React.FC<{
             const downloadUrl = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = downloadUrl;
-            link.download = `${image.videoTitle}-neamx.png`;
+            link.download = `${image.videoTitle}`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
@@ -471,7 +471,7 @@ const ExploreImages: React.FC = () => {
                                 <button
                                     onClick={(e) => {
                                         e.stopPropagation();
-                                        handleDownload(image.url, `${image.videoTitle}-neamx.png`);
+                                        handleDownload(image.url, `${image.videoTitle}`);
                                     }}
                                     className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors"
                                     aria-label="Download image"
