@@ -42,7 +42,7 @@ async function Page() {
       logo: '/media/icons8-apple-pay.svg',
       bgClass: 'bg-gradient-to-br from-white/90 to-white/40'
     },
-    
+
     {
       name: 'American Express',
       logo: '/media/amex-svgrepo-com.svg',
@@ -91,31 +91,31 @@ async function Page() {
   return (
     <div className="relative ">
 
-      <AnnouncementBar/>
-      
-      
+      <AnnouncementBar />
+
+
       <Header />
-      
+
 
       <div className=" md:w-full my-40 mb-20 md:max-w-3xl  mx-7 md:mx-auto text-xl font-semibold text-white ">
         <CountdownTimer />
       </div>
 
-      <div className="flex items-center justify-center p-4">
-      <div className="w-full max-w-3xl bg-white rounded-lg shadow-md border border-yellow-200 p-8">
-        <div className="flex items-start gap-4">
-          <AlertCircle className="w-8 h-8 text-yellow-600 flex-shrink-0 mt-1" />
-          <div>
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">
-              Currently payments are not accepted
-            </h2>
-            <p className="text-gray-600">
-              We're working on it. We'll be back online shortly. Thank you for your patience!
-            </p>
+      {/* <div className="flex items-center justify-center p-4">
+        <div className="w-full max-w-3xl bg-white rounded-lg shadow-md border border-yellow-200 p-8">
+          <div className="flex items-start gap-4">
+            <AlertCircle className="w-8 h-8 text-yellow-600 flex-shrink-0 mt-1" />
+            <div>
+              <h2 className="text-xl font-semibold text-gray-900 mb-2">
+                Currently payments are not accepted
+              </h2>
+              <p className="text-gray-600">
+                We're working on it. We'll be back online shortly. Thank you for your patience!
+              </p>
+            </div>
           </div>
         </div>
-      </div>
-    </div>
+      </div> */}
 
       <PricingPlans />
 

@@ -29,7 +29,7 @@ interface Plan {
 
 const plansData: Plan[] = [
   {
-    id: "prod_1cvErV0CbQbtN8U8IKWDAq",
+    id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
     planName: 'Starter',
     credits: 30,
     price: 7,
@@ -43,7 +43,7 @@ const plansData: Plan[] = [
     ],
   },
   {
-    id: "prod_Ft4WKaxpswNuKvib0qApC",
+    id: "pdt_aYEGezZE08PTwf7pBXYK2",
     planName: 'Basic',
     credits: 133,
     price: 27,
@@ -58,7 +58,7 @@ const plansData: Plan[] = [
     ],
   },
   {
-    id: "prod_5WNtnHvbBJfYDPc1UqcdFg",
+    id: "pdt_1Go9gRmI8w1UyEXBBuv37",
     planName: 'Plus',
     credits: 530,
     price: 97,
@@ -75,7 +75,7 @@ const plansData: Plan[] = [
     isMostPopular: true,
   },
   {
-    id: "prod_2dMAyU00glhtpHLDwlAmzZ",
+    id: "pdt_7Jzp6TPMDr7PGlGlWyZOx",
     planName: 'Pro',
     credits: 1800,
     price: 297,
@@ -128,6 +128,21 @@ const PricingPlans = () => {
       setSelectedPlan(null)
     }
   };
+
+
+  function handleOnetimeDodoPayment(productId:any) {
+
+    if (userAuthenticated !== "authenticated") {
+      router.push('/login');
+      return;
+    }
+    const redirectUrl = 'https://neamx.com/dashboard/'
+
+    const url = `https://checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}`
+    window.open(url, "_blank")
+  
+}
+
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br pt-0 from-white to-white dark:from-black dark:to-black">
@@ -238,7 +253,7 @@ const PricingPlans = () => {
                           ? 'bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-xl shadow-purple-200/50 dark:shadow-purple-500/25 border-0'
                           : 'bg-slate-100/80 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/20 backdrop-blur-md border border-slate-200 hover:border-slate-300 dark:border-white/30 dark:hover:border-white/50 text-slate-700 dark:text-white'
                       } ${isCurrentLoading ? 'opacity-80 cursor-not-allowed hover:scale-100' : ''} rounded-xl`}
-                      // onClick={() => handlePlanButtonClick(plan)}
+                      onClick={() => handleOnetimeDodoPayment(plan.id)}
                       disabled={isLoading}
                     >
                       <div className="flex items-center justify-center relative z-10">
