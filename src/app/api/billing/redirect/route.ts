@@ -17,15 +17,25 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
     }
 
+     // Validate environment configuration
+     if (!process.env.DODOPAYMENTS_API_KEY) {
+      console.error("DODOPAYMENTS_API_KEY not configured");
+      return NextResponse.json(
+        { message: "Payment system not configured", success: false },
+        { status: 500 }
+      );
+    }
+
+
     const userId = session?.user.id
+
 
     const user = await User.findById(userId)
 
     const customerId = user.customerId;
     // console.log("This is customerId: ", customerId)
 
-    const response = await fetch(
-      `https://dodopayments.com/customers/${customerId}/customer-portal/session`,
+    const response = await fetch(`https://dodopayments.com/customers/${customerId}/customer-portal/session`,
       // `https://test.dodopayments.com/customers/${customerId}/customer-portal/session`,    // ----- for test ------
       {
         method: "POST",
