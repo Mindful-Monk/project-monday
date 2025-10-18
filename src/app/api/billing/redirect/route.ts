@@ -35,7 +35,7 @@ export async function POST(request: NextRequest) {
     const customerId = user.customerId;
     // console.log("This is customerId: ", customerId)
 
-    const response = await fetch(`https://dodopayments.com/customers/${customerId}/customer-portal/session`,
+    const response = await fetch(`https://live.dodopayments.com/customers/${customerId}/customer-portal/session`,
       // `https://test.dodopayments.com/customers/${customerId}/customer-portal/session`,    // ----- for test ------
       {
         method: "POST",
