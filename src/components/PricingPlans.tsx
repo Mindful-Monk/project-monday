@@ -30,6 +30,7 @@ interface Plan {
 const plansData: Plan[] = [
   {
     id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
+    // id: "pdt_r1aB9QupNsrVLDQIsP75Q",      // ------ for test (1/3) ---------
     planName: 'Starter',
     credits: 30,
     price: 7,
@@ -102,8 +103,6 @@ const PricingPlans = () => {
   const userEmail = session?.user.email;
 
   const handlePlanButtonClick = async (plan: Plan) => {
-    console.log(`Button clicked for Product id: ${plan.id}`);
-    console.log(`Button clicked for credits: ${plan.credits}`);
 
     if (userAuthenticated !== "authenticated") {
       router.push('/login');
@@ -113,12 +112,12 @@ const PricingPlans = () => {
     try {
       setIsLoading(true)
       setSelectedPlan(plan.id)
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/creemio`, {
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/dodopayments`, {
         productId: plan.id,
         userId,
         userEmail,
       });
-      const checkout_url = response.data.checkoutUrl.checkout_url;
+      const checkout_url = response.data.data;
       window.location.href = checkout_url
     } catch (error) {
       console.error(error);
@@ -128,21 +127,6 @@ const PricingPlans = () => {
       setSelectedPlan(null)
     }
   };
-
-
-  function handleOnetimeDodoPayment(productId:any) {
-
-    if (userAuthenticated !== "authenticated") {
-      router.push('/login');
-      return;
-    }
-    const redirectUrl = 'https://neamx.com/dashboard/'
-
-    const url = `https://checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}`
-    window.open(url, "_blank")
-  
-}
-
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br pt-0 from-white to-white dark:from-black dark:to-black">
@@ -253,7 +237,7 @@ const PricingPlans = () => {
                           ? 'bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-xl shadow-purple-200/50 dark:shadow-purple-500/25 border-0'
                           : 'bg-slate-100/80 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/20 backdrop-blur-md border border-slate-200 hover:border-slate-300 dark:border-white/30 dark:hover:border-white/50 text-slate-700 dark:text-white'
                       } ${isCurrentLoading ? 'opacity-80 cursor-not-allowed hover:scale-100' : ''} rounded-xl`}
-                      onClick={() => handleOnetimeDodoPayment(plan.id)}
+                      onClick={() => handlePlanButtonClick(plan)}
                       disabled={isLoading}
                     >
                       <div className="flex items-center justify-center relative z-10">

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Receipt, Loader2, AlertCircle } from 'lucide-react';
+import axios from 'axios';
 
 const PaymentReceipt = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -12,21 +13,14 @@ const PaymentReceipt = () => {
     setError(null);
 
     try {
-      const response = await fetch('/api/billing/redirect', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-      });
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/billing/redirect`)
 
-      const data = await response.json();
+      // console.log("This is response in the client: ", response.data.link)
 
-      if (!response.ok) {
-        throw new Error(data.message || 'Failed to get billing URL');
-      }
+      const data = response.data;
 
-      if (data.success && data.billingUrl) {
-        window.open(data.billingUrl, '_blank');
+      if (data.success && data.link) {
+        window.open(data.link, '_blank');
       } else {
         throw new Error('No billing URL received');
       }

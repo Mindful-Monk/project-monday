@@ -10,7 +10,7 @@ const oneTimeGlobalPaymentSchema = mongoose.Schema({
     productId:{
         type: String,
     },
-    objectId:{
+    recieptId:{
         type: String,
     },
     paymentStatus:{
