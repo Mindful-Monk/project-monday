@@ -144,13 +144,10 @@ const NeamXKeywordResearch: React.FC = () => {
 
         let afterInterval;
         if (count === 10) {
-            afterInterval = 230;
-        }
-        else if (count === 30) {
-            afterInterval = 390;
+            afterInterval = 60;
         }
         else {
-            afterInterval = 700;
+            afterInterval = 120;
         }
 
         const interval = setInterval(() => {
@@ -162,7 +159,7 @@ const NeamXKeywordResearch: React.FC = () => {
                 }
                 return newProgress;
             });
-        }, 300);
+        }, afterInterval);
 
         try {
             const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/generateKeywords`, {
@@ -462,7 +459,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                             <option value={10}>10 Keywords</option>
                                             {/* <option value={15}>15 Keywords</option> */}
                                             <option value={30}>30 Keywords</option>
-                                            <option value={50}>50 Keywords</option>
+                                            {/* <option value={50}>50 Keywords</option> */}
                                         </select>
                                     </div>
                                 </div>
@@ -522,8 +519,6 @@ const NeamXKeywordResearch: React.FC = () => {
                                 </div>
                             </div>
                         )}
-
-
 
                         {/* Results */}
                         {results && (
@@ -824,8 +819,6 @@ const NeamXKeywordResearch: React.FC = () => {
                                         </table>
                                     </div>
                                 </div>
-
-
 
                                 {/* Additional Insights */}
                                 <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl my-10 p-6 border border-blue-200 dark:border-blue-800">

@@ -37,6 +37,7 @@ import EnhanceImagePopup from '@/components/EnhanceImagePopup'
 import { Input } from '@/components/ui/input'
 import { redirect, useRouter, useSearchParams } from 'next/navigation'
 import MasonryGrid from '@/components/MasonryGrid'
+import { useToast } from '@/context/ToastContext'
 
 const formSchema = z.object({
   style: z.string().min(1, "Style not correct"),
@@ -75,9 +76,9 @@ const allowedStyles = [
   { value: "retroRedSaree", label: "Retro Red Saree", img: "/recreateImgs/retroRedSaree.webp" },
   { value: "garbaLook", label: "Garba Look", img: "/recreateImgs/garbaLook.webp" },
   { value: "retroSareeCouple", label: "Retro Saree Couple", img: "/recreateImgs/retroSareeCouple.webp" },
-  
-  
-  
+
+
+
 
 
 ] as const
@@ -101,13 +102,13 @@ const RecreatePageContent = () => {
   const router = useRouter()
   const [uploadErrors, setUploadErrors] = useState<UploadError[]>([]);
   const searchParams = useSearchParams()
+  const toast = useToast();
 
   const { data: session, status, update } = useSession()
   const currentPlan = session?.user.subscriptionType
   const userAuthenticated = status
   const imageEditUsed = session?.user?.imageEditUsed || 0
   const userCredits = session?.user?.credits || 0
-
 
   const scrollToTemplates = () => {
     const templatesSection = document.getElementById('templates-section');
@@ -305,6 +306,13 @@ const RecreatePageContent = () => {
       console.error(error)
       const status = error.response?.status;
       const data = error.response?.data;
+      console.error('Mobile Error:', error.response?.data || error.message);
+      const message =
+        axios.isAxiosError(error)
+          ? error.response?.data?.message || error.message
+          : 'Internal server error. Please try again.';
+      toast.showError(message);
+
 
       if (status === 403) {
         // Daily limit

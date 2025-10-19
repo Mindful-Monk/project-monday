@@ -84,7 +84,7 @@ const page = () => {
             style: "auto",
             aspectRatio: "16:9",
             customInstructions: "",
-            modelVersion: "V2_Fast",
+            modelVersion: "V2",
         },
     })
 
@@ -323,21 +323,21 @@ const page = () => {
         const getModelInfo = (version: string) => {
             if (version === "V2") {
                 return {
-                    name: "V2",
-                    description: "Advanced model for higher quality and more creative results",
+                    name: "v2",
+                    description: "Advanced model for higher-quality, more creative results.",
                     badge: "Best"
                 };
             }
             else if (version === "V2_Fast") {
                 return {
-                    name: "V2 Fast",
-                    description: "Faster generation, better face integration, 4K quality",
+                    name: "v2 Fast",
+                    description: "Faster generation, improved face integration, and 4K quality.",
                     badge: 'New'
                 };
             }
             return {
-                name: "V1",
-                description: "Fast, reliable, and cost-effective. Great for most thumbnails",
+                name: "v1",
+                description: "Fast and cost-effective. Ideal for simple thumbnails.",
                 badge: null
             };
         };
@@ -924,13 +924,13 @@ const page = () => {
                                                                     <FormItem>
                                                                         <FormLabel className="text-base font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
                                                                             Model Version
-                                                                            <InfoTooltip content="V1: Basic & fast. V2: Advanced & High quality." />
+                                                                            <InfoTooltip content="Choose which model version to use for thumbnail generation." />
                                                                         </FormLabel>
                                                                         <div className="space-y-1">
                                                                             {[
-                                                                                ["V2_Fast", "V2 Fast"],
-                                                                                ["V2", "V2"],
-                                                                                ["V1", "V1"],
+                                                                                ["V2", "v2"],
+                                                                                ["V2_Fast", "v2 Fast"],
+                                                                                ["V1", "v1"],
                                                                             ].map(([value, label]) => (
                                                                                 <div key={value} onClick={() => {
                                                                                     field.onChange(value);

@@ -38,6 +38,7 @@ import EnhanceImagePopup from '@/components/EnhanceImagePopup'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useSearchParams } from 'next/navigation'
+import { useToast } from '@/context/ToastContext'
 
 const formSchema = z.object({
   textPrompt: z.string().min(1, "Prompt is required"),
@@ -68,9 +69,7 @@ const EditPageContent = () => {
 
   const searchParams = useSearchParams()
   const userCredits = session?.user?.credits || 0
-
-
-
+  const toast = useToast();
 
   useEffect(() => {
     const imgUrl = searchParams.get("img")
@@ -240,6 +239,12 @@ const EditPageContent = () => {
       console.error(error)
       const status = error.response?.status;
       const data = error.response?.data;
+      console.error('Mobile Error:', error.response?.data || error.message);
+      const message =
+        axios.isAxiosError(error)
+          ? error.response?.data?.message || error.message
+          : 'Internal server error. Please try again.';
+      toast.showError(message);
 
       if (status === 403) {
         // Daily limit
@@ -627,41 +632,41 @@ const EditPageContent = () => {
 
             {/* Error Messages */}
             {showCreditMessage && (
-                            <div className='my-6 max-w-4xl mx-auto'>
-                                <div className='bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 dark:from-purple-950/30 dark:via-blue-950/30 dark:to-indigo-950/30 border-2 border-purple-200 dark:border-purple-800 rounded-2xl p-6 shadow-lg relative overflow-hidden'>
-                                    {/* Decorative background element */}
-                                    <div className='absolute top-0 right-0 w-32 h-32 bg-purple-200 dark:bg-purple-800 rounded-full blur-3xl opacity-20 -mr-16 -mt-16'></div>
+              <div className='my-6 max-w-4xl mx-auto'>
+                <div className='bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 dark:from-purple-950/30 dark:via-blue-950/30 dark:to-indigo-950/30 border-2 border-purple-200 dark:border-purple-800 rounded-2xl p-6 shadow-lg relative overflow-hidden'>
+                  {/* Decorative background element */}
+                  <div className='absolute top-0 right-0 w-32 h-32 bg-purple-200 dark:bg-purple-800 rounded-full blur-3xl opacity-20 -mr-16 -mt-16'></div>
 
-                                    <div className='flex items-start gap-4 relative'>
-                                        {/* Icon */}
-                                        <div className='flex-shrink-0 w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md'>
-                                            <Zap className='w-6 h-6 text-white fill-white' />
-                                        </div>
+                  <div className='flex items-start gap-4 relative'>
+                    {/* Icon */}
+                    <div className='flex-shrink-0 w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md'>
+                      <Zap className='w-6 h-6 text-white fill-white' />
+                    </div>
 
-                                        {/* Content */}
-                                        <div className='flex-1'>
-                                            <div className='flex items-center gap-2 mb-2'>
-                                                <h4 className='text-gray-900 dark:text-white font-semibold text-lg'>
-                                                    Add Credits to Edit Thumbnails
-                                                </h4>
-                                            </div>
+                    {/* Content */}
+                    <div className='flex-1'>
+                      <div className='flex items-center gap-2 mb-2'>
+                        <h4 className='text-gray-900 dark:text-white font-semibold text-lg'>
+                          Add Credits to Edit Thumbnails
+                        </h4>
+                      </div>
 
-                                            <p className='text-gray-700 dark:text-gray-300 text-sm mb-4 leading-relaxed'>
-                                                Your next viral thumbnail is just one click away. Add credits and start creating now.
-                                            </p>
+                      <p className='text-gray-700 dark:text-gray-300 text-sm mb-4 leading-relaxed'>
+                        Your next viral thumbnail is just one click away. Add credits and start creating now.
+                      </p>
 
-                                            {/* CTA Button */}
-                                            <Link href='/pricing'>
-                                                <button className='group bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-xl flex items-center gap-2 text-sm'>
-                                                    Get Credits
-                                                    <ArrowRight className='w-4 h-4 group-hover:translate-x-1 transition-transform' />
-                                                </button>
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        )}
+                      {/* CTA Button */}
+                      <Link href='/pricing'>
+                        <button className='group bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-xl flex items-center gap-2 text-sm'>
+                          Get Credits
+                          <ArrowRight className='w-4 h-4 group-hover:translate-x-1 transition-transform' />
+                        </button>
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
             {/* Generated Image Result */}
             {(!isLoading && generatedCompressedImage.length > 1) && (

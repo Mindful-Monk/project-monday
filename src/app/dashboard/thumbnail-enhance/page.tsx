@@ -30,6 +30,7 @@ import Link from 'next/link'
 import handleDownload from '@/lib/handleDownload'
 import EnhanceImagePopup from '@/components/EnhanceImagePopup'
 import { useSearchParams } from 'next/navigation'
+import { useToast } from '@/context/ToastContext'
 
 const formSchema = z.object({
     faceImage: z.string().min(3, "Please upload a thumbnail first"),
@@ -43,9 +44,11 @@ const EnhancePageContent = () => {
     const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
     const [progress, setProgress] = useState(0);
     const [isDragOver, setIsDragOver] = useState(false)
-    const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState(3)
+    const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState(1)
 
     const [showCreditMessage, setShowCreditMessage] = useState(false)
+
+    const toast = useToast();
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -84,7 +87,7 @@ const EnhancePageContent = () => {
             return;
         }
 
-        if (!session?.user.credits || session?.user.credits <= ((IMAGE_GENERATION_COST) || 1)) {
+        if (!session?.user.credits || session?.user.credits < ((IMAGE_GENERATION_COST) || 1)) {
             setShowCreditMessage(true)
             return
         }
@@ -133,8 +136,13 @@ const EnhancePageContent = () => {
             setGeneratedOriginalImage(originalImageUrl)
             setGeneratedCompressedImage(compressedImageUrl)
 
-        } catch (error) {
-            console.error(error)
+        } catch (error: any) {
+            console.error('Mobile Error:', error.response?.data || error.message);
+            const message =
+                axios.isAxiosError(error)
+                    ? error.response?.data?.message || error.message
+                    : 'Internal server error. Please try again.';
+            toast.showError(message);
         } finally {
             clearInterval(interval);
             await new Promise((resolve) => setTimeout(resolve, 400));

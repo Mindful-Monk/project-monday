@@ -10,7 +10,7 @@ import { authOptions } from '../auth/[...nextauth]/options';
 import User from '@/models/user.model';
 
 // CONFIGURABLE: Maximum processing time before lock expires (in minutes)
-const MAX_PROCESSING_TIME_MINUTES = 5;
+const MAX_PROCESSING_TIME_MINUTES = 3;
 
 export async function POST(request: NextRequest) {
   let userId: string | null = null;
@@ -31,18 +31,16 @@ export async function POST(request: NextRequest) {
 
     const data = await request.json();
 
-    // console.log('This is the data: ', data)
-
     const user = await User.findById(userId);
     if (!user) {
       return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
     }
 
-    // FIX #1: Check if lock is expired (stale lock detection)
+    // Check if lock is expired (stale lock detection)
     if (user.isProcessing && user.processingStartedAt) {
       const lockAge = Date.now() - new Date(user.processingStartedAt).getTime();
       const maxLockAge = MAX_PROCESSING_TIME_MINUTES * 60 * 1000;
-      
+
       if (lockAge > maxLockAge) {
         console.warn(`Stale lock detected for user ${userId}. Auto-releasing.`);
         // Release stale lock
@@ -69,16 +67,16 @@ export async function POST(request: NextRequest) {
     const cost = hasFaceImage ? 4 : 3;
 
     if (user.credits < cost) {
-      return NextResponse.json({ 
-        success: false, 
-        message: "Not enough credits. Please buy credits" 
+      return NextResponse.json({
+        success: false,
+        message: "Not enough credits. Please buy credits"
       }, { status: 402 });
     }
 
-    // FIX #2: Atomic lock acquisition with findOneAndUpdate
+    //Atomic lock acquisition with findOneAndUpdate
     const lockedUser = await User.findOneAndUpdate(
-      { 
-        _id: userId, 
+      {
+        _id: userId,
         isProcessing: false // Only acquire if not already processing
       },
       {
@@ -98,7 +96,7 @@ export async function POST(request: NextRequest) {
 
     lockAcquired = true;
 
-    // FIX #3: Wrap ALL processing in try/finally
+    //Wrap ALL processing in try/finally
     try {
       const res = await generatePromptV2(data);
       const reply = res.prompt;
@@ -116,8 +114,8 @@ export async function POST(request: NextRequest) {
 
       const aspectRatio = data.data.aspectRatio;
       const quality = "standard";
-      const generatedImg = aspectRatio === "16:9" 
-        ? await reframeSeg({ bufferImg, aspectRatio, quality }) 
+      const generatedImg = aspectRatio === "16:9"
+        ? await reframeSeg({ bufferImg, aspectRatio, quality })
         : bufferImg;
 
       const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({ generatedImg });
@@ -151,7 +149,7 @@ export async function POST(request: NextRequest) {
       message: "Internal server error. Please try again",
     }, { status: 500 });
   } finally {
-    // FIX #4: GUARANTEED lock release in finally block
+    // GUARANTEED lock release in finally block
     if (lockAcquired && userId) {
       try {
         await User.findByIdAndUpdate(userId, {

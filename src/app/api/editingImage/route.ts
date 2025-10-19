@@ -7,17 +7,23 @@ import User from "@/models/user.model";
 
 const MAX_IMAGES = 7;
 const MAX_SIZE_MB = 10;
-const COST = 1;
+const cost = 1;
+
+// CONFIGURABLE: Maximum processing time before lock expires (in minutes)
+const MAX_PROCESSING_TIME_MINUTES = 2;
 
 export async function POST(request: NextRequest) {
+
+  let userId: string | null = null;
+  let lockAcquired = false;
+
   try {
-    // Check session
     const session = await getServerSession(authOptions);
     if (!session) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
     }
 
-    const userId = session?.user.id;
+    userId = session?.user.id;
 
     // Validate origin
     const allowedOrigin = process.env.NEXT_PUBLIC_API_URL;
@@ -37,6 +43,77 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // Get user
+    const user = await User.findById(userId);
+    if (!user) {
+      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
+    }
+
+    // Check if lock is expired (stale lock detection)
+    if (user.isProcessing && user.processingStartedAt) {
+      const lockAge = Date.now() - new Date(user.processingStartedAt).getTime();
+      const maxLockAge = MAX_PROCESSING_TIME_MINUTES * 60 * 1000;
+
+      if (lockAge > maxLockAge) {
+        console.warn(`Stale lock detected for user ${userId}. Auto-releasing.`);
+        // Release stale lock
+        await User.findByIdAndUpdate(userId, {
+          isProcessing: false,
+          processingStartedAt: null
+        });
+      } else {
+        return NextResponse.json({
+          success: false,
+          message: "Please wait for your current request to complete before submitting another one"
+        }, { status: 429 });
+      }
+    } else if (user.isProcessing) {
+      // Lock exists but no timestamp - treat as stale
+      console.warn(`Lock without timestamp detected for user ${userId}. Auto-releasing.`);
+      await User.findByIdAndUpdate(userId, {
+        isProcessing: false,
+        processingStartedAt: null
+      });
+    }
+
+    // Check if user has enough credits
+    if (user.credits < cost) {
+      return NextResponse.json({
+        success: false,
+        message: "Not enough credits. Please buy credits"
+      }, { status: 402 });
+    }
+
+    // Check if already processing
+    if (user.isProcessing) {
+      return NextResponse.json({
+        success: false,
+        message: "Please wait for your current request to complete before submitting another one"
+      }, { status: 429 });
+    }
+    //Atomic lock acquisition with findOneAndUpdate
+    const lockedUser = await User.findOneAndUpdate(
+      {
+        _id: userId,
+        isProcessing: false // Only acquire if not already processing
+      },
+      {
+        isProcessing: true,
+        processingStartedAt: new Date()
+      },
+      { new: true }
+    );
+
+    if (!lockedUser) {
+      // Another request beat us to it
+      return NextResponse.json({
+        success: false,
+        message: "Another request is already being processed"
+      }, { status: 429 });
+    }
+
+    lockAcquired = true;
+
     // Parse request body
     const data = await request.json();
     const prompt = data.data.textPrompt;
@@ -53,34 +130,6 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-
-    // Get user
-    const user = await User.findById(userId);
-    if (!user) {
-      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
-    }
-
-    // Check if user is already processing a request
-    if (user.isProcessing) {
-      return NextResponse.json({
-        success: false,
-        message: "Please wait for your current request to complete before submitting another one"
-      }, { status: 429 });
-    }
-
-    // Check if user has enough credits
-    if (user.credits < COST) {
-      return NextResponse.json({
-        success: false,
-        message: "Not enough credits. Please buy credits"
-      }, { status: 402 });
-    }
-
-    // Mark user as processing
-    await User.findByIdAndUpdate(userId, {
-      isProcessing: true,
-      processingStartedAt: new Date()
-    });
 
     try {
       // Prepare image parts
@@ -152,34 +201,43 @@ export async function POST(request: NextRequest) {
 
       // Update user: deduct credits and clear processing flag
       await User.findByIdAndUpdate(userId, {
-        $inc: { credits: -COST },
+        $inc: { credits: -cost },
         isProcessing: false,
         processingStartedAt: null
       });
+
+      lockAcquired = false; // Mark as released
 
       return NextResponse.json({
         success: true,
         res: uploadedImgUrl,
-      });
+      }, { status: 200 });
 
     } catch (processingError) {
-      // Reset processing flag on error (credits NOT deducted)
-      await User.findByIdAndUpdate(userId, {
-        isProcessing: false,
-        processingStartedAt: null
-      });
+      console.error("Processing error:", processingError);
+      // Credits NOT deducted on failure
       throw processingError;
     }
 
-  } catch (error: any) {
-    console.error("Gemini image generation error:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        error: error.message || "Internal server error. Please try again",
-        code: "SERVER_ERROR",
-      },
-      { status: 500 }
-    );
+  } catch (error) {
+    console.error("Image generation error:", error);
+    return NextResponse.json({
+      success: false,
+      message: "Internal server error. Please try again",
+    }, { status: 500 });
+  } finally {
+    // GUARANTEED lock release in finally block
+    if (lockAcquired && userId) {
+      try {
+        await User.findByIdAndUpdate(userId, {
+          isProcessing: false,
+          processingStartedAt: null
+        });
+        console.log(`Lock released for user ${userId}`);
+      } catch (unlockError) {
+        console.error(`CRITICAL: Failed to release lock for user ${userId}:`, unlockError);
+        // Consider sending an alert here (email, Sentry, etc.)
+      }
+    }
   }
 }

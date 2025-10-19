@@ -146,7 +146,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </div>
           </div>
 
-          <nav className="flex-1 px-1 overflow-y-auto">
+          <nav className="flex-1 px-1 mx-3 overflow-y-auto">
 
             <div className="space-y-1 mb-5">
               {[
@@ -159,7 +159,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
               ))}
             </div>
 
-            <p className="px-3 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <p className="px-3 mb-2 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               Thumbnail
             </p>
             <div className="space-y-1 mb-5">
@@ -176,7 +176,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </div>
 
             {/* Main Navigation */}
-            <p className="px-3 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <p className="px-3 mb-2 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               Other Tools
             </p>
             <div className="space-y-1 mb-5">
@@ -193,7 +193,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </div>
 
             {/* Main Navigation */}
-            <p className="px-3 mb-2 text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+            <p className="px-3 mb-2 text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wider">
               Library
             </p>
             <div className="space-y-1">
