@@ -233,6 +233,7 @@ const ImageModal: React.FC<{
                                 <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Custom Instructions</h3>
                                 <p className="text-gray-900 dark:text-white">{image.customInstructions}</p>
                             </div>
+                            
                         )}
 
                         <div>
