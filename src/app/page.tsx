@@ -14,8 +14,6 @@ import MasonryGrid2 from "@/components/MasonryGrid2";
 import TestimonialCarousel from "@/components/TestimonialCarousel";
 import ThumbnailScrollLeft from "@/components/ThumbnailScrollLeft";
 import ThumbnailScrollRight from "@/components/ThumbnailScrollRight";
-import UpdatePopup from "@/components/UpdatePopup";
-import UpdatePopup2 from "@/components/UpdatePopup2";
 import { ArrowRight, ArrowUpRight, Eye, Repeat2 } from "lucide-react";
 import Link from "next/link";
 import { redirect, useRouter } from "next/navigation";
