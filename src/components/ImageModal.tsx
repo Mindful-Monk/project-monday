@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { ImageData } from '@/types';
 import SuperUserControls from './SuperUserControls';
+import { useDownload } from '@/hooks/useExploreImages';
 
 interface ImageModalProps {
     image: ImageData;
@@ -14,6 +15,7 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const { data: session } = useSession();
     const isSuperUser = session?.user.isSuperUser;
+     const { handleDownload } = useDownload();
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
@@ -54,23 +56,6 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
         };
     }, [isOpen, onClose]);
 
-    const handleDownload = useCallback(async (url: string, videoTitle: string) => {
-        try {
-            const response = await fetch(url);
-            const blob = await response.blob();
-            const downloadUrl = window.URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = downloadUrl;
-            link.download = `${videoTitle}`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            window.URL.revokeObjectURL(downloadUrl);
-        } catch (error) {
-            console.error('Download failed:', error);
-        }
-    }, []);
-
     const formatTimestamp = (timestamp: string) => {
         return new Date(timestamp).toLocaleDateString('en-US', {
             year: 'numeric',
@@ -83,7 +68,7 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md"
             onClick={onClose}
             role="dialog"
             aria-modal="true"
@@ -91,7 +76,7 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
         >
             <div
                 ref={modalRef}
-                className="relative bg-white dark:bg-zinc-900 rounded-xl shadow-2xl w-full h-full max-h-[95vh] max-w-[95vw] mx-4 p-0 flex flex-col md:flex-row overflow-hidden"
+                className="relative bg-white dark:bg-zinc-900 rounded-xl shadow-2xl w-fit h-fit max-h-[85vh] max-w-[85vw] mx-4 p-0 flex flex-col md:flex-row overflow-hidden"
                 onClick={(e) => e.stopPropagation()}
             >
                 <button
@@ -120,55 +105,36 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
 
                 <div className="w-full md:w-80 p-6 overflow-y-auto space-y-4 bg-gray-50 dark:bg-zinc-800 md:max-h-full">
                     <h2 id="modal-title" className="text-xl font-semibold text-gray-900 dark:text-white">
-                        Image Details
+                        Details
                     </h2>
 
                     <div className="space-y-3">
-                        <div>
-                            <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Video Title</h3>
-                            <p className="text-gray-900 dark:text-white">{image.videoTitle}</p>
-                        </div>
+                        {[
+                            ["Video Title", image.videoTitle],
+                            ["Author", image?.author?.name],
+                            ["Text on Thumbnail", image?.textOnThumbnail],
+                            ["Include Person", image?.includePerson],
+                            ["Style", image?.style],
+                            ["Model Version", image?.modelVersion === "V2_Fast"? "V2 Fast": image?.modelVersion],
+                            ["Aspect Ratio", image?.aspectRatio],
+                            ["Custom Instructions", image?.customInstruction],
+                        ]
+                            //filter out empty/undefined/null values
+                            .filter(([_, value]) => value !== undefined && value !== null && value !== "")
+                            .map(([label, value], index) => (
+                                <div key={index}>
+                                    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</h3>
+                                    <p className="text-gray-900 dark:text-white">{String(value)}</p>
+                                </div>
+                            ))}
 
-                        <div>
-                            <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Author</h3>
-                            <p className="text-gray-900 dark:text-white">{image.author.name}</p>
-                        </div>
-
-                        <div>
-                            <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Text on Thumbnail</h3>
-                            <p className="text-gray-900 dark:text-white">{image.isTextOnThumbnail}</p>
-                            {image.textOnThumbnail && (
-                                <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">"{image.textOnThumbnail}"</p>
-                            )}
-                        </div>
-
-                        <div>
-                            <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Include Person</h3>
-                            <p className="text-gray-900 dark:text-white">{image.includePerson}</p>
-                        </div>
-
-                        <div>
-                            <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Style</h3>
-                            <p className="text-gray-900 dark:text-white">{image.style}</p>
-                        </div>
-
-                        <div>
-                            <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Aspect Ratio</h3>
-                            <p className="text-gray-900 dark:text-white">{image.aspectRatio}</p>
-                        </div>
-
-                        {image.customInstructions && (
-                            <div>
-                                <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Custom Instructions</h3>
-                                <p className="text-gray-900 dark:text-white">{image.customInstructions}</p>
-                            </div>
-                        )}
-
+                        {/* Always show Date Created */}
                         <div>
                             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Date Created</h3>
                             <p className="text-gray-900 dark:text-white">{formatTimestamp(image.createdAt)}</p>
                         </div>
 
+                        {/* Show SuperUser controls if allowed */}
                         {isSuperUser && <SuperUserControls image={image} />}
                     </div>
 
@@ -176,7 +142,7 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
                         onClick={() => handleDownload(image.url, image.videoTitle)}
                         className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                     >
-                        Download Image
+                        Download
                     </button>
                 </div>
             </div>

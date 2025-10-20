@@ -1077,16 +1077,11 @@ const page = () => {
 
                                         <ImagePopupGeneratedImage
                                             thumbnailSrc={generatedCompressedImage}
+                                            // thumbnailSrc={"/showcaseImg/down/1.webp"}
                                             fullImageSrc={generatedCompressedImage}
+                                            // fullImageSrc={"/showcaseImg/down/1.webp"}
                                             videoTitle={generatedImageData?.videoTitle!}
-                                            createdDate={formatTimestamp(Date.now())}
                                             downloadLink={generatedOriginalImage}
-                                            includeText={generatedImageData?.includeText!}
-                                            textOnThumbnail={generatedImageData?.textOnThumbnail!}
-                                            includePerson={generatedImageData?.includePerson!}
-                                            style={generatedImageData?.style!}
-                                            aspectRatio={generatedImageData?.aspectRatio!}
-                                            customInstructions={generatedImageData?.customInstructions!}
                                         />
 
                                         {/* <div className='absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 via-transparent to-transparent p-6'>

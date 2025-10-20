@@ -339,199 +339,190 @@ const EditPageContent = () => {
             </div>
 
             {/* Main form container - Professional Redesign */}
-            <div className='relative z-40 max-w-5xl mx-auto mb-8 sm:mb-12 px-4 sm:px-6 lg:px-8'>
+            <div className='max-w-5xl mx-auto'>
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 sm:space-y-8">
-                  <div className='relative group'>
-                    {/* Enhanced glassmorphism container */}
-                    <div className='relative bg-white/80 dark:bg-gray-900/80 backdrop-blur-2xl border border-white/20 dark:border-gray-700/30 rounded-2xl sm:rounded-3xl lg:rounded-[2rem] p-6 sm:p-8 lg:p-10 shadow-2xl shadow-black/5 dark:shadow-black/25'>
-
-                      {/* Subtle animated background pattern */}
-                      <div className="absolute inset-0 rounded-2xl sm:rounded-3xl lg:rounded-[2rem] bg-gradient-to-br from-blue-50/20 via-transparent to-purple-50/20 dark:from-blue-900/5 dark:via-transparent dark:to-purple-900/5 pointer-events-none"></div>
-
-                      {/* Main content wrapper */}
-                      <div className='relative z-10 space-y-8 sm:space-y-10 lg:space-y-12'>
-
-                        {/* Image Upload Section */}
-                        <div>
-                          <FormField
-                            control={form.control}
-                            name="images"
-                            render={({ field }) => (
-                              <FormItem className="space-y-4 sm:space-y-6">
-                                <FormControl>
-                                  <div
-                                    className={`relative border-2 border-dashed rounded-2xl sm:rounded-3xl lg:rounded-[1.5rem] p-6 sm:p-8 lg:p-12 transition-all duration-700 ${images.length > 0
-                                      ? 'border-blue-400/60 bg-gradient-to-br from-blue-50/50 to-purple-50/30 dark:from-blue-900/20 dark:to-purple-900/10 shadow-xl shadow-blue-500/10 ring-1 ring-blue-400/30'
-                                      : isDragOver
-                                        ? 'border-blue-400/60 bg-gradient-to-br from-blue-50/50 to-purple-50/30 dark:from-blue-900/20 dark:to-purple-900/10 shadow-xl shadow-blue-500/10 scale-[1.01] ring-1 ring-blue-400/30'
-                                        : 'border-gray-300/60 dark:border-gray-600/60 bg-gradient-to-br from-gray-50/30 to-gray-100/50 dark:from-gray-800/30 dark:to-gray-900/50 hover:border-gray-400/80 dark:hover:border-gray-500/80 hover:bg-gradient-to-br hover:from-gray-100/50 hover:to-gray-200/30 dark:hover:from-gray-700/40 dark:hover:to-gray-800/40'
-                                      }`}
-                                    onDragOver={handleDragOver}
-                                    onDragLeave={handleDragLeave}
-                                    onDrop={handleDrop}
-                                  >
-                                    {images.length === 0 ? (
-                                      <div className="flex flex-col items-center justify-center min-h-[250px] sm:min-h-[300px] lg:min-h-[350px] text-center">
-                                        {/* Enhanced upload icon */}
-                                        <div className={`mb-6 sm:mb-8 p-6 sm:p-8 lg:p-10 rounded-3xl sm:rounded-[2rem] transition-all duration-700 ${isDragOver
-                                          ? 'bg-blue-500/20 scale-110 shadow-lg shadow-blue-500/25'
-                                          : 'bg-gray-200/60 dark:bg-gray-700/60 group-hover:bg-gray-200/80 dark:group-hover:bg-gray-700/80 group-hover:scale-105'
-                                          }`}>
-                                          <UploadIcon className={`w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 transition-all duration-700 ${isDragOver
-                                            ? 'text-blue-500 animate-bounce drop-shadow-lg'
-                                            : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'
-                                            }`} />
-                                        </div>
-
-                                        {/* Enhanced text content */}
-                                        <div className="space-y-4 sm:space-y-5 mb-8 sm:mb-10">
-                                          <h3 className="text-lg sm:text-1xl lg:text-2xl font-bold text-gray-800 dark:text-gray-200">
-                                            Drop your thumbnail here
-                                          </h3>
-                                          <p className="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-300 max-w-md mx-auto leading-relaxed">
-                                            Drag and drop your thumbnail or click to browse from your device
-                                          </p>
-                                          <div className="flex items-center justify-center gap-4 text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-                                            <span className="px-3 py-1 bg-gray-200/60 dark:bg-gray-700/60 rounded-full">JPG</span>
-                                            <span className="px-3 py-1 bg-gray-200/60 dark:bg-gray-700/60 rounded-full">PNG</span>
-                                            <span className="px-3 py-1 bg-gray-200/60 dark:bg-gray-700/60 rounded-full">WebP</span>
-                                            <span className="px-3 py-1 bg-gray-200/60 dark:bg-gray-700/60 rounded-full">Max 10MB</span>
-                                          </div>
-                                        </div>
-
-                                        {/* Enhanced upload button */}
-                                        <label htmlFor="main-image-upload" className="cursor-pointer group/btn">
-                                          <div className=" bg-blue-600  hover:bg-blue-700 text-white px-3 sm:px-5 lg:px-7 py-2 sm:py-2.5 lg:py-3 rounded-xl sm:rounded-2xl lg:rounded-3xl font-bold transition-all duration-300 hover:scale-105 hover:shadow-xl shadow-lg text-xs sm:text-sm lg:text-base relative overflow-hidden">
-                                            <span className="relative z-10">Choose Files</span>
-                                            <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000"></div>
-                                          </div>
-                                          <input
-                                            id="main-image-upload"
-                                            type="file"
-                                            accept="image/*"
-                                            multiple
-                                            className="hidden"
-                                            onChange={(e) => {
-                                              const files = Array.from(e.target.files || []);
-                                              files.forEach(file => handleImageUpload(file));
-                                            }}
-                                            aria-label="Upload images"
-                                          />
-                                        </label>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+                  <div className='relative group'> <div className='relative grid grid-cols-2 md:gap-10 gap-5 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl p-8 shadow-2xl'>
+                      <div>
+                        <FormField
+                          control={form.control}
+                          name="images"
+                          render={({ field }) => (
+                            <FormItem className="space-y-4 sm:space-y-6">
+                              <FormControl>
+                                <div
+                                  className={`relative border-2 border-dashed rounded-2xl sm:rounded-3xl lg:rounded-[1.5rem] p-3 px-5 transition-all duration-700 ${images.length > 0
+                                    ? 'border-blue-400/60 bg-gradient-to-br from-blue-50/50 to-purple-50/30 dark:from-blue-900/20 dark:to-purple-900/10 shadow-xl shadow-blue-500/10 ring-1 ring-blue-400/30'
+                                    : isDragOver
+                                      ? 'border-blue-400/60 bg-gradient-to-br from-blue-50/50 to-purple-50/30 dark:from-blue-900/20 dark:to-purple-900/10 shadow-xl shadow-blue-500/10 scale-[1.01] ring-1 ring-blue-400/30'
+                                      : 'border-gray-300/60 dark:border-gray-600/60 bg-gradient-to-br from-gray-50/30 to-gray-100/50 dark:from-gray-800/30 dark:to-gray-900/50 hover:border-gray-400/80 dark:hover:border-gray-500/80 hover:bg-gradient-to-br hover:from-gray-100/50 hover:to-gray-200/30 dark:hover:from-gray-700/40 dark:hover:to-gray-800/40'
+                                    }`}
+                                  onDragOver={handleDragOver}
+                                  onDragLeave={handleDragLeave}
+                                  onDrop={handleDrop}
+                                >
+                                  {images.length === 0 ? (
+                                    <div className="flex flex-col items-center justify-center min-h-[250px] sm:min-h-[300px] lg:min-h-[350px] text-center">
+                                      {/* Enhanced upload icon */}
+                                      <div className={`mb-6 sm:mb-8 p-3 sm:p-4 lg:p-5 rounded-xl transition-all duration-700 ${isDragOver
+                                        ? 'bg-blue-500/20 scale-110 shadow-lg shadow-blue-500/25'
+                                        : 'bg-gray-200/60 dark:bg-gray-700/60 group-hover:bg-gray-200/80 dark:group-hover:bg-gray-700/80 group-hover:scale-105'
+                                        }`}>
+                                        <UploadIcon className={`w-3 h-3 sm:w-4 sm:h-4 lg:w-6 lg:h-6 transition-all duration-700 ${isDragOver
+                                          ? 'text-blue-500 animate-bounce drop-shadow-lg'
+                                          : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300'
+                                          }`} />
                                       </div>
-                                    ) : (
-                                      <div>
-                                        {/* Main image display */}
-                                        <div className="relative w-full aspect-[16/10] sm:aspect-[21/9] lg:aspect-[2/1] rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden mb-6 sm:mb-8 group/main-image">
-                                          <Image
-                                            src={images[0]}
-                                            alt="Main image preview"
-                                            fill
-                                            className="object-contain transition-all duration-500 group-hover/main-image:scale-105"
-                                            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 90vw, 80vw"
-                                            priority
-                                          />
-                                          {/* Enhanced remove button */}
-                                          <button
-                                            type="button"
-                                            onClick={(e) => {
-                                              e.preventDefault();
-                                              e.stopPropagation();
-                                              removeImage(0);
-                                            }}
-                                            className="absolute top-4 right-4 sm:top-6 sm:right-6 bg-red-500/90 hover:bg-red-600 text-white rounded-full p-2.5 sm:p-3 transition-all duration-300 hover:scale-110 shadow-xl backdrop-blur-sm opacity-0 group-hover/main-image:opacity-100 z-10"
-                                            aria-label="Remove main image"
-                                          >
-                                            <X size={20} className="sm:w-6 sm:h-6" />
-                                          </button>
-                                          {/* Subtle overlay */}
-                                          <div className="absolute inset-0 bg-gradient-to-t from-black/5 via-transparent to-black/5 rounded-xl sm:rounded-2xl lg:rounded-3xl opacity-0 group-hover/main-image:opacity-100 transition-all duration-300"></div>
+
+                                      {/* Enhanced text content */}
+                                      <div className="space-y-4 sm:space-y-5 mb-8 sm:mb-10">
+                                        <h3 className="text-sm sm:text-lg lg:text-xl font-bold text-gray-800 dark:text-gray-200">
+                                          Drop your thumbnail here
+                                        </h3>
+                                        <p className="text-xs sm:text-sm lg:text-sm text-gray-600 dark:text-gray-300 max-w-md mx-auto leading-relaxed">
+                                          Drag and drop your thumbnail or click to browse from your device
+                                        </p>
+                                        <div className="flex items-center justify-center gap-4 text-xs text-gray-500 dark:text-gray-400">
+                                          <span className="px-3 py-1 bg-gray-200/60 dark:bg-gray-700/60 rounded-full">JPG</span>
+                                          <span className="px-3 py-1 bg-gray-200/60 dark:bg-gray-700/60 rounded-full">PNG</span>
+                                          <span className="px-3 py-1 bg-gray-200/60 dark:bg-gray-700/60 rounded-full">WebP</span>
+                                          <span className="px-3 py-1 bg-gray-200/60 dark:bg-gray-700/60 rounded-full">Max 10MB</span>
                                         </div>
+                                      </div>
 
-                                        {/* Additional images grid */}
-                                        {images.length > 1 && (
-                                          <div className="space-y-4 sm:space-y-6">
-                                            <h4 className="text-lg sm:text-xl font-semibold text-gray-700 dark:text-gray-300 text-center">
-                                              Additional Images ({images.length - 1}/6)
-                                            </h4>
-                                            <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4 lg:gap-6">
-                                              {images.slice(1).map((img, idx) => (
-                                                <div key={idx + 1} className="relative group/thumb">
-                                                  <div className="aspect-square rounded-lg sm:rounded-xl lg:rounded-2xl overflow-hidden border-2 border-gray-200/60 dark:border-gray-700/60 group-hover/thumb:border-blue-400/60 transition-all duration-300 shadow-sm hover:shadow-lg backdrop-blur-sm">
-                                                    <Image
-                                                      src={img}
-                                                      alt={`Additional image ${idx + 1}`}
-                                                      width={120}
-                                                      height={120}
-                                                      className="object-cover w-full h-full transition-transform duration-300 group-hover/thumb:scale-110"
-                                                      sizes="(max-width: 640px) 33vw, (max-width: 768px) 25vw, (max-width: 1024px) 16vw, 12vw"
-                                                    />
-                                                  </div>
-                                                  <button
-                                                    type="button"
-                                                    onClick={() => removeImage(idx + 1)}
-                                                    className="absolute -top-2 -right-2 sm:-top-3 sm:-right-3 bg-red-500/90 hover:bg-red-600 text-white rounded-full p-1.5 sm:p-2 shadow-lg opacity-0 group-hover/thumb:opacity-100 transition-all duration-300 hover:scale-110 backdrop-blur-sm z-10"
-                                                    aria-label={`Remove additional image ${idx + 1}`}
-                                                  >
-                                                    <X size={14} className="sm:w-4 sm:h-4" />
-                                                  </button>
+                                      {/* Enhanced upload button */}
+                                      <label htmlFor="main-image-upload" className="cursor-pointer group/btn">
+                                        <div className=" bg-blue-600  hover:bg-blue-700 text-white px-3 sm:px-5 lg:px-7 py-2 sm:py-2.5 lg:py-3 rounded-xl sm:rounded-2xl lg:rounded-3xl font-bold transition-all duration-300 hover:scale-105 hover:shadow-xl shadow-lg text-xs sm:text-sm lg:text-base relative overflow-hidden">
+                                          <span className="relative z-10">Choose Files</span>
+                                          <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 -translate-x-full group-hover/btn:translate-x-full transition-transform duration-1000"></div>
+                                        </div>
+                                        <input
+                                          id="main-image-upload"
+                                          type="file"
+                                          accept="image/*"
+                                          multiple
+                                          className="hidden"
+                                          onChange={(e) => {
+                                            const files = Array.from(e.target.files || []);
+                                            files.forEach(file => handleImageUpload(file));
+                                          }}
+                                          aria-label="Upload images"
+                                        />
+                                      </label>
+                                    </div>
+                                  ) : (
+                                    <div>
+                                      {/* Main image display */}
+                                      <div className="relative w-full aspect-[16/10] overflow-hidden group/main-image">
+                                        <Image
+                                          src={images[0]}
+                                          alt="Main image preview"
+                                          fill
+                                          className="object-contain transition-all duration-500 group-hover/main-image:scale-105"
+                                          sizes="(max-width: 768px) 100vw, (max-width: 1024px) 90vw, 80vw"
+                                          priority
+                                        />
+                                        {/* Enhanced remove button */}
+                                        <button
+                                          type="button"
+                                          onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                            removeImage(0);
+                                          }}
+                                          className="absolute top-4 right-4 sm:top-6 sm:right-6 bg-red-500/90 hover:bg-red-600 text-white rounded-full p-2.5 sm:p-3 transition-all duration-300 hover:scale-110 shadow-xl backdrop-blur-sm opacity-0 group-hover/main-image:opacity-100 z-10"
+                                          aria-label="Remove main image"
+                                        >
+                                          <X size={20} className="sm:w-6 sm:h-6" />
+                                        </button>
+                                        {/* Subtle overlay */}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/5 via-transparent to-black/5 rounded-xl sm:rounded-2xl lg:rounded-3xl opacity-0 group-hover/main-image:opacity-100 transition-all duration-300"></div>
+                                      </div>
+
+                                      {/* Additional images grid */}
+                                      {images.length > 1 && (
+                                        <div className="space-y-4 sm:space-y-6">
+                                          <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 text-center">
+                                            Additional Images ({images.length - 1}/6)
+                                          </h4>
+                                          <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-3 sm:gap-4 lg:gap-6">
+                                            {images.slice(1).map((img, idx) => (
+                                              <div key={idx + 1} className="relative group/thumb">
+                                                <div className="aspect-auto rounded-sm  overflow-hidden border-2 border-gray-200/60 dark:border-gray-700/60 group-hover/thumb:border-blue-400/60 transition-all duration-300 shadow-sm hover:shadow-lg backdrop-blur-sm">
+                                                  <Image
+                                                    src={img}
+                                                    alt={`Additional image ${idx + 1}`}
+                                                    width={120}
+                                                    height={120}
+                                                    className="object-cover w-full h-full transition-transform duration-300 group-hover/thumb:scale-110"
+                                                    sizes="(max-width: 640px) 33vw, (max-width: 768px) 25vw, (max-width: 1024px) 16vw, 12vw"
+                                                  />
                                                 </div>
-                                              ))}
-                                            </div>
-                                          </div>
-                                        )}
-
-                                        {/* Add more images button */}
-                                        {images.length < 7 && (
-                                          <div className="flex justify-center mt-6 sm:mt-8">
-                                            <Popover>
-                                              <PopoverTrigger asChild>
                                                 <button
                                                   type="button"
-                                                  className='group/add relative overflow-hidden bg-gray-100/70 dark:bg-gray-800/70 hover:bg-gray-200/80 dark:hover:bg-gray-700/80 data-[state=open]:bg-gray-200/80 dark:data-[state=open]:bg-gray-700/80 px-6 sm:px-8 lg:px-10 py-3 sm:py-4 lg:py-5 rounded-xl sm:rounded-2xl transition-all duration-300 hover:scale-105 border border-gray-200/50 dark:border-gray-700/50 shadow-lg hover:shadow-xl backdrop-blur-sm'
-                                                  aria-label="Add more images"
+                                                  onClick={() => removeImage(idx + 1)}
+                                                  className="absolute -top-2 -right-2 sm:-top-3 sm:-right-3 bg-red-500/90 hover:bg-red-600 text-white rounded-full p-1.5 sm:p-2 shadow-lg opacity-0 group-hover/thumb:opacity-100 transition-all duration-300 hover:scale-110 backdrop-blur-sm z-10"
+                                                  aria-label={`Remove additional image ${idx + 1}`}
                                                 >
-                                                  <div className='flex items-center gap-3 sm:gap-4 font-semibold text-gray-700 dark:text-gray-300 text-base sm:text-lg'>
-                                                    <PlusIcon className="w-5 h-5 sm:w-6 sm:h-6" />
-                                                    <span>Add More Images</span>
-                                                  </div>
+                                                  <X size={14} className="sm:w-4 sm:h-4" />
                                                 </button>
-                                              </PopoverTrigger>
-                                              <PopoverContent className='w-[320px] sm:w-[380px] p-6 sm:p-8 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-xl sm:rounded-2xl shadow-2xl'>
-                                                <FormLabel className="text-gray-700 dark:text-gray-300 font-semibold block mb-4 text-lg">
-                                                  Add More Images
-                                                </FormLabel>
-                                                <Input
-                                                  type="file"
-                                                  accept="image/*"
-                                                  multiple
-                                                  disabled={images.length >= 7}
-                                                  onChange={(e) => {
-                                                    const files = Array.from(e.target.files || []);
-                                                    files.forEach(file => handleImageUpload(file));
-                                                  }}
-                                                  className="mb-4 text-base border-gray-300 dark:border-gray-600 rounded-lg"
-                                                  aria-label="Upload additional images"
-                                                />
-                                                <p className="text-sm text-gray-500 dark:text-gray-400">
-                                                  {images.length}/7 images uploaded
-                                                </p>
-                                              </PopoverContent>
-                                            </Popover>
+                                              </div>
+                                            ))}
                                           </div>
-                                        )}
-                                      </div>
-                                    )}
-                                  </div>
-                                </FormControl>
-                                <FormMessage className="text-base text-red-500 dark:text-red-400" />
-                              </FormItem>
-                            )}
-                          />
-                        </div>
+                                        </div>
+                                      )}
 
-                        {/* Enhanced Text Prompt Section */}
+                                      {/* Add more images button */}
+                                      {images.length < 7 && (
+                                        <div className="flex justify-center mt-6">
+                                          <Popover>
+                                            <PopoverTrigger asChild>
+                                              <button
+                                                type="button"
+                                                className='group/add relative overflow-hidden bg-gray-100/70 dark:bg-gray-800/70 hover:bg-gray-200/80 dark:hover:bg-gray-700/80 data-[state=open]:bg-gray-200/80 dark:data-[state=open]:bg-gray-700/80 p-2 lg:p-3 rounded-xl sm:rounded-2xl transition-all duration-300 hover:scale-105 border border-gray-200/50 dark:border-gray-700/50 shadow-lg hover:shadow-xl backdrop-blur-sm'
+                                                aria-label="Add more images"
+                                              >
+                                                <div className='flex items-center gap-1 font-semibold text-gray-700 dark:text-gray-300 text-xs'>
+                                                  <PlusIcon className="w-4 h-4" />
+                                                  <span>Add More Images</span>
+                                                </div>
+                                              </button>
+                                            </PopoverTrigger>
+                                            <PopoverContent className='w-[320px] sm:w-[380px] p-6 sm:p-8 bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-xl sm:rounded-2xl shadow-2xl'>
+                                              <FormLabel className="text-gray-700 dark:text-gray-300 font-semibold block mb-4 text-lg">
+                                                Add More Images
+                                              </FormLabel>
+                                              <Input
+                                                type="file"
+                                                accept="image/*"
+                                                multiple
+                                                disabled={images.length >= 7}
+                                                onChange={(e) => {
+                                                  const files = Array.from(e.target.files || []);
+                                                  files.forEach(file => handleImageUpload(file));
+                                                }}
+                                                className="mb-4 text-base border-gray-300 dark:border-gray-600 rounded-lg"
+                                                aria-label="Upload additional images"
+                                              />
+                                              <p className="text-sm text-gray-500 dark:text-gray-400">
+                                                {images.length}/7 images uploaded
+                                              </p>
+                                            </PopoverContent>
+                                          </Popover>
+                                        </div>
+                                      )}
+                                    </div>
+                                  )}
+                                </div>
+                              </FormControl>
+                              <FormMessage className="text-base text-red-500 dark:text-red-400" />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      {/* Enhanced Text Prompt Section */}
+                      <div>
                         <div>
                           <FormField
                             control={form.control}
@@ -543,7 +534,7 @@ const EditPageContent = () => {
                                 </FormLabel>
 
                                 <FormControl>
-                                  <div className="relative">
+                                  <div className="relative w-full">
                                     {/* Background pattern */}
                                     <div className="absolute inset-0 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-purple-50/30 via-blue-50/20 to-indigo-50/30 dark:from-purple-900/10 dark:via-blue-900/5 dark:to-indigo-900/10 pointer-events-none"></div>
 
@@ -552,8 +543,8 @@ const EditPageContent = () => {
                                       {...field}
                                       className="
                             relative z-10
-                            min-h-[120px] sm:min-h-[150px] lg:min-h-[180px] 
-                            text-sm sm:text-base lg:text-lg
+                            min-h-[120px] sm:min-h-[150px] lg:min-h-[230px]
+                            !text-lg
                             p-6 sm:p-8 lg:p-10
                             bg-white/60 dark:bg-gray-800/60 
                             backdrop-blur-sm
@@ -561,11 +552,14 @@ const EditPageContent = () => {
                             rounded-2xl sm:rounded-3xl
                             focus:ring-2 focus:ring-blue-500/50 focus:border-blue-500/60
                             transition-all duration-300
-                            resize-none
+                            !resize-none
+                            !whitespace-pre-wrap !break-words
                             placeholder:text-gray-400 dark:placeholder:text-gray-500
                             shadow-inner
                             hover:bg-white/70 dark:hover:bg-gray-800/70
                             focus:bg-white/80 dark:focus:bg-gray-800/80
+                            !max-w-full
+
                           "
                                       rows={5}
                                     />
@@ -585,7 +579,7 @@ const EditPageContent = () => {
                         {/* Generate Button */}
                         <div>
                           <button
-                            className={`w-full group/submit relative overflow-hidden py-2.5 sm:py-3 lg:py-4 px-8 sm:px-10 lg:px-12 rounded-2xl sm:rounded-3xl lg:rounded-[2rem] text-white font-bold text-base sm:text-lg lg:text-xl transition-all duration-500 ${session?.user.credits! < 0 || isLoading
+                            className={`w-full group/submit mt-5 relative overflow-hidden py-2.5 sm:py-3 lg:py-4 px-8 sm:px-10 lg:px-12 rounded-2xl sm:rounded-3xl lg:rounded-2xl text-white font-bold text-base sm:text-lg transition-all duration-500 ${session?.user.credits! < 0 || isLoading
                               ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
                               : ' bg-blue-600  hover:bg-blue-700  shadow-xl hover:shadow-2xl hover:shadow-purple-500/25 hover:scale-[1.02] active:scale-[0.98]'
                               }`}
@@ -613,10 +607,11 @@ const EditPageContent = () => {
                             )}
                           </button>
                         </div>
-
                       </div>
+
                     </div>
                   </div>
+
                 </form>
               </Form>
             </div>

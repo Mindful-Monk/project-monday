@@ -126,7 +126,7 @@ const page = () => {
   return (
     <div className='w-screen relative' >
       <Sidebar>
-      <UpdatePopup2/>
+      {/* <UpdatePopup2/> */}
 
         {/* Header */}
         <div className='flex md:mx-6 mx-3 py-3 justify-between items-center backdrop-blur-sm'>

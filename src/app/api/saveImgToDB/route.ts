@@ -267,7 +267,7 @@ export async function POST(request: NextRequest) {
           includePerson: imageData.includePerson?.toString() || undefined,
           style: imageData.style || undefined,
           aspectRatio: imageData.aspectRatio || undefined,
-          customInstruction: imageData.customInstruction || undefined,
+          customInstruction: imageData.customInstructions || undefined,
           modelVersion: imageData.modelVersion || "V1" ,
           isPrivate: imageData.isPrivate || false,
           showInExplore: false,

@@ -9,13 +9,13 @@ interface OptimizedImageProps {
     style?: React.CSSProperties;
 }
 
-const OptimizedImage: React.FC<OptimizedImageProps> = ({ 
-    src, 
-    alt, 
-    className, 
-    onClick, 
-    style 
-}) => {
+const OptimizedImage: React.FC<{
+    src: string;
+    alt: string;
+    className?: string;
+    onClick?: () => void;
+    style?: React.CSSProperties;
+}> = ({ src, alt, className, onClick, style }) => {
     const [isLoaded, setIsLoaded] = useState(false);
     const [hasError, setHasError] = useState(false);
 
@@ -34,9 +34,8 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
                 <img
                     src={src}
                     alt={alt}
-                    className={`w-full h-full object-cover rounded-sm transition-opacity duration-300 ${
-                        isLoaded ? 'opacity-100 hover:opacity-80' : 'opacity-0'
-                    }`}
+                    className={`w-full h-full object-cover rounded-sm transition-opacity duration-300 ${isLoaded ? 'opacity-100 hover:opacity-80' : 'opacity-0'
+                        }`}
                     loading="lazy"
                     onLoad={() => setIsLoaded(true)}
                     onError={() => setHasError(true)}
@@ -45,5 +44,6 @@ const OptimizedImage: React.FC<OptimizedImageProps> = ({
         </div>
     );
 };
+
 
 export default OptimizedImage;

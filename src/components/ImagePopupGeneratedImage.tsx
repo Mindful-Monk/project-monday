@@ -1,157 +1,224 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { createPortal } from "react-dom";
-import Image from "next/image";
-import { X } from "lucide-react";
-import { Button } from "./ui/button";
-import handleDownload from "@/lib/handleDownload";
+import { useRouter } from "next/navigation";
+import { useDownload } from "@/hooks/useExploreImages";
+import { X, Download, WandSparkles, Pencil } from "lucide-react";
+
+// --- Types ---
 
 interface ImageModalProps {
     thumbnailSrc: string;
     fullImageSrc: string;
     videoTitle: string;
-    createdDate: string;
     downloadLink: string;
-    includeText: string
-    textOnThumbnail: string
-    includePerson: string
-    style: string
-    aspectRatio: string
-    customInstructions: string
 }
 
+interface ModalContentProps {
+    isOpen: boolean;
+    onClose: () => void;
+    fullImageSrc: string;
+    videoTitle: string;
+    downloadLink: string;
+}
+
+// --- 1. Internal Modal Component ---
+// This component contains all the logic and UI for the modal itself.
+
+const ImageModal = ({
+    isOpen,
+    onClose,
+    fullImageSrc,
+    videoTitle,
+    downloadLink,
+}: ModalContentProps) => {
+    const router = useRouter();
+    const { handleDownload } = useDownload();
+    const [hoveredButton, setHoveredButton] = useState<string | null>(null);
+
+    // Effect to handle 'Escape' key press
+    useEffect(() => {
+        const handleEsc = (e: KeyboardEvent) => {
+            if (e.key === "Escape") onClose();
+        };
+        window.addEventListener("keydown", handleEsc);
+        return () => window.removeEventListener("keydown", handleEsc);
+    }, [onClose]);
+
+    // Define actions for the modal
+    const actions = useMemo(
+        () => [
+            {
+                id: "edit",
+                text: "Edit",
+                icon: <Pencil size={18} />,
+                tooltip: "Edit in Thumbnail Editor",
+                onClick: () => router.push(`/dashboard/thumbnail-edit?img=${downloadLink}`),
+            },
+            {
+                id: "enhance",
+                text: "Enhance",
+                icon: <WandSparkles size={18} />,
+                tooltip: "Enhance with AI",
+                onClick: () => router.push(`/dashboard/thumbnail-enhance?img=${downloadLink}`),
+            },
+            {
+                id: "download",
+                text: "Download",
+                icon: <Download size={18} />,
+                tooltip: "Download Image",
+                onClick: () => handleDownload(downloadLink, videoTitle),
+            },
+        ],
+        [router, downloadLink, handleDownload, videoTitle]
+    );
+
+    // Handle click propagation
+    const stopPropagation = (e: React.MouseEvent) => e.stopPropagation();
+
+    return (
+        <div
+            className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-all duration-300 ease-in-out
+        ${isOpen ? "opacity-100 backdrop-blur-sm" : "opacity-0 pointer-events-none"}`}
+            onClick={onClose}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="modal-title"
+        >
+            {/* Modal Content */}
+            <div
+                className={`relative w-full h-fit max-w-5xl max-h-[90vh] bg-zinc-900/50 rounded-xl shadow-2xl overflow-hidden
+          transition-all duration-300 ease-in-out border border-white/10
+          ${isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0"}`}
+                onClick={stopPropagation}
+            >
+                <div>
+                    {/* Visually hidden title for accessibility */}
+                    <h2 id="modal-title" className="sr-only">
+                        {videoTitle || "Image Preview"}
+                    </h2>
+
+                    {/* Close Button */}
+                    <button
+                        onClick={onClose}
+                        className="absolute top-3 right-3 z-20 p-2 text-gray-300 bg-black/30 rounded-full
+            hover:text-white hover:bg-black/50 transition-all"
+                        aria-label="Close modal"
+                    >
+                        <X size={24} />
+                    </button>
+
+                    {/* Full Image */}
+                    <img
+                        src={fullImageSrc}
+                        alt={videoTitle || "Full image preview"}
+                        className="w-full h-full object-contain"
+                        loading="lazy"
+                        style={{ filter: "blur(10px)" }} // Initial blur
+                        onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
+                    />
+
+                </div>
+
+                {/* Action Buttons Bar */}
+                <div
+                    className="justify-center
+            flex gap-3 p-2 py-4 bg-black/50 backdrop-blur-md border-t border-white/10"
+                >
+                    {actions.map((button) => (
+                        <div key={button.id} className="relative">
+                            <button
+                                className="group flex items-center gap-2 px-4 py-2 rounded-lg text-sm
+                  bg-white/10 text-white/90 hover:bg-white/20 hover:text-white
+                  transition-all duration-200"
+                                onClick={button.onClick}
+                                onMouseEnter={() => setHoveredButton(button.id)}
+                                onMouseLeave={() => setHoveredButton(null)}
+                                aria-label={button.tooltip}
+                            >
+                                {button.icon}
+                                <span>{button.text}</span>
+                            </button>
+
+                            {/* Tooltip */}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+};
+
+// --- 2. Main Exported Component ---
+// This component is the "trigger" (the thumbnail) and manages the modal's open/closed state.
 
 const ImagePopupGeneratedImage = ({
     thumbnailSrc,
     fullImageSrc,
     videoTitle,
-    createdDate,
     downloadLink,
-    includeText,
-    textOnThumbnail,
-    includePerson,
-    style,
-    aspectRatio,
-    customInstructions,
 }: ImageModalProps) => {
     const [isOpen, setIsOpen] = useState(false);
     const [isMounted, setIsMounted] = useState(false);
 
+    // Ensure component is mounted before rendering portal
     useEffect(() => {
         setIsMounted(true);
-
-        const handleEsc = (e: KeyboardEvent) => {
-            if (e.key === "Escape") setIsOpen(false);
-        };
-
-        window.addEventListener("keydown", handleEsc);
-        return () => window.removeEventListener("keydown", handleEsc);
     }, []);
 
+    const openModal = () => setIsOpen(true);
+    const closeModal = () => setIsOpen(false);
 
-    const modalContent = (
-        <div
-            className={`fixed inset-0 z-50 flex items-center justify-center transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-                }`}
-        >
-            <div
-                className="absolute inset-0 bg-black/70 backdrop-blur-sm"
-                onClick={() => setIsOpen(false)}
-            />
-
-            <div
-                className="relative z-10 bg-white dark:bg-zinc-900 rounded-xl shadow-2xl w-full h-full max-h-10/12 max-w-10/12 mx-4 md:mx-10 p-4 md:flex"
-                onClick={(e) => e.stopPropagation()}
-            >
-                <div className="w-full md:w-full relative h-full md:h-full">
-                    {isOpen && (
-                        <img
-                            src={fullImageSrc}
-                            alt="Full image"
-                            className="rounded-lg"
-                            loading="lazy"
-                            style={{
-                                filter: "blur(10px)",
-                                objectFit: "contain", // CSS property for styling
-                                width: "100%",
-                                height: "100%",
-                            }}
-                            onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
-                        />
-
-                    )}
-                </div>
-
-                <div className="w-full dark:text-gray-300 text-gray-900 md:w-1/2 mt-4 md:mt-0 md:pl-6 space-y-6">
-                    <button
-                        onClick={() => setIsOpen(false)}
-                        className="absolute top-2 right-2 text-gray-500 hover:text-red-500"
-                    >
-                        <X size={24} />
-                    </button>
-                    <div className="space-y-2">
-                        <p className="text-sm text-gray-500">Video Title:</p>
-                        <p className="text-base font-medium">{videoTitle}</p>
-                    </div>
-                    <div className="space-y-2">
-                        <p className="text-sm text-gray-500">Have Text on Thumbnail:</p>
-                        <p className="text-base font-medium">{includeText}</p>
-                        <p className="text-sm text-gray-500">Text on Thumbnail:</p>
-                        <p className="text-base font-medium">{textOnThumbnail}</p>
-                    </div>
-                    <div className="space-y-2">
-                        <p className="text-sm text-gray-500">Include Person:</p>
-                        <p className="text-base font-medium">{includePerson}</p>
-                    </div>
-                    <div className="space-y-2">
-                        <p className="text-sm text-gray-500">Style:</p>
-                        <p className="text-base font-medium">{style}</p>
-                    </div>
-                    <div className="space-y-2">
-                        <p className="text-sm text-gray-500">Aspect Ratio:</p>
-                        <p className="text-base font-medium">{aspectRatio}</p>
-                    </div>
-                    <div className="space-y-2">
-                        <p className="text-sm text-gray-500">Custom Instruction:</p>
-                        <p className="text-base font-medium">{customInstructions}</p>
-                    </div>
-                    <div className="space-y-2">
-                        <p className="text-sm text-gray-500">Date Created:</p>
-                        <p className="text-base">{createdDate}</p>
-                    </div>
-                    <Button
-                        onClick={()=>handleDownload(downloadLink)}
-                        className="inline-block mt-2 hover:cursor-pointer bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md"
-                    >
-                        Download
-                    </Button>
-                </div>
-            </div>
-        </div>
-    );
+    // Handle keyboard accessibility for the trigger
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openModal();
+        }
+    };
 
     return (
         <>
-            <div className="cursor-pointer relative w-full h-full shadow-md overflow-hidden" onClick={() => setIsOpen(true)}>
-
+            {/* Thumbnail Trigger */}
+            <div
+                className="cursor-pointer relative w-full h-full shadow-md overflow-hidden rounded-lg
+          focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                onClick={openModal}
+                role="button"
+                tabIndex={0}
+                onKeyDown={handleKeyDown}
+                aria-label="Open image preview"
+            >
                 <img
                     src={thumbnailSrc}
-                    alt="Full image"
-                    className=" object-cover rounded-sm hover:opacity-80 transition"
+                    alt={videoTitle || "Thumbnail preview"}
+                    className="object-cover w-full h-full transition-all duration-300 hover:opacity-80"
                     loading="lazy"
-                    style={{
-                        filter: "blur(10px)",
-                        objectFit: "contain", // CSS property for styling
-                        width: "100%",
-                        height: "100%",
-                    }}
+                    style={{ filter: "blur(10px)" }} // Initial blur
                     onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
                 />
-
+                {/* You could add an overlay icon here, like a 'Zoom' icon */}
+                <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0
+          hover:opacity-100 transition-opacity duration-300">
+                    {/* Example icon: <ZoomIn className="text-white" size={48} /> */}
+                </div>
             </div>
-            {isMounted && createPortal(modalContent, document.body)}
+
+            {/* Modal Portal */}
+            {isMounted &&
+                createPortal(
+                    <ImageModal
+                        isOpen={isOpen}
+                        onClose={closeModal}
+                        fullImageSrc={fullImageSrc}
+                        videoTitle={videoTitle}
+                        downloadLink={downloadLink}
+                    />,
+                    document.body
+                )}
         </>
     );
-}
-export default ImagePopupGeneratedImage
+};
+
+export default ImagePopupGeneratedImage;

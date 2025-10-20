@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import { Pencil, WandSparkles, ArrowDownToLine } from 'lucide-react';
+import { Pencil, WandSparkles, Download } from 'lucide-react';
 
 import handleDownload from '@/lib/handleDownload'
 import { redirect } from 'next/navigation';
@@ -33,7 +33,7 @@ const GeneratedImgBtns = ({generatedOriginalImage}:any) => {
     },
     {
       id: 'download',
-      icon: ArrowDownToLine,
+      icon: Download,
       tooltip: 'Download',
       onClick: () => handleDownload(generatedOriginalImage)
     }

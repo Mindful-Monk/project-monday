@@ -23,7 +23,7 @@ const page = () => {
                         See what others are creating
                 </p>
             </div>
-          <ExploreImages />
+          <ExploreImages/>
 
         </div>
       </div>

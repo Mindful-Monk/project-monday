@@ -74,7 +74,7 @@ export const useDownload = () => {
             const downloadUrl = window.URL.createObjectURL(blob);
             const link = document.createElement('a');
             link.href = downloadUrl;
-            link.download = fileName || 'image.jpg';
+            link.download = fileName || 'neamx';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);

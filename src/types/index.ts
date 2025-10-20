@@ -10,7 +10,8 @@ export interface ImageData {
     includePerson: string;
     style: string;
     aspectRatio: string;
-    customInstructions: string;
+    customInstruction: string;
+    modelVersion: string;
     author: {
         name: string;
     };
