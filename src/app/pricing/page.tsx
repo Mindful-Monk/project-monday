@@ -91,7 +91,7 @@ async function Page() {
   return (
     <div className="relative ">
 
-      <AnnouncementBar />
+      {/* <AnnouncementBar /> */}
 
 
       <Header />

@@ -179,7 +179,7 @@ const Page = () => {
         }}
       />
 
-      <AnnouncementBar/>
+      {/* <AnnouncementBar/> */}
 
       <Header />
       <div className="min-h-screen bg-white dark:bg-black transition-colors duration-300">

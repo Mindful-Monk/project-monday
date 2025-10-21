@@ -115,8 +115,8 @@ const Header = () => {
         className={`
           fixed left-0 right-0 z-50 transition-all duration-200 ease-in-out
           ${isScrolled
-            ? 'backdrop-blur-md bg-white/80 md:top-0 top-3 dark:bg-black/40 shadow-lg shadow-black/5 dark:shadow-white/5 border-b border-gray-200/20 dark:border-gray-700/20'
-            : 'backdrop-blur-sm top-15 bg-transparent'
+            ? 'backdrop-blur-md bg-white/80 top-0 dark:bg-black/40 shadow-lg shadow-black/5 dark:shadow-white/5 border-b border-gray-200/20 dark:border-gray-700/20'
+            : 'backdrop-blur-sm top-0 bg-transparent'
           }
         `}
         role="banner"

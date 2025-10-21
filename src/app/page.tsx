@@ -118,7 +118,7 @@ export default function Home() {
     <div className="">
 
       {/* announcement bar */}
-      <AnnouncementBar/>
+      {/* <AnnouncementBar/> */}
 
       <Header />
       <div className="pt-20">
