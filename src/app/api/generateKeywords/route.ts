@@ -97,8 +97,12 @@ export async function POST(request: NextRequest) {
       user.usageLastResetDate = new Date();
     }
 
+    const now = new Date();
     const resetAt = new Date();
     resetAt.setUTCHours(24, 0, 0, 0); // midnight UTC, adjust if needed
+    const diffMs = resetAt.getTime() - now.getTime();
+const hours = Math.floor(diffMs / (1000 * 60 * 60));
+const mins = Math.floor((diffMs / (1000 * 60)) % 60);
 
     // Case 1: User still within free daily limit
     if (user.imageEditUsed < DAILY_LIMIT) {
@@ -116,7 +120,7 @@ export async function POST(request: NextRequest) {
 
     return {
       success: false,
-      error: `Your daily limit resets at ${resetAt.toLocaleString()}, or buy credits to continue generating keywords.`,
+      error: `Your daily limit resets in ${hours}h ${mins}m, or buy credits to continue`,
     };
   }
 
