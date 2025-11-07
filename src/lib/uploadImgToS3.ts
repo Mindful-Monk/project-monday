@@ -1,3 +1,4 @@
+"use server";
 import { S3Client, PutObjectCommand, HeadBucketCommand } from "@aws-sdk/client-s3";
 import { randomBytes } from "crypto";
 import sharp from "sharp";
@@ -235,7 +236,7 @@ const uploadToS3 = async (
 // Main upload function
 async function uploadImgToS3({ 
   generatedImg, 
-  userId = 'anonymous',
+  userId,
   maxFileSize = MAX_FILE_SIZE 
 }: UploadParams): Promise<UploadResult> {
   const startTime = performance.now();
@@ -320,6 +321,4 @@ async function uploadImgToS3({
   }
 }
 
-// Export the main function and types
 export default uploadImgToS3;
-export { ImageUploadError, type UploadParams, type UploadResult };

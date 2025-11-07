@@ -494,10 +494,10 @@ const NeamXKeywordResearch: React.FC = () => {
                                                 {/* <Zap className="w-4 h-4" /> */}
                                                 <Wand2 className="w-5 h-5" />
                                                 Generate
-                                                <span className='flex gap-1 items-center opacity-90 bg-white/20 text-sm rounded-lg px-2 py-1'>
+                                                {/* <span className='flex gap-1 items-center opacity-90 bg-white/20 text-sm rounded-lg px-2 py-1'>
                                                     <Sparkles className="w-4 h-4" />
                                                     Free
-                                                </span>
+                                                </span> */}
                                             </>
                                         )}
                                     </button>
@@ -515,7 +515,7 @@ const NeamXKeywordResearch: React.FC = () => {
                             <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-8">
                                 <div className="flex items-center gap-2">
                                     <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
-                                    <span className="text-red-800 dark:text-red-400 font-medium">Error: {error}</span>
+                                    <span className="text-red-800 dark:text-red-400 font-medium">{error}</span>
                                 </div>
                             </div>
                         )}

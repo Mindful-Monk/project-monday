@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { z } from "zod";
 import { zodResponseFormat } from "openai/helpers/zod";
+import { getServerSession } from "next-auth";
+import { authOptions } from "../auth/[...nextauth]/options";
+import User from "@/models/user.model";
 
 // Request validation schema
 const RequestSchema = z.object({
@@ -62,6 +65,66 @@ Please ensure keywords are ordered from most trending (#1) to least trending (#$
 `;
 
 export async function POST(request: NextRequest) {
+
+  const session = await getServerSession(authOptions)
+  const userId = session?.user.id
+
+  if (!session) {
+    return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+  }
+
+  const allowedOrigin = process.env.NEXT_PUBLIC_API_URL;
+  if (request.headers.get("origin") !== allowedOrigin) {
+    return NextResponse.json({ success: false, message: "Unknown request" }, { status: 403 });
+  }
+
+  const user = await User.findById(userId);
+  if (!user) {
+    return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
+  }
+
+  const DAILY_LIMIT = parseInt(process.env.DAILY_IMAGE_EDIT_LIMIT || "5");
+
+  async function checkUsageLimit(user: any) {
+    const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+    const lastReset = user.usageLastResetDate
+      ? user.usageLastResetDate.toISOString().slice(0, 10)
+      : null;
+
+    // Reset daily counter if new day
+    if (lastReset !== today) {
+      user.imageEditUsed = 0;
+      user.usageLastResetDate = new Date();
+    }
+
+    const resetAt = new Date();
+    resetAt.setUTCHours(24, 0, 0, 0); // midnight UTC, adjust if needed
+
+    // Case 1: User still within free daily limit
+    if (user.imageEditUsed < DAILY_LIMIT) {
+      return { success: true, usedCredits: false };
+    }
+
+    // Case 2: Daily free limit reached, but user has credits
+    if (user.credits > 0) {
+      return {
+        success: true,
+        usedCredits: true,
+        message: "Free limit reached, used 1 credit instead."
+      };
+    }
+
+    return {
+      success: false,
+      error: `Your daily limit resets at ${resetAt.toLocaleString()}, or buy credits to continue generating keywords.`,
+    };
+  }
+
+  const usage = await checkUsageLimit(user);
+  if (!usage.success) {
+    return NextResponse.json(usage, { status: 403 });
+  }
+
   try {
     if (!process.env.OPENAI_API_KEY) {
       return NextResponse.json({ success: false, error: "Missing API key" }, { status: 500 });
@@ -137,6 +200,15 @@ export async function POST(request: NextRequest) {
         },
       }),
     };
+
+    // Update user usage/credits based on earlier check
+    if (usage.usedCredits) {
+      user.credits -= 1;
+    } else {
+      user.imageEditUsed += 1;
+    }
+
+    await user.save();
 
     return NextResponse.json({ success: true, data: responseData }, { status: 200 });
   } catch (err) {

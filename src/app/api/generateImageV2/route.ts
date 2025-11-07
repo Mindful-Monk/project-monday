@@ -8,6 +8,8 @@ import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from '../auth/[...nextauth]/options';
 import User from '@/models/user.model';
+import sendGPT from '@/lib/(imageGenV2)/sendGPT';
+import { generatePromptV2_Fast } from '@/lib/(imageGenV2_Fast)/generatePromptV2_Fast';
 
 // CONFIGURABLE: Maximum processing time before lock expires (in minutes)
 const MAX_PROCESSING_TIME_MINUTES = 3;
@@ -99,6 +101,7 @@ export async function POST(request: NextRequest) {
     //Wrap ALL processing in try/finally
     try {
       const res = await generatePromptV2(data);
+      // const res = await generatePromptV2_Fast(data);
       const reply = res.prompt;
       // console.log("This is the reply: ", reply)
       const category = res.category;
@@ -110,6 +113,7 @@ export async function POST(request: NextRequest) {
         bufferImg = await faceSwap({ bufferImage: res, faceImage });
       } else {
         bufferImg = await sendSegV2(data, reply);
+        // bufferImg = await sendGPT(data, reply);
       }
 
       const aspectRatio = data.data.aspectRatio;

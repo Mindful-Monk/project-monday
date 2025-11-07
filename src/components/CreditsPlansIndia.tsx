@@ -146,11 +146,11 @@ const PricingPlans = () => {
         <div className="container mx-auto px-4">
           {/* Header */}
           <div className="text-center mb-12">
-            <h1 className="text-4xl md:text-6xl font-bold bg-gradient-to-r from-slate-800 via-purple-600 to-cyan-600 dark:from-white dark:via-purple-200 dark:to-cyan-200 bg-clip-text text-transparent mb-4">
-              Buy Extra Credits
+          <h1 className="text-4xl md:text-7xl font-bold mb-6">
+              Buy Credits
             </h1>
-            <p className="text-slate-600 dark:text-slate-300 text-lg md:text-xl max-w-2xl mx-auto mb-8">
-              No monthly commitments, use them when you need them.
+            <p className="text-slate-600 dark:text-slate-300 text-sm md:text-2xl max-w-2xl mx-auto mb-8">
+              No subscriptions. No commitments. Use credits when you need them.
             </p>
 
             {/* Savings Badge */}
