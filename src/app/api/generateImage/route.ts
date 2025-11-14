@@ -37,9 +37,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
     }
 
+    // Normalize undefined/null to false for isProcessing
+    const isCurrentlyProcessing = user.isProcessing === true;
+    const processingStartedAt = user.processingStartedAt;
+
     // Check if lock is expired (stale lock detection)
-    if (user.isProcessing && user.processingStartedAt) {
-      const lockAge = Date.now() - new Date(user.processingStartedAt).getTime();
+    if (isCurrentlyProcessing && processingStartedAt) {
+      const lockAge = Date.now() - new Date(processingStartedAt).getTime();
       const maxLockAge = MAX_PROCESSING_TIME_MINUTES * 60 * 1000;
 
       if (lockAge > maxLockAge) {
@@ -55,7 +59,7 @@ export async function POST(request: NextRequest) {
           message: "Please wait for your current request to complete before submitting another one"
         }, { status: 429 });
       }
-    } else if (user.isProcessing) {
+    } else if (isCurrentlyProcessing && !processingStartedAt) {
       // Lock exists but no timestamp - treat as stale
       console.warn(`Lock without timestamp detected for user ${userId}. Auto-releasing.`);
       await User.findByIdAndUpdate(userId, {
@@ -63,6 +67,7 @@ export async function POST(request: NextRequest) {
         processingStartedAt: null
       });
     }
+    // If isProcessing is false/undefined/null, proceed normally (no lock exists)
 
     const cost = 2;
 
@@ -74,18 +79,16 @@ export async function POST(request: NextRequest) {
       }, { status: 402 });
     }
 
-    // Check if already processing
-    if (user.isProcessing) {
-      return NextResponse.json({
-        success: false,
-        message: "Please wait for your current request to complete before submitting another one"
-      }, { status: 429 });
-    }
-    //Atomic lock acquisition with findOneAndUpdate
+    // Atomic lock acquisition with findOneAndUpdate
+    // Match on: _id AND (isProcessing is false OR isProcessing doesn't exist OR isProcessing is null)
     const lockedUser = await User.findOneAndUpdate(
       {
         _id: userId,
-        isProcessing: false // Only acquire if not already processing
+        $or: [
+          { isProcessing: false },
+          { isProcessing: { $exists: false } },
+          { isProcessing: null }
+        ]
       },
       {
         isProcessing: true,
