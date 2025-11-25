@@ -105,6 +105,7 @@ export async function POST(request: NextRequest) {
     }
 
     lockAcquired = true;
+    
 
     // Wrap ALL processing in try/finally
     try {
