@@ -8,7 +8,6 @@ import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from '../auth/[...nextauth]/options';
 import User from '@/models/user.model';
-import sendGPT from '@/lib/(imageGenV2)/sendGPT';
 import { generatePromptV2_Fast } from '@/lib/(imageGenV2_Fast)/generatePromptV2_Fast';
 
 // CONFIGURABLE: Maximum processing time before lock expires (in minutes)
