@@ -113,7 +113,6 @@ export async function POST(request: NextRequest) {
       const res = await generatePromptV2(data);
       // const res = await generatePromptV2_Fast(data);
       const reply = res.prompt;
-      // console.log("This is the reply: ", reply)
       const category = res.category;
 
       let bufferImg;

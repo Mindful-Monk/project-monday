@@ -2,11 +2,11 @@ import axios from "axios";
 import OpenAI from "openai";
 import fs from "fs";
 
-async function sendGPT({ data }:any,reply: any) {
+async function sendGPT({ data }: any, reply: any) {
     const openai = new OpenAI();
 
     const aspectRatio = data.aspectRatio
-    const quality  = "standard"
+    const quality = "standard"
 
     let resolution;
     if (aspectRatio === "16:9") resolution = "1536x1024";
@@ -15,16 +15,16 @@ async function sendGPT({ data }:any,reply: any) {
     else throw new Error("Invalid aspect ratio");
 
     let imgQuality;
-    if(quality === "standard") imgQuality = "medium";
+    if (quality === "standard") imgQuality = "medium";
     else if (quality === "high") imgQuality = "high";
     else throw new Error("Invalid quality");
 
     // console.log("This is uploadedImageUrl received in generateSeg", uploadedImageUrl)
     // console.log("I am going to non-face route--------------")
-    
 
 
-    function sanitizePrompt(prompt:any) {
+
+    function sanitizePrompt(prompt: any) {
         return prompt
             .replace(/[“”]/g, '"') // Replace curly double quotes with straight
             .replace(/[‘’]/g, "'") // Replace curly single quotes with straight
@@ -49,27 +49,40 @@ async function sendGPT({ data }:any,reply: any) {
         // console.log('Mobile Payload:', JSON.stringify(payload));
         // console.log("Prompt on mobile:", payload.prompt);
 
-        const result = await openai.images.generate({
-            model: "gpt-image-1",
-            prompt: sanitizePrompt(
-                reply + " Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity."
-            ),
+        const result = await openai.responses.create({
+            model: "gpt-5.1",
+            // prompt: sanitizePrompt(
+            //     reply + " Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity."
+            // ),
+            input: "a cat",
+            tools: [{ type: "image_generation" }],
         });
 
-        const imageBase64 = result.data![0].b64_json;
+        console.log(result)
 
-        
-       const buffer = Buffer.from(imageBase64!, "base64");
+        const imageData = result.output
+            .filter((output) => output.type === "image_generation_call")
+            .map((output) => output.result);
+
+        let buffer
+        if (imageData.length > 0) {
+            const imageBase64 = imageData[0];
+            const fs = await import("fs");
+            buffer = Buffer.from(imageBase64!, "base64");
+        }
+
+
+
 
 
         // // const response = await axios.post(url, payload, { responseType: 'arraybuffer', headers: { 'x-api-key': api_key } });
         // const buffer = response.data;
 
-        // console.log("This is buffer image response: ", buffer)
+        console.log("This is buffer image response: ", buffer)
         return buffer;
 
 
-    } catch (error:any) {
+    } catch (error: any) {
         console.error("Error generating or uploading image or some error in sendSeg code:", error.response?.data || error.message);
         throw error;
     }
