@@ -29,27 +29,27 @@ interface HeroSectionProps {
   rating?: number
 }
 
-const NeamXHeroSection: React.FC<HeroSectionProps> = ({ 
+const NeamXHeroSection: React.FC<HeroSectionProps> = ({
   className = '',
-  userCount = '450000',
+  userCount = '500000',
   rating = 5
 }) => {
   // Memoized avatar data with proper alt text for accessibility
   const avatars: AvatarData[] = useMemo(() => [
-    { 
-      src: '/media/testimonialAvatar2.webp', 
+    {
+      src: '/media/testimonialAvatar2.webp',
       alt: 'Sarah Johnson - Content Creator using NeamX',
       gradient: 'from-purple-500 to-blue-500',
       name: 'Sarah Johnson'
     },
-    { 
-      src: '/media/testimonialAvatar4.webp', 
+    {
+      src: '/media/testimonialAvatar4.webp',
       alt: 'Mike Chen - YouTuber using NeamX AI tools',
       gradient: 'from-cyan-500 to-purple-500',
       name: 'Mike Chen'
     },
-    { 
-      src: '/media/testimonialAvatar3.webp', 
+    {
+      src: '/media/testimonialAvatar3.webp',
       alt: 'Emma Rodriguez - Digital Creator with NeamX',
       gradient: 'from-blue-500 to-cyan-500',
       name: 'Emma Rodriguez'
@@ -154,7 +154,7 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
         strategy="beforeInteractive"
       />
 
-      <section 
+      <section
         className={`relative max-w-screen flex items-center justify-center px-4 md:pt-20 py-5 ${className}`}
         aria-labelledby="hero-heading"
         role="banner"
@@ -167,18 +167,18 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
 
         <div className="relative z-10 text-center max-w-6xl mx-auto">
           {/* Enhanced Social Proof Section with proper schema markup */}
-          <div 
+          <div
             className="flex items-center justify-center mb-8 transform transition-all duration-700 translate-y-0 opacity-100"
           >
-            <div 
+            <div
               className="flex items-center space-x-4 px-6 py-3 rounded-full bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-lg"
               role="group"
               aria-label={`Customer testimonials and ratings - ${rating} stars from ${displayUserCount} creators`}
             >
               {/* User Avatars */}
-              <div 
-                className="flex -space-x-2" 
-                role="img" 
+              <div
+                className="flex -space-x-2"
+                role="img"
                 aria-label={`Trusted by ${displayUserCount} content creators`}
               >
                 {avatars.map((avatar, index) => (
@@ -202,15 +202,15 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
 
               {/* Rating and Stats */}
               <div className="flex flex-col items-start">
-                <div 
-                  className="flex items-center space-x-1" 
-                  role="img" 
+                <div
+                  className="flex items-center space-x-1"
+                  role="img"
                   aria-label={`${rating} out of 5 stars rating`}
                 >
                   {Array.from({ length: rating }, (_, i) => (
-                    <Star 
-                      key={`star-${i}`} 
-                      className="w-4 h-4 text-yellow-400 fill-current" 
+                    <Star
+                      key={`star-${i}`}
+                      className="w-4 h-4 text-yellow-400 fill-current"
                       aria-hidden="true"
                     />
                   ))}
@@ -225,13 +225,13 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
 
           {/* Enhanced Main Headline */}
           <header className="mb-6 transform transition-all duration-700 delay-200 translate-y-0 opacity-100">
-            <h1 
+            <h1
               id="hero-heading"
               className={`${roboto.className} text-5xl md:text-7xl xl:text-9xl font-semibold leading-tight tracking-tight text-slate-900 dark:text-slate-50 mb-6`}
             >
               Viral Thumbnails <br />
               <span className="relative inline-block">
-                <span 
+                <span
                   className="bg-gradient-to-r my-4 from-purple-600 via-fuchsia-600 to-blue-600 dark:from-purple-400 dark:via-fuchsia-400 dark:to-blue-400 bg-clip-text text-transparent font-bold relative"
                   aria-label="Create viral content in seconds"
                 >
@@ -260,14 +260,14 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
             >
               <span className="flex items-center justify-center gap-2">
                 <span>Create Now</span>
-                <ArrowRight 
-                  className="w-5 h-5 group-hover:translate-x-1 transition-transform" 
+                <ArrowRight
+                  className="w-5 h-5 group-hover:translate-x-1 transition-transform"
                   aria-hidden="true"
                 />
               </span>
             </Link>
 
-            <div 
+            <div
               className="flex mt-3 flex-wrap items-center justify-center gap-6 md:text-sm text-xs text-gray-500 dark:text-gray-400"
               aria-label="Platform features and benefits"
             >
@@ -277,7 +277,7 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* Skip to main content link for accessibility */}
-        <a 
+        <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-blue-600 text-white px-4 py-2 rounded-md z-50"
         >

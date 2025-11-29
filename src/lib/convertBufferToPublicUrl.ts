@@ -3,7 +3,7 @@ import { v4 as uuidv4 } from "uuid";
 import sharp from "sharp";
 
 interface UploadParams {
-    bufferImg: Buffer;
+  bufferImg: Buffer;
 }
 
 const s3 = new S3Client({
@@ -49,7 +49,7 @@ async function convertBufferToPublicUrl({ bufferImg }: UploadParams) {
   let originalImageContentType: string;
   const originalUploadBuffer = inputBuffer;
 
-  try { 
+  try {
     let metadata;
     try {
       metadata = await sharp(inputBuffer).metadata();
@@ -62,13 +62,32 @@ async function convertBufferToPublicUrl({ bufferImg }: UploadParams) {
       console.error("Sharp Metadata Error: Image format could not be determined.");
       throw new Error("Invalid image data: image format unknown."); // Caught by outer catch
     }
-    originalImageContentType = `image/${metadata.format}`;
-    originalImageS3Key = `${baseName}.${metadata.format}`; // Corrected: added dot
+
+    // Convert WebP to JPEG for better compatibility
+    let finalBuffer: Buffer = originalUploadBuffer;
+    let finalFormat = metadata.format;
+
+    if (metadata.format === 'webp') {
+      console.log('Converting WebP to JPEG...');
+      try {
+        finalBuffer = await sharp(inputBuffer)
+          .jpeg({ quality: 95 }) // High quality JPEG
+          .toBuffer();
+        finalFormat = 'jpeg';
+        console.log('Successfully converted WebP to JPEG');
+      } catch (conversionError) {
+        console.error('WebP to JPEG conversion failed, using original:', conversionError);
+        // Fall back to original if conversion fails
+      }
+    }
+
+    originalImageContentType = `image/${finalFormat}`;
+    originalImageS3Key = `${baseName}.${finalFormat === 'jpeg' ? 'jpg' : finalFormat}`;
 
     const originalParams = {
       Bucket: S3_BUCKET_NAME,
       Key: originalImageS3Key,
-      Body: originalUploadBuffer,
+      Body: Buffer.from(finalBuffer),
       ContentType: originalImageContentType,
       CacheControl: "max-age=31536000", // 1 year
     };
@@ -78,7 +97,7 @@ async function convertBufferToPublicUrl({ bufferImg }: UploadParams) {
     await s3.send(new PutObjectCommand(originalParams));
     const uploadedImageUrl = `https://${CLOUDFRONT_DOMAIN}/${originalImageS3Key}`;
 
-    console.log("Successfully uploaded original and compressed images to S3.");
+    console.log("Successfully uploaded image to S3:", originalImageS3Key);
     return uploadedImageUrl;
 
   } catch (error) { // This single catch handles errors from metadata, sharp processing, or S3 uploads

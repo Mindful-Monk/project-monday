@@ -1,11 +1,12 @@
 import axios from "axios";
 import convertBufferToPublicUrl from "../convertBufferToPublicUrl";
 
-async function sendSegFaceImgV2({ data }:any,reply: any) {
+async function sendSegFaceImgV2({ data }: any, reply: any) {
 
-    const inputImg = data.faceImage
+    // Use the first face image from the array
+    const uploadedImageUrls = data.faceImages || []
     const aspectRatio = data.aspectRatio
-    const quality  = "standard"
+    const quality = "standard"
 
     let resolution;
     if (aspectRatio === "16:9") resolution = "1536x1024";
@@ -14,32 +15,17 @@ async function sendSegFaceImgV2({ data }:any,reply: any) {
     else throw new Error("Invalid aspect ratio");
 
     let imgQuality;
-    if(quality === "standard") imgQuality = "medium";
+    if (quality === "standard") imgQuality = "medium";
     else if (quality === "high") imgQuality = "high";
     else throw new Error("Invalid quality");
 
-
-    
-    // console.log("I have entered in face route--------------")
-    // console.log("This is data.faceImage in api: ", inputImg)
-
-
-    const convertBase64ToBuffer = (base64: string): Buffer => {
-        const base64Data = base64.split(',')[1];
-        return Buffer.from(base64Data, 'base64');
-    };
-
-    const bufferImg = convertBase64ToBuffer(inputImg);
-
-    const uploadedImageUrl = await convertBufferToPublicUrl({ bufferImg })
-
     // console.log("This is uploadedImageUrl received in generateSeg", uploadedImageUrl)
-    
+
 
     const payload = {
         "prompt": (reply || "") + "Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity. Gender should be the same as input image.",
         "image_urls": [
-            uploadedImageUrl
+            uploadedImageUrls
         ],
         "size": resolution || "1536x1024",
         "quality": "medium",

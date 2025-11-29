@@ -51,12 +51,12 @@ export async function generatePrompt({ data }: any) {
     }
 
     let faceInstructions = "";
-    let hasFaceImage;
+    let hasFaceImages;
 
-    if (data.faceImage === null || data.faceImage === undefined || data.faceImage.length < 1) {
-        hasFaceImage = false;
+    if (!data.faceImages || !Array.isArray(data.faceImages) || data.faceImages.length < 1) {
+        hasFaceImages = false;
     } else {
-        hasFaceImage = true;
+        hasFaceImages = true;
         faceInstructions = "You should use the face of the person from the input image. The face should look natural and integrated as part of the thumbnail. You may change the person's clothing, pose, or expression to make it relevant to the thumbnail content while maintaining the person's facial features. Ensure the face is clearly visible and well-lit. No text should overlap the face area.";
     }
 
@@ -116,24 +116,24 @@ Also please choose one or many categories from the prompt which suits best the p
             category: z.array(z.string()),
         });
 
-        if (hasFaceImage) {
+        if (hasFaceImages) {
             // Use ChatGPT 5 with image input for face integration
             // Note: Response API doesn't support image input, so we use chat completions
             const enhancedPrompt = `${prompt}\n\nPlease respond with a JSON object containing:\n- "prompt": the thumbnail description\n- "category": an array of relevant categories from the list provided`;
-            
+
             const response = await openai.chat.completions.create({
                 model: "gpt-5",
                 messages: [{
                     role: "user",
                     content: [
-                        { 
-                            type: "text", 
+                        {
+                            type: "text",
                             text: enhancedPrompt
                         },
                         {
                             type: "image_url",
                             image_url: {
-                                url: data.faceImage,
+                                url: data.faceImages[0],
                                 detail: "high"
                             },
                         },
@@ -146,12 +146,12 @@ Also please choose one or many categories from the prompt which suits best the p
 
             // console.log("ChatGPT 5 with image (chat completions): ", response);
             const reply = JSON.parse(response.choices[0].message.content || "{}");
-            
+
             // Ensure category is included, fallback to empty array if missing
             if (!reply.category || !Array.isArray(reply.category)) {
                 reply.category = [];
             }
-            
+
             return reply;
 
         } else {
@@ -166,12 +166,12 @@ Also please choose one or many categories from the prompt which suits best the p
 
             // console.log("ChatGPT 5 text-only: ", response);
             const reply = JSON.parse(response.output_text);
-            
+
             // Ensure category is included, fallback to empty array if missing
             if (!reply.category || !Array.isArray(reply.category)) {
                 reply.category = [];
             }
-            
+
             return reply;
         }
 

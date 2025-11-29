@@ -17,19 +17,12 @@ interface FaceSwapParams {
 
 async function faceSwap({ bufferImage, faceImage }: FaceSwapParams): Promise<any> {
 
-    // console.log("This is faceImage in swap api: ", faceImage?.substring(0, 30) || "No Image Data")
-
-    const session = await getServerSession(authOptions)
-
-    if (!session) {
-        return
-    }
-
+    console.log("faceSwap called with faceImage:", faceImage?.substring(0, 50) + '...');
 
     if (!Buffer.isBuffer(bufferImage) || bufferImage.length > 5 * 1024 * 1024) {
         throw new Error("Input image must be a Buffer under 5MB.");
     }
-    
+
 
     const api_key = process.env.SEGMIND_API_KEY;
     const url = "https://api.segmind.com/v1/faceswap-v4";
@@ -46,21 +39,23 @@ async function faceSwap({ bufferImage, faceImage }: FaceSwapParams): Promise<any
         throw new Error("Failed to convert target image to base64.");
     }
 
-
-    const cleanFaceImage = faceImage.startsWith('data:') ? faceImage.split(',')[1] : faceImage;
-
-    // const isValidBase64 = (str:any) => {
-    //     if (typeof str !== 'string') return false;
-    //     // Ensure it has the base64 prefix
-    //     if (!str.startsWith("data:image/")) return false;
-    //     // Basic length check
-    //     if (str.length < 22) return false;
-    //     return true;
-    // };
-    
-    // if (!isValidBase64(cleanFaceImage)) {
-    //     throw new Error("Face image is not valid base64.");
-    // }
+    // Convert face image URL to base64
+    let cleanFaceImage: string;
+    try {
+        if (faceImage.startsWith('http://') || faceImage.startsWith('https://')) {
+            // Fetch image from URL and convert to base64
+            console.log('Fetching face image from URL:', faceImage.substring(0, 50) + '...');
+            const imageResponse = await axios.get(faceImage, { responseType: 'arraybuffer' });
+            const imageBuffer = Buffer.from(imageResponse.data);
+            cleanFaceImage = imageBuffer.toString('base64');
+        } else {
+            // Already base64, just clean it
+            cleanFaceImage = faceImage.startsWith('data:') ? faceImage.split(',')[1] : faceImage;
+        }
+    } catch (error) {
+        console.error("Error converting face image to base64:", error);
+        throw new Error("Failed to fetch or convert face image to base64.");
+    }
 
     const data = {
         "source_image": cleanFaceImage,
@@ -78,6 +73,7 @@ async function faceSwap({ bufferImage, faceImage }: FaceSwapParams): Promise<any
     };
 
     try {
+        console.log('Calling Segmind face swap API...');
         const response = await axios.post(url, data, {
             responseType: 'arraybuffer',
             headers: {
@@ -85,9 +81,19 @@ async function faceSwap({ bufferImage, faceImage }: FaceSwapParams): Promise<any
                 'Content-Type': 'application/json'
             }
         });
+
+        console.log('Face swap successful, buffer size:', response.data?.length || 0);
+
+        if (!response.data || response.data.length === 0) {
+            throw new Error('Face swap API returned empty response');
+        }
+
         return response.data;
-    } catch (error) {
+    } catch (error: any) {
+        console.error('Face swap error:', error);
         if (axios.isAxiosError(error)) {
+            console.error('Face swap API error status:', error.response?.status);
+            console.error('Face swap API error data:', error.response?.data?.toString());
             throw new Error(
                 `Segmind API error: ${error.response?.status ? 'Status ' + error.response.status : error.message}`
             );

@@ -50,12 +50,12 @@ export async function generatePromptV2_Fast({ data }: any) {
     }
 
     let faceInstructions = "";
-    let hasFaceImage;
+    let hasFaceImages;
 
-    if (data.faceImage === null || data.faceImage === undefined || data.faceImage.length < 1) {
-        hasFaceImage = false;
+    if (!data.faceImages || !Array.isArray(data.faceImages) || data.faceImages.length < 1) {
+        hasFaceImages = false;
     } else {
-        hasFaceImage = true;
+        hasFaceImages = true;
         faceInstructions = "You should use the face of the person from the input image. The face should look natural and integrated as part of the thumbnail. You may change the person's clothing, pose, or expression to make it relevant to the thumbnail content while maintaining the person's facial features. Ensure the face is clearly visible and well-lit. No text should overlap the face area.";
     }
 
@@ -112,29 +112,34 @@ Please respond with a JSON object containing:
     try {
         const messageContent: any[] = [];
 
-        // Add text first
+        // 1. Add text first (Recommended by OpenRouter docs)
         messageContent.push({
             type: "text",
             text: prompt
         });
-
-        // Add image if available
-        if (hasFaceImage) {
-            const base64String = data.faceImage;
-            const base64Data = base64String.split(',')[1]; // Remove the data URL prefix
-            const bufferImg = Buffer.from(base64Data, 'base64');
-
-            const faceImage = await convertBufferToPublicUrl({bufferImg})
-            // console.log("This is faceimage url: ", faceImage)
-
+    
+        // 2. Add multiple images
+        // Assuming data.faceImages is an array of strings: string[]
+        if (hasFaceImages && Array.isArray(data.faceImages)) {
+            data.faceImages.forEach((imageUrl:any) => {
+                messageContent.push({
+                    type: "image_url",
+                    image_url: {
+                        url: imageUrl
+                    }
+                });
+            });
+        } 
+        // Fallback if it's just a single string
+        else if (hasFaceImages && typeof data.faceImages === 'string') {
             messageContent.push({
                 type: "image_url",
                 image_url: {
-                    url: faceImage
+                    url: data.faceImages
                 }
             });
         }
-
+    
         const requestData = {
             model: "anthropic/claude-sonnet-4.5",
             messages: [
@@ -143,7 +148,7 @@ Please respond with a JSON object containing:
                     content: messageContent
                 }
             ],
-            
+
             response_format: {
                 type: "json_object"
             }
@@ -201,21 +206,21 @@ Please respond with a JSON object containing:
             // console.log("Parsed reply:", reply);
         } catch (parseError: any) {
             console.error("Error parsing response:", parseError.message);
-            
+
             // More robust fallback parsing
             try {
                 const messageContent = response.data.choices[0].message.content;
-                
+
                 // Remove markdown code blocks first
                 let cleanedContent = messageContent
                     .replace(/^```(?:json)?\s*/i, '')
                     .replace(/\s*```\s*$/i, '')
                     .trim();
-                
+
                 // Try parsing the cleaned content directly
                 reply = JSON.parse(cleanedContent);
                 // console.log("Successfully parsed from cleaned fallback:", reply);
-                
+
             } catch (fallbackError: any) {
                 console.error("Fallback parsing also failed:", fallbackError.message);
                 console.error("Raw response:", JSON.stringify(response.data, null, 2));

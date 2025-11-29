@@ -1,22 +1,15 @@
 import axios from "axios";
 import convertBufferToPublicUrl from "../convertBufferToPublicUrl";
 
-async function sendSegFaceImgV2_Fast({ data }: any,reply: any) {
+async function sendSegFaceImgV2_Fast({ data }: any, reply: any) {
 
-    const inputImg = data.faceImage
+    const uploadedImageUrls = data.faceImages || []
     const aspectRatio = data.aspectRatio
-
-    const convertBase64ToBuffer = (base64: string): Buffer => {
-        const base64Data = base64.split(',')[1];
-        return Buffer.from(base64Data, 'base64');
-    };
-
-    const bufferImg = convertBase64ToBuffer(inputImg);
-
-    const uploadedImageUrl = await convertBufferToPublicUrl({ bufferImg })
+    console.log("This is uploadedImageUrls -----", uploadedImageUrls)
 
 
-    function sanitizePrompt(prompt:any) {
+
+    function sanitizePrompt(prompt: any) {
         return prompt
             .replace(/[“”]/g, '"') // Replace curly double quotes with straight
             .replace(/[‘’]/g, "'") // Replace curly single quotes with straight
@@ -33,9 +26,7 @@ async function sendSegFaceImgV2_Fast({ data }: any,reply: any) {
             reply
         ),
         "max_images": 1,
-        "image_input": [
-            uploadedImageUrl
-        ],
+        "image_input": uploadedImageUrls,
         "aspect_ratio": aspectRatio,
         "sequential_image_generation": "disabled"
     };
@@ -44,6 +35,10 @@ async function sendSegFaceImgV2_Fast({ data }: any,reply: any) {
     const url = "https://api.segmind.com/v1/seedream-4";
 
     try {
+        console.log('Sending payload to Segmind:', JSON.stringify({
+            ...payload,
+            image_input: payload.image_input.map((url: string) => url?.substring(0, 100) + '...') // Log truncated URLs
+        }, null, 2));
 
         const response = await axios.post(url, payload, { responseType: 'arraybuffer', headers: { 'x-api-key': api_key } });
         const buffer = response.data;
@@ -52,8 +47,13 @@ async function sendSegFaceImgV2_Fast({ data }: any,reply: any) {
         return buffer;
 
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error generating or uploading image or some error in sendSeg code:", error);
+        if (error.response) {
+            console.error("Error response status:", error.response.status);
+            console.error("Error response data:", error.response.data?.toString());
+            console.error("Error response headers:", error.response.headers);
+        }
         throw error;
     }
 }

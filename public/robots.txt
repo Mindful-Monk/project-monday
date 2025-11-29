@@ -1,0 +1,13 @@
+# *
+User-agent: *
+Allow: /
+
+# *
+User-agent: *
+Disallow: /admin/
+
+# Host
+Host: https://neamx.com
+
+# Sitemaps
+Sitemap: https://neamx.com/sitemap.xml

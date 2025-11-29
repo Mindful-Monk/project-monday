@@ -15,7 +15,7 @@ async function reframeSeg({ bufferImg, aspectRatio, quality }: UploadParams) {
   else throw new Error("Invalid aspect ratio");
 
   let imgQuality;
-  if(quality === "standard") imgQuality = "TURBO";
+  if (quality === "standard") imgQuality = "TURBO";
   else if (quality === "high") imgQuality = "QUALITY";
   else throw new Error("Invalid quality");
 
@@ -43,8 +43,12 @@ async function reframeSeg({ bufferImg, aspectRatio, quality }: UploadParams) {
 
     return buffer;
 
-  } catch (error) {
-    console.error("Error generating or uploading image:", error);
+  } catch (error: any) {
+    console.error("Error generating or uploading image:", error.message);
+    if (error.response) {
+      console.error("Response status:", error.response.status);
+      console.error("Response data:", error.response.data?.toString());
+    }
     throw error;
   }
 }

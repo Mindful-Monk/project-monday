@@ -68,7 +68,7 @@ export async function POST(request: NextRequest) {
     }
     // If isProcessing is false/undefined/null, proceed normally (no lock exists)
 
-    const hasFaceImage = !!(data.data.faceImage && data.data.faceImage.length > 0);
+    const hasFaceImage = !!(data.data.faceImages && data.data.faceImages.length > 0);
     const cost = hasFaceImage ? 3 : 2;
 
     if (user.credits < cost) {

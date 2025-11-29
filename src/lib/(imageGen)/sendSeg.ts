@@ -2,13 +2,9 @@ import { GoogleGenAI } from "@google/genai";
 import * as fs from "node:fs";
 import fetch from "node-fetch";
 
-async function sendSeg({
-  reply,
-  aspectRatio,
-}: {
-  reply: string;
-  aspectRatio: "16:9" | "9:16" | "1:1";
-}) {
+async function sendSeg({ data }:any,reply: any) {
+  const aspectRatio = data.aspectRatio
+  
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) throw new Error("GEMINI_API_KEY environment variable is missing");
 

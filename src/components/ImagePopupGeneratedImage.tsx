@@ -88,12 +88,12 @@ const ImageModal = ({
         >
             {/* Modal Content */}
             <div
-                className={`relative w-full h-fit max-w-5xl max-h-[90vh] bg-zinc-900/50 rounded-xl shadow-2xl overflow-hidden
-          transition-all duration-300 ease-in-out border border-white/10
+                className={`relative w-full h-[90vh] max-w-5xl bg-zinc-900/50 rounded-xl shadow-2xl overflow-hidden
+          transition-all duration-300 ease-in-out border border-white/10 flex flex-col
           ${isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0"}`}
                 onClick={stopPropagation}
             >
-                <div>
+                <div className="flex-1 min-h-0 relative flex items-center justify-center p-4">
                     {/* Visually hidden title for accessibility */}
                     <h2 id="modal-title" className="sr-only">
                         {videoTitle || "Image Preview"}
@@ -113,7 +113,7 @@ const ImageModal = ({
                     <img
                         src={fullImageSrc}
                         alt={videoTitle || "Full image preview"}
-                        className="w-full h-full object-contain"
+                        className="max-w-full max-h-full object-contain"
                         loading="lazy"
                         style={{ filter: "blur(10px)" }} // Initial blur
                         onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
@@ -123,7 +123,7 @@ const ImageModal = ({
 
                 {/* Action Buttons Bar */}
                 <div
-                    className="justify-center
+                    className="shrink-0 justify-center
             flex gap-3 p-2 py-4 bg-black/50 backdrop-blur-md border-t border-white/10"
                 >
                     {actions.map((button) => (

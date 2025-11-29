@@ -1,16 +1,11 @@
-import faceSwap from '@/lib/(imageGen)/faceSwap';
-import { generatePromptV2 } from '@/lib/(imageGenV2)/generatePromptV2';
-import sendSegFaceImgV2 from '@/lib/(imageGenV2)/sendSegFaceImgV2';
-import sendSegV2 from '@/lib/(imageGenV2)/sendSegV2';
-import reframeSeg from '@/lib/reframeSeg';
-import uploadImgToS3 from '@/lib/uploadImgToS3';
 import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from '../auth/[...nextauth]/options';
 import User from '@/models/user.model';
+import { inngest } from '@/inngest/client';
 
 // CONFIGURABLE: Maximum processing time before lock expires (in minutes)
-const MAX_PROCESSING_TIME_MINUTES = 3;
+const MAX_PROCESSING_TIME_MINUTES = 2;
 
 export async function POST(request: NextRequest) {
   let userId: string | null = null;
@@ -68,7 +63,7 @@ export async function POST(request: NextRequest) {
     }
     // If isProcessing is false/undefined/null, proceed normally (no lock exists)
 
-    const hasFaceImage = !!(data.data.faceImage && data.data.faceImage.length > 0);
+    const hasFaceImage = !!(data.data.faceImages && data.data.faceImages.length > 0);
     const cost = hasFaceImage ? 4 : 3;
 
     if (user.credits < cost) {
@@ -105,73 +100,91 @@ export async function POST(request: NextRequest) {
     }
 
     lockAcquired = true;
-    
 
-    // Wrap ALL processing in try/finally
-    try {
-      const res = await generatePromptV2(data);
-      // const res = await generatePromptV2_Fast(data);
-      const reply = res.prompt;
-      const category = res.category;
+    // If there are face images, upload them to S3 first to avoid payload size limits
+    let faceImageUrls: string[] = [];
+    if (data.data.faceImages && data.data.faceImages.length > 0) {
+      try {
+        const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
+        const { randomBytes } = await import("crypto");
 
-      let bufferImg;
-      if (hasFaceImage) {
-        const faceImage = data.data.faceImage;
-        const res = await sendSegFaceImgV2(data, reply);
-        bufferImg = await faceSwap({ bufferImage: res, faceImage });
-      } else {
-        bufferImg = await sendSegV2(data, reply);
+        const s3 = new S3Client({
+          region: process.env.AWS_REGION!,
+          credentials: {
+            accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
+            secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
+          },
+        });
+
+        // Upload all face images
+        for (const base64Image of data.data.faceImages) {
+          // Convert base64 to buffer
+          const base64Data = base64Image.replace(/^data:image\/\w+;base64,/, '');
+          const buffer = Buffer.from(base64Data, 'base64');
+
+          const fileName = `face-uploads/${userId}-${Date.now()}-${randomBytes(8).toString('hex')}.jpg`;
+
+          await s3.send(new PutObjectCommand({
+            Bucket: process.env.AWS_S3_BUCKET!,
+            Key: fileName,
+            Body: buffer,
+            ContentType: 'image/jpeg',
+          }));
+
+          const url = `https://${process.env.CLOUDFRONT_DOMAIN}/${fileName}`;
+          faceImageUrls.push(url);
+        }
+        console.log('Face images uploaded to S3:', faceImageUrls);
+      } catch (uploadError) {
+        console.error('Error uploading face images:', uploadError);
+        // Continue without face images rather than failing
       }
-
-      const aspectRatio = data.data.aspectRatio;
-      const quality = "standard";
-      const generatedImg = aspectRatio === "16:9"
-        ? await reframeSeg({ bufferImg, aspectRatio, quality })
-        : bufferImg;
-
-      const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({ generatedImg });
-      const uploadedImgUrl = { originalImageUrl, compressedImageUrl };
-
-      // Success: deduct credits and clear lock
-      await User.findByIdAndUpdate(userId, {
-        $inc: { credits: -cost },
-        isProcessing: false,
-        processingStartedAt: null
-      });
-
-      lockAcquired = false; // Mark as released
-
-      return NextResponse.json({
-        success: true,
-        res: uploadedImgUrl,
-        category: category
-      }, { status: 200 });
-
-    } catch (processingError) {
-      console.error("Processing error:", processingError);
-      // Credits NOT deducted on failure
-      throw processingError;
     }
+
+    // Prepare data for Inngest (replace base64 face images with URLs)
+    const inngestData = {
+      ...data,
+      data: {
+        ...data.data,
+        faceImages: faceImageUrls.length > 0 ? faceImageUrls : undefined, // Replace base64 with S3 URLs
+      }
+    };
+
+    // Send event to Inngest for async processing
+    const event = await inngest.send({
+      name: "image.generate",
+      data: {
+        userId,
+        data: inngestData,
+        cost,
+      },
+    });
+
+    // Return immediately with job ID
+    return NextResponse.json({
+      success: true,
+      jobId: event.ids[0],
+      message: "Image generation started. Use the job ID to check status."
+    }, { status: 202 }); // 202 Accepted
 
   } catch (error) {
     console.error("Image generation error:", error);
-    return NextResponse.json({
-      success: false,
-      message: "Internal server error. Please try again",
-    }, { status: 500 });
-  } finally {
-    // GUARANTEED lock release in finally block
+
+    // Release lock on error
     if (lockAcquired && userId) {
       try {
         await User.findByIdAndUpdate(userId, {
           isProcessing: false,
           processingStartedAt: null
         });
-        console.log(`Lock released for user ${userId}`);
       } catch (unlockError) {
         console.error(`CRITICAL: Failed to release lock for user ${userId}:`, unlockError);
-        // Consider sending an alert here (email, Sentry, etc.)
       }
     }
+
+    return NextResponse.json({
+      success: false,
+      message: "Internal server error. Please try again",
+    }, { status: 500 });
   }
 }

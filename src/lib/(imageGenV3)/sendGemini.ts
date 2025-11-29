@@ -1,0 +1,65 @@
+import { GoogleGenAI, Modality, Tool } from '@google/genai';
+import { createPromptForGemini } from "./createPromptForGemini";
+
+// Initialize Vertex AI
+const project = "gen-lang-client-0944058757";
+const location = 'global';
+
+const client = new GoogleGenAI({
+  vertexai: true,
+  project: project,
+  location: location,
+});
+
+// Instantiate the model
+const model = 'gemini-3-pro-image-preview';
+
+async function sendGemini({ data }: any) {
+
+  console.log("Starting Gemini generation with Vertex AI (@google/genai)...");
+  // Generate the optimized prompt
+  const prompt = await createPromptForGemini({ data });
+  console.log("Generated Prompt Length:", prompt.length);
+  console.log("Prompt Preview:", prompt.substring(0, 100) + "...");
+
+  try {
+    console.log("Sending request to Vertex AI...");
+
+    const groundingTool = {
+      googleSearch: {},
+    };
+
+    const response = await client.models.generateContent({
+      model: model,
+      contents: prompt,
+      // contents: 'Visualize the current weather forecast for the next 5 days in San Francisco as a clean, modern weather chart. Add a visual on what I should wear each day',
+      config: {
+        responseModalities: [Modality.IMAGE],
+        tools: [groundingTool],
+      },
+    });
+
+    console.log("Vertex AI Response received.", response);
+
+    if (response && response.candidates && response.candidates.length > 0) {
+      const candidate = response.candidates[0];
+      if (candidate.content && candidate.content.parts) {
+        for (const part of candidate.content.parts) {
+          if (part.inlineData && part.inlineData.data) {
+            console.log("Image generated successfully (inlineData).");
+            return Buffer.from(part.inlineData.data, 'base64');
+          }
+        }
+      }
+    }
+
+    console.error("No image found in Vertex AI response:", JSON.stringify(response, null, 2));
+    throw new Error("No image generated in Vertex AI response");
+
+  } catch (error: any) {
+    console.error("Error generating image in sendGemini:", error.message);
+    throw error;
+  }
+}
+
+export default sendGemini;

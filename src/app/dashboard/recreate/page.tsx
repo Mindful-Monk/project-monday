@@ -1,6 +1,7 @@
 "use client"
 import Sidebar from '@/components/Sidebar'
 import React, { useEffect, useState, Suspense } from 'react'
+import { motion, AnimatePresence } from "framer-motion"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -815,7 +816,16 @@ const RecreatePageContent = () => {
 
             {/* Generated Image Result */}
             {(!isLoading && generatedCompressedImage.length > 1) && (
-              <div className='mt-8 sm:mt-16 flex justify-center items-center w-full'>
+              <motion.div
+                className='mt-8 sm:mt-16 flex justify-center items-center w-full'
+                initial={{ opacity: 0, scale: 0.8, filter: "blur(10px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                transition={{
+                  duration: 0.8,
+                  ease: [0.22, 1, 0.36, 1], // Custom easeOutQuint
+                  delay: 0.2
+                }}
+              >
                 <div className='w-full max-w-2xl mx-auto px-4'>
                   <div className='relative w-full'>
                     {/* Optional gradient background - uncomment if needed */}
@@ -854,9 +864,17 @@ const RecreatePageContent = () => {
                       </div>
 
                     </div>
+
+                    {/* Flash effect on reveal */}
+                    <motion.div
+                      className="absolute inset-0 bg-white pointer-events-none rounded-3xl"
+                      initial={{ opacity: 1 }}
+                      animate={{ opacity: 0 }}
+                      transition={{ duration: 0.5, ease: "easeOut" }}
+                    />
                   </div>
                 </div>
-              </div>
+              </motion.div>
             )}
 
             {/* Explore Images Section */}

@@ -1,6 +1,7 @@
 "use client"
 import Sidebar from '@/components/Sidebar'
 import React, { useState, useEffect, Suspense } from 'react'
+import { motion, AnimatePresence } from "framer-motion"
 import { z } from "zod"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -36,6 +37,11 @@ const formSchema = z.object({
     faceImage: z.string().min(3, "Please upload a thumbnail first"),
 })
 
+type UploadError = {
+    title?: string;
+    message: string;
+};
+
 const EnhancePageContent = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
     const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
@@ -45,7 +51,7 @@ const EnhancePageContent = () => {
     const [progress, setProgress] = useState(0);
     const [isDragOver, setIsDragOver] = useState(false)
     const [IMAGE_GENERATION_COST, setIMAGE_GENERATION_COST] = useState(1)
-
+    const [uploadErrors, setUploadErrors] = useState<UploadError[]>([]);
     const [showCreditMessage, setShowCreditMessage] = useState(false)
 
     const toast = useToast();
@@ -309,15 +315,40 @@ const EnhancePageContent = () => {
                                                                         onDrop={(e) => {
                                                                             e.preventDefault();
                                                                             setIsDragOver(false);
+                                                                            setUploadErrors([]);
+
                                                                             const file = e.dataTransfer.files[0];
-                                                                            if (file && file.type.startsWith('image/')) {
-                                                                                const reader = new FileReader();
-                                                                                reader.onload = (event) => {
-                                                                                    const imageValue = event.target?.result as string | null;
-                                                                                    field.onChange(imageValue);
-                                                                                };
-                                                                                reader.readAsDataURL(file);
+                                                                            if (!file) return;
+
+                                                                            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+                                                                            if (!allowedTypes.includes(file.type.toLowerCase())) {
+                                                                                setUploadErrors([{
+                                                                                    title: "Invalid Image Format",
+                                                                                    message: `${file.name} must be JPEG, PNG, or WebP format`
+                                                                                }]);
+                                                                                return;
                                                                             }
+
+                                                                            if (file.size > 10 * 1024 * 1024) {
+                                                                                setUploadErrors([{
+                                                                                    title: "File too large",
+                                                                                    message: `${file.name} is too large. Maximum size is 10MB`
+                                                                                }]);
+                                                                                return;
+                                                                            }
+
+                                                                            const reader = new FileReader();
+                                                                            reader.onload = (event) => {
+                                                                                const imageValue = event.target?.result as string | null;
+                                                                                field.onChange(imageValue);
+                                                                            };
+                                                                            reader.onerror = () => {
+                                                                                setUploadErrors([{
+                                                                                    message: `Failed to read ${file.name}`
+                                                                                }]);
+                                                                            };
+                                                                            reader.readAsDataURL(file);
                                                                         }}
                                                                     >
                                                                         {field.value ? (
@@ -364,17 +395,41 @@ const EnhancePageContent = () => {
                                                                                     <input
                                                                                         id="face-upload"
                                                                                         type="file"
-                                                                                        accept="image/*"
+                                                                                        accept="image/jpeg,image/jpg,image/png,image/webp"
                                                                                         className="hidden"
                                                                                         onChange={(e) => {
+                                                                                            setUploadErrors([]);
                                                                                             const file = e.target.files?.[0];
-                                                                                            if (file) {
-                                                                                                const reader = new FileReader();
-                                                                                                reader.onload = (event) => {
-                                                                                                    field.onChange(event.target?.result);
-                                                                                                };
-                                                                                                reader.readAsDataURL(file);
+                                                                                            if (!file) return;
+
+                                                                                            const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+
+                                                                                            if (!allowedTypes.includes(file.type.toLowerCase())) {
+                                                                                                setUploadErrors([{
+                                                                                                    title: "Invalid Image Format",
+                                                                                                    message: `${file.name} must be JPEG, PNG, or WebP format`
+                                                                                                }]);
+                                                                                                return;
                                                                                             }
+
+                                                                                            if (file.size > 10 * 1024 * 1024) {
+                                                                                                setUploadErrors([{
+                                                                                                    title: "File too large",
+                                                                                                    message: `${file.name} is too large. Maximum size is 10MB`
+                                                                                                }]);
+                                                                                                return;
+                                                                                            }
+
+                                                                                            const reader = new FileReader();
+                                                                                            reader.onload = (event) => {
+                                                                                                field.onChange(event.target?.result);
+                                                                                            };
+                                                                                            reader.onerror = () => {
+                                                                                                setUploadErrors([{
+                                                                                                    message: `Failed to read ${file.name}`
+                                                                                                }]);
+                                                                                            };
+                                                                                            reader.readAsDataURL(file);
                                                                                         }}
                                                                                     />
                                                                                 </label>
@@ -382,6 +437,15 @@ const EnhancePageContent = () => {
                                                                         )}
                                                                     </div>
                                                                 </FormControl>
+                                                                {uploadErrors.length > 0 && (
+                                                                    <div className="mt-2 space-y-1">
+                                                                        {uploadErrors.map((error, index) => (
+                                                                            <p key={index} className="text-sm font-medium text-red-500 dark:text-red-400">
+                                                                                {error.message}
+                                                                            </p>
+                                                                        ))}
+                                                                    </div>
+                                                                )}
                                                                 <FormMessage />
                                                             </FormItem>
                                                         )}
@@ -576,7 +640,16 @@ const EnhancePageContent = () => {
 
                         {/* Enhanced Generated Image Result */}
                         {(!isLoading && generatedCompressedImage.length > 1) && (
-                            <div className='mt-16'>
+                            <motion.div
+                                className='mt-16'
+                                initial={{ opacity: 0, scale: 0.8, filter: "blur(10px)" }}
+                                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                                transition={{
+                                    duration: 0.8,
+                                    ease: [0.22, 1, 0.36, 1], // Custom easeOutQuint
+                                    delay: 0.2
+                                }}
+                            >
                                 <div className='max-w-3xl mx-auto'>
                                     <div className='relative'>
                                         <div className='absolute inset-0 bg-gradient-to-br from-green-500/20 via-emerald-500/20 to-teal-500/20 rounded-3xl blur-xl'></div>
@@ -605,9 +678,17 @@ const EnhancePageContent = () => {
                                                 </button>
                                             </div>
                                         </div>
+
+                                        {/* Flash effect on reveal */}
+                                        <motion.div
+                                            className="absolute inset-0 bg-white pointer-events-none rounded-3xl"
+                                            initial={{ opacity: 1 }}
+                                            animate={{ opacity: 0 }}
+                                            transition={{ duration: 0.5, ease: "easeOut" }}
+                                        />
                                     </div>
                                 </div>
-                            </div>
+                            </motion.div>
                         )}
 
                         {/* Enhanced Explore Images Section */}
