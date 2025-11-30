@@ -2,18 +2,18 @@ export async function createPromptForGemini({ data }: any) {
 
     let includeText
     if (data.includeText == 'auto') {
-        includeText = `only include the text ${data.textOnThumbnail || ''} if relevant`
+        includeText = `Only include the text '${data.textOnThumbnail || ''}' if relevant. If you want to include text in the thumbnail then it should be short (just 2-3 words) and easy to read.`
     } else if (data.includeText == 'yes') {
-        includeText = `Include the text ${data.textOnThumbnail || ''} in the thumbnail.`
+        includeText = `Include the text '${data.textOnThumbnail || ''}' in the thumbnail.`
     } else {
-        includeText = "please do not include any text on the thumbnail"
+        includeText = "Please do not include any text on the thumbnail"
     }
 
     let includePerson
     if (data.includePerson == 'auto') {
-        includePerson = "Only include person[s] if relevant in the thumbnail."
+        includePerson = "Only include person if relevant in the thumbnail."
     } else if (data.includePerson == 'yes') {
-        includePerson = "Include the person or persons in the thumbnail."
+        includePerson = "Include the person in the thumbnail."
     } else {
         includePerson = "Please do not include any person in the thumbnail."
     }
@@ -48,7 +48,7 @@ export async function createPromptForGemini({ data }: any) {
         faceInstructions = "Use input image[s] provided.";
     }
 
-    let prompt = `You are a professional thumbnail designer. Generate a highly attractive and eye-catching thumbnail for ${platform} for the video titled: "${data.videoTitle}". The thumbnail should be inspired from the popular and viral thumbnails. Pay attention to key visual elements (such as colors, composition, text placement, and design hierarchy). Follow these Rules: Thumbnail must be Eye-catching with relevant visuals and Zoomed-in, focused composition. ${includePerson}. ${includeText}. Strictly follow this design style: ${style}. DO NOT include: Dull, unclear, hard-to-read text or long, unimportant and unrelated text. DO NOT include text ending in both “?!” (e.g., “This happened?!”). Text placement should be correct. Thumbnail should be professional as if created by a highly skilled editor.`
+    let prompt = `You are a professional thumbnail designer. Generate a highly attractive and eye-catching thumbnail for ${platform} for the video titled: "${data.videoTitle}". The thumbnail should be inspired from the popular and viral thumbnails. Pay attention to key visual elements (such as colors, composition, text placement, and design hierarchy). Follow these Rules: Thumbnail must be Eye-catching with relevant visuals and focused composition. ${includePerson} Strictly follow this design style: ${style}. ${includeText}`
 
 
     if (faceInstructions) prompt += `\n ${faceInstructions}`;

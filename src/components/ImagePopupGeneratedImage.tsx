@@ -88,12 +88,12 @@ const ImageModal = ({
         >
             {/* Modal Content */}
             <div
-                className={`relative w-full h-[90vh] max-w-5xl bg-zinc-900/50 rounded-xl shadow-2xl overflow-hidden
+                className={`relative w-auto h-auto max-w-5xl max-h-[90vh] bg-zinc-900/50 rounded-xl shadow-2xl overflow-hidden
           transition-all duration-300 ease-in-out border border-white/10 flex flex-col
           ${isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0"}`}
                 onClick={stopPropagation}
             >
-                <div className="flex-1 min-h-0 relative flex items-center justify-center p-4">
+                <div className="relative flex items-center justify-center p-1">
                     {/* Visually hidden title for accessibility */}
                     <h2 id="modal-title" className="sr-only">
                         {videoTitle || "Image Preview"}
@@ -113,7 +113,7 @@ const ImageModal = ({
                     <img
                         src={fullImageSrc}
                         alt={videoTitle || "Full image preview"}
-                        className="max-w-full max-h-full object-contain"
+                        className="max-w-full max-h-[85vh] object-contain rounded-lg"
                         loading="lazy"
                         style={{ filter: "blur(10px)" }} // Initial blur
                         onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}
@@ -122,7 +122,7 @@ const ImageModal = ({
                 </div>
 
                 {/* Action Buttons Bar */}
-                <div
+                {/* <div
                     className="shrink-0 justify-center
             flex gap-3 p-2 py-4 bg-black/50 backdrop-blur-md border-t border-white/10"
                 >
@@ -140,11 +140,9 @@ const ImageModal = ({
                                 {button.icon}
                                 <span>{button.text}</span>
                             </button>
-
-                            {/* Tooltip */}
                         </div>
                     ))}
-                </div>
+                </div> */}
             </div>
         </div>
     );

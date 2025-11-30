@@ -34,7 +34,7 @@ async function sendGemini({ data }: any) {
       contents: prompt,
       // contents: 'Visualize the current weather forecast for the next 5 days in San Francisco as a clean, modern weather chart. Add a visual on what I should wear each day',
       config: {
-        responseModalities: [Modality.IMAGE],
+        responseModalities: [Modality.TEXT, Modality.IMAGE],
         tools: [groundingTool],
       },
     });

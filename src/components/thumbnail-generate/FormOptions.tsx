@@ -135,13 +135,13 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
             return {
                 name: "v2",
                 description: "Advanced model for higher-quality, more creative results.",
-                badge: "Best"
+                badge: null
             };
         } else if (version === "V2_Fast") {
             return {
                 name: "v2 Fast",
                 description: "Faster generation, improved face integration, and 4K quality.",
-                badge: 'New'
+                badge: null
             };
         } else if (version === "V3") {
             return {

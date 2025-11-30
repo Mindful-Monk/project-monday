@@ -1,188 +1,139 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Sparkles, Wand2, Zap, Star } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Sparkles, Cpu, Layers, ImageIcon, Aperture } from "lucide-react";
 
 export default function GeneratingImageAnimation({ loading, aspectRatio, progress }: any) {
-  const [messageIndex, setMessageIndex] = useState(0);
-  const [clicks, setClicks] = useState<{ id: number; x: number; y: number }[]>([]);
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [step, setStep] = useState(0);
 
-  const messages = [
-    "Initializing AI magic...",
-    "Dreaming up concepts...",
-    "Mixing colors and light...",
-    "Adding magical details...",
-    "Polishing every pixel...",
-    "Almost ready to reveal...",
+  // Technical steps build trust by showing "work is being done"
+  const steps = [
+    { text: "Initializing latent space...", icon: Cpu },
+    { text: "Denoising pixel data...", icon: Layers },
+    { text: "Enhancing textures...", icon: Aperture },
+    { text: "Finalizing render...", icon: ImageIcon },
   ];
 
-  // Cycle messages independent of progress
   useEffect(() => {
     if (!loading) return;
-    const interval = setInterval(() => {
-      setMessageIndex((prev) => (prev + 1) % messages.length);
-    }, 2500);
-    return () => clearInterval(interval);
-  }, [loading]);
+    // Map progress (0-100) to the 4 steps
+    const currentStepIndex = Math.min(Math.floor((progress / 100) * steps.length), steps.length - 1);
+    setStep(currentStepIndex);
+  }, [progress, loading]);
 
-  // Handle click interactions
-  const handleClick = (e: React.MouseEvent) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+  // Dynamic Sizing based on aspect ratio
+  const widthClass = aspectRatio === '1:1' ? 'w-[400px]' : aspectRatio === '9:16' ? 'w-[300px]' : 'w-full';
+  const heightClass = aspectRatio === '1:1' ? 'h-[400px]' : aspectRatio === '9:16' ? 'h-[533px]' : 'h-[360px]';
 
-    const newClick = { id: Date.now(), x, y };
-    setClicks((prev) => [...prev, newClick]);
-
-    // Cleanup click after animation
-    setTimeout(() => {
-      setClicks((prev) => prev.filter((c) => c.id !== newClick.id));
-    }, 1000);
-  };
+  const CurrentIcon = steps[step].icon;
 
   return (
-    <div
-      ref={containerRef}
-      onClick={handleClick}
-      className={`${aspectRatio == '1:1' ? 'aspect-square w-auto h-[40vh]' : aspectRatio == '9:16' ? 'aspect-[9/16] h-[70vh]' : 'aspect-[16/9] w-full'} relative rounded-2xl shadow-2xl overflow-hidden cursor-pointer group`}
-    >
-      <AnimatePresence mode="wait">
-        {loading && (
-          <motion.div
-            className="absolute inset-0 flex flex-col items-center justify-center bg-black"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{
-              opacity: 0,
-              scale: 1.5,
-              filter: "brightness(2)",
-              transition: { duration: 0.8, ease: "easeInOut" }
-            }}
-          >
-            {/* Dynamic Gradient Background */}
-            <motion.div
-              className="absolute inset-0 opacity-60"
-              animate={{
-                background: [
-                  "radial-gradient(circle at 50% 50%, #4f46e5 0%, #0f172a 100%)",
-                  "radial-gradient(circle at 50% 50%, #9333ea 0%, #0f172a 100%)",
-                  "radial-gradient(circle at 50% 50%, #db2777 0%, #0f172a 100%)",
-                  "radial-gradient(circle at 50% 50%, #4f46e5 0%, #0f172a 100%)",
-                ],
-              }}
-              transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+    <div className={`relative ${widthClass} ${heightClass} rounded-2xl overflow-hidden bg-[#050505] border border-white/10 shadow-2xl`}>
+
+      {/* 1. The "Latent" Background Effect (Slow, blurry blobs representing AI thinking) */}
+      <div className="absolute inset-0 opacity-30">
+        <motion.div
+          className="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-indigo-500/20 via-purple-500/5 to-transparent blur-3xl"
+          animate={{ rotate: 360, scale: [1, 1.1, 1] }}
+          transition={{ duration: 15, repeat: Infinity, ease: "linear" }}
+        />
+        <motion.div
+          className="absolute bottom-[-50%] right-[-50%] w-[200%] h-[200%] bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-blue-500/20 via-cyan-500/5 to-transparent blur-3xl"
+          animate={{ rotate: -360, scale: [1, 1.2, 1] }}
+          transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+        />
+      </div>
+
+      {/* 2. Grain Overlay (Adds texture to remove the "cheap digital" look) */}
+      <div className="absolute inset-0 opacity-[0.05] bg-[url('https://grainy-gradients.vercel.app/noise.svg')]" />
+
+      {/* 3. Central HUD */}
+      <div className="absolute inset-0 flex flex-col items-center justify-center z-10 p-8">
+
+        {/* Progress Ring (SVG for perfect precision) */}
+        <div className="relative mb-8">
+          <svg className="w-24 h-24 transform -rotate-90">
+            {/* Track */}
+            <circle
+              cx="48"
+              cy="48"
+              r="46"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              fill="transparent"
+              className="text-white/5"
             />
+            {/* Indicator */}
+            <motion.circle
+              cx="48"
+              cy="48"
+              r="46"
+              stroke="url(#loaderGradient)"
+              strokeWidth="2"
+              fill="transparent"
+              strokeDasharray="289.02652413026095" // 2 * PI * 46
+              strokeDashoffset={289.02652413026095 - (progress / 100) * 289.02652413026095}
+              strokeLinecap="round"
+              className="transition-all duration-300 ease-out"
+            />
+            <defs>
+              <linearGradient id="loaderGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stopColor="#8b5cf6" />
+                <stop offset="100%" stopColor="#3b82f6" />
+              </linearGradient>
+            </defs>
+          </svg>
 
-            {/* Interactive Clicks/Sparkles */}
-            {clicks.map((click) => (
+          {/* Center Icon (Changes based on step) */}
+          <div className="absolute inset-0 flex items-center justify-center text-white/80">
+            <AnimatePresence mode="wait">
               <motion.div
-                key={click.id}
-                className="absolute pointer-events-none"
-                style={{ left: click.x, top: click.y }}
-                initial={{ scale: 0, opacity: 1 }}
-                animate={{ scale: 2.5, opacity: 0 }}
-                transition={{ duration: 0.8 }}
+                key={step}
+                initial={{ opacity: 0, scale: 0.5, filter: "blur(4px)" }}
+                animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, scale: 0.5, filter: "blur(4px)" }}
+                transition={{ duration: 0.3 }}
               >
-                <Sparkles className="w-8 h-8 text-yellow-300 fill-yellow-300" />
-                <div className="absolute inset-0 bg-white/50 blur-xl rounded-full" />
+                <CurrentIcon size={28} strokeWidth={1.5} />
               </motion.div>
-            ))}
+            </AnimatePresence>
+          </div>
+        </div>
 
-            {/* Floating Orbs */}
-            {[...Array(5)].map((_, i) => (
-              <motion.div
-                key={i}
-                className="absolute w-32 h-32 bg-white/5 rounded-full blur-3xl"
-                animate={{
-                  x: [Math.random() * 100 - 50, Math.random() * 100 - 50],
-                  y: [Math.random() * 100 - 50, Math.random() * 100 - 50],
-                  scale: [1, 1.2, 1],
-                }}
-                transition={{
-                  duration: 5 + Math.random() * 5,
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                }}
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                }}
-              />
-            ))}
-
-            {/* Central Content */}
-            <div className="relative z-10 flex flex-col items-center gap-8">
-
-              {/* Pulsing Magic Circle */}
-              <div className="relative">
-                <motion.div
-                  className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-xl"
-                  animate={{ scale: [1, 1.2, 1], opacity: [0.5, 0.8, 0.5] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                />
-                <div className="relative bg-black/40 backdrop-blur-xl p-6 rounded-full border border-white/10 shadow-2xl">
-                  <Wand2 className="w-12 h-12 text-white" />
-                </div>
-
-                {/* Orbiting Particles */}
-                <motion.div
-                  className="absolute inset-0"
-                  animate={{ rotate: 360 }}
-                  transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-                >
-                  <div className="absolute -top-2 left-1/2 w-3 h-3 bg-blue-400 rounded-full blur-[2px] shadow-[0_0_10px_#60a5fa]" />
-                </motion.div>
-                <motion.div
-                  className="absolute inset-0"
-                  animate={{ rotate: -360 }}
-                  transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-                >
-                  <div className="absolute -bottom-2 left-1/2 w-2 h-2 bg-purple-400 rounded-full blur-[2px] shadow-[0_0_10px_#c084fc]" />
-                </motion.div>
-              </div>
-
-              {/* Progress & Message */}
-              <div className="flex flex-col items-center gap-4 text-center px-4">
-                <motion.div
-                  className="text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-white via-blue-200 to-white drop-shadow-[0_0_15px_rgba(255,255,255,0.5)]"
-                  animate={{ scale: [1, 1.05, 1] }}
-                  transition={{ duration: 1, repeat: Infinity }}
-                >
-                  {Math.floor(progress)}%
-                </motion.div>
-
-                <div className="h-8 overflow-hidden">
-                  <AnimatePresence mode="wait">
-                    <motion.p
-                      key={messageIndex}
-                      initial={{ y: 20, opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      exit={{ y: -20, opacity: 0 }}
-                      className="text-lg font-medium text-blue-200 flex items-center gap-2"
-                    >
-                      <Star className="w-4 h-4 fill-blue-200" />
-                      {messages[messageIndex]}
-                      <Star className="w-4 h-4 fill-blue-200" />
-                    </motion.p>
-                  </AnimatePresence>
-                </div>
-              </div>
-
-              {/* Interactive Hint */}
-              <motion.p
-                className="text-white/40 text-sm font-light tracking-widest uppercase"
-                animate={{ opacity: [0.3, 0.7, 0.3] }}
-                transition={{ duration: 3, repeat: Infinity }}
-              >
-                Tap anywhere to add magic
-              </motion.p>
-            </div>
+        {/* Text Status */}
+        <div className="text-center space-y-1">
+          <motion.div
+            className="text-3xl font-bold text-white tracking-tight tabular-nums"
+          >
+            {Math.round(progress)}%
           </motion.div>
-        )}
-      </AnimatePresence>
+
+          <div className="h-6 overflow-hidden relative w-64">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={step}
+                initial={{ y: 20, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -20, opacity: 0 }}
+                className="text-xs font-medium text-gray-400 uppercase tracking-widest absolute w-full"
+              >
+                {steps[step].text}
+              </motion.p>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+
+      {/* 4. Bottom Metadata (Adds a "Pro Software" feel) */}
+      <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/5 bg-black/20 backdrop-blur-md flex justify-between text-[10px] text-white/30 font-mono uppercase tracking-widest">
+        <span>NeamX Engine V2</span>
+        <div className="flex items-center gap-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-green-500/50 animate-pulse" />
+          Processing
+        </div>
+      </div>
+
     </div>
   );
 }

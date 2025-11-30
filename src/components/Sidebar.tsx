@@ -35,7 +35,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
   const menuItems = [
     { name: 'Home', icon: Home, href: '/dashboard' },
-    { name: 'Generate Thumbnail', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
+    { name: 'Generate Thumbnail', label: "V3", icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
     { name: 'Edit Thumbnail', icon: Pencil, href: '/dashboard/thumbnail-edit' },
     { name: 'Enhance Thumbnail', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
     { name: 'Keyword Generator', label: "Free", icon: SearchCode, href: '/dashboard/keyword-generator' },
@@ -164,7 +164,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </p>
             <div className="space-y-1 mb-5">
               {[
-                { name: 'Generate', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
+                { name: 'Generate', label: "New V3", icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
                 { name: 'Edit', icon: Pencil, href: '/dashboard/thumbnail-edit' },
                 { name: 'Enhance', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
               ].map((item) => (
@@ -181,15 +181,15 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </p>
             <div className="space-y-1 mb-5">
               {
-              [
-                { name: 'Keywords', label: "Free", icon: SearchCode, href: '/dashboard/keyword-generator' },
-                { name: 'Recreate', icon: Repeat2, href: '/dashboard/recreate' },
-              ].map((item) => (
-                <MenuItem
-                  key={item.name}
-                  item={item}
-                />
-              ))}
+                [
+                  { name: 'Keywords', label: "Free", icon: SearchCode, href: '/dashboard/keyword-generator' },
+                  { name: 'Recreate', icon: Repeat2, href: '/dashboard/recreate' },
+                ].map((item) => (
+                  <MenuItem
+                    key={item.name}
+                    item={item}
+                  />
+                ))}
             </div>
 
             {/* Main Navigation */}
@@ -198,16 +198,16 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </p>
             <div className="space-y-1">
               {
-              [
-                { name: 'Explore', icon: Compass, href: '/explore' },
-                { name: 'My Media', icon: Folder, href: '/library' },
-                { name: 'Feedback', icon: MessageCircle, href: '/settings/feedback' },
-              ].map((item) => (
-                <MenuItem
-                  key={item.name}
-                  item={item}
-                />
-              ))}
+                [
+                  { name: 'Explore', icon: Compass, href: '/explore' },
+                  { name: 'My Media', icon: Folder, href: '/library' },
+                  { name: 'Feedback', icon: MessageCircle, href: '/settings/feedback' },
+                ].map((item) => (
+                  <MenuItem
+                    key={item.name}
+                    item={item}
+                  />
+                ))}
             </div>
 
             {/* Bottom Navigation */}

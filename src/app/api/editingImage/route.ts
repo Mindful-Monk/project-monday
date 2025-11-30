@@ -1,5 +1,5 @@
 import uploadImgToS3 from "@/lib/uploadImgToS3";
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, Modality } from "@google/genai";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "../auth/[...nextauth]/options";
@@ -161,26 +161,48 @@ export async function POST(request: NextRequest) {
         });
       }
 
-      // Generate content with Gemini
-      const ai = new GoogleGenAI({
-        apiKey: process.env.GEMINI_API_KEY,
+      // Generate content with Vertex AI
+      const project = process.env.GOOGLE_CLOUD_PROJECT_ID || 'gen-lang-client-0944058757';
+      const location = process.env.GOOGLE_CLOUD_LOCATION || 'us-central1';
+
+      const client = new GoogleGenAI({
+        vertexai: true,
+        project: project,
+        location: location,
       });
 
-      const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash-image-preview",
+      const groundingTool = {
+        googleSearch: {},
+      };
+
+      const response = await client.models.generateContent({
+        model: "gemini-3-pro-image-preview",
         contents: [
           {
             role: "user",
             parts: imageParts,
           },
         ],
+        config: {
+          responseModalities: [Modality.TEXT, Modality.IMAGE],
+          tools: [groundingTool],
+          imageConfig: {
+            aspectRatio: "16:9",
+          },
+        }
       });
 
       let generatedImg: Buffer | null = null;
 
-      for (const part of response.candidates?.[0]?.content?.parts || []) {
-        if (part.inlineData) {
-          generatedImg = Buffer.from(part.inlineData.data!, "base64");
+      if (response && response.candidates && response.candidates.length > 0) {
+        const candidate = response.candidates[0];
+        if (candidate.content && candidate.content.parts) {
+          for (const part of candidate.content.parts) {
+            if (part.inlineData && part.inlineData.data) {
+              generatedImg = Buffer.from(part.inlineData.data, 'base64');
+              break;
+            }
+          }
         }
       }
 
@@ -188,7 +210,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             success: false,
-            error: "No image returned from Gemini",
+            error: "No image returned from Vertex AI",
             code: "NO_IMAGE",
           },
           { status: 500 }

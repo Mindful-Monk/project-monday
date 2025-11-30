@@ -1,17 +1,10 @@
-import CountdownTimer from '@/components/CountdownTimer'
-import CreditPlans from '@/components/CreditPlans'
 import Faq from '@/components/Faq'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
-import PricingCompare from '@/components/PricingCompare'
 import PricingPlans from '@/components/PricingPlans'
-import { Badge } from '@/components/ui/badge'
 import { headers } from 'next/headers';
-import Link from 'next/link'
 import { redirect } from 'next/navigation';
 import PaymentMethodsSection from '../customElements/PaymentMethodsSection'
-import { AlertCircle, ArrowUpRight } from 'lucide-react'
-import AnnouncementBar from '@/components/AnnouncementBar'
 
 
 async function Page() {
@@ -89,48 +82,25 @@ async function Page() {
   }
 
   return (
-    <div className="relative ">
+    <div className="">
 
-      {/* <AnnouncementBar /> */}
-
+      {/* Background Ambience */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none" />
 
       <Header />
 
-
-      <div className=" md:w-full my-40 mb-20 md:max-w-3xl  mx-7 md:mx-auto text-xl font-semibold text-white ">
-        <CountdownTimer />
+      <div className="pt-20">
+        <PricingPlans />
       </div>
 
-      {/* <div className="flex items-center justify-center p-4">
-        <div className="w-full max-w-3xl bg-white rounded-lg shadow-md border border-yellow-200 p-8">
-          <div className="flex items-start gap-4">
-            <AlertCircle className="w-8 h-8 text-yellow-600 flex-shrink-0 mt-1" />
-            <div>
-              <h2 className="text-xl font-semibold text-gray-900 mb-2">
-                Currently payments are not accepted
-              </h2>
-              <p className="text-gray-600">
-                We're working on it. We'll be back online shortly. Thank you for your patience!
-              </p>
-            </div>
-          </div>
-        </div>
-      </div> */}
+      <div className="max-w-7xl mx-auto px-4 pb-20">
+        <PaymentMethodsSection paymentMethods={paymentMethods} />
+      </div>
 
-      <PricingPlans />
-
-      {/* <CreditPlans /> */}
-
-      <p className="text-center text-sm text-slate-500 ">
-        Have any query or need help? <Link href="/contact" className="text-blue-400 hover:underline">Contact us</Link>
-      </p>
-
-      <PaymentMethodsSection paymentMethods={paymentMethods} />
-
-      <div className="items-center flex flex-col w-full" >
+      <div className="">
         <Faq />
       </div>
-      {/* <PricingCompare /> */}
+
       <Footer />
     </div>
   )

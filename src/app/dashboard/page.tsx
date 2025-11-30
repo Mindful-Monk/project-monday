@@ -76,8 +76,8 @@ const page = () => {
       category: 'Image',
       action: 'dashboard/recreate'
     },
-    
-   
+
+
     // {
     //   id: 'interactive-avatar',
     //   title: 'Interactive Avatar',
@@ -126,7 +126,7 @@ const page = () => {
   return (
     <div className='w-screen relative' >
       <Sidebar>
-      {/* <UpdatePopup2/> */}
+        {/* <UpdatePopup2/> */}
 
         {/* Header */}
         <div className='flex md:mx-6 mx-3 py-3 justify-between items-center backdrop-blur-sm'>
@@ -256,7 +256,7 @@ const page = () => {
                 <div className='absolute inset-0 bg-linear-to-r from-blue-400 to-purple-500 rounded-full blur-xl opacity-50'></div>
                 <div className='relative z-10 w-full h-full bg-linear-to-br p-1 from-white/20 to-white/5 rounded-2xl backdrop-blur-sm border border-white/20 flex items-center justify-center'>
                   <Image className='rounded-2xl' alt='' width={700} height={300} src='/Unknown-34.webp'></Image>
-                  
+
                   {/* <video autoPlay muted loop src="/Unknown-4.mp4"></video> */}
                 </div>
               </div>
@@ -315,16 +315,16 @@ const page = () => {
                 <Link href={tool.action} >
                   {tool.label && (
                     <div className="absolute top-3 right-3 inline-flex items-center px-2 bg-linear-to-r from-blue-500/15 via-purple-500/15 to-indigo-500/15 dark:from-blue-400/20 dark:via-purple-400/20 dark:to-indigo-400/20 border border-blue-400/30 dark:border-blue-300/40 rounded-md backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
-                    {/* Subtle inner highlight */}
-                    <div className="absolute top-0 right-0 inset-0 bg-linear-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
-    
-                    <span className="relative text-xs font-semibold bg-linear-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                      {tool.label}
-                    </span>
-    
-                    {/* Subtle outer glow - only visible in dark mode */}
-                    <div className="absolute inset-0 bg-linear-to-r from-blue-400/10 via-purple-400/10 to-indigo-400/10 rounded-md blur-sm opacity-0 dark:opacity-100 -z-10"></div>
-                  </div>
+                      {/* Subtle inner highlight */}
+                      <div className="absolute top-0 right-0 inset-0 bg-linear-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
+
+                      <span className="relative text-xs font-semibold bg-linear-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
+                        {tool.label}
+                      </span>
+
+                      {/* Subtle outer glow - only visible in dark mode */}
+                      <div className="absolute inset-0 bg-linear-to-r from-blue-400/10 via-purple-400/10 to-indigo-400/10 rounded-md blur-sm opacity-0 dark:opacity-100 -z-10"></div>
+                    </div>
                   )}
 
                   <div className={`w-12 h-12 bg-linear-to-r ${tool.gradient} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
@@ -352,15 +352,15 @@ const page = () => {
         </div>
 
         <div className='mt-40 md:mx-5 mx-2'>
-              <div className="text-center mb-12">
-                <h2 className="md:text-3xl text-base font-bold text-gray-600  dark:text-gray-400 mb-4">
-                  Community
-                </h2>
-              </div>
-              <ExploreImages />
-            </div>
-        </Sidebar>
-      </div>
+          <div className="text-center mb-12">
+            <h2 className="md:text-3xl text-base font-bold text-gray-600  dark:text-gray-400 mb-4">
+              Community
+            </h2>
+          </div>
+          <ExploreImages />
+        </div>
+      </Sidebar>
+    </div>
   )
 }
 

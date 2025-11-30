@@ -167,58 +167,43 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
 
         <div className="relative z-10 text-center max-w-6xl mx-auto">
           {/* Enhanced Social Proof Section with proper schema markup */}
-          <div
-            className="flex items-center justify-center mb-8 transform transition-all duration-700 translate-y-0 opacity-100"
-          >
-            <div
-              className="flex items-center space-x-4 px-6 py-3 rounded-full bg-white/70 dark:bg-gray-900/70 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-lg"
-              role="group"
-              aria-label={`Customer testimonials and ratings - ${rating} stars from ${displayUserCount} creators`}
-            >
-              {/* User Avatars */}
-              <div
-                className="flex -space-x-2"
-                role="img"
-                aria-label={`Trusted by ${displayUserCount} content creators`}
-              >
-                {avatars.map((avatar, index) => (
-                  <div
-                    key={`avatar-${index}`}
-                    className={`relative w-10 h-10 rounded-full bg-gradient-to-r ${avatar.gradient} border-2 border-white dark:border-gray-700 shadow-sm overflow-hidden`}
-                  >
-                    <Image
-                      className="w-full h-full object-cover"
-                      src={avatar.src}
-                      width={40}
-                      height={40}
-                      alt={avatar.alt}
-                      loading="eager"
-                      priority={index < 2}
-                      sizes="40px"
-                    />
-                  </div>
-                ))}
-              </div>
+          <div className="flex items-center justify-center mb-10">
 
-              {/* Rating and Stats */}
-              <div className="flex flex-col items-start">
-                <div
-                  className="flex items-center space-x-1"
-                  role="img"
-                  aria-label={`${rating} out of 5 stars rating`}
-                >
-                  {Array.from({ length: rating }, (_, i) => (
-                    <Star
-                      key={`star-${i}`}
-                      className="w-4 h-4 text-yellow-400 fill-current"
-                      aria-hidden="true"
-                    />
+            {/* The Golden Border Wrapper */}
+            <div className="relative p-[1px] rounded-full bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-600 shadow-[0_0_20px_-5px_rgba(251,191,36,0.3)]">
+
+              {/* The Inner Black Pill */}
+              <div className="flex items-center gap-4 px-2 py-2 pr-6 bg-[#050505] rounded-full relative">
+
+                {/* Avatars */}
+                <div className="flex -space-x-3">
+                  {avatars.map((avatar, index) => (
+                    <div
+                      key={index}
+                      className="relative w-9 h-9 rounded-full border-2 border-black overflow-hidden ring-1 ring-white/10"
+                    >
+                      <Image
+                        src={avatar.src}
+                        fill
+                        className="object-cover"
+                        alt={avatar.alt}
+                      />
+                    </div>
                   ))}
                 </div>
-                <p className="md:text-sm text-xs text-gray-600 dark:text-gray-300 font-medium">
-                  <span className="hidden md:inline">Trusted by </span>
-                  <span>{displayUserCount}</span> creators
-                </p>
+
+                {/* Text & Stars */}
+                <div className="flex flex-col">
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star key={i} className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                    ))}
+                  </div>
+                  <p className="text-sm text-gray-400 font-medium mt-0.5">
+                    Trusted by <span className="text-amber-100 font-semibold">{displayUserCount}</span> creators
+                  </p>
+                </div>
+
               </div>
             </div>
           </div>

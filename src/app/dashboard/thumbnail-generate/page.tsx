@@ -288,15 +288,7 @@ const Page = () => {
                             generatedImageData={generatedImageData}
                         />
 
-                        {/* Explore Section */}
-                        <div className='mt-64'>
-                            <div className="text-center mb-12">
-                                <h2 className="md:text-3xl text-base font-bold text-gray-600 dark:text-gray-400 mb-4">
-                                    Community
-                                </h2>
-                            </div>
-                            <ExploreImages />
-                        </div>
+
                     </div>
                 </div>
             </Sidebar>

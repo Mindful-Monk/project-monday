@@ -1,58 +1,46 @@
-import React from "react";
+'use client';
+
+import React, { useState } from "react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { MessageCircle } from "lucide-react";
+import { Plus, Minus, MessageCircle, Mail } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const Faq = () => {
+  const [openItem, setOpenItem] = useState<string | undefined>(undefined);
+
   const faqItems = [
     {
       question: "Can I try NeamX for free?",
-      answer:
-        "We currently don't offer free credits to prevent spam and misuse. But don't worry — our one-time credit packs are affordable and perfect for getting started, with no commitments. Give them a try and experience the power of Neamx! 💫",
-      category: "pricing"
+      answer: "We currently don't offer free credits to prevent spam. However, our Starter pack ($9) is designed to be a low-risk entry point to test the full power of our AI models.",
     },
     {
-      question: "Do I own the copyright for the thumbnails?",
-      answer:
-        "Yes! You get full copyright and commercial rights for any thumbnails you create using purchased credits.",
-      category: "legal"
-    },
-    {
-      question: "Do you offer subscriptions?",
-      answer:
-        "No subscriptions here! Just easy, one-time credit packs. Buy extra credits whenever you need — no commitments, no recurring payments. Simple and flexible!",
-      category: "pricing"
+      question: "Do I own the copyright?",
+      answer: "Yes. You own 100% of the commercial rights to every image you generate. You can use them for YouTube thumbnails, client work, or marketing materials without attribution.",
     },
     {
       question: "Do credits expire?",
-      answer:
-        "Yes, but you've got plenty of time! Your credits are valid for a full year from the date of purchase.",
-      category: "pricing"
+      answer: "Credits are valid for 12 months from the date of purchase. If you buy more credits later, your total validity period refreshes.",
+    },
+    {
+      question: "Is this a subscription?",
+      answer: "No. NeamX uses a 'Pay-as-you-go' credit system. No monthly bills, no surprise charges. You only pay when you need more thumbnails.",
     },
     {
       question: "Can I get a refund?",
-      answer: "Yes, we offer refunds — but only for unused credits. Please check our refund policy at /refund-policy.",
-      category: "legal"
+      answer: "We offer refunds on credit packs if you have used less than 10% of the credits within 14 days of purchase. Contact support for assistance.",
     },
     {
-      question: "Do I need design skills to use NeamX?",
-      answer:
-        "Not at all. NeamX is beginner-friendly and requires zero design experience.",
-      category: "features"
-    },
-    {
-      question: "How many credits does one thumbnail cost?",
-      answer:
-        "It usually costs between 2 to 4 credits per thumbnail, depending on the style and features you choose.",
-      category: "pricing"
+      question: "How many credits does a thumbnail cost?",
+      answer: "It usually costs between 1 to 4 credits per thumbnail, depending on the style and features you choose.",
     },
   ];
 
-  // Build JSON-LD schema dynamically
+  // Schema for SEO
   const faqSchema = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -61,65 +49,99 @@ const Faq = () => {
       "name": item.question,
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": typeof item.answer === "string" ? item.answer : "Check our site for details." // Fallback for JSX answers
+        "text": item.answer
       }
     }))
   };
 
   return (
-    <section className="w-full py-16 sm:py-20 lg:py-24 relative overflow-hidden">
-      {/* Inject JSON-LD schema */}
+    <section className="w-full py-24 relative overflow-hidden text-white font-sans selection:bg-purple-500/30">
+
+      {/* 1. Background Grid & Glows */}
+      {/* <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" /> */}
+      {/* <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[500px] h-[500px] bg-blue-900/20 rounded-full blur-[120px] pointer-events-none" /> */}
+
+      {/* Inject JSON-LD */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Header */}
-        <div className="text-center mb-12 sm:mb-16 lg:mb-20">
-          <div className="inline-flex items-center justify-center w-16 h-16 mb-6 rounded-2xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 backdrop-blur-sm border border-white/20 dark:border-white/10">
-            <MessageCircle className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-          </div>
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 dark:from-white dark:via-gray-200 dark:to-white bg-clip-text text-transparent mb-4 sm:mb-6">
-            Your Questions, Answered
-          </h2>
-          <p className="text-lg sm:text-xl text-gray-600 dark:text-gray-300 max-w-2xl mx-auto leading-relaxed">
-            Find quick and clear answers to common questions about NeamX.
-          </p>
-        </div>
+      <div className="container mx-auto px-4 md:px-6 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-24">
 
-        {/* Accordion */}
-        <div className="max-w-4xl mx-auto">
-          <Accordion type="single" collapsible className="space-y-4">
-            {faqItems.map((item, index) => (
-              <AccordionItem
-                key={index}
-                value={`item-${index}`}
-                className="group relative overflow-hidden rounded-2xl border-0 bg-white/60 dark:bg-gray-900/60 backdrop-blur-lg shadow-lg hover:shadow-xl transition-all duration-300"
-              >
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-white/20 via-white/10 to-white/20 dark:from-white/10 dark:via-white/5 dark:to-white/10 p-[1px]">
-                  <div className="w-full h-full rounded-2xl bg-white/80 dark:bg-gray-900/80 backdrop-blur-xl"></div>
-                </div>
-                <div className="relative z-10">
-                  <AccordionTrigger className="px-6 sm:px-8 py-6 sm:py-8 text-left hover:no-underline group-hover:bg-white/40 dark:group-hover:bg-gray-800/40 transition-all duration-300 rounded-t-2xl">
-                    <div className="flex items-start gap-4 w-full">
-                      <div className="flex-shrink-0 w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center mt-1">
-                        <div className="w-2 h-2 rounded-full bg-blue-500 dark:bg-blue-400"></div>
+          {/* LEFT COLUMN: Sticky Header */}
+          <div className="lg:col-span-4">
+            <div className="sticky top-24">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-purple-300 mb-6">
+                <MessageCircle className="w-3 h-3" />
+                <span>Support</span>
+              </div>
+
+              <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-6">
+                FAQs
+              </h2>
+
+              <p className="text-gray-400 text-lg leading-relaxed mb-8">
+                Everything you need to know about NeamX credits, licensing, and billing.
+              </p>
+
+              {/* Contact Card */}
+              <div className="p-6 rounded-2xl bg-zinc-900/50 border border-white/10 backdrop-blur-sm">
+                <h4 className="text-white font-semibold mb-2">Still have questions?</h4>
+                <p className="text-sm text-gray-500 mb-4">Can't find the answer you're looking for? Please chat to our friendly team.</p>
+                <Button variant="outline" className="w-full border-white/10 bg-transparent hover:bg-white text-white hover:text-black transition-all">
+                  <Mail className="w-4 h-4 mr-2" />
+                  Contact Support
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: The Accordion */}
+          <div className="lg:col-span-8">
+            <Accordion
+              type="single"
+              collapsible
+              className="w-full space-y-4"
+              onValueChange={setOpenItem}
+            >
+              {faqItems.map((item, index) => {
+                const isOpen = openItem === `item-${index}`;
+
+                return (
+                  <AccordionItem
+                    key={index}
+                    value={`item-${index}`}
+                    className="border-b border-white/10 px-0" // Minimalist border
+                  >
+                    <AccordionTrigger className="hover:no-underline py-6 group">
+                      <div className="flex items-start text-left gap-4">
+                        {/* Custom Icon: Rotates and changes color */}
+                        <div className={`mt-1 transition-colors duration-300 ${isOpen ? 'text-purple-400' : 'text-gray-500 group-hover:text-gray-300'}`}>
+                          {isOpen ? <Minus className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
+                        </div>
+
+                        {/* Question Text */}
+                        <span className={`text-lg md:text-xl font-medium transition-all duration-300 ${isOpen
+                          ? 'bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent' // Gradient Text when open
+                          : 'text-gray-200 group-hover:text-white'
+                          }`}>
+                          {item.question}
+                        </span>
                       </div>
-                      <span className="text-base sm:text-lg lg:text-xl font-semibold text-gray-900 dark:text-white text-left leading-tight">
-                        {item.question}
-                      </span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="px-6 sm:px-8 pb-6 sm:pb-8 text-gray-700 dark:text-gray-300 text-sm sm:text-base lg:text-lg leading-relaxed">
-                    <div className="pl-12 border-l-2 border-blue-200 dark:border-blue-800 ml-4">
-                      {item.answer}
-                    </div>
-                  </AccordionContent>
-                </div>
-              </AccordionItem>
-            ))}
-          </Accordion>
+                    </AccordionTrigger>
+
+                    <AccordionContent className="pb-6 pl-9">
+                      <p className="text-gray-400 text-base md:text-lg leading-relaxed max-w-3xl">
+                        {item.answer}
+                      </p>
+                    </AccordionContent>
+                  </AccordionItem>
+                );
+              })}
+            </Accordion>
+          </div>
         </div>
       </div>
     </section>
