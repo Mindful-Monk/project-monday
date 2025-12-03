@@ -2,6 +2,8 @@ import dbConnect from "@/dbConnect/dbConnect";
 import { NextAuthOptions } from "next-auth"
 import GoogleProvider from "next-auth/providers/google";
 import User from "@/models/user.model"
+import { headers } from "next/headers";
+import { getCountryFromIp } from "@/lib/getCountryFromIp";
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -19,6 +21,19 @@ export const authOptions: NextAuthOptions = {
         console.log("Google profile is missing or invalid");
         return false;
       }
+
+      const forwarded = (await headers()).get('x-forwarded-for');
+      const ip = forwarded?.split(',')[0] ?? '127.0.0.1';
+
+      let userCountryCode = await getCountryFromIp(ip);
+
+      let defaultCredits;
+      if (userCountryCode === 'IN' || userCountryCode === 'PK' || userCountryCode === 'BD') {
+        defaultCredits = process.env.INDIA_FREE_CREDITS_START;
+      } else {
+        defaultCredits = process.env.FREE_CREDITS_START;
+      }
+
       try {
         await dbConnect();
 
@@ -28,11 +43,12 @@ export const authOptions: NextAuthOptions = {
           // Create a new user
           console.log(profile);
 
-            await User.create({
+
+          await User.create({
             email: profile.email,
             name: profile.name,
             avatar: profile.picture,
-            credits: process.env.FREE_CREDITS_START, // Default credits for new users
+            credits: defaultCredits || 0, // Default credits for new users
           });
         }
         return true;
@@ -41,7 +57,7 @@ export const authOptions: NextAuthOptions = {
         return false; // Deny sign-in
       }
     },
-    
+
 
     async session({ session }) {
       if (!session.user || !session.user.email) return session;
@@ -53,7 +69,7 @@ export const authOptions: NextAuthOptions = {
         const sessionUser = await User.findOne({ email: session.user.email });
         if (sessionUser) {
           session.user.id = sessionUser._id.toString(); // Add the user's database ID to the session
-          session.user.credits = sessionUser.credits; 
+          session.user.credits = sessionUser.credits;
           session.user.isSubscribed = sessionUser.isSubscribed;
           session.user.subscriptionType = sessionUser.subscriptionType;
           session.user.isSuperUser = sessionUser.isSuperUser;
