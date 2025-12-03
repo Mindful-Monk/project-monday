@@ -30,11 +30,11 @@ export const useImageGeneration = ({
         } else if (modelVersion === "V2_Fast") {
             return hasFaceImage ? 700 : 300;
         } else if (modelVersion === "V2") {
-            return hasFaceImage ? 3000 : 700;
+            return hasFaceImage ? 1000 : 700;
         } else if (modelVersion === "V3") {
-            return hasFaceImage ? 3000 : 700;
+            return hasFaceImage ? 800 : 700;
         }
-        return 1000;
+        return 700;
     };
 
     const startProgressAnimation = (intervalMs: number) => {
