@@ -42,7 +42,7 @@ const PricingPlans = () => {
 
   const plans = [
     {
-      id: "pdt_aYEGezZE08PTwf7pBXYK2",
+      id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
       name: 'Basic',
       price: 12,
       credits: 40,
@@ -52,7 +52,7 @@ const PricingPlans = () => {
       btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
     },
     {
-      id: "pdt_1Go9gRmI8w1UyEXBBuv37",
+      id: "pdt_aYEGezZE08PTwf7pBXYK2",
       name: 'Plus',
       price: 29,
       credits: 100,
@@ -63,7 +63,7 @@ const PricingPlans = () => {
       btnColor: 'bg-white text-black hover:bg-gray-200', // Button
     },
     {
-      id: "pdt_7Jzp6TPMDr7PGlGlWyZOx",
+      id: "pdt_1Go9gRmI8w1UyEXBBuv37",
       name: 'Pro',
       price: 79,
       credits: 300,
