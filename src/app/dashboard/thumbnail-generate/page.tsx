@@ -42,7 +42,7 @@ const Page = () => {
             style: "auto",
             aspectRatio: "16:9",
             customInstructions: "",
-            modelVersion: "V2",
+            modelVersion: "V3",
         },
     })
 
