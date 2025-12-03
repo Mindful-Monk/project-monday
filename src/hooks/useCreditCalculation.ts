@@ -17,13 +17,13 @@ export const useCreditCalculation = ({ form }: UseCreditCalculationProps) => {
         const hasFace = !!faceImgVal && faceImgVal.length > 0;
 
         if (currentModelVersion === 'V1') {
-            setCreditCost("2");
+            setCreditCost("1");
         } else if (currentModelVersion === 'V2') {
-            setCreditCost(hasFace ? "4" : "3");
-        } else if (currentModelVersion === 'V2_Fast') {
             setCreditCost(hasFace ? "3" : "2");
+        } else if (currentModelVersion === 'V2_Fast') {
+            setCreditCost(hasFace ? "2" : "1");
         } else if (currentModelVersion === 'V3') {
-            setCreditCost(hasFace ? "5" : "4");
+            setCreditCost(hasFace ? "4" : "3");
         }
     }, [form.watch("modelVersion"), form.watch("faceImages")]);
 

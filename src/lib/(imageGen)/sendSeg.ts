@@ -20,6 +20,8 @@ async function sendSeg({ data }:any,reply: any) {
       },
     });
 
+    // console.log(response)
+
     const images =
       response?.generatedImages ||
       response?.images ||

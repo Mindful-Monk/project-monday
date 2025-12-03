@@ -30,13 +30,22 @@ export const generateThumbnail = inngest.createFunction(
         const modelVersion = data.data.modelVersion
         let cost: number
         if (modelVersion === 'V1') {
-            cost = 2;
+            cost = 1;
         } else if (modelVersion === 'V2') {
-            cost = hasFaceImages ? 4 : 3;
-        } else if (modelVersion === 'V2_Fast') {
             cost = hasFaceImages ? 3 : 2;
+            if (hasFaceImages && data.data.faceImages.length > 1) {
+                throw new Error("V2 model supports maximum 1 face image");
+            }
+        } else if (modelVersion === 'V2_Fast') {
+            cost = hasFaceImages ? 2 : 1;
+            if (hasFaceImages && data.data.faceImages.length > 2) {
+                throw new Error("V2_Fast model supports maximum 2 face images");
+            }
         } else if (modelVersion === 'V3') {
-            cost = hasFaceImages ? 5 : 4;
+            cost = hasFaceImages ? 4 : 3;
+            if (hasFaceImages && data.data.faceImages.length > 7) {
+                throw new Error("V3 model supports maximum 7 face images");
+            }
         } else {
             cost = 2;
         }
@@ -73,16 +82,16 @@ export const generateThumbnail = inngest.createFunction(
                 if (hasFaceImages) {
                     // Use the first face image from the array
                     const faceImage = data.data.faceImages[0];
-                    console.log('This is faceImage (first from array)----', faceImage)
+                    // console.log('This is faceImage (first from array)----', faceImage)
                     let res;
                     if (modelVersion === "V2") {
-                        console.log('V2 with face: calling sendSegFaceImgV2...');
+                        // console.log('V2 with face: calling sendSegFaceImgV2...');
                         res = await sendGptFaceV2(data, promptResult.prompt);
-                        console.log('sendSegFaceImgV2 result:', res ? `Buffer size: ${res.length}` : 'undefined');
+                        // console.log('sendSegFaceImgV2 result:', res ? `Buffer size: ${res.length}` : 'undefined');
 
-                        console.log('Calling faceSwap with faceImage:', faceImage?.substring(0, 50) + '...');
+                        // console.log('Calling faceSwap with faceImage:', faceImage?.substring(0, 50) + '...');
                         bufferImg = await faceSwap({ bufferImage: res, faceImage });
-                        console.log('faceSwap result:', bufferImg ? `Buffer size: ${bufferImg.length}` : 'undefined');
+                        // console.log('faceSwap result:', bufferImg ? `Buffer size: ${bufferImg.length}` : 'undefined');
                     } else if (modelVersion === "V2_Fast") {
                         bufferImg = await sendSegFaceImgV2_Fast(data, promptResult.prompt);
                     } else if (modelVersion === "V3") {
@@ -125,7 +134,7 @@ export const generateThumbnail = inngest.createFunction(
                         try {
                             generatedImg = await reframeSeg({ bufferImg, aspectRatio, quality });
                         } catch (reframeError) {
-                            console.error("Reframe failed, using original image:", reframeError);
+                            // console.error("Reframe failed, using original image:", reframeError);
                             // Use original image if reframe fails
                             generatedImg = bufferImg;
                         }

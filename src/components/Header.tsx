@@ -22,9 +22,9 @@ const Header = () => {
   }, [])
 
   const navLinks = [
-    { name: "Generate", href: "/dashboard/thumbnail-generate" },
+    { name: "Generate", href: "/dashboard/thumbnail-generate", badge: '' },
     { name: "Edit", href: "/dashboard/thumbnail-edit" },
-    { name: "Recreate", href: "/dashboard/recreate", badge: "New" },
+    { name: "Keywords", href: "/dashboard/keyword-generator", },
     { name: "Pricing", href: "/pricing" },
   ]
 
@@ -40,7 +40,7 @@ const Header = () => {
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5, ease: "easeOut" }}
           className={`
-            relative w-full max-w-7xl rounded-full transition-all duration-300
+            relative w-full max-w-7xl rounded-full transition-all duration-20
             ${isScrolled
               ? "bg-zinc-900/80 backdrop-blur-xl border border-white/10 shadow-2xl py-2 px-4"
               : "bg-zinc-900/40 backdrop-blur-lg border border-white/5 py-3 px-6"
@@ -50,21 +50,17 @@ const Header = () => {
           <div className="flex items-center justify-between">
 
             {/* 1. LOGO */}
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="relative w-8 h-8">
-                <Image
-                  src="/logo.webp"
-                  alt="NeamX"
-                  width={32}
-                  height={32}
-                  className="object-contain group-hover:rotate-12 transition-transform duration-300"
-                />
-                {/* Logo Glow */}
-                <div className="absolute inset-0 bg-purple-500/50 blur-lg opacity-0 group-hover:opacity-100 transition-opacity" />
-              </div>
-              <span className="font-bold text-xl tracking-tight text-white">
-                Neam<span className="text-purple-500">X</span>
+            <Link href="/" className="flex items-center group transition-transform duration-200 hover:scale-105" aria-label="NeamX">
+              <span className="font-bold text-2xl tracking-tight text-white">
+                Neam
               </span>
+              <Image
+                src="/logo.webp"
+                alt="X"
+                width={28}
+                height={28}
+                className="object-contain group-hover:rotate-12 transition-transform duration-300"
+              />
             </Link>
 
             {/* 2. DESKTOP NAV (Centered) */}

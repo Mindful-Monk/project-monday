@@ -2,8 +2,8 @@ import { GoogleGenAI, Modality, Tool } from '@google/genai';
 import { createPromptForGemini } from "./createPromptForGemini";
 
 // Initialize Vertex AI
-const project = process.env.GOOGLE_CLOUD_PROJECT_ID || 'gen-lang-client-0944058757';
-const location = process.env.GOOGLE_CLOUD_LOCATION || 'us-central1';
+const project = process.env.GOOGLE_CLOUD_PROJECT_ID ;
+const location = process.env.GOOGLE_CLOUD_LOCATION;
 
 const client = new GoogleGenAI({
     vertexai: true,
@@ -16,12 +16,12 @@ const model = 'gemini-3-pro-image-preview';
 
 async function sendGeminiFace({ data }: any) {
 
-    console.log("Starting Gemini Face generation with Vertex AI (@google/genai)...");
+    // console.log("Starting Gemini Face generation with Vertex AI (@google/genai)...");
     const faceImages = data.faceImages || [];
-    console.log(`Found ${faceImages.length} face images.`);
+    // console.log(`Found ${faceImages.length} face images.`);
 
     const prompt = await createPromptForGemini({ data });
-    console.log("Generated Prompt Length:", prompt.length);
+    // console.log("Generated Prompt Length:", prompt.length);
 
     // Prepare content parts
     // In @google/genai, contents can be a string or an array of parts.
@@ -58,13 +58,13 @@ async function sendGeminiFace({ data }: any) {
                 console.error(`Error fetching face image from ${url}:`, err);
             }
         }
-        console.log(`Added face images to Gemini payload.`);
+        // console.log(`Added face images to Gemini payload.`);
     } else {
         console.log("No face images found in data.");
     }
 
     try {
-        console.log("Sending request to Vertex AI...");
+        // console.log("Sending request to Vertex AI...");
 
         const groundingTool = {
             googleSearch: {},
@@ -80,21 +80,21 @@ async function sendGeminiFace({ data }: any) {
         });
 
 
-        console.log("Vertex AI Response received.", response);
+        // console.log("Vertex AI Response received.", response);
 
         if (response && response.candidates && response.candidates.length > 0) {
             const candidate = response.candidates[0];
             if (candidate.content && candidate.content.parts) {
                 for (const part of candidate.content.parts) {
                     if (part.inlineData && part.inlineData.data) {
-                        console.log("Image generated successfully (inlineData).");
+                        // console.log("Image generated successfully (inlineData).");
                         return Buffer.from(part.inlineData.data, 'base64');
                     }
                 }
             }
         }
 
-        console.error("No image found in Vertex AI response:", JSON.stringify(response, null, 2));
+        // console.error("No image found in Vertex AI response:", JSON.stringify(response, null, 2));
         throw new Error("No image generated in Vertex AI response");
 
     } catch (error: any) {

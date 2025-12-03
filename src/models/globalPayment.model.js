@@ -2,34 +2,27 @@ import mongoose from "mongoose"
 
 
 const globalPaymentSchema = mongoose.Schema({
+    
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
         required: [true, "User ID is a required field."]
     },
 
-    customerId:{
+    productId:{
         type: String,
     },
 
-    subscription_status:{
+    recieptId: {
+        type: String,
+    },
+
+    subscriptionId: {
+        type: String,
+    },
+
+    paymentStatus: {
         type: String
-    },
-
-    subscription_type:{
-        type: String
-    },
-
-    trial_status:{
-        type: String,
-    },
-
-    payment_status:{
-        type: String,
-    },
-
-    amount: {
-        type: Number
     },
 
     creditsAdded: {
@@ -37,22 +30,27 @@ const globalPaymentSchema = mongoose.Schema({
         default: false
       },
 
-    trial_start_time:{
-        type: Date
+      credits: {
+        type: Number
     },
 
-    trial_end_time:{
-        type: Date
+    paymentAmount: {
+        type: Number
     },
 
-    subscription_start_time:{
-        type: Date
+    subscriptionStatus:{
+        type: String,
+
     },
 
-    subscription_end_time:{
-        type: Date
+    subscriptionPlanId:{
+        type: String,
     },
-
+    
+    subscriptionEnd:{
+        type: String,
+        
+    },
 
 },{timestamps: true})
 

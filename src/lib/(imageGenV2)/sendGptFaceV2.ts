@@ -28,24 +28,24 @@ async function sendGptFaceV2({ data }: any, reply: any) {
     }
 
     const faceImages = data.faceImages || [];
-    console.log("Input faceImages:", faceImages);
+    // console.log("Input faceImages:", faceImages);
 
     const images = await Promise.all(
         faceImages.map(async (imgUrl: string, index: number) => {
             if (imgUrl.startsWith('http')) {
-                console.log(`Downloading image ${index}: ${imgUrl}`);
+                // console.log(`Downloading image ${index}: ${imgUrl}`);
                 const response = await axios.get(imgUrl, { responseType: 'stream' });
                 return await OpenAI.toFile(response.data, `image-${index}.png`, {
                     type: "image/png",
                 });
             }
-            console.log(`Skipping invalid image URL at index ${index}: ${imgUrl}`);
+            // console.log(`Skipping invalid image URL at index ${index}: ${imgUrl}`);
             return null;
         })
     );
 
     const validImages = images.filter(img => img !== null);
-    console.log("Processed validImages count:", validImages.length);
+    // console.log("Processed validImages count:", validImages.length);
 
     try {
 

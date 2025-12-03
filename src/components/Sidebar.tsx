@@ -33,15 +33,6 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
   const { data: session } = useSession()
   const user = session?.user
 
-  const menuItems = [
-    { name: 'Home', icon: Home, href: '/dashboard' },
-    { name: 'Generate Thumbnail', label: "V3", icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
-    { name: 'Edit Thumbnail', icon: Pencil, href: '/dashboard/thumbnail-edit' },
-    { name: 'Enhance Thumbnail', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
-    { name: 'Keyword Generator', label: "Free", icon: SearchCode, href: '/dashboard/keyword-generator' },
-    { name: 'Recreate', label: "New", icon: Repeat2, href: '/dashboard/recreate' },
-  ];
-
   function handleLogout() {
     signOut();
   }
@@ -164,7 +155,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </p>
             <div className="space-y-1 mb-5">
               {[
-                { name: 'Generate', label: "New V3", icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
+                { name: 'Generate', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
                 { name: 'Edit', icon: Pencil, href: '/dashboard/thumbnail-edit' },
                 { name: 'Enhance', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
               ].map((item) => (

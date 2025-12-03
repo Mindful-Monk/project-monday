@@ -2,11 +2,10 @@
 
 import React, { useRef } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { redirect, useRouter } from 'next/navigation';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, Sparkles, Wand2, Zap, Search, Repeat, PlayCircle, Layers } from 'lucide-react';
+import { ArrowRight, Sparkles, Wand2, Zap, Search, Repeat, Eye, } from 'lucide-react';
 
-// Components
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import Faq from "@/components/Faq";
@@ -16,6 +15,7 @@ import ThumbnailScrollLeft from '@/components/ThumbnailScrollLeft';
 import ThumbnailScrollRight from '@/components/ThumbnailScrollRight';
 import EditThumbnailScrollLeft from '@/components/EditThumbnailScrollLeft';
 import EnhanceThumbnailScrollRight from '@/components/EnhanceThumbnailScrollRight';
+import FeaturesSection from '@/components/homepage/FeaturesSection';
 
 export default function Home() {
   const router = useRouter();
@@ -36,10 +36,6 @@ export default function Home() {
   return (
     <div className="bg-black text-white selection:bg-purple-500/30 font-sans overflow-x-hidden">
       <Header />
-
-      {/* --------------------------------------------------------------------------------
-         1. HERO SECTION (Matches Pricing Aesthetic)
-      -------------------------------------------------------------------------------- */}
       <section ref={targetRef} className="relative  flex flex-col items-center justify-center pt-40 pb-20 overflow-hidden">
 
         {/* Background Ambience (The "Purple/Blue" Glow) */}
@@ -51,48 +47,49 @@ export default function Home() {
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-sm font-bold text-blue-400 mb-8 backdrop-blur-sm shadow-[0_0_20px_-5px_rgba(59,130,246,0.3)]">
             <Sparkles className="w-4 h-4" />
-            <span>AI 2.0 IS LIVE</span>
+            <span>Trusted by 500,000+ Creators</span>
           </div>
 
           {/* Headline - Matches "One Price. Infinite Possibilities" Style */}
           <h1 className="text-6xl md:text-8xl font-bold tracking-tighter mb-6">
-            Viral Thumbnails. <br />
+            Viral Thumbnails <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-violet-400 to-blue-500">
-              In Seconds.
+              In Seconds
             </span>
           </h1>
 
           <p className="text-xl md:text-2xl text-gray-400 max-w-2xl mx-auto mb-10 leading-relaxed font-light">
-            Stop guessing. Start growing. The only AI tool built to hijack attention.
+            Built for creators, by creators.
+            {/* Stop guessing. Start growing. The only AI tool built to hijack attention. */}
           </p>
 
           {/* CTA Buttons */}
           <div className="flex flex-col md:flex-row items-center justify-center gap-4 mb-16">
             <Link href="/dashboard/thumbnail-generate">
               <button className="group relative px-8 py-4 bg-white text-black rounded-full font-bold text-lg hover:scale-105 transition-transform duration-200 flex items-center gap-2 shadow-[0_0_40px_-10px_rgba(255,255,255,0.3)]">
-                Start Creating Free
+                Create Now
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </button>
             </Link>
-            <Link href="#tools">
+            <Link href="/explore/all">
               <button className="px-8 py-4 bg-zinc-900 border border-zinc-800 text-gray-300 rounded-full font-medium text-lg hover:bg-zinc-800 hover:text-white transition-colors">
-                Explore Tools
+                Explore
               </button>
             </Link>
           </div>
 
-          <p className="text-xs font-bold text-gray-600 uppercase tracking-[0.2em]">Trusted by 500,000+ Creators</p>
+          {/* <p className="text-xs font-bold text-gray-600 uppercase tracking-[0.2em]">Trusted by 500,000+ Creators</p> */}
 
         </motion.div>
       </section>
 
       {/* GENERATE SCROLL */}
-      <section className="py-24 bg-black overflow-hidden">
+      <section className="md:py-24 py-10 bg-black overflow-hidden">
         <div className="text-center mb-12">
-          {/* <h3 className="text-3xl md:text-4xl font-bold mb-4">Generate Thumbnails</h3> */}
+          {/* <h3 className="text-3xl text-white/70 md:text-4xl font-bold mb-4">Turn Video Title into Viral Thumbnails</h3> */}
           <div className="flex flex-wrap justify-center gap-2 px-4">
             {youtubeCategories.map((cat, i) => (
-              <span key={i} className="px-3 py-1 rounded-full border border-zinc-800 text-sm text-gray-400 uppercase tracking-wide hover:border-purple-500 hover:text-white cursor-pointer transition-colors">
+              <span onClick={() => { redirect(`/explore/${cat.toLowerCase()}`) }} key={i} className="px-3 py-1 rounded-full border border-zinc-800 text-sm text-gray-400 uppercase tracking-wide hover:border-purple-500 hover:text-white cursor-pointer transition-colors">
                 {cat}
               </span>
             ))}
@@ -103,14 +100,6 @@ export default function Home() {
           <div className="mt-4"><ThumbnailScrollRight /></div>
         </div>
       </section>
-
-
-      {/* --------------------------------------------------------------------------------
-         3. PRODUCT SHOWCASES (The Scrolls)
-         Wrapped in nice containers now
-      -------------------------------------------------------------------------------- */}
-
-
 
       {/* EDIT SCROLL */}
       <section className="py-24 bg-zinc-950 border-y border-white/5 overflow-hidden">
@@ -146,105 +135,11 @@ export default function Home() {
       </div>
 
 
-      {/* --------------------------------------------------------------------------------
-         2. BENTO GRID (The "Tools" Section)
-         Matches the Glass Card style of Pricing
-      -------------------------------------------------------------------------------- */}
-      <section id="tools" className="py-32 relative">
-        <div className="container mx-auto px-4">
-          <div className="text-center mb-20">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6">
-              One Suite. <span className="text-purple-400">Total Control.</span>
-            </h2>
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-              Why pay for 5 apps when NeamX does it all?
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-7xl mx-auto">
-
-            {/* CARD 1: GENERATE (Large) */}
-            <div className="md:col-span-2 group relative overflow-hidden rounded-[32px] bg-zinc-900/50 border border-white/10 hover:border-purple-500/30 transition-all duration-500 min-h-[420px]">
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="p-10 relative z-10 flex flex-col h-full justify-between">
-                <div>
-                  <div className="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center mb-6 border border-purple-500/20">
-                    <Sparkles className="w-7 h-7 text-purple-400" />
-                  </div>
-                  <h3 className="text-3xl font-bold mb-3">AI Generator</h3>
-                  <p className="text-gray-400 text-lg max-w-md">Turn a simple title like "I Survived 100 Days" into a fully composed, high-CTR thumbnail in seconds.</p>
-                </div>
-                <Link href="/dashboard/thumbnail-generate">
-                  <button className="mt-8 px-6 py-3 bg-white/10 hover:bg-white/20 rounded-full text-white font-medium transition-colors flex items-center gap-2">
-                    Try Generator <ArrowRight className="w-4 h-4" />
-                  </button>
-                </Link>
-              </div>
-              {/* Visual Abstract */}
-              <div className="absolute right-0 bottom-0 w-[60%] h-full bg-gradient-to-l from-purple-900/10 to-transparent pointer-events-none" />
-            </div>
-
-            {/* CARD 2: EDITOR (Tall) */}
-            <div className="md:row-span-2 group relative overflow-hidden rounded-[32px] bg-zinc-900/50 border border-white/10 hover:border-blue-500/30 transition-all duration-500">
-              <div className="absolute inset-0 bg-gradient-to-b from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="p-10 h-full flex flex-col">
-                <div className="w-14 h-14 rounded-2xl bg-blue-500/10 flex items-center justify-center mb-6 border border-blue-500/20">
-                  <Wand2 className="w-7 h-7 text-blue-400" />
-                </div>
-                <h3 className="text-2xl font-bold mb-3">Magic Editor</h3>
-                <p className="text-gray-400 mb-8">Swap faces, change text, or remove backgrounds instantly.</p>
-
-                {/* Fake UI Element */}
-                <div className="flex-grow bg-black/40 rounded-2xl border border-white/5 relative overflow-hidden">
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <span className="text-xs font-mono text-gray-600 uppercase">Interactive Canvas</span>
-                  </div>
-                </div>
-
-                <Link href="/dashboard/thumbnail-edit" className="mt-6 block w-full text-center py-3 rounded-full border border-white/10 hover:bg-white/5 transition-colors">
-                  Open Editor
-                </Link>
-              </div>
-            </div>
-
-            {/* CARD 3: ENHANCE */}
-            <div className="group relative overflow-hidden rounded-[32px] bg-zinc-900/50 border border-white/10 hover:border-green-500/30 transition-all duration-500 min-h-[320px]">
-              <div className="p-10 relative z-10">
-                <div className="w-12 h-12 rounded-2xl bg-green-500/10 flex items-center justify-center mb-6 border border-green-500/20">
-                  <Zap className="w-6 h-6 text-green-400" />
-                </div>
-                <h3 className="text-2xl font-bold mb-2">Enhancer</h3>
-                <p className="text-gray-400">Upscale to 4K & fix lighting.</p>
-              </div>
-              <Link href="/dashboard/thumbnail-enhance" className="absolute bottom-8 right-8 p-3 bg-zinc-800 rounded-full hover:bg-zinc-700 transition-colors">
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-
-            {/* CARD 4: KEYWORDS */}
-            <div className="group relative overflow-hidden rounded-[32px] bg-zinc-900/50 border border-white/10 hover:border-orange-500/30 transition-all duration-500 min-h-[320px]">
-              <div className="p-10 relative z-10">
-                <div className="w-12 h-12 rounded-2xl bg-orange-500/10 flex items-center justify-center mb-6 border border-orange-500/20">
-                  <Search className="w-6 h-6 text-orange-400" />
-                </div>
-                <h3 className="text-2xl font-bold mb-2">SEO Keywords</h3>
-                <p className="text-gray-400">Find ranking tags instantly.</p>
-              </div>
-              <Link href="/dashboard/keyword-generator" className="absolute bottom-8 right-8 p-3 bg-zinc-800 rounded-full hover:bg-zinc-700 transition-colors">
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-            </div>
-
-          </div>
-        </div>
-      </section>
+      {/* Add tool suit from the saved files in the manager */}
 
 
-
-      {/* --------------------------------------------------------------------------------
-         4. RECREATE (Feature Highlight)
-      -------------------------------------------------------------------------------- */}
-      <section className="py-32 relative overflow-hidden">
+      {/* <section className="py-32 relative overflow-hidden">
         <div className="container mx-auto px-4 relative z-10 text-center">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-pink-600 to-purple-600 text-xs font-bold text-white mb-8 shadow-lg shadow-purple-500/20">
             <Repeat className="w-3 h-3" />
@@ -259,19 +154,97 @@ export default function Home() {
             <button className="px-10 py-5 bg-white text-black rounded-full font-bold text-lg hover:scale-105 transition-transform flex items-center gap-3 mx-auto shadow-[0_0_50px_-10px_rgba(255,255,255,0.4)]">
               Recreate Style <ArrowRight className="w-5 h-5" />
             </button>
-          </Link>
+          </Link> */}
 
           {/* Simple Visual Grid */}
-          <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto opacity-50 hover:opacity-100 transition-opacity duration-500">
+          {/* <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto opacity-50 hover:opacity-100 transition-opacity duration-500">
             {['3DFigurine', 'viralHug', 'retroRedBoy', 'moodyMirror'].map((style, i) => (
-              <div key={i} className="aspect-[3/4] bg-zinc-900 rounded-xl border border-white/5 overflow-hidden">
+              <div key={i} className="aspect-[3/4] bg-zinc-900 rounded-xl border border-white/5 overflow-hidden"> */}
                 {/* Placeholder for Style Images */}
-                <div className="w-full h-full bg-gradient-to-br from-zinc-800 to-black" />
+                {/* <div className="w-full h-full bg-gradient-to-br from-zinc-800 to-black" />
               </div>
             ))}
           </div>
         </div>
-      </section>
+      </section> */}
+
+            
+
+      <div className="relative mt-20 mb-10 flex flex-col items-center w-screen" >
+            <div className={`flex items-center justify-center text-center text-4xl md:text-7xl xl:text-6xl m-5 font-bold`}>
+              AI Keywords Generator
+            </div>
+
+            <div className="flex m-5 justify-center gap-2 overflow-x-scroll">
+              <p
+                className="text-sm md:text-xl text-gray-600 dark:text-gray-400 mb-8 leading-relaxed"
+                itemProp="description"
+              >
+                Rank higher and grow your channel with AI-generated trending YouTube keywords.
+              </p>
+            </div>
+
+            <div className="flex-1 md:w-3/5 w-5/6 relative">
+              <div className="relative group">
+                {/* Glassmorphism Container */}
+                <div className="relative overflow-hidden rounded-3xl bg-white/40 dark:bg-slate-800/40 backdrop-blur-lg border border-white/30 dark:border-slate-700/30 p-4 shadow-2xl group-hover:shadow-3xl transition-all duration-500 transform group-hover:scale-[1.02]">
+                  {/* Background Gradient */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 dark:from-purple-400/10 dark:to-blue-400/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                  {/* Image */}
+                  <div className="relative z-10 rounded-2xl overflow-hidden">
+
+
+                    <video autoPlay muted loop src="/demoVdo/keywordgeneratordemo.mp4"></video>
+
+                    {/* Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  </div>
+
+                  {/* Floating Stats */}
+                  <div className="absolute top-8 right-8 px-4 py-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-xl border border-white/50 dark:border-slate-700/50 shadow-lg">
+                    <div className="flex items-center gap-2">
+                      <Eye className="w-4 h-4 text-purple-600" />
+                      <span className="text-sm font-semibold text-gray-900 dark:text-white">Live Demo</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Decorative Elements */}
+                <div className="absolute -top-4 -left-4 w-24 h-24 bg-gradient-to-br from-purple-400/20 to-blue-400/20 rounded-full blur-xl animate-pulse" />
+                <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-xl animate-pulse delay-1000" />
+              </div>
+
+
+            </div>
+
+            <a href="/dashboard/keyword-generator" className="ml-2 mt-10 mb-5">
+            <button className="group relative border  hover:from-purple-700 hover:to-blue-700 dark:text-white text-black font-semibold py-3 px-4 rounded-full text-base md:text-lg transition-all duration-500 transform hover:scale-[1.02] shadow-2xl hover:shadow-indigo-500/25 backdrop-blur-sm overflow-hidden">
+              {/* Animated background overlay */}
+              <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-out"></div>
+
+              {/* Button content */}
+              <span className="relative flex items-center justify-center gap-3">
+                <span className="tracking-wide ">Generate Keywords</span>
+                <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors duration-300">
+                  <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-300" />
+                </div>
+              </span>
+
+              {/* Subtle glow effect */}
+              <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-600/20 via-purple-600/20 to-blue-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10"></div>
+            </button>
+          </a>
+
+          </div>
+
+          <FeaturesSection />
+
+          
+
+
+
+
 
       <TestimonialCarousel />
       <div className="bg-zinc-950">

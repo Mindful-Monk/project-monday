@@ -7,37 +7,32 @@ export async function POST(req: NextRequest) {
   // console.log("Request received");
 
   const res = await req.json()
-  const {productId, customer_id, customer_phone } = res
+  const { productId, customer_id, customer_phone } = res
 
   try {
 
     let credits
     let order_amount
 
-        switch (productId) {
-          case "prod_1cvErV0CbQbtN8U8IKWDAq":
-            credits = 10;
-            order_amount = 199;
-            break;
-    
-          case "prod_Ft4WKaxpswNuKvib0qApC":
-            credits = 22;
-            order_amount = 299;
-            break;
-    
-          case "prod_5WNtnHvbBJfYDPc1UqcdFg":
-            credits = 56;
-            order_amount = 599;
-            break;
-    
-          case "prod_2dMAyU00glhtpHLDwlAmzZ":
-            credits = 124;
-            order_amount = 1499;
-            break;
-    
-          default:
-            throw new Error("Plan not found");
-        }
+    switch (productId) {
+      case "prod_Ft4WKaxpswNuKvib0qApC":
+        credits = 18;
+        order_amount = 299;
+        break;
+
+      case "prod_5WNtnHvbBJfYDPc1UqcdFg":
+        credits = 46;
+        order_amount = 699;
+        break;
+
+      case "prod_2dMAyU00glhtpHLDwlAmzZ":
+        credits = 100;
+        order_amount = 1499;
+        break;
+
+      default:
+        throw new Error("Plan not found");
+    }
 
     const options = {
       method: 'POST',

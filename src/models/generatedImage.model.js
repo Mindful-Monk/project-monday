@@ -8,16 +8,16 @@ const generatedImageSchema = mongoose.Schema({
         required: [true, "User ID is a required field."]
     },
 
-    videoTitle:{
+    videoTitle: {
         type: String,
         trim: true,
     },
 
-    isTextOnThumbnail:{
+    isTextOnThumbnail: {
         type: String
     },
 
-    textOnThumbnail:{
+    textOnThumbnail: {
         type: String,
         trim: true,
     },
@@ -26,43 +26,43 @@ const generatedImageSchema = mongoose.Schema({
         type: String
     },
 
-    style:{
+    style: {
         type: String
     },
 
-    aspectRatio:{
+    aspectRatio: {
         type: String
     },
 
-    customInstruction:{
+    customInstruction: {
         type: String,
         trim: true,
     },
 
-    modelVersion:{
+    modelVersion: {
         type: String,
         default: "1"
     },
 
-    url:{
+    url: {
         type: String,
         required: [true, "Image URL is a required field."],
         match: [/^(ftp|http|https):\/\/[^ "]+$/, 'Please fill a valid URL'],
         trim: true,
     },
 
-    compressedUrl:{
+    compressedUrl: {
         type: String,
         match: [/^(ftp|http|https):\/\/[^ "]+$/, 'Please fill a valid URL for compressed image'],
         trim: true,
     },
 
-    isPrivate:{
+    isPrivate: {
         type: Boolean,
         default: false,
     },
 
-    showInExplore:{
+    showInExplore: {
         type: Boolean,
         default: false,
     },
@@ -73,8 +73,8 @@ const generatedImageSchema = mongoose.Schema({
     }
 
 
-},{timestamps: true})
+}, { timestamps: true })
 
 const GeneratedImage = mongoose.models.GeneratedImage || mongoose.model('GeneratedImage', generatedImageSchema);
 
-export default  GeneratedImage
+export default GeneratedImage

@@ -66,7 +66,7 @@ const Testimonials = () => {
           </div>
           <h2 className="text-4xl md:text-5xl font-bold mb-6">Loved by Creators. <br /><span className="text-gray-500">Built for Growth.</span></h2>
           <p className="text-gray-400 text-lg max-w-2xl mx-auto">
-            Join 450,000+ creators who trust NeamX to drive their click-through rates.
+            Join 500,000+ creators who trust NeamX to drive their click-through rates.
           </p>
         </div>
 
@@ -102,8 +102,7 @@ const TestimonialCard = ({ data, index }: { data: any, index: number }) => (
         <p className="text-xs text-gray-500">{data.role}</p>
       </div>
 
-      {/* Platform Icon (Optional) */}
-      <Twitter className="w-4 h-4 text-gray-600 ml-auto" />
+     
     </div>
 
     {/* Content */}
@@ -111,11 +110,7 @@ const TestimonialCard = ({ data, index }: { data: any, index: number }) => (
       "{data.content}"
     </p>
 
-    {/* Metric Badge */}
-    <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-500/10 border border-green-500/20 relative z-10">
-      <TrendingUp className="w-3 h-3 text-green-400" />
-      <span className="text-xs font-bold text-green-400">{data.metric}</span>
-    </div>
+    
 
   </div>
 );

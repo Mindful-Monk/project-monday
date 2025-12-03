@@ -20,16 +20,19 @@ const Footer = () => {
 
           {/* BRAND COLUMN (Span 2) */}
           <div className="lg:col-span-2 space-y-8">
-            <Link href="/" className="inline-block">
-              <div className="flex items-center gap-3">
+            <Link href="/" className="group transition-transform duration-200 hover:scale-105 inline-block" aria-label="NeamX">
+              <div className="flex items-center">
+              <span className="font-bold text-3xl tracking-tight text-white">
+                Neam
+              </span>
                 <Image
                   src="/logo.webp"
                   alt="NeamX Logo"
                   width={40}
                   height={40}
-                  className="w-10 h-10 object-contain"
+                  className="w-10 group-hover:rotate-12 h-10 object-contain object-contain  transition-transform duration-300"
                 />
-                <span className="text-2xl font-bold tracking-tight">NeamX</span>
+                {/* <span className="text-2xl font-bold tracking-tight">NeamX</span> */}
               </div>
             </Link>
 
@@ -50,7 +53,7 @@ const Footer = () => {
             <ul className="space-y-4">
               <li><Link href="/pricing" className="text-gray-400 hover:text-white transition-colors">Pricing</Link></li>
               <li><Link href="/explore" className="text-gray-400 hover:text-white transition-colors">Showcase</Link></li>
-              <li><Link href="/recreate" className="text-gray-400 hover:text-white transition-colors">Recreate</Link></li>
+              {/* <li><Link href="/recreate" className="text-gray-400 hover:text-white transition-colors">Recreate</Link></li> */}
             </ul>
           </div>
 

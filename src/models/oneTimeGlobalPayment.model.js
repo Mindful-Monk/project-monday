@@ -7,27 +7,27 @@ const oneTimeGlobalPaymentSchema = mongoose.Schema({
         ref: 'User',
         required: [true, "User ID is a required field."]
     },
-    productId:{
+    productId: {
         type: String,
     },
-    recieptId:{
+    recieptId: {
         type: String,
     },
-    paymentStatus:{
+    paymentStatus: {
         type: String
     },
-    creditsAdded:{
+    creditsAdded: {
         type: Boolean
     },
-    credits:{
+    credits: {
         type: Number
     },
     paymentAmount: {
         type: Number
     },
 
-},{timestamps: true})
+}, { timestamps: true })
 
 const OneTimeGlobalPayment = mongoose.models.OneTimeGlobalPayment || mongoose.model('OneTimeGlobalPayment', oneTimeGlobalPaymentSchema);
 
-export default  OneTimeGlobalPayment
+export default OneTimeGlobalPayment

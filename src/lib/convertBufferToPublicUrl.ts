@@ -97,7 +97,7 @@ async function convertBufferToPublicUrl({ bufferImg }: UploadParams) {
     await s3.send(new PutObjectCommand(originalParams));
     const uploadedImageUrl = `https://${CLOUDFRONT_DOMAIN}/${originalImageS3Key}`;
 
-    console.log("Successfully uploaded image to S3:", originalImageS3Key);
+    // console.log("Successfully uploaded image to S3:", originalImageS3Key);
     return uploadedImageUrl;
 
   } catch (error) { // This single catch handles errors from metadata, sharp processing, or S3 uploads

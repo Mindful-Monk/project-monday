@@ -141,7 +141,7 @@ export const ModelVersionFieldSection: React.FC<ModelVersionFieldSectionProps> =
             <PopoverTrigger className='group relative overflow-hidden bg-gray-100/80 dark:bg-gray-800/80 hover:bg-gray-200 dark:hover:bg-gray-700 data-[state=open]:bg-gray-200 dark:data-[state=open]:bg-gray-700 px-5 py-3 rounded-2xl transition-all duration-300 hover:scale-105 border border-gray-200/50 dark:border-gray-700/50'>
                 <div className='flex items-center gap-2 font-semibold text-gray-700 dark:text-gray-300'>
                     <span>{form.watch("modelVersion") === "V2_Fast" ? "V2 Fast" : form.watch("modelVersion")}</span>
-                    {(form.watch("modelVersion") !== "V2") && (
+                    {(form.watch("modelVersion") !== "V3") && (
                         <div className="w-1 h-1 dark:bg-blue-300 bg-blue-500 rounded-full"></div>
                     )}
                 </div>
@@ -161,7 +161,7 @@ export const ModelVersionFieldSection: React.FC<ModelVersionFieldSectionProps> =
                                     ["V3", "v3"],
                                     ["V2", "v2"],
                                     ["V2_Fast", "v2 Fast"],
-                                    ["V1", "v1"],
+                                    // ["V1", "v1"],
                                 ].map(([value, label]) => (
                                     <div key={value} onClick={() => {
                                         field.onChange(value);

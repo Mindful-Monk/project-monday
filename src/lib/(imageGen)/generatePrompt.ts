@@ -122,7 +122,7 @@ Also please choose one or many categories from the prompt which suits best the p
             const enhancedPrompt = `${prompt}\n\nPlease respond with a JSON object containing:\n- "prompt": the thumbnail description\n- "category": an array of relevant categories from the list provided`;
 
             const response = await openai.chat.completions.create({
-                model: "gpt-5",
+                model: "gpt-5.1",
                 messages: [{
                     role: "user",
                     content: [
@@ -157,7 +157,7 @@ Also please choose one or many categories from the prompt which suits best the p
         } else {
             // Use regular ChatGPT 5 for text-only prompts
             const response = await openai.responses.create({
-                model: "gpt-5",
+                model: "gpt-5.1",
                 input: prompt,
                 text: {
                     format: zodTextFormat(outputFormat, "event"),

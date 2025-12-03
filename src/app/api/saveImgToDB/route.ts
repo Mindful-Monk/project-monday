@@ -27,7 +27,7 @@ const uploadedImgUrlSchema = z.object({
 
 const requestBodySchema = z.object({
   uploadedImgUrl: uploadedImgUrlSchema,
-  category: z.array(z.string()), 
+  category: z.array(z.string()),
 });
 
 // Types
@@ -74,7 +74,7 @@ class RateLimitError extends ApiError {
 const checkRateLimit = (identifier: string): RateLimitResult => {
   const now = Date.now();
   const userLimit = rateLimitStore.get(identifier);
-  
+
   if (!userLimit || now > userLimit.resetTime) {
     // Reset or initialize rate limit
     rateLimitStore.set(identifier, {
@@ -87,7 +87,7 @@ const checkRateLimit = (identifier: string): RateLimitResult => {
       resetTime: now + RATE_LIMIT_WINDOW
     };
   }
-  
+
   if (userLimit.count >= RATE_LIMIT_MAX_REQUESTS) {
     return {
       allowed: false,
@@ -95,11 +95,11 @@ const checkRateLimit = (identifier: string): RateLimitResult => {
       resetTime: userLimit.resetTime
     };
   }
-  
+
   // Increment count
   userLimit.count++;
   rateLimitStore.set(identifier, userLimit);
-  
+
   return {
     allowed: true,
     remainingRequests: RATE_LIMIT_MAX_REQUESTS - userLimit.count,
@@ -119,7 +119,7 @@ const cleanupRateLimit = () => {
 
 // Cleanup every 5 minutes
 setInterval(cleanupRateLimit, 5 * 60 * 1000);
-  
+
 // Types for database operations
 interface UserDocument {
   _id: string;
@@ -131,16 +131,16 @@ interface UserDocument {
 const validateUser = async (userId: string): Promise<boolean> => {
   try {
     const user = await User.findById(userId).select('_id isProcessing').lean() as UserDocument | null;
-    
+
     if (!user) {
       return false;
     }
-    
+
     // Check if user is already processing (prevent concurrent operations)
     if (user.isProcessing) {
       throw new ApiError('User has another operation in progress. Please wait and try again.', 409, 'OPERATION_IN_PROGRESS');
     }
-    
+
     return true;
   } catch (error) {
     if (error instanceof ApiError) {
@@ -157,7 +157,7 @@ const checkDuplicateImage = async (userId: string, originalImageUrl: string): Pr
       userId: new mongoose.Types.ObjectId(userId),
       url: originalImageUrl
     }).select('_id').lean() as { _id: string } | null;
-    
+
     return !!existingImage;
   } catch (error) {
     console.log('Error checking for duplicate image', error, { userId, originalImageUrl });
@@ -175,11 +175,11 @@ const isValidObjectId = (id: string): boolean => {
 export async function POST(request: NextRequest) {
 
   const startTime = Date.now();
-  
+
   try {
     // Ensure database connection
     await dbConnect();
-    
+
     // Parse and validate request body
     let body;
     try {
@@ -189,20 +189,20 @@ export async function POST(request: NextRequest) {
     }
     const { uploadedImgUrl, imageData, category, type } = body;
     const { originalImageUrl, compressedImageUrl } = uploadedImgUrl;
-    
+
     // Get user session
     const nextAuthSession = await getServerSession(authOptions);
     const userId = nextAuthSession?.user?.id;
-    
+
     if (!userId) {
       throw new AuthenticationError('Authentication required. Please log in.');
     }
-    
+
     // Validate userId format
     if (!isValidObjectId(userId)) {
       throw new AuthenticationError('Invalid user session');
     }
-    
+
     // Rate limiting
     const rateLimitResult = checkRateLimit(userId);
     if (!rateLimitResult.allowed) {
@@ -215,21 +215,21 @@ export async function POST(request: NextRequest) {
         },
         { status: 429 }
       );
-      
+
       // Add rate limit headers
       response.headers.set('X-RateLimit-Limit', RATE_LIMIT_MAX_REQUESTS.toString());
       response.headers.set('X-RateLimit-Remaining', '0');
       response.headers.set('X-RateLimit-Reset', rateLimitResult.resetTime.toString());
-      
+
       return response;
     }
-    
+
     // Validate user exists and is not processing
     const isUserValid = await validateUser(userId);
     if (!isUserValid) {
       throw new AuthenticationError('User not found or invalid');
     }
-    
+
     // Check for duplicate image
     const isDuplicate = await checkDuplicateImage(userId, originalImageUrl);
     if (isDuplicate) {
@@ -242,21 +242,21 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     }
-    
+
     // Set user as processing to prevent concurrent operations
     await User.findByIdAndUpdate(
       userId,
-      { 
+      {
         isProcessing: true,
         processingStartedAt: new Date()
       },
       { new: true }
     ) as UserDocument | null;
-    
+
     try {
       // Create and save new image document
-      let newImageData ={}
-      if(type==="thumbnail-generate"){
+      let newImageData = {}
+      if (type === "thumbnail-generate") {
         newImageData = {
           userId: new mongoose.Types.ObjectId(userId),
           url: originalImageUrl,
@@ -268,14 +268,14 @@ export async function POST(request: NextRequest) {
           style: imageData.style || undefined,
           aspectRatio: imageData.aspectRatio || undefined,
           customInstruction: imageData.customInstructions || undefined,
-          modelVersion: imageData.modelVersion || "V1" ,
+          modelVersion: imageData.modelVersion || "V1",
           isPrivate: imageData.isPrivate || false,
           showInExplore: false,
           category: ["all", ...(category ?? [])],
         };
       }
 
-      else if(type==="thumbnail-edit"){
+      else if (type === "thumbnail-edit") {
         newImageData = {
           userId: new mongoose.Types.ObjectId(userId),
           url: originalImageUrl,
@@ -287,8 +287,8 @@ export async function POST(request: NextRequest) {
           showInExplore: false,
         };
       }
-      
-      else if(type==="recreate"){
+
+      else if (type === "recreate") {
         newImageData = {
           userId: new mongoose.Types.ObjectId(userId),
           url: originalImageUrl,
@@ -299,8 +299,8 @@ export async function POST(request: NextRequest) {
           showInExplore: false,
         };
       }
-      
-      else if(type==="thumbnail-enhance"){
+
+      else if (type === "thumbnail-enhance") {
         newImageData = {
           userId: new mongoose.Types.ObjectId(userId),
           url: originalImageUrl,
@@ -311,11 +311,11 @@ export async function POST(request: NextRequest) {
         };
       }
 
-      else{
+      else {
         console.log("Invalid type")
         return
       }
-      
+
 
       // Remove undefined values
       Object.keys(newImageData).forEach(key => {
@@ -323,18 +323,18 @@ export async function POST(request: NextRequest) {
           delete newImageData[key as keyof typeof newImageData];
         }
       });
-      
+
       const newImage = new GeneratedImage(newImageData);
       const savedImage = await newImage.save();
-      
+
       // Clear processing flag
-      await User.findByIdAndUpdate(userId, { 
+      await User.findByIdAndUpdate(userId, {
         isProcessing: false,
         processingStartedAt: null
       }, { new: true }) as UserDocument | null;
-      
+
       const processingTime = Date.now() - startTime;
-      
+
       const response = NextResponse.json(
         {
           message: "Image saved successfully.",
@@ -346,29 +346,29 @@ export async function POST(request: NextRequest) {
         },
         { status: 201 }
       );
-      
+
       // Add rate limit headers
       response.headers.set('X-RateLimit-Limit', RATE_LIMIT_MAX_REQUESTS.toString());
       response.headers.set('X-RateLimit-Remaining', rateLimitResult.remainingRequests.toString());
       response.headers.set('X-RateLimit-Reset', rateLimitResult.resetTime.toString());
-      
+
       return response;
-      
+
     } catch (saveError) {
       // Clear processing flag on error
-      await User.findByIdAndUpdate(userId, { 
+      await User.findByIdAndUpdate(userId, {
         isProcessing: false,
         processingStartedAt: null
       }, { new: true }).catch(updateError => {
         console.error('Failed to clear processing flag', updateError);
       }) as UserDocument | null;
-      
+
       throw saveError;
     }
-    
+
   } catch (error: unknown) {
     const processingTime = Date.now() - startTime;
-    
+
     // Handle specific error types
     if (error instanceof ValidationError) {
       return NextResponse.json(
@@ -381,7 +381,7 @@ export async function POST(request: NextRequest) {
         { status: error.statusCode }
       );
     }
-    
+
     if (error instanceof AuthenticationError) {
       return NextResponse.json(
         {
@@ -392,7 +392,7 @@ export async function POST(request: NextRequest) {
         { status: error.statusCode }
       );
     }
-    
+
     if (error instanceof ApiError) {
       return NextResponse.json(
         {
@@ -403,7 +403,7 @@ export async function POST(request: NextRequest) {
         { status: error.statusCode }
       );
     }
-    
+
     // Handle mongoose validation errors
     if (error instanceof Error && error.name === 'ValidationError') {
       return NextResponse.json(
@@ -416,7 +416,7 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    
+
     console.log(error)
     // Generic error response (don't expose internal details)
     return NextResponse.json(

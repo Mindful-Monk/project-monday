@@ -22,7 +22,7 @@ const CreatorsScroll = () => {
       {/* 1. Header (Minimalist) */}
       <div className="text-center mb-10">
         <p className="text-sm font-semibold text-gray-500 uppercase tracking-widest">
-          Powering the world's biggest channels
+          Inspired by the world's biggest channels
         </p>
       </div>
 

@@ -55,7 +55,7 @@ export async function createPromptForGemini({ data }: any) {
 
     if (data.customInstructions) prompt += `\n ${data.customInstructions}`;
 
-    console.log("This is prompt: ", prompt);
+    // console.log("This is prompt: ", prompt);
 
     return prompt;
 }

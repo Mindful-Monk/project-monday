@@ -2,110 +2,25 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, Check, Wand2, X, Zap, Flame, Rocket, Sprout, ArrowRight } from "lucide-react";
+import { Sparkles, ArrowRight, ShieldCheck, Zap } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import { cashfree } from '@/utils';
 
-interface FeatureItem {
-  text: string;
-  value: boolean;
-}
-
-interface Plan {
-  id: string;
-  planName: string;
-  credits: number;
-  price: number;
-  initialPrice: number;
-  description: string;
-  features: FeatureItem[];
-  isMostPopular?: boolean;
-  highlight?: boolean;
-  icon?: React.ReactNode;
-}
-
-const plansData: Plan[] = [
-  {
-    id: "prod_1cvErV0CbQbtN8U8IKWDAq",
-    planName: 'Starter',
-    credits: 10,
-    price: 199,
-    initialPrice: 399,
-    description: 'Just enough to begin',
-    icon: <Sprout className="h-6 w-6 text-emerald-500 dark:text-emerald-400" />,
-    features: [
-      { text: '10 credits', value: true },
-      { text: 'Generate up to 5 Thumbnails', value: true },
-      { text: 'Access to all features', value: true },
-    ],
-  },
-  {
-    id: "prod_Ft4WKaxpswNuKvib0qApC",
-    planName: 'Basic',
-    credits: 22,
-    price: 299,
-    initialPrice: 599,
-    description: 'Essentials for casual use',
-    icon: <Sparkles className="h-6 w-6 text-cyan-500 dark:text-cyan-400" />,
-    features: [
-      { text: '22 credits', value: true },
-      { text: 'Generate up to 11 Thumbnails', value: true },
-      { text: 'Access to all features', value: true },
-    ],
-  },
-  {
-    id: "prod_5WNtnHvbBJfYDPc1UqcdFg",
-    planName: 'Plus',
-    credits: 56,
-    price: 599,
-    initialPrice: 1299,
-    description: 'Perfect for daily creators',
-    icon: <Wand2 className="h-6 w-6 text-red-500 dark:text-red-400" />,
-    features: [
-      { text: '56 credits', value: true },
-      { text: 'Generate up to 28 Thumbnails', value: true },
-      { text: 'Access to all features', value: true },
-    ],
-    highlight: true,
-    isMostPopular: true,
-  },
-  {
-    id: "prod_2dMAyU00glhtpHLDwlAmzZ",
-    planName: 'Pro',
-    credits: 124,
-    price: 1499,
-    initialPrice: 3499,
-    description: 'Power for serious work',
-    icon: <Zap className="h-6 w-6 text-amber-500 dark:text-amber-400" />,
-    features: [
-      { text: '124 credits', value: true },
-      { text: 'Generate up to 62 Thumbnails', value: true },
-      { text: 'Access to all features', value: true },
-    ],
-  },
-];
-
-const PricingPlans = () => {
+const CreditsPlansIndia = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
-
   const router = useRouter();
   const { data: session, status } = useSession();
-  const userAuthenticated = status;
-  const userId = session?.user.id;
-  const userEmail = session?.user.email;
 
-  async function handlePlanButtonClick(plan: Plan) {
-    if (userAuthenticated != 'authenticated') {
+  const handlePlanButtonClick = async (plan: any) => {
+    if (status !== 'authenticated') {
       router.push('/login');
       return;
     }
 
-    
     const data = {
       customer_id: session?.user.id,
       customer_phone: '9898989898',
@@ -113,8 +28,8 @@ const PricingPlans = () => {
     };
 
     try {
-      setIsLoading(true)
-      setSelectedPlan(plan.id)
+      setIsLoading(true);
+      setSelectedPlan(plan.id);
 
       const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/cashfreePayment`, data);
       const paymentSessionId = res.data.data.payment_session_id;
@@ -127,161 +42,156 @@ const PricingPlans = () => {
       console.error(error);
       alert("Failed to process request");
     } finally {
-      setIsLoading(false)
-      setSelectedPlan(null)
+      setIsLoading(false);
+      setSelectedPlan(null);
     }
   };
 
+  const plans = [
+    {
+      id: "prod_Ft4WKaxpswNuKvib0qApC",
+      name: 'Basic',
+      price: 299,
+      credits: 18,
+      desc: 'Essentials for casual use',
+      gradient: 'from-gray-200 to-gray-400',
+      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
+      thumbnails: 9
+    },
+    {
+      id: "prod_5WNtnHvbBJfYDPc1UqcdFg",
+      name: 'Plus',
+      price: 699,
+      credits: 46,
+      desc: 'Perfect for daily creators',
+      popular: true,
+      gradient: 'from-purple-400 to-blue-500',
+      btnColor: 'bg-white text-black hover:bg-gray-200',
+      thumbnails: 23,
+    },
+    {
+      id: "prod_2dMAyU00glhtpHLDwlAmzZ",
+      name: 'Pro',
+      price: 1499,
+      credits: 100,
+      desc: 'Power for serious work',
+      gradient: 'from-amber-200 to-amber-500',
+      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
+      thumbnails: 50,
+    },
+  ];
 
   return (
-    <div className="min-h-screen relative overflow-hidden bg-gradient-to-br pt-0 from-white to-white dark:from-black dark:to-black">
-      {/* Animated Background Elements */}
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-300/30 dark:bg-purple-500/30 rounded-full blur-3xl animate-pulse"></div>
-        <div className="absolute top-3/4 right-1/4 w-96 h-96 bg-cyan-300/30 dark:bg-cyan-500/20 rounded-full blur-3xl animate-pulse delay-1000"></div>
-        <div className="absolute top-1/2 left-1/2 w-96 h-96 bg-pink-300/30 dark:bg-pink-500/20 rounded-full blur-3xl animate-pulse delay-2000"></div>
-      </div>
+    <div className="relative overflow-hidden text-white font-sans py-24">
+      {/* Background Ambience */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none" />
 
-      <section className="py-8 flex flex-col items-center relative z-10">
-        <div className="container mx-auto px-4">
-          {/* Header */}
-          <div className="text-center mb-12">
-          <h1 className="text-4xl md:text-7xl font-bold mb-6">
-              Buy Credits
-            </h1>
-            <p className="text-slate-600 dark:text-slate-300 text-sm md:text-2xl max-w-2xl mx-auto mb-8">
-              No subscriptions. No commitments. Use credits when you need them.
-            </p>
+      <div className="container mx-auto px-4 relative z-10">
+        {/* Header */}
+        <div className="text-center mb-24">
+          <h2 className="text-5xl md:text-7xl font-bold tracking-tighter mb-6">
+            Buy Credits. <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">No Subscriptions.</span>
+          </h2>
+          <p className="text-xl text-gray-400">Pay once, use anytime. No monthly commitments.</p>
+        </div>
 
-            {/* Savings Badge */}
-            <div className="inline-flex items-center gap-2 backdrop-blur-md bg-white/70 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-full px-6 py-3 shadow-lg">
-              <Sparkles className="h-5 w-5 text-cyan-500 dark:text-cyan-400" />
-              <span className="text-slate-700 dark:text-white font-medium">
-                Save up to <span className="font-bold text-cyan-600 dark:text-cyan-400">20%</span> on higher plans
-              </span>
-            </div>
-          </div>
+        {/* The Glass Monoliths */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-6xl mx-auto items-center">
+          {plans.map((plan) => {
+            const isPopular = plan.popular;
+            const isLoadingThis = isLoading && selectedPlan === plan.id;
 
-          {/* Plans Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8 max-w-7xl mx-auto">
-            {plansData.map((plan) => {
-              const isCurrentLoading = isLoading && selectedPlan === plan.id;
+            return (
+              <div
+                key={plan.id}
+                className={`
+                  relative p-8 rounded-[32px] transition-all duration-300 group
+                  ${isPopular
+                    ? 'bg-zinc-900/80 backdrop-blur-xl border border-white/10 scale-105 shadow-2xl shadow-purple-900/20 z-10'
+                    : 'bg-transparent border border-white/5 hover:bg-white/5 hover:border-white/10'
+                  }
+                `}
+              >
+                {/* Popular Glow */}
+                {isPopular && (
+                  <div className="absolute inset-0 bg-gradient-to-b from-purple-500/10 to-transparent rounded-[32px] pointer-events-none" />
+                )}
 
-              return (
-                <Card
-                  key={plan.id}
-                  className={`group relative overflow-hidden transition-all duration-500 hover:scale-105 transform-gpu ${
-                    plan.highlight
-                      ? 'bg-white/90 dark:bg-white/20 backdrop-blur-xl border-2 border-purple-200 dark:border-white/30 shadow-2xl shadow-purple-200/50 dark:shadow-purple-500/25'
-                      : 'bg-white/70 dark:bg-white/10 backdrop-blur-xl border border-slate-200 dark:border-white/20 hover:border-slate-300 dark:hover:border-white/30 shadow-xl'
-                  } rounded-2xl`}
-                >
-                  {/* Glassmorphism overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-white/20 dark:from-white/10 via-transparent to-purple-100/20 dark:to-purple-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                {/* Popular Badge */}
+                {isPopular && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#8B5CF6] text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-lg shadow-purple-500/40">
+                    Most Popular
+                  </div>
+                )}
 
-                  {plan.isMostPopular && (
-                    <div className="absolute top-3 left-1/2 transform -translate-x-1/2 z-20">
-                      <Badge className="bg-gradient-to-r from-purple-600 to-cyan-600 text-white px-4 py-2 text-sm font-bold rounded-full shadow-lg backdrop-blur-sm border border-white/20">
-                        ⭐ MOST POPULAR
-                      </Badge>
+                {/* Content */}
+                <div className="relative text-center">
+                  <h3 className="text-lg font-medium text-gray-400 mb-2">{plan.name}</h3>
+
+                  {/* Massive Price */}
+                  <div className="flex items-baseline justify-center gap-1 mb-2">
+                    <span className="text-2xl text-gray-500">₹</span>
+                    <span className={`text-7xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-b ${plan.gradient}`}>
+                      {plan.price}
+                    </span>
+                  </div>
+
+                  <p className="text-gray-500 text-sm mb-8">{plan.desc}</p>
+
+                  {/* Credits Display */}
+                  <div className="mb-8 py-4 border-y border-white/5">
+                    <div className="text-3xl font-bold text-white mb-1">{plan.credits} Credits</div>
+                    <div className="text-xs text-gray-500 uppercase tracking-wide">
+                      Upto {plan.thumbnails} Thumbnails
                     </div>
-                  )}
+                  </div>
 
-                  <CardHeader className={`pt-8 pb-6 relative z-10 ${plan.isMostPopular ? 'pt-12' : ''}`}>
-                    <div className="flex items-center justify-center gap-3 mb-3">
-                      <div className="p-2 rounded-xl bg-slate-100/80 dark:bg-white/10 backdrop-blur-sm">
-                        {plan.icon}
+                  {/* Features List (Minimalist) */}
+                  <div className="space-y-3 mb-8 text-left pl-4">
+                    {['All AI Models', 'Commercial License', 'Priority Support'].map((feat, i) => (
+                      <div key={i} className="flex items-center gap-3 text-sm text-gray-400">
+                        <div className={`w-1.5 h-1.5 rounded-full ${isPopular ? 'bg-purple-500' : 'bg-gray-600'}`} />
+                        {feat}
                       </div>
-                      <CardTitle className="text-2xl font-bold text-slate-800 dark:text-white">{plan.planName}</CardTitle>
-                    </div>
-                    <CardDescription className="text-slate-600 dark:text-slate-300 text-center text-base">
-                      {plan.description}
-                    </CardDescription>
-                  </CardHeader>
+                    ))}
+                  </div>
 
-                  <CardContent className="flex-grow px-6 relative z-10">
-                    <div className="text-center mb-8">
-                      <div className="flex items-baseline justify-center gap-1">
-                        <p className="text-2xl  font-semibold text-zinc-400 line-through mr-1 decoration-red-500">
-                        ₹{plan.initialPrice}
-                        </p>
-                        <span className="text-4xl font-extrabold bg-gradient-to-r from-slate-800 to-slate-600 dark:from-white dark:to-slate-200 bg-clip-text text-transparent">
-                        ₹{plan.price}
-                        </span>
-                      </div>
-                      <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">One-time purchase</p>
-                    </div>
+                  {/* Action Button */}
+                  <button
+                    onClick={() => handlePlanButtonClick(plan)}
+                    disabled={isLoading}
+                    className={`
+                      w-full h-14 rounded-2xl font-bold text-base transition-all duration-300
+                      flex items-center justify-center gap-2
+                      ${plan.btnColor}
+                      ${!isPopular && 'opacity-80 hover:opacity-100'}
+                      hover:scale-[1.02]
+                    `}
+                  >
+                    {isLoadingThis ? (
+                      <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        Buy Now <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
 
-                    <ul className="space-y-4">
-                      {plan.features.map((feature, index) => (
-                        <li key={index} className="flex items-start group/feature">
-                          <div className="flex-shrink-0 p-1 rounded-full bg-slate-100/80 dark:bg-white/10 backdrop-blur-sm mr-3 mt-0.5">
-                            {feature.value ? (
-                              <Check className="h-4 w-4 text-emerald-500 dark:text-emerald-400" />
-                            ) : (
-                              <X className="h-4 w-4 text-rose-500 dark:text-rose-400" />
-                            )}
-                          </div>
-                          <span className={`text-base ${
-                            feature.value 
-                              ? 'text-slate-700 dark:text-white' 
-                              : 'text-slate-400 dark:text-slate-500'
-                          }`}>
-                            {feature.text}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  </CardContent>
-
-                  <CardFooter className="mt-auto pb-8 pt-6 px-6 relative z-10">
-                    <Button
-                      className={`w-full text-lg py-4 font-semibold transition-all duration-300 transform hover:scale-105 relative overflow-hidden ${
-                        plan.highlight
-                          ? 'bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700 text-white shadow-xl shadow-purple-200/50 dark:shadow-purple-500/25 border-0'
-                          : 'bg-slate-100/80 hover:bg-slate-200/80 dark:bg-white/10 dark:hover:bg-white/20 backdrop-blur-md border border-slate-200 hover:border-slate-300 dark:border-white/30 dark:hover:border-white/50 text-slate-700 dark:text-white'
-                      } ${isCurrentLoading ? 'opacity-80 cursor-not-allowed hover:scale-100' : ''} rounded-xl`}
-                      onClick={() => handlePlanButtonClick(plan)}
-                      disabled={isLoading}
-                    >
-                      <div className="flex items-center justify-center relative z-10">
-                        {isCurrentLoading ? (
-                          <>
-                            <div className="animate-spin rounded-full h-5 w-5 border-2 border-current border-t-transparent mr-3"></div>
-                            <span>Processing...</span>
-                          </>
-                        ) : (
-                          <>
-                            <span>Buy Now</span>
-                            <ArrowRight className="h-5 w-5 ml-2 transition-transform duration-300" />
-                          </>
-                        )}
-                      </div>
-                    </Button>
-                  </CardFooter>
-                </Card>
-              );
-            })}
-          </div>
-
-          {/* Bottom CTA */}
-          <div className="text-center mt-16">
-            <div className="backdrop-blur-md bg-white/70 dark:bg-white/5 border border-slate-200 dark:border-white/20 rounded-2xl p-8 max-w-2xl mx-auto">
-              <h3 className="text-2xl font-bold text-slate-800 dark:text-white mb-4">Need a custom solution?</h3>
-              <p className="text-slate-600 dark:text-slate-300 mb-6">
-                Contact our team for enterprise pricing and custom integrations tailored to your needs
-              </p>
-              <a href="mailto:support@neamx.com">
-                <Button className="bg-slate-100/80 hover:bg-slate-200/80 dark:bg-white/20 dark:hover:bg-white/30 backdrop-blur-md border border-slate-200 dark:border-white/30 text-slate-700 dark:text-white px-8 py-3 rounded-xl">
-                  Contact Sales
-                </Button>
-              </a>
-            </div>
+        {/* Footer Trust */}
+        <div className="mt-20 text-center">
+          <div className="inline-flex items-center gap-2 text-gray-500 text-sm">
+            <ShieldCheck className="w-4 h-4" />
+            <span>Payments secured by Cashfree</span>
           </div>
         </div>
-      </section>
+      </div>
     </div>
   );
 };
 
-export default PricingPlans;
+export default CreditsPlansIndia;

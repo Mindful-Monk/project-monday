@@ -43,6 +43,9 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
         }
     }, [faceImages, form]);
 
+    const modelVersion = form.watch("modelVersion");
+    const maxImages = modelVersion === "V2" ? 1 : modelVersion === "V2_Fast" ? 2 : 7;
+
     const handleImageUpload = (file: File) => {
         const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
 
@@ -65,9 +68,9 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
             return;
         }
 
-        if (faceImages.length >= 7) {
+        if (faceImages.length >= maxImages) {
             setUploadErrors(prev => [...prev, {
-                message: "Maximum 7 images allowed"
+                message: `Maximum ${maxImages} images allowed for ${modelVersion}`
             }]);
             return;
         }
@@ -75,7 +78,10 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
         const reader = new FileReader();
         reader.onload = (event) => {
             const result = event.target?.result as string;
-            setFaceImages((prev) => [...prev, result]);
+            setFaceImages((prev) => {
+                if (prev.length >= maxImages) return prev; // Double check
+                return [...prev, result];
+            });
         };
         reader.onerror = () => {
             setUploadErrors(prev => [...prev, {
@@ -109,7 +115,9 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
         setUploadErrors([]);
 
         const files = Array.from(e.dataTransfer.files);
-        files.forEach(file => {
+        // Only take up to maxImages
+        const remainingSlots = maxImages - faceImages.length;
+        files.slice(0, remainingSlots).forEach(file => {
             handleImageUpload(file);
         });
     };
@@ -233,7 +241,9 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
                                                         onChange={(e) => {
                                                             setUploadErrors([]);
                                                             const files = Array.from(e.target.files || []);
-                                                            files.forEach(file => handleImageUpload(file));
+                                                            // Only take up to maxImages
+                                                            const remainingSlots = maxImages - faceImages.length;
+                                                            files.slice(0, remainingSlots).forEach(file => handleImageUpload(file));
                                                         }}
                                                         aria-label="Upload images"
                                                     />
@@ -272,7 +282,7 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
                                                 ))}
 
                                                 {/* Add More Button (Grid Item) */}
-                                                {faceImages.length < 7 && (
+                                                {faceImages.length < maxImages && (
                                                     <Popover>
                                                         <PopoverTrigger asChild>
                                                             <button
@@ -293,15 +303,16 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
                                                                 type="file"
                                                                 accept="image/jpeg,image/jpg,image/png,image/webp"
                                                                 multiple
-                                                                disabled={faceImages.length >= 7}
+                                                                disabled={faceImages.length >= maxImages}
                                                                 onChange={(e) => {
                                                                     const files = Array.from(e.target.files || []);
-                                                                    files.forEach(file => handleImageUpload(file));
+                                                                    const remainingSlots = maxImages - faceImages.length;
+                                                                    files.slice(0, remainingSlots).forEach(file => handleImageUpload(file));
                                                                 }}
                                                                 className="mb-4 text-base border-gray-300 dark:border-gray-600 rounded-lg"
                                                             />
                                                             <p className="text-sm text-gray-500 dark:text-gray-400">
-                                                                {faceImages.length}/7 images uploaded
+                                                                {faceImages.length}/{maxImages} images uploaded
                                                             </p>
                                                         </PopoverContent>
                                                     </Popover>

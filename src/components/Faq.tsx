@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/accordion";
 import { Plus, Minus, MessageCircle, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 const Faq = () => {
   const [openItem, setOpenItem] = useState<string | undefined>(undefined);
@@ -16,7 +17,7 @@ const Faq = () => {
   const faqItems = [
     {
       question: "Can I try NeamX for free?",
-      answer: "We currently don't offer free credits to prevent spam. However, our Starter pack ($9) is designed to be a low-risk entry point to test the full power of our AI models.",
+      answer: "We currently don't offer free credits to prevent spam. However, our Basic pack ($12) is designed to be a low-risk entry point to test the full power of our AI models.",
     },
     {
       question: "Do I own the copyright?",
@@ -27,16 +28,24 @@ const Faq = () => {
       answer: "Credits are valid for 12 months from the date of purchase. If you buy more credits later, your total validity period refreshes.",
     },
     {
-      question: "Is this a subscription?",
+      question: "Is there a subscription?",
       answer: "No. NeamX uses a 'Pay-as-you-go' credit system. No monthly bills, no surprise charges. You only pay when you need more thumbnails.",
     },
     {
       question: "Can I get a refund?",
-      answer: "We offer refunds on credit packs if you have used less than 10% of the credits within 14 days of purchase. Contact support for assistance.",
+      answer: (
+        <span>
+          Yes, we offer refunds — but only for unused credits. Please check our refund policy at{' '}
+          <Link href="/refund-policy" className="text-purple-400 hover:underline">
+            refund policy.
+          </Link>
+        </span>
+      ),
+      seoAnswer: "Yes, we offer refunds — but only for unused credits. Please check our refund policy at /refund-policy."
     },
     {
       question: "How many credits does a thumbnail cost?",
-      answer: "It usually costs between 1 to 4 credits per thumbnail, depending on the style and features you choose.",
+      answer: "It usually costs between 2 to 4 credits per thumbnail, depending on the style and features you choose.",
     },
   ];
 
@@ -49,7 +58,7 @@ const Faq = () => {
       "name": item.question,
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": item.answer
+        "text": typeof item.answer === 'string' ? item.answer : (item as any).seoAnswer
       }
     }))
   };
@@ -90,10 +99,12 @@ const Faq = () => {
               <div className="p-6 rounded-2xl bg-zinc-900/50 border border-white/10 backdrop-blur-sm">
                 <h4 className="text-white font-semibold mb-2">Still have questions?</h4>
                 <p className="text-sm text-gray-500 mb-4">Can't find the answer you're looking for? Please chat to our friendly team.</p>
-                <Button variant="outline" className="w-full border-white/10 bg-transparent hover:bg-white text-white hover:text-black transition-all">
-                  <Mail className="w-4 h-4 mr-2" />
-                  Contact Support
-                </Button>
+                <a href="mailto:support@neamx.com">
+                  <Button variant="outline" className="w-full border-white/10 bg-transparent hover:bg-white text-white hover:text-black transition-all">
+                    <Mail className="w-4 h-4 mr-2" />
+                    Contact Support
+                  </Button>
+                </a>
               </div>
             </div>
           </div>
@@ -133,9 +144,9 @@ const Faq = () => {
                     </AccordionTrigger>
 
                     <AccordionContent className="pb-6 pl-9">
-                      <p className="text-gray-400 text-base md:text-lg leading-relaxed max-w-3xl">
+                      <div className="text-gray-400 text-base md:text-lg leading-relaxed max-w-3xl">
                         {item.answer}
-                      </p>
+                      </div>
                     </AccordionContent>
                   </AccordionItem>
                 );

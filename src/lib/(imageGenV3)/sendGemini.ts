@@ -2,8 +2,8 @@ import { GoogleGenAI, Modality, Tool } from '@google/genai';
 import { createPromptForGemini } from "./createPromptForGemini";
 
 // Initialize Vertex AI
-const project = "gen-lang-client-0944058757";
-const location = 'global';
+const project = process.env.GOOGLE_CLOUD_PROJECT_ID;
+const location = process.env.GOOGLE_CLOUD_LOCATION;
 
 const client = new GoogleGenAI({
   vertexai: true,
@@ -16,14 +16,14 @@ const model = 'gemini-3-pro-image-preview';
 
 async function sendGemini({ data }: any) {
 
-  console.log("Starting Gemini generation with Vertex AI (@google/genai)...");
+  // console.log("Starting Gemini generation with Vertex AI (@google/genai)...");
   // Generate the optimized prompt
   const prompt = await createPromptForGemini({ data });
-  console.log("Generated Prompt Length:", prompt.length);
-  console.log("Prompt Preview:", prompt.substring(0, 100) + "...");
+  // console.log("Generated Prompt Length:", prompt.length);
+  // console.log("Prompt Preview:", prompt.substring(0, 100) + "...");
 
   try {
-    console.log("Sending request to Vertex AI...");
+    // console.log("Sending request to Vertex AI...");
 
     const groundingTool = {
       googleSearch: {},
@@ -39,21 +39,21 @@ async function sendGemini({ data }: any) {
       },
     });
 
-    console.log("Vertex AI Response received.", response);
+    // console.log("Vertex AI Response received.", response);
 
     if (response && response.candidates && response.candidates.length > 0) {
       const candidate = response.candidates[0];
       if (candidate.content && candidate.content.parts) {
         for (const part of candidate.content.parts) {
           if (part.inlineData && part.inlineData.data) {
-            console.log("Image generated successfully (inlineData).");
+            // console.log("Image generated successfully (inlineData).");
             return Buffer.from(part.inlineData.data, 'base64');
           }
         }
       }
     }
 
-    console.error("No image found in Vertex AI response:", JSON.stringify(response, null, 2));
+    // console.error("No image found in Vertex AI response:", JSON.stringify(response, null, 2));
     throw new Error("No image generated in Vertex AI response");
 
   } catch (error: any) {

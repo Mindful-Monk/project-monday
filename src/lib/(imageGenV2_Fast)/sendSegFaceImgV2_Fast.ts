@@ -5,7 +5,7 @@ async function sendSegFaceImgV2_Fast({ data }: any, reply: any) {
 
     const uploadedImageUrls = data.faceImages || []
     const aspectRatio = data.aspectRatio
-    console.log("This is uploadedImageUrls -----", uploadedImageUrls)
+    // console.log("This is uploadedImageUrls -----", uploadedImageUrls)
 
 
 
@@ -35,10 +35,10 @@ async function sendSegFaceImgV2_Fast({ data }: any, reply: any) {
     const url = "https://api.segmind.com/v1/seedream-4";
 
     try {
-        console.log('Sending payload to Segmind:', JSON.stringify({
-            ...payload,
-            image_input: payload.image_input.map((url: string) => url?.substring(0, 100) + '...') // Log truncated URLs
-        }, null, 2));
+        // console.log('Sending payload to Segmind:', JSON.stringify({
+        //     ...payload,
+        //     image_input: payload.image_input.map((url: string) => url?.substring(0, 100) + '...') // Log truncated URLs
+        // }, null, 2));
 
         const response = await axios.post(url, payload, { responseType: 'arraybuffer', headers: { 'x-api-key': api_key } });
         const buffer = response.data;

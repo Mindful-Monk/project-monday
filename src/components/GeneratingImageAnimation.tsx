@@ -2,19 +2,19 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Sparkles, Cpu, Layers, ImageIcon, Aperture } from "lucide-react";
+import { Sparkles, Cpu, Layers, ImageIcon, Aperture, Palette } from "lucide-react";
 
 export default function GeneratingImageAnimation({ loading, aspectRatio, progress }: any) {
   const [step, setStep] = useState(0);
 
-  // Technical steps build trust by showing "work is being done"
   const steps = [
-    { text: "Initializing latent space...", icon: Cpu },
-    { text: "Denoising pixel data...", icon: Layers },
+    { text: "Analyzing input...", icon: Cpu },
+    { text: "Generating assets...", icon: Layers },
+    { text: "Weaving colors...", icon: Palette },
     { text: "Enhancing textures...", icon: Aperture },
+    { text: "Adding magic dust...", icon: Sparkles },
     { text: "Finalizing render...", icon: ImageIcon },
   ];
-
   useEffect(() => {
     if (!loading) return;
     // Map progress (0-100) to the 4 steps
@@ -127,7 +127,7 @@ export default function GeneratingImageAnimation({ loading, aspectRatio, progres
 
       {/* 4. Bottom Metadata (Adds a "Pro Software" feel) */}
       <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-white/5 bg-black/20 backdrop-blur-md flex justify-between text-[10px] text-white/30 font-mono uppercase tracking-widest">
-        <span>NeamX Engine V2</span>
+        <span>NeamX AI</span>
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-green-500/50 animate-pulse" />
           Processing

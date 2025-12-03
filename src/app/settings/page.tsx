@@ -88,7 +88,7 @@ const SettingsPage = () => {
                             </h2>
                             <div className='space-y-4'>
                                 <PaymentReceipt />
-                                <ThemeSwitch />
+                                {/* <ThemeSwitch /> */}
                                 <DeleteAccount />
                             </div>
                         </div>

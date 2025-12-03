@@ -71,11 +71,11 @@ export async function POST(request: NextRequest) {
     if (modelVersion === 'V1') {
       cost = 2;
     } else if (modelVersion === 'V2') {
-      cost = hasFaceImages ? 4 : 3;
-    } else if (modelVersion === 'V2_Fast') {
       cost = hasFaceImages ? 3 : 2;
+    } else if (modelVersion === 'V2_Fast') {
+      cost = hasFaceImages ? 2 : 1;
     } else if (modelVersion === 'V3') {
-      cost = hasFaceImages ? 5 : 4;
+      cost = hasFaceImages ? 4 : 3;
     } else {
       cost = 2;
     }
@@ -127,7 +127,7 @@ export async function POST(request: NextRequest) {
 
           const faceImageUrl = await convertBufferToPublicUrl({ bufferImg });
           faceImageUrls.push(faceImageUrl);
-          console.log("Converted face image URL:", faceImageUrl);
+          // console.log("Converted face image URL:", faceImageUrl);
         }
       } catch (uploadError) {
         console.error('Error uploading face images:', uploadError);

@@ -133,26 +133,31 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
     const getModelInfo = (version: string) => {
         if (version === "V2") {
             return {
-                name: "v2",
-                description: "Advanced model for higher-quality, more creative results.",
+                name: "V2", // Or "V2 Economy"
+                // OLD: "Slow and Affordable Model"
+                // NEW: Focus on value, not the lack of speed.
+                description: "Standard generation. Most affordable option.",
                 badge: null
             };
         } else if (version === "V2_Fast") {
             return {
-                name: "v2 Fast",
-                description: "Faster generation, improved face integration, and 4K quality.",
+                name: "V2 Fast",
+                // OLD: "Faster generation with 4K quality."
+                // NEW: Stronger punch.
+                description: "High-speed generation with 4K quality.",
                 badge: null
             };
         } else if (version === "V3") {
             return {
-                name: "v3",
-                description: "Faster generation, improved face integration, and 4K quality.",
-                badge: 'New'
+                name: "V3",
+                // Keep this, it's great.
+                description: "Our most advanced model. Best for viral thumbnails.",
+                badge: 'Beta'
             };
         }
         return {
-            name: "v1",
-            description: "Fast and cost-effective. Ideal for simple thumbnails.",
+            name: "Unknown",
+            description: "",
             badge: null
         };
     };

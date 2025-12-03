@@ -5,11 +5,11 @@ import { Webhook } from "standardwebhooks";
 import OneTimeGlobalPayment from "@/models/oneTimeGlobalPayment.model";
 
 const PRODUCT_CREDITS_MAP: Record<string, number> = {
-  "pdt_ouLHaLYnUHA1fVDWFsCqE": 30,
+  "pdt_ouLHaLYnUHA1fVDWFsCqE": 40,
   // "pdt_r1aB9QupNsrVLDQIsP75Q": 30,          // ----------- for test (3/3) -----------
-  "pdt_aYEGezZE08PTwf7pBXYK2": 133,
-  "pdt_1Go9gRmI8w1UyEXBBuv37": 530,
-  "pdt_7Jzp6TPMDr7PGlGlWyZOx": 1800,
+  "pdt_aYEGezZE08PTwf7pBXYK2": 100,
+  "pdt_1Go9gRmI8w1UyEXBBuv37": 300,
+  // "pdt_7Jzp6TPMDr7PGlGlWyZOx": 1800,
 };
 
 export async function POST(request: NextRequest) {
