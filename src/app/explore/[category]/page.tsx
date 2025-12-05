@@ -12,21 +12,21 @@ const page = () => {
     <div className='w-full relative'>
       {/* <AnnouncementBar/> */}
 
-      <Header/>
+      <Header />
 
-        <div className='my-20 mt-40 md:mr-6 mr-2'  >
+      <div className='my-20 mt-40 md:mr-6 mr-2'  >
         <div className="text-center mb-12">
-                <h2 className="text-6xl font-bold text-gray-900 dark:text-white mb-4">
-                    Explore
-                </h2>
-                <p className="text-gray-600 md:text-xl text-lg dark:text-gray-400">
-                        See what others are creating
-                </p>
-            </div>
-          <ExploreImages/>
-
+          <h2 className="text-6xl font-bold text-gray-900 dark:text-white mb-4">
+            Community Thumbnails
+          </h2>
+          <p className="text-gray-600 md:text-xl text-lg dark:text-gray-400">
+            See what others are creating
+          </p>
         </div>
+        <ExploreImages />
+
       </div>
+    </div>
   )
 }
 

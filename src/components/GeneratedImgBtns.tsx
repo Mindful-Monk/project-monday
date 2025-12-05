@@ -1,7 +1,7 @@
 "use client";
 
 import React from 'react';
-import { Download, Sparkles, WandSparkles, Zap } from 'lucide-react';
+import { Download, Sparkle, Sparkles, WandSparkles, Zap } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import handleDownload from '@/lib/handleDownload';
 import { redirect } from 'next/navigation';
@@ -124,7 +124,7 @@ const EnhanceButton = ({ onClick, isLoading, cost }: EnhanceButtonProps) => {
 
             {/* Credit Cost Pill */}
             <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold border border-gray-500/20 ml-1">
-              <Zap className="w-3 h-3 fill-current" />
+              <Sparkle className="w-3 h-3 fill-current" />
               {cost}
             </div>
           </>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Sparkles, ArrowRight, ShieldCheck, Zap } from "lucide-react";
+import { Sparkles, ArrowRight, ShieldCheck, Zap, Check } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
@@ -142,9 +142,10 @@ const PricingPlans = () => {
 
                   {/* Features List (Minimalist) */}
                   <div className="space-y-3 mb-8 text-left pl-4">
-                    {['All AI Models', 'Commercial License', 'Priority Support'].map((feat, i) => (
+                    {['Generate Thumbnails', 'Edit Thumbnails', 'Enhance Thumbnails', 'Generate Keywords', 'Keep Thumbnails Private', 'Commercial License', 'Priority Support', 'Access to All Features'].map((feat, i) => (
                       <div key={i} className="flex items-center gap-3 text-sm text-gray-400">
-                        <div className={`w-1.5 h-1.5 rounded-full ${isPopular ? 'bg-purple-500' : 'bg-gray-600'}`} />
+                        {/* <div className={`w-1.5 h-1.5 rounded-full ${isPopular ? 'bg-purple-500' : 'bg-gray-600'}`} /> */}
+                        <Check className={`w-4 h-4 ${isPopular ? 'text-purple-500' : 'text-gray-600'}`} />
                         {feat}
                       </div>
                     ))}

@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import Image from 'next/image'
-import { Sparkles, Zap, ArrowRight } from 'lucide-react'
+import { Sparkles, Zap, ArrowRight, Plus, Slash, CreditCard, Sparkle } from 'lucide-react'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { useSession } from 'next-auth/react'
@@ -22,6 +22,7 @@ import { FaceFieldSection } from '@/components/thumbnail-generate/FaceFieldSecti
 import { StyleFieldSection, AspectRatioFieldSection, ModelVersionFieldSection, CustomInstructionsFieldSection } from '@/components/thumbnail-generate/OtherFieldSections'
 import { GenerateButton } from '@/components/thumbnail-generate/GenerateButton'
 import { GeneratedImageDisplay } from '@/components/thumbnail-generate/GeneratedImageDisplay'
+import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
 
 const Page = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
@@ -97,76 +98,79 @@ const Page = () => {
     }
 
     return (
-        <div className='relative text-sm min-h-screen w-screen'>
+        <div className='relative text-sm min-h-screen w-screen '>
+
             <Sidebar>
-                <div className='relative min-h-screen'>
+                {/* Background Ambience */}
+                {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none" /> */}
+
+                <div className='relative mb-20 min-h-screen'>
                     {/* Header */}
-                    <div className='flex md:mx-6 mx-3 py-3 justify-between items-center backdrop-blur-sm'>
-                        <div className="hidden md:flex items-center gap-4">
-                            <Breadcrumb>
-                                <BreadcrumbList>
-                                    <BreadcrumbItem>
-                                        <BreadcrumbLink href="/dashboard" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
-                                            Dashboard
-                                        </BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                    <BreadcrumbSeparator />
-                                    <BreadcrumbItem>
-                                        <BreadcrumbLink href="/dashboard" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
-                                            Thumbnail
-                                        </BreadcrumbLink>
-                                    </BreadcrumbItem>
-                                    <BreadcrumbSeparator />
-                                    <BreadcrumbItem>
-                                        <BreadcrumbPage className="text-gray-900 dark:text-white font-medium">Generate</BreadcrumbPage>
-                                    </BreadcrumbItem>
-                                </BreadcrumbList>
-                            </Breadcrumb>
+                    <div className=' flex h-16 items-center justify-between px-4 md:px-8 '>
+
+                        {/* LEFT: Breadcrumbs (Desktop) / Logo (Mobile) */}
+                        <div className="flex items-center gap-4">
+
+
+                            {/* Mobile Logo */}
+                            <Link href="/" className="flex ml-12 items-center md:hidden group transition-transform duration-200 hover:scale-105" aria-label="NeamX">
+                                <span className="font-bold text-xl tracking-tight text-white">
+                                    Neam
+                                </span>
+                                <Image
+                                    src="/logo.webp"
+                                    alt="X"
+                                    width={24}
+                                    height={24}
+                                    className="object-contain group-hover:rotate-12 transition-transform duration-300"
+                                />
+                            </Link>
                         </div>
 
-                        <Link
-                            href="/"
-                            className="flex items-center md:hidden ml-10 gap-1 group transition-transform duration-200 hover:scale-105"
-                            aria-label="NeamX - Go to homepage"
-                        >
-                            <h1 className="text-xl font-extrabold bg-linear-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent">
-                                Neam
-                            </h1>
-                            <div className="relative">
-                                <Image
-                                    className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 transition-transform duration-200 group-hover:rotate-12"
-                                    width={40}
-                                    height={40}
-                                    src="/logo.webp"
-                                    alt="NeamX logo"
-                                    priority
-                                />
-                                <div className="absolute inset-0 rounded-full bg-linear-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
-                            </div>
-                        </Link>
-
+                        {/* RIGHT: Credit Status Pill */}
                         <Link href='/pricing'>
-                            <button className='group relative overflow-hidden bg-linear-to-br from-blue-700 to-blue-600 transition-all duration-300 text-white md:py-3 md:px-5 py-2 px-3 text-xs md:text-sm md:rounded-2xl rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl hover:scale-105'>
-                                <div className="absolute inset-0 bg-linear-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
-                                <div className='flex items-center gap-2'>
-                                    <Sparkles className="md:w-4 md:h-4 w-3 h-3" />
-                                    <span className='font-semibold'>{session?.user.credits || 0}</span>
+                            <button className='group flex items-center gap-0 bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 hover:border-purple-500/30 rounded-full p-1 pl-4 transition-all duration-300 shadow-lg shadow-black/50'>
+
+                                {/* Balance Section */}
+                                <div className='flex items-center gap-2 mr-3'>
+                                    <div className="relative">
+                                        <Sparkle className="w-3.5 h-3.5 text-purple-400" />
+                                        <div className="absolute inset-0 bg-purple-500 blur-sm opacity-40 animate-pulse" />
+                                    </div>
+                                    <div className="flex flex-col items-start leading-none">
+                                        <span className='font-bold text-sm text-white tabular-nums tracking-tight'>
+                                            {session?.user.credits || 0}
+                                        </span>
+                                    </div>
                                 </div>
-                                <div className='w-px h-4 bg-white/30'></div>
-                                <span className='font-medium'>Buy Credits</span>
+
+                                {/* Action Section */}
+                                <div className='flex items-center gap-1.5 bg-white/20 hover:bg-white/30 border border-white/5 px-3 py-1.5 rounded-full transition-colors'>
+                                    <span className='text-[10px] font-bold uppercase tracking-wider text-zinc-200 group-hover:text-white transition-colors'>
+                                        Add
+                                    </span>
+                                    <Plus className="w-3 h-3 text-zinc-200 group-hover:text-purple-400 transition-colors" />
+                                </div>
+
                             </button>
                         </Link>
                     </div>
 
                     <div className='md:mx-6 mx-3 relative'>
                         {/* Main Title */}
-                        <div className="text-center my-12">
+                        {/* <div className="text-center my-12">
                             <h1 className='text-3xl mt-5 md:text-3xl font-bold bg-linear-to-r from-gray-900 via-blue-900 to-purple-900 dark:from-white dark:via-blue-100 dark:to-purple-100 bg-clip-text text-transparent mb-4'>
                                 Generate Thumbnail
                             </h1>
                             <p className="md:text-lg text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
                                 Enter your video title, and let AI design your next viral thumbnail
                             </p>
+                        </div> */}
+
+                        <div className="text-center md:mt-12 mt-20 mb-20">
+                            <h2 className="text-4xl md:text-4xl font-bold tracking-tighter mb-6">
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500"></span> Ready to go viral?
+                            </h2>
                         </div>
 
                         {/* Form Container */}
@@ -174,7 +178,7 @@ const Page = () => {
                             <Form {...form}>
                                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                                     <div className='relative group'>
-                                        <div className='relative bg-white/90 dark:bg-gray-900/90 backdrop-blur-xl border border-gray-200/50 dark:border-gray-700/50 rounded-3xl p-8 shadow-2xl'>
+                                        <div className='bg-zinc-900/70 backdrop-blur-xl border border-white/10 shadow-2xl shadow-purple-900/20  relative rounded-3xl p-8 '>
                                             {/* Video Title Input */}
                                             <FormField
                                                 control={form.control}
@@ -223,7 +227,7 @@ const Page = () => {
                                                 {/* Generate Button */}
                                                 <GenerateButton
                                                     isLoading={isLoading}
-                                                    isDisabled={!session?.user.credits || session.user.credits < 0}
+                                                    isDisabled={false}
                                                     creditCost={creditCost}
                                                 />
                                             </div>
@@ -248,36 +252,7 @@ const Page = () => {
 
                         {/* Error Messages */}
                         {showCreditMessage && (
-                            <div className='my-6 max-w-4xl mx-auto'>
-                                <div className='bg-linear-to-br from-purple-50 via-blue-50 to-indigo-50 dark:from-purple-950/30 dark:via-blue-950/30 dark:to-indigo-950/30 border-2 border-purple-200 dark:border-purple-800 rounded-2xl p-6 shadow-lg relative overflow-hidden'>
-                                    <div className='absolute top-0 right-0 w-32 h-32 bg-purple-200 dark:bg-purple-800 rounded-full blur-3xl opacity-20 -mr-16 -mt-16'></div>
-
-                                    <div className='flex items-start gap-4 relative'>
-                                        <div className='shrink-0 w-12 h-12 bg-linear-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md'>
-                                            <Zap className='w-6 h-6 text-white fill-white' />
-                                        </div>
-
-                                        <div className='flex-1'>
-                                            <div className='flex items-center gap-2 mb-2'>
-                                                <h4 className='text-gray-900 dark:text-white font-semibold text-lg'>
-                                                    Add Credits to Generate Thumbnails
-                                                </h4>
-                                            </div>
-
-                                            <p className='text-gray-700 dark:text-gray-300 text-sm mb-4 leading-relaxed'>
-                                                Your next viral thumbnail is just one click away. Add credits and start creating now.
-                                            </p>
-
-                                            <Link href='/pricing'>
-                                                <button className='group bg-linear-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-xl flex items-center gap-2 text-sm'>
-                                                    Get Credits
-                                                    <ArrowRight className='w-4 h-4 group-hover:translate-x-1 transition-transform' />
-                                                </button>
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                            <InsufficientCreditsMessage />
                         )}
 
                         {/* Generated Image */}

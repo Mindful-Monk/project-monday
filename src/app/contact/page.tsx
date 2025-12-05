@@ -1,226 +1,208 @@
-import Footer from "@/components/Footer";
-import Header from "@/components/Header";
-import { Metadata } from "next";
+"use client";
+
 import React from "react";
-import { 
-  Mail, 
-  MessageCircle, 
-  Clock, 
-  Youtube, 
-  Instagram, 
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  Mail,
+  MessageCircle,
+  Clock,
+  Youtube,
+  Instagram,
   Twitter,
   ArrowRight,
-  Shield,
-  Headphones,
-  ArrowUpRight
+  ShieldCheck,
 } from "lucide-react";
-import Link from "next/link";
-import AnnouncementBar from "@/components/AnnouncementBar";
 
-export const metadata: Metadata = {
-  title: "Contact Us - Get Support & Help | NeamX",
-  description: "Need help with NeamX? Contact our support team via email or live chat. We respond within 2-6 hours. Get assistance with payments, technical issues, and general inquiries.",
-  keywords: "NeamX contact, customer support, help desk, technical support, payment issues, live chat support",
-  openGraph: {
-    title: "Contact NeamX Support Team",
-    description: "Get quick help from our support team. Email us or start a live chat for immediate assistance.",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Contact NeamX Support Team",
-    description: "Get quick help from our support team. Email us or start a live chat for immediate assistance.",
-  },
-};
+// Components
+import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 
 const ContactPage = () => {
   return (
-    <div className="min-h-screen bg-white dark:bg-black transition-colors duration-300">
-      
-      {/* <AnnouncementBar/> */}
-      
-        <Header />
+    <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 overflow-hidden">
 
-        {/* Animated Background Elements */}
-       <div className="absolute top-0 left-1/4  hidden md:block w-96 h-96 bg-gradient-to-r from-purple-400/20 to-blue-400/20 rounded-full blur-3xl animate-pulse" />
-      <div className="absolute hidden md:block bottom-0 right-1/4 w-80 h-80 bg-gradient-to-r from-pink-400/20 to-purple-400/20 rounded-full blur-3xl animate-pulse delay-1000" />
+      <Header />
 
-      <div className="px-4 sm:px-6 md:px-8 lg:px-12 xl:px-20 2xl:px-32 flex flex-col items-center pb-20 pt-5">
-        
-        {/* Hero Section */}
-        <section className="text-center max-w-4xl mx-auto space-y-6 mt-12 mb-16">
-          <div className="space-y-4">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
-              Get in Touch
-            </h1>
-            <p className="text-gray-600 dark:text-gray-300 text-lg sm:text-xl max-w-2xl mx-auto leading-relaxed">
-              We're here to help. Whether it's a question, bug report, or feedback — our team is ready to assist you.
-            </p>
-          </div>
-          
-          {/* Response Time Badge */}
-          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/20 dark:to-blue-900/20 text-purple-700 dark:text-purple-300 px-4 py-2 rounded-full text-sm font-medium border border-purple-200 dark:border-purple-800">
-            <Clock className="w-4 h-4" />
-            Typical response time: 2-6 hours
-          </div>
-        </section>
+      {/* --- BACKGROUND AMBIENCE --- */}
+      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-purple-900/20 rounded-full blur-[120px] pointer-events-none z-0" />
+      <div className="fixed bottom-0 right-0 w-[800px] h-[600px] bg-blue-900/10 rounded-full blur-[120px] pointer-events-none z-0" />
 
-        {/* Contact Methods Grid */}
-        <section className="w-full max-w-6xl mx-auto mb-16">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
-            
-            {/* Email Contact */}
-            <div className="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 sm:p-8 hover:shadow-xl hover:shadow-purple-500/10 dark:hover:shadow-purple-500/20 transition-all duration-300 hover:border-purple-200 dark:hover:border-purple-700">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <Mail className="w-6 h-6 text-white" />
+      {/* Grid Overlay */}
+      <div className="fixed inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none z-0" />
+
+      <div className="relative z-10 px-4 sm:px-6 lg:px-8 pb-24 pt-32 max-w-7xl mx-auto">
+
+        {/* --- HERO SECTION --- */}
+        <div className="text-center mb-20">
+
+          {/* Status Badge */}
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-green-900/20 border border-green-500/20 text-green-400 text-xs font-bold uppercase tracking-wider mb-8 backdrop-blur-md"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+            </span>
+            System Online • Support Active
+          </motion.div>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="text-5xl md:text-7xl font-bold tracking-tighter mb-6"
+          >
+            How can we <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-blue-400 to-purple-400 animate-gradient-x">
+              help you today?
+            </span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+            className="text-xl text-gray-400 max-w-2xl mx-auto"
+          >
+            From technical issues to feature requests, our team is ready to assist.
+          </motion.p>
+        </div>
+
+        {/* --- CONTACT GRID (Bento Style) --- */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+          {/* CARD 1: EMAIL SUPPORT (Large) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3 }}
+            className="group relative overflow-hidden rounded-[32px] bg-zinc-900/50 border border-white/10 p-8 hover:border-purple-500/30 transition-all duration-500 hover:bg-zinc-900/80 lg:col-span-2"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+
+            <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start md:items-center justify-between h-full">
+              <div className="space-y-4">
+                <div className="w-14 h-14 rounded-2xl bg-purple-500/10 flex items-center justify-center border border-purple-500/20 group-hover:scale-110 transition-transform duration-300">
+                  <Mail className="w-7 h-7 text-purple-400" />
                 </div>
-                <div className="flex-1 space-y-3">
-                  <h3 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
-                    Email Support
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                    Send us a detailed message and we'll get back to you within 2-6 hours.
+                <div>
+                  <h3 className="text-2xl font-bold text-white mb-2">Email Support</h3>
+                  <p className="text-gray-400 max-w-md">
+                    For detailed inquiries, bug reports, or partnership opportunities. We typically respond within a few hours.
                   </p>
-                  <a 
-                    href="mailto:support@neamx.com" 
-                    className="inline-flex items-center gap-2 text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 font-medium transition-colors duration-200 group"
-                  >
-                    <span className="text-lg">support@neamx.com</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                  </a>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-gray-500">
+                  <Clock className="w-4 h-4" />
+                  <span>Avg. Response: <span className="text-purple-400 font-medium">2-6 Hours</span></span>
                 </div>
               </div>
-            </div>
 
-            {/* Live Chat */}
-            <div className="group bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 sm:p-8 hover:shadow-xl hover:shadow-blue-500/10 dark:hover:shadow-blue-500/20 transition-all duration-300 hover:border-blue-200 dark:hover:border-blue-700">
-              <div className="flex items-start gap-4">
-                <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <MessageCircle className="w-6 h-6 text-white" />
-                </div>
-                <div className="flex-1 space-y-3">
-                  <h3 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
-                    Live Chat
-                  </h3>
-                  <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                    Get instant help from our support team. Available during business hours.
-                  </p>
-                  <button 
-                    className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-medium py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
-                    // onClick={() => {
-                    //   // Add your live chat integration here
-                    //   console.log('Opening live chat...');
-                    // }}
-                  >
-                    <span>Click on chat icon on bottom right</span>
-                    <MessageCircle className="w-4 h-4" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Payment Issues Section */}
-        <section className="w-full max-w-4xl mx-auto mb-16">
-          <div className="bg-gradient-to-r from-purple-50 to-blue-50 dark:from-purple-900/10 dark:to-blue-900/10 border border-purple-200 dark:border-purple-800 rounded-2xl p-6 sm:p-8">
-            <div className="flex items-start gap-4">
-              <div className="flex-shrink-0 w-12 h-12 bg-gradient-to-r from-purple-600 to-blue-600 rounded-xl flex items-center justify-center">
-                <Shield className="w-6 h-6 text-white" />
-              </div>
-              <div className="flex-1 space-y-4">
-                <h3 className="text-xl sm:text-2xl font-semibold text-gray-900 dark:text-white">
-                  Payment Issues & Billing
-                </h3>
-                <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                  Having trouble with payments or billing? Help us resolve your issue quickly by including:
-                </p>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-4">
-                  <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span>Brief description of the issue</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                    <span>Your NeamX account email</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
-                    <span>Payment receipt screenshot</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-gray-700 dark:text-gray-300">
-                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                    <span>Transaction date and amount</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Social Media Links */}
-        <section className="w-full max-w-2xl mx-auto mb-16">
-          <div className="text-center space-y-6">
-            <h3 className="text-2xl font-semibold text-gray-900 dark:text-white">
-              Follow Us
-            </h3>
-            <p className="text-gray-600 dark:text-gray-300">
-              Stay updated with the latest news and updates from NeamX
-            </p>
-            <div className="flex justify-center gap-4">
-              <a 
-                href="https://youtube.com/@neamxai" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="group w-12 h-12 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-300 dark:hover:border-red-700 transition-all duration-300 hover:scale-110"
-                aria-label="Follow us on YouTube"
+              <a
+                href="mailto:support@neamx.com"
+                className="group/btn relative inline-flex items-center gap-3 px-8 py-4 bg-white text-black rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-[0_0_30px_-5px_rgba(255,255,255,0.3)]"
               >
-                <Youtube className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-red-600 dark:group-hover:text-red-400" />
-              </a>
-              <a 
-                href="https://instagram.com/neamx.ai" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="group w-12 h-12 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl flex items-center justify-center hover:bg-pink-50 dark:hover:bg-pink-900/20 hover:border-pink-300 dark:hover:border-pink-700 transition-all duration-300 hover:scale-110"
-                aria-label="Follow us on Instagram"
-              >
-                <Instagram className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-pink-600 dark:group-hover:text-pink-400" />
-              </a>
-              <a 
-                href="https://twitter.com/neamxai" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="group w-12 h-12 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl flex items-center justify-center hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-300 hover:scale-110"
-                aria-label="Follow us on Twitter"
-              >
-                <Twitter className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
+                <span>Send Email</span>
+                <ArrowRight className="w-5 h-5 group-hover/btn:translate-x-1 transition-transform" />
               </a>
             </div>
-          </div>
-        </section>
+          </motion.div>
 
-        {/* Privacy Notice */}
-        <section className="w-full max-w-4xl mx-auto">
-          <div className="bg-gray-50 dark:bg-gray-800/50 rounded-2xl p-6 border border-gray-200 dark:border-gray-700">
-            <div className="flex items-start gap-3">
-              <Shield className="w-5 h-5 text-purple-600 dark:text-purple-400 mt-0.5 flex-shrink-0" />
+          {/* CARD 2: LIVE CHAT (Small) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="group relative overflow-hidden rounded-[32px] bg-zinc-900/50 border border-white/10 p-8 hover:border-blue-500/30 transition-all duration-500 hover:bg-zinc-900/80 lg:col-span-1"
+          >
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+
+            <div className="relative z-10 h-full flex flex-col justify-between space-y-8">
               <div>
-                <h4 className="font-medium text-gray-900 dark:text-white mb-2">
-                  Privacy & Security
-                </h4>
-                <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
-                  Your privacy is important to us. Please avoid sharing sensitive personal information unless it's essential for resolving your issue. We use industry-standard security measures to protect your data.
+                <div className="w-14 h-14 rounded-2xl bg-blue-500/10 flex items-center justify-center border border-blue-500/20 mb-6 group-hover:scale-110 transition-transform duration-300">
+                  <MessageCircle className="w-7 h-7 text-blue-400" />
+                </div>
+                <h3 className="text-2xl font-bold text-white mb-2">Live Chat</h3>
+                <p className="text-gray-400">
+                  Instant answers for quick questions. Look for the bubble.
                 </p>
               </div>
+
+              <div className="p-4 bg-black/40 rounded-xl border border-white/5 flex items-center gap-3">
+                <div className="relative">
+                  <div className="w-2 h-2 bg-green-500 rounded-full" />
+                  <div className="absolute inset-0 bg-green-500 rounded-full animate-ping opacity-75" />
+                </div>
+                <span className="text-sm font-mono text-gray-300">Agents Online</span>
+              </div>
             </div>
+          </motion.div>
+
+          {/* CARD 3: SOCIAL & COMMUNITY (Full Width) */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5 }}
+            className="group relative overflow-hidden rounded-[32px] bg-zinc-900/50 border border-white/10 p-8 hover:border-pink-500/30 transition-all duration-500 hover:bg-zinc-900/80 lg:col-span-3"
+          >
+            <div className="absolute inset-0 bg-gradient-to-r from-pink-500/5 via-transparent to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+
+            <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
+              <div className="text-left w-full">
+                <h3 className="text-2xl font-bold text-white mb-2">Join the Community</h3>
+                <p className="text-gray-400 max-w-xl">
+                  Follow us for feature updates, tutorials, and design inspiration. Direct message us on Twitter for quick tips on using NeamX.
+                </p>
+              </div>
+
+              <div className="flex gap-4">
+                <SocialButton icon={Youtube} href="https://youtube.com/@neamxai" color="hover:text-red-500 hover:border-red-500/50" />
+                <SocialButton icon={Instagram} href="https://instagram.com/neamx.ai" color="hover:text-pink-500 hover:border-pink-500/50" />
+                <SocialButton icon={Twitter} href="https://twitter.com/neamxai" color="hover:text-blue-400 hover:border-blue-400/50" />
+              </div>
+            </div>
+          </motion.div>
+
+        </div>
+
+        {/* --- FOOTER NOTE --- */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.6 }}
+          className="mt-20 text-center"
+        >
+          <div className="inline-flex items-center gap-3 px-6 py-3 bg-white/5 border border-white/5 rounded-full backdrop-blur-md hover:bg-white/10 transition-colors cursor-default">
+            <ShieldCheck className="w-4 h-4 text-green-400" />
+            <span className="text-sm text-gray-400">
+              Your privacy is protected. We never share your data.
+            </span>
           </div>
-        </section>
+        </motion.div>
 
       </div>
-        <Footer />
+      <Footer />
     </div>
   );
 };
+
+// Helper for Social Buttons
+const SocialButton = ({ icon: Icon, href, color }: { icon: any, href: string, color: string }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    className={`
+        w-14 h-14 flex items-center justify-center 
+        bg-black/40 border border-white/10 rounded-2xl 
+        text-gray-400 transition-all duration-300 
+        hover:scale-110 hover:bg-black ${color}
+      `}
+  >
+    <Icon className="w-6 h-6" />
+  </a>
+)
 
 export default ContactPage;

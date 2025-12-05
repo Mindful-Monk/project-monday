@@ -1,11 +1,15 @@
 import { serve } from "inngest/next";
 import { inngest } from "@/inngest/client";
 import { generateThumbnail } from "@/inngest/functions/generateImage";
+import { enhanceImage } from "@/inngest/functions/enhanceImage";
+import { editImage } from "@/inngest/functions/editImage";
 
 // Create an API that serves zero or more Inngest functions
 export const { GET, POST, PUT } = serve({
     client: inngest,
     functions: [
         generateThumbnail,
+        enhanceImage,
+        editImage,
     ],
 });

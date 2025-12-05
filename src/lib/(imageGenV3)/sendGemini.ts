@@ -36,6 +36,10 @@ async function sendGemini({ data }: any) {
       config: {
         responseModalities: [Modality.TEXT, Modality.IMAGE],
         tools: [groundingTool],
+        imageConfig: {
+          aspectRatio: data.aspectRatio,
+          imageSize: "2K",
+        },
       },
     });
 

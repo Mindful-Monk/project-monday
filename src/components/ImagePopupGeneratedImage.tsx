@@ -191,7 +191,7 @@ const ImagePopupGeneratedImage = ({
                 <img
                     src={thumbnailSrc}
                     alt={videoTitle || "Thumbnail preview"}
-                    className="object-cover w-full h-full transition-all duration-300 hover:opacity-80"
+                    className="object-contain w-full h-full transition-all duration-300 hover:opacity-80"
                     loading="lazy"
                     style={{ filter: "blur(10px)" }} // Initial blur
                     onLoad={(e) => ((e.target as HTMLImageElement).style.filter = "none")}

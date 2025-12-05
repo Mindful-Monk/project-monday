@@ -1,11 +1,11 @@
-import generateSeg from '@/lib/(imageEnhance)/generateSeg';
-import uploadImgToS3 from '@/lib/uploadImgToS3';
+import { inngest } from '@/inngest/client';
+import convertBufferToPublicUrl from '@/lib/convertBufferToPublicUrl';
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../auth/[...nextauth]/options';
 import User from '@/models/user.model';
 
-const cost = 1;
+const cost = 2;
 
 // CONFIGURABLE: Maximum processing time before lock expires (in minutes)
 const MAX_PROCESSING_TIME_MINUTES = 2;
@@ -107,31 +107,49 @@ export async function POST(request: NextRequest) {
     lockAcquired = true;
 
     try {
-      // Generate enhanced image
-      const generatedImg = await generateSeg(data);
+      // Upload face image to S3 if present (to avoid large payload to Inngest)
+      let faceImageUrl = data.data.faceImage;
+      if (faceImageUrl && !faceImageUrl.startsWith('http')) {
+        // Assuming base64
+        const base64Data = faceImageUrl.replace(/^data:image\/\w+;base64,/, '');
+        const bufferImg = Buffer.from(base64Data, 'base64');
+        faceImageUrl = await convertBufferToPublicUrl({ bufferImg });
+      }
 
-      // Upload to S3
-      const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({ generatedImg });
-      const uploadedImgUrl = { originalImageUrl, compressedImageUrl };
+      // Prepare data for Inngest
+      const inngestData = {
+        ...data.data,
+        faceImage: faceImageUrl
+      };
 
-      // Update user: deduct credits and clear processing flag
-      await User.findByIdAndUpdate(userId, {
-        $inc: { credits: -cost },
-        isProcessing: false,
-        processingStartedAt: null
+      // Send event to Inngest
+      const event = await inngest.send({
+        name: "image.enhance",
+        data: {
+          userId,
+          data: inngestData,
+          cost
+        }
       });
-
-      lockAcquired = false; // Mark as released
 
       return NextResponse.json({
         success: true,
-        res: uploadedImgUrl
-      }, { status: 200 });
+        jobId: event.ids[0],
+        message: "Image enhancement started."
+      }, { status: 202 });
 
 
     } catch (processingError) {
       console.error("Processing error:", processingError);
-      // Credits NOT deducted on failure
+
+      // Release lock on error
+      if (lockAcquired && userId) {
+        await User.findByIdAndUpdate(userId, {
+          isProcessing: false,
+          processingStartedAt: null
+        });
+      }
+
       throw processingError;
     }
 
@@ -141,19 +159,5 @@ export async function POST(request: NextRequest) {
       success: false,
       message: "Internal server error. Please try again",
     }, { status: 500 });
-  } finally {
-    // GUARANTEED lock release in finally block
-    if (lockAcquired && userId) {
-      try {
-        await User.findByIdAndUpdate(userId, {
-          isProcessing: false,
-          processingStartedAt: null
-        });
-        console.log(`Lock released for user ${userId}`);
-      } catch (unlockError) {
-        console.error(`CRITICAL: Failed to release lock for user ${userId}:`, unlockError);
-        // Consider sending an alert here (email, Sentry, etc.)
-      }
-    }
   }
 }

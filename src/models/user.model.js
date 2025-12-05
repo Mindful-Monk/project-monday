@@ -28,10 +28,10 @@ const userSchema = new mongoose.Schema({
         type: Number,
         required: [true, 'Credits amount is required.'],
     },
-    
+
     imageEditUsed: {
         type: Number,
-        required: [ true, 'Set a imageEditLimit'],
+        required: [true, 'Set a imageEditLimit'],
         default: 0,
     },
     usageLastResetDate: {
@@ -53,7 +53,7 @@ const userSchema = new mongoose.Schema({
         type: Date,
         default: null
     },
-    
+
     customerId: {
         type: String,
     }

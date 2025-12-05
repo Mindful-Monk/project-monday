@@ -22,14 +22,10 @@ export default function GeneratingImageAnimation({ loading, aspectRatio, progres
     setStep(currentStepIndex);
   }, [progress, loading]);
 
-  // Dynamic Sizing based on aspect ratio
-  const widthClass = aspectRatio === '1:1' ? 'w-[400px]' : aspectRatio === '9:16' ? 'w-[300px]' : 'w-full';
-  const heightClass = aspectRatio === '1:1' ? 'h-[400px]' : aspectRatio === '9:16' ? 'h-[533px]' : 'h-[360px]';
-
   const CurrentIcon = steps[step].icon;
 
   return (
-    <div className={`relative ${widthClass} ${heightClass} rounded-2xl overflow-hidden bg-[#050505] border border-white/10 shadow-2xl`}>
+    <div className="relative w-full aspect-[16/9] mx-auto rounded-2xl overflow-hidden bg-[#050505] border border-white/10 shadow-2xl">
 
       {/* 1. The "Latent" Background Effect (Slow, blurry blobs representing AI thinking) */}
       <div className="absolute inset-0 opacity-30">

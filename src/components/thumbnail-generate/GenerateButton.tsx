@@ -1,33 +1,55 @@
-// Generate button component for thumbnail generation
-
 import React from 'react';
-import { Wand2, Sparkles } from 'lucide-react';
+import { Wand2, Zap, Loader2, Sparkles, Sparkle } from 'lucide-react';
 
 interface GenerateButtonProps {
     isLoading: boolean;
     isDisabled: boolean;
     creditCost: string;
+    text?: string;
 }
 
-export const GenerateButton: React.FC<GenerateButtonProps> = ({ isLoading, isDisabled, creditCost }) => {
+export const GenerateButton: React.FC<GenerateButtonProps> = ({ isLoading, isDisabled, creditCost, text = 'Generate' }) => {
     return (
         <button
-            disabled={isLoading || isDisabled}
-            className={`group relative overflow-hidden text-white font-semibold w-full md:w-fit mt-3 md:mt-0 text-lg px-8 py-4 rounded-2xl transition-all duration-300 ${isLoading || isDisabled
-                    ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
-                    : 'bg-blue-600 hover:bg-blue-700 shadow-xl hover:shadow-2xl hover:shadow-purple-500/25 hover:scale-[1.02] active:scale-[0.98]'
-                }`}
             type="submit"
+            disabled={isLoading || isDisabled}
+            className={`
+                group relative flex items-center justify-center gap-3 
+                px-8 py-3.5 rounded-2xl font-bold text-lg text-white
+                transition-all duration-500 ease-out
+                w-full md:w-auto
+                ${isLoading || isDisabled
+                    ? 'bg-zinc-800 cursor-not-allowed opacity-50'
+                    : 'bg-[#8B5CF6] hover:to-blue-500 shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:scale-[1.02] active:scale-[0.98]'
+                }
+            `}
         >
-            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
-            <span className='flex justify-center items-center gap-3'>
-                <Wand2 className="w-5 h-5" />
-                Generate
-                <span className='flex gap-1 items-center opacity-90 bg-white/20 text-sm rounded-lg px-2 py-1'>
-                    <Sparkles className="w-4 h-4" />
+            {/* Background Shimmer Effect */}
+            {!isLoading && !isDisabled && (
+                <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
+                </div>
+            )}
+
+            {/* Button Content */}
+            <div className="relative flex items-center gap-3">
+                {isLoading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                ) : (
+                    <Wand2 className="w-5 h-5" />
+                )}
+
+                <span>{isLoading ? (text === 'Edit' ? 'Editing...' : 'Generating...') : text}</span>
+
+                {/* Credit Cost Badge */}
+                <div className={`
+                    flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-sm font-mono tracking-tight
+                    ${isLoading || isDisabled ? 'bg-white/5' : 'bg-black/10'}
+                `}>
+                    <Sparkle className="w-3.5 h-3.5 fill-current" />
                     {creditCost}
-                </span>
-            </span>
+                </div>
+            </div>
         </button>
     );
 };

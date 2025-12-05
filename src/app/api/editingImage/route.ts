@@ -1,23 +1,21 @@
-import uploadImgToS3 from "@/lib/uploadImgToS3";
-import { GoogleGenAI, Modality } from "@google/genai";
+import { inngest } from '@/inngest/client';
+import convertBufferToPublicUrl from '@/lib/convertBufferToPublicUrl';
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "../auth/[...nextauth]/options";
 import User from "@/models/user.model";
 
-const MAX_IMAGES = 7;
-const MAX_SIZE_MB = 10;
 const cost = 1;
 
 // CONFIGURABLE: Maximum processing time before lock expires (in minutes)
 const MAX_PROCESSING_TIME_MINUTES = 2;
 
 export async function POST(request: NextRequest) {
-
   let userId: string | null = null;
   let lockAcquired = false;
 
   try {
+    // Check session
     const session = await getServerSession(authOptions);
     if (!session) {
       return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
@@ -31,17 +29,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
     }
 
-    // Check API key
-    if (!process.env.GEMINI_API_KEY) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Google AI API key not configured",
-          code: "MISSING_API_KEY",
-        },
-        { status: 500 }
-      );
-    }
+    // Parse request body
+    const data = await request.json();
 
     // Get user
     const user = await User.findById(userId);
@@ -117,152 +106,67 @@ export async function POST(request: NextRequest) {
 
     lockAcquired = true;
 
-    // Parse request body
-    const data = await request.json();
-    const prompt = data.data.textPrompt;
-    const images: string[] = data.data.images || [];
-
-    // Validate image count
-    if (images.length > MAX_IMAGES) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: `You can only upload up to ${MAX_IMAGES} images.`,
-          code: "TOO_MANY_IMAGES",
-        },
-        { status: 400 }
-      );
-    }
-
     try {
-      // Prepare image parts
-      const imageParts: any[] = [{ text: prompt }];
+      // Upload images to S3 first (to avoid large payload to Inngest)
+      const imageUrls: string[] = [];
 
-      for (const img of images) {
-        // Remove base64 header
-        const base64Data = img.replace(/^data:image\/\w+;base64,/, "");
-        const buffer = Buffer.from(base64Data, "base64");
-
-        // Check size (bytes → MB)
-        const sizeMB = buffer.length / (1024 * 1024);
-        if (sizeMB > MAX_SIZE_MB) {
-          return NextResponse.json(
-            {
-              success: false,
-              error: `Each image must be less than ${MAX_SIZE_MB}MB.`,
-              code: "IMAGE_TOO_LARGE",
-            },
-            { status: 400 }
-          );
-        }
-
-        imageParts.push({
-          inlineData: { mimeType: "image/png", data: base64Data },
-        });
-      }
-
-      // Generate content with Vertex AI
-      const project = process.env.GOOGLE_CLOUD_PROJECT_ID || 'gen-lang-client-0944058757';
-      const location = process.env.GOOGLE_CLOUD_LOCATION || 'us-central1';
-
-      const client = new GoogleGenAI({
-        vertexai: true,
-        project: project,
-        location: location,
-      });
-
-      const groundingTool = {
-        googleSearch: {},
-      };
-
-      const response = await client.models.generateContent({
-        model: "gemini-3-pro-image-preview",
-        contents: [
-          {
-            role: "user",
-            parts: imageParts,
-          },
-        ],
-        config: {
-          responseModalities: [Modality.TEXT, Modality.IMAGE],
-          tools: [groundingTool],
-          imageConfig: {
-            aspectRatio: "16:9",
-          },
-        }
-      });
-
-      let generatedImg: Buffer | null = null;
-
-      if (response && response.candidates && response.candidates.length > 0) {
-        const candidate = response.candidates[0];
-        if (candidate.content && candidate.content.parts) {
-          for (const part of candidate.content.parts) {
-            if (part.inlineData && part.inlineData.data) {
-              generatedImg = Buffer.from(part.inlineData.data, 'base64');
-              break;
-            }
+      if (data.data.images && data.data.images.length > 0) {
+        for (const img of data.data.images) {
+          if (img && !img.startsWith('http')) {
+            // Convert base64 to buffer and upload
+            const base64Data = img.replace(/^data:image\/\w+;base64,/, '');
+            const bufferImg = Buffer.from(base64Data, 'base64');
+            const imageUrl = await convertBufferToPublicUrl({ bufferImg });
+            imageUrls.push(imageUrl);
+          } else {
+            // Already a URL
+            imageUrls.push(img);
           }
         }
       }
 
-      if (!generatedImg) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: "No image returned from Vertex AI",
-            code: "NO_IMAGE",
-          },
-          { status: 500 }
-        );
-      }
+      // Prepare data for Inngest
+      const inngestData = {
+        textPrompt: data.data.textPrompt,
+        images: imageUrls, // Send URLs instead of base64
+        aspectRatio: data.data.aspectRatio
+      };
 
-      // Upload to S3
-      const { originalImageUrl, compressedImageUrl } = await uploadImgToS3({
-        generatedImg,
+      // Send event to Inngest
+      const event = await inngest.send({
+        name: "image.edit",
+        data: {
+          userId,
+          data: inngestData,
+          cost
+        }
       });
-
-      const uploadedImgUrl = { originalImageUrl, compressedImageUrl };
-
-      // Update user: deduct credits and clear processing flag
-      await User.findByIdAndUpdate(userId, {
-        $inc: { credits: -cost },
-        isProcessing: false,
-        processingStartedAt: null
-      });
-
-      lockAcquired = false; // Mark as released
 
       return NextResponse.json({
         success: true,
-        res: uploadedImgUrl,
-      }, { status: 200 });
+        jobId: event.ids[0],
+        message: "Image editing started."
+      }, { status: 202 });
 
     } catch (processingError) {
       console.error("Processing error:", processingError);
-      // Credits NOT deducted on failure
-      throw processingError;
-    }
 
-  } catch (error) {
-    console.error("Image generation error:", error);
-    return NextResponse.json({
-      success: false,
-      message: "Internal server error. Please try again",
-    }, { status: 500 });
-  } finally {
-    // GUARANTEED lock release in finally block
-    if (lockAcquired && userId) {
-      try {
+      // Release lock on error
+      if (lockAcquired && userId) {
         await User.findByIdAndUpdate(userId, {
           isProcessing: false,
           processingStartedAt: null
         });
-        console.log(`Lock released for user ${userId}`);
-      } catch (unlockError) {
-        console.error(`CRITICAL: Failed to release lock for user ${userId}:`, unlockError);
-        // Consider sending an alert here (email, Sentry, etc.)
       }
+
+      throw processingError;
     }
+
+  } catch (error) {
+    console.error("Image editing error:", error);
+    return NextResponse.json({
+      success: false,
+      message: "Internal server error. Please try again",
+    }, { status: 500 });
   }
 }

@@ -139,7 +139,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
 
             // Calculate edit count for labeling
             const count = prev.filter(n => n.type === type).length + 1;
-            const label = type === 'enhance' ? `Enhanced #${count}` : `Edited #${count}`;
+            const label = type === 'enhance' ? `Enhanced #${count}` : `Edit #${count}`;
 
             return [...prev, {
                 id: newId,

@@ -2,7 +2,7 @@ import { GoogleGenAI, Modality, Tool } from '@google/genai';
 import { createPromptForGemini } from "./createPromptForGemini";
 
 // Initialize Vertex AI
-const project = process.env.GOOGLE_CLOUD_PROJECT_ID ;
+const project = process.env.GOOGLE_CLOUD_PROJECT_ID;
 const location = process.env.GOOGLE_CLOUD_LOCATION;
 
 const client = new GoogleGenAI({
@@ -76,6 +76,10 @@ async function sendGeminiFace({ data }: any) {
             config: {
                 responseModalities: [Modality.TEXT, Modality.IMAGE],
                 tools: [groundingTool],
+                imageConfig: {
+                    aspectRatio: data.aspectRatio,
+                    imageSize: "2K",
+                },
             }
         });
 

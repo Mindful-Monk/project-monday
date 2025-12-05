@@ -2,7 +2,7 @@
 
 import React from 'react';
 import Image from 'next/image';
-import { Sparkles, Info } from 'lucide-react';
+import { Sparkles, Info, CheckCircle2, Circle, Zap, Gauge } from 'lucide-react';
 import {
     Tooltip,
     TooltipContent,
@@ -19,9 +19,9 @@ interface TextOptionProps {
 export const TextOption: React.FC<TextOptionProps> = ({ label, isSelected, onClick }) => {
     return (
         <div
-            className={`flex items-center justify-center md:p-3 md:text-base text-sm py-2 rounded-xl cursor-pointer transition-all duration-300 hover:scale-105 ${isSelected
-                ? 'bg-blue-600 text-white shadow-lg'
-                : 'dark:bg-gray-800/60 bg-gray-100 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700/80'
+            className={`flex items-center justify-center md:p-3 md:text-base text-sm py-2 rounded-xl cursor-pointer transition-all duration-300 hover:scale-105 border ${isSelected
+                ? 'bg-[#26154c] border-[#8B5CF6] text-purple-200 shadow-lg'
+                : 'dark:bg-gray-800/60 bg-gray-100 border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700/80'
                 }`}
             onClick={onClick}
         >
@@ -45,22 +45,22 @@ export const StyleOption: React.FC<StyleOptionProps> = ({ img, label, isSelected
         >
             <div
                 className={`w-32 h-fit rounded-xl overflow-hidden mb-3 transition-all duration-300 ${isSelected
-                    ? 'ring-2 ring-blue-500 shadow-xl shadow-blue-500/30'
+                    ? 'ring-2 ring-[#8B5CF6] shadow-xl shadow-purple-500/30'
                     : 'hover:ring-2 hover:ring-gray-400 hover:shadow-lg'
                     }`}
             >
                 <div className="w-full h-full dark:bg-gray-800 bg-gray-100 relative overflow-hidden">
                     <img src={img} height={720} width={1080} alt="" className="transition-transform duration-300 group-hover:scale-110" />
                     {isSelected && (
-                        <div className="absolute inset-0 bg-blue-500/20 flex items-center justify-center">
+                        <div className="absolute inset-0 bg-purple-500/20 flex items-center justify-center">
                             <div className="bg-white rounded-full p-1">
-                                <Sparkles className="w-4 h-4 text-blue-500" />
+                                <Sparkles className="w-4 h-4 text-purple-500" />
                             </div>
                         </div>
                     )}
                 </div>
             </div>
-            <div className={`text-sm font-medium transition-colors ${isSelected ? 'text-blue-400' : 'text-gray-600 dark:text-gray-300'}`}>
+            <div className={`text-sm font-medium transition-colors ${isSelected ? 'text-purple-200' : 'text-gray-600 dark:text-gray-300'}`}>
                 {label}
             </div>
         </div>
@@ -76,9 +76,9 @@ interface PersonOptionProps {
 export const PersonOption: React.FC<PersonOptionProps> = ({ label, isSelected, onClick }) => {
     return (
         <div
-            className={`flex items-center justify-center md:p-3 p-2 md:text-base text-sm rounded-xl cursor-pointer transition-all duration-300 hover:scale-105 ${isSelected
-                ? 'bg-blue-600 text-white shadow-lg'
-                : 'dark:bg-gray-800/60 bg-gray-100 border border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700/80'
+            className={`flex items-center justify-center md:p-3 p-2 md:text-base text-sm rounded-xl cursor-pointer transition-all duration-300 hover:scale-105 border ${isSelected
+                ? 'bg-[#26154c] border-[#8B5CF6] text-purple-200 shadow-lg'
+                : 'dark:bg-gray-800/60 bg-gray-100 border-gray-200 dark:border-gray-700 hover:bg-gray-200 dark:hover:bg-gray-700/80'
                 }`}
             onClick={onClick}
         >
@@ -102,21 +102,21 @@ export const AspectRatioOption: React.FC<AspectRatioOptionProps> = ({ ratio, lab
     >
         <div
             className={`border-2 transition-all duration-300 rounded-lg p-2 ${isSelected
-                ? "border-blue-500 bg-blue-500/20 shadow-lg shadow-blue-500/30"
+                ? "border-[#8B5CF6] bg-[#26154c] shadow-lg shadow-purple-500/30"
                 : "dark:border-gray-500 border-gray-300 hover:border-gray-400 dark:hover:border-gray-400"
                 }`}
         >
             {ratio === "9:16" && (
-                <div className={`w-4 h-6 rounded-sm ${isSelected ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
+                <div className={`w-4 h-6 rounded-sm ${isSelected ? 'bg-purple-500' : 'bg-gray-400'}`}></div>
             )}
             {ratio === "1:1" && (
-                <div className={`w-5 h-5 rounded-sm ${isSelected ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
+                <div className={`w-5 h-5 rounded-sm ${isSelected ? 'bg-purple-500' : 'bg-gray-400'}`}></div>
             )}
             {ratio === "16:9" && (
-                <div className={`w-6 h-4 rounded-sm ${isSelected ? 'bg-blue-500' : 'bg-gray-400'}`}></div>
+                <div className={`w-6 h-4 rounded-sm ${isSelected ? 'bg-purple-500' : 'bg-gray-400'}`}></div>
             )}
         </div>
-        <span className={`text-sm font-medium transition-colors ${isSelected ? 'text-blue-400' : 'dark:text-gray-300 text-gray-600'
+        <span className={`text-sm font-medium transition-colors ${isSelected ? 'text-purple-200' : 'dark:text-gray-300 text-gray-600'
             }`}>
             {label}
         </span>
@@ -130,71 +130,102 @@ interface ModelVersionOptionProps {
 }
 
 export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, isSelected, onClick }) => {
+
+    // Configuration for each model to keep the JSX clean
     const getModelInfo = (version: string) => {
-        if (version === "V2") {
-            return {
-                name: "V2", // Or "V2 Economy"
-                // OLD: "Slow and Affordable Model"
-                // NEW: Focus on value, not the lack of speed.
-                description: "Standard generation. Most affordable option.",
-                badge: null
-            };
-        } else if (version === "V2_Fast") {
-            return {
-                name: "V2 Fast",
-                // OLD: "Faster generation with 4K quality."
-                // NEW: Stronger punch.
-                description: "High-speed generation with 4K quality.",
-                badge: null
-            };
-        } else if (version === "V3") {
-            return {
-                name: "V3",
-                // Keep this, it's great.
-                description: "Our most advanced model. Best for viral thumbnails.",
-                badge: 'Beta'
-            };
+        switch (version) {
+            case "V2":
+                return {
+                    name: "V2",
+                    description: "Budget-friendly. Good for testing ideas.",
+                    icon: Zap,
+                    colorClass: "text-blue-400",
+                    bgGradient: "from-blue-500/20 to-blue-600/5",
+                    badge: null
+                };
+            case "V2_Fast":
+                return {
+                    name: "V2 Fast",
+                    description: "Blazing fast generation in 4K resolution.",
+                    icon: Gauge,
+                    colorClass: "text-amber-400",
+                    bgGradient: "from-amber-500/20 to-orange-600/5",
+                    badge: null
+                };
+            case "V3":
+                return {
+                    name: "V3",
+                    description: "Our most advanced model. Viral quality.",
+                    icon: Sparkles,
+                    colorClass: "text-purple-400",
+                    bgGradient: "from-purple-500/20 to-pink-600/5",
+                    badge: "New"
+                };
+            default:
+                return {
+                    name: "Unknown",
+                    description: "",
+                    icon: Zap,
+                    colorClass: "text-gray-400",
+                    bgGradient: "",
+                    badge: null
+                };
         }
-        return {
-            name: "Unknown",
-            description: "",
-            badge: null
-        };
     };
 
-    const modelInfo = getModelInfo(value);
+    const info = getModelInfo(value);
+    const Icon = info.icon;
 
     return (
         <div
-            className={`relative flex items-center justify-between w-full cursor-pointer transition-all duration-200 py-3 px-4 rounded-lg group ${isSelected
-                ? "bg-blue-50 dark:bg-blue-900/20"
-                : "hover:bg-gray-50 dark:hover:bg-gray-800/50"
-                }`}
             onClick={onClick}
+            className={`
+                group relative flex items-start gap-4 p-4 rounded-xl cursor-pointer border-2 transition-all duration-300 ease-out
+                ${isSelected
+                    ? `border-purple-500 bg-gradient-to-br ${info.bgGradient} shadow-[0_0_20px_rgba(168,85,247,0.15)]`
+                    : "border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/10"
+                }
+            `}
         >
-            <div className="flex flex-col flex-1">
-                <div className="flex items-center gap-2">
-                    <span className={`font-semibold text-base ${isSelected ? "text-blue-600 dark:text-blue-400" : "text-gray-900 dark:text-gray-100"}`}>
-                        {modelInfo.name}
+
+            {/* 2. Content */}
+            <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                    <span className={`text-base font-bold tracking-tight ${isSelected ? "text-white" : "text-slate-300"}`}>
+                        {info.name}
                     </span>
-                    {modelInfo.badge && (
-                        <span className="text-xs bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent font-medium">
-                            {modelInfo.badge}
+
+                    {/* Badge Logic */}
+                    {info.badge && (
+                        <span className={`
+                            px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border
+                            ${info.badge === 'Best'
+                                ? 'bg-purple-500/20 border-purple-500/30 text-purple-200 shadow-[0_0_10px_rgba(168,85,247,0.2)]'
+                                : 'bg-amber-500/10 border-amber-500/20 text-amber-200'
+                            }
+                        `}>
+                            {info.badge}
                         </span>
                     )}
                 </div>
-                <p className={`text-sm mt-1 ${isSelected ? "text-blue-600/80 dark:text-blue-400/80" : "text-gray-600 dark:text-gray-400"}`}>
-                    {modelInfo.description}
+
+                <p className={`text-xs leading-relaxed ${isSelected ? "text-purple-100/80" : "text-slate-500 group-hover:text-slate-400"}`}>
+                    {info.description}
                 </p>
             </div>
+
+            {/* 3. Selection Radio/Check */}
+            <div className="shrink-0 mt-1">
+                {isSelected ? (
+                    <CheckCircle2 className="w-5 h-5 text-purple-400 drop-shadow-[0_0_8px_rgba(192,132,252,0.5)] transition-all duration-300 scale-100 opacity-100" />
+                ) : (
+                    <Circle className="w-5 h-5 text-white/10 group-hover:text-white/30 transition-colors" />
+                )}
+            </div>
+
+            {/* Optional: Subtle Active Border Glow overlay */}
             {isSelected && (
-                <div className="flex items-center">
-                    <div className="w-5 h-5 rounded-full bg-blue-600 flex items-center justify-center">
-                        <svg className="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
-                            <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                        </svg>
-                    </div>
-                </div>
+                <div className="absolute inset-0 rounded-xl ring-1 ring-inset ring-white/10 pointer-events-none" />
             )}
         </div>
     );

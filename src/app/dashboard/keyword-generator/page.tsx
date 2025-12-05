@@ -4,22 +4,17 @@ import {
     Search, TrendingUp, BarChart3, Target, Eye, Download,
     RefreshCw, AlertCircle, Copy, Check, Info, SortAsc, SortDesc,
     Sparkles,
-    Wand2
+    Wand2,
+    Sparkle,
+    Plus,
+    Loader2
 } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
-import {
-    Breadcrumb,
-    BreadcrumbItem,
-    BreadcrumbLink,
-    BreadcrumbList,
-    BreadcrumbPage,
-    BreadcrumbSeparator,
-} from "@/components/ui/breadcrumb"
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
 import { Progress } from '@/components/ui/progress';
-import LoginPopup from '@/components/LoginPopup';
+import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage';
 
 // Types
 interface Keyword {
@@ -56,6 +51,8 @@ interface ApiResponse {
     code?: string;
 }
 
+const KEYWORD_GENERATION_COST = 1;
+
 // Tooltip Component
 const Tooltip: React.FC<{ content: string; children: React.ReactNode }> = ({ content, children }) => {
     const [showTooltip, setShowTooltip] = useState(false);
@@ -70,13 +67,8 @@ const Tooltip: React.FC<{ content: string; children: React.ReactNode }> = ({ con
                 {children}
             </span>
             {showTooltip && (
-                <span onMouseEnter={() => setShowTooltip(true)}
-                    onMouseLeave={() => setShowTooltip(false)}
-                    className="absolute z-50 px-3 py-2 text-sm bg-gray-900 dark:bg-gray-700 text-white rounded-lg shadow-lg  left-full -ml-1 whitespace-nowrap normal-case transform -translate-y-1/2">
+                <span className="absolute z-50 px-3 py-2 text-sm bg-zinc-800 text-white rounded-lg shadow-xl border border-white/10 left-full ml-2 whitespace-nowrap normal-case transform -translate-y-1/2">
                     {content}
-                    {/* <div className="absolute top-full left-4 transform -translate-x-1/2">
-            <div className="border-4 border-transparent border-t-gray-900 dark:border-t-gray-700"></div>
-          </div> */}
                 </span>
             )}
         </span>
@@ -103,10 +95,10 @@ const CopyButton: React.FC<{ text: string; size?: 'sm' | 'md' }> = ({ text, size
     return (
         <button
             onClick={handleCopy}
-            className={`${padding} text-gray-500 hover:text-blue-600 dark:text-gray-400 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 rounded transition-colors`}
+            className={`${padding} text-zinc-400 hover:text-purple-400 hover:bg-white/5 rounded transition-colors`}
             title="Copy keyword"
         >
-            {copied ? <Check className={`${iconSize} text-green-600`} /> : <Copy className={iconSize} />}
+            {copied ? <Check className={`${iconSize} text-green-500`} /> : <Copy className={iconSize} />}
         </button>
     );
 };
@@ -124,18 +116,21 @@ const NeamXKeywordResearch: React.FC = () => {
     const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
     const [progress, setProgress] = useState(0);
     const [progressText, setProgressText] = useState("Analyzing your topic...");
+    const [showCreditMessage, setShowCreditMessage] = useState(false);
 
     const { data: session, status, update } = useSession()
-    const [showAuthPopup, setShowAuthPopup] = useState(false)
-
 
     const handleSubmit = async () => {
         if (!(status === "authenticated")) {
             return;
         }
 
+
+
         if (!topic.trim()) return;
-        setProgress(0)
+
+        setShowCreditMessage(false);
+        setProgress(0);
         setLoading(true);
         setError(null);
         setResults(null);
@@ -178,6 +173,7 @@ const NeamXKeywordResearch: React.FC = () => {
 
             if (data.success) {
                 setResults(data);
+                await update(); // Update credits
             } else {
                 setError(data.error || 'An error occurred');
             }
@@ -271,31 +267,31 @@ const NeamXKeywordResearch: React.FC = () => {
     const getTrendIcon = (trend: string) => {
         switch (trend) {
             case 'Rising':
-                return <TrendingUp className="w-4 h-4 text-green-600 dark:text-green-400" />;
+                return <TrendingUp className="w-4 h-4 text-green-400" />;
             case 'Declining':
-                return <TrendingUp className="w-4 h-4 text-red-600 dark:text-red-400 rotate-180" />;
+                return <TrendingUp className="w-4 h-4 text-red-400 rotate-180" />;
             default:
-                return <BarChart3 className="w-4 h-4 text-gray-600 dark:text-gray-400" />;
+                return <BarChart3 className="w-4 h-4 text-zinc-400" />;
         }
     };
 
     const getCompetitionColor = (level: string) => {
         switch (level) {
             case 'Low':
-                return 'text-green-700 bg-green-100 border-green-200 dark:text-green-400 dark:bg-green-900/20 dark:border-green-800';
+                return 'text-green-400 bg-green-500/10 border-green-500/20';
             case 'Medium':
-                return 'text-yellow-700 bg-yellow-100 border-yellow-200 dark:text-yellow-400 dark:bg-yellow-900/20 dark:border-yellow-800';
+                return 'text-yellow-400 bg-yellow-500/10 border-yellow-500/20';
             case 'High':
-                return 'text-red-700 bg-red-100 border-red-200 dark:text-red-400 dark:bg-red-900/20 dark:border-red-800';
+                return 'text-red-400 bg-red-500/10 border-red-500/20';
             default:
-                return 'text-gray-700 bg-gray-100 border-gray-200 dark:text-gray-400 dark:bg-gray-800 dark:border-gray-700';
+                return 'text-zinc-400 bg-zinc-500/10 border-zinc-500/20';
         }
     };
 
     const getOpportunityColor = (score: number) => {
-        if (score >= 80) return 'text-green-600 dark:text-green-400';
-        if (score >= 60) return 'text-yellow-600 dark:text-yellow-400';
-        return 'text-red-600 dark:text-red-400';
+        if (score >= 80) return 'text-green-400';
+        if (score >= 60) return 'text-yellow-400';
+        return 'text-red-400';
     };
 
     const exportToCSV = () => {
@@ -336,130 +332,98 @@ const NeamXKeywordResearch: React.FC = () => {
     };
 
     return (
-        <Sidebar>
-            <div >
-                <div className="min-h-screen bg-white dark:bg-black transition-colors duration-100">
-                    <div className='mx-8' >
-                        {/* Header */}
-                        <div className='flex md:-mx-2 mx-3 py-3 justify-between items-center backdrop-blur-sm'>
-                            <div className=" hidden md:flex items-center gap-4">
-                                <Breadcrumb>
-                                    <BreadcrumbList>
-                                        <BreadcrumbItem>
-                                            <BreadcrumbLink href="/dashboard" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
-                                                Dashboard
-                                            </BreadcrumbLink>
-                                        </BreadcrumbItem>
-                                        <BreadcrumbSeparator />
-                                        <BreadcrumbItem>
-                                            <BreadcrumbPage className="text-gray-900 dark:text-white font-medium">Keyword Generator</BreadcrumbPage>
-                                        </BreadcrumbItem>
-                                    </BreadcrumbList>
-                                </Breadcrumb>
-                            </div>
-
+        <div className='relative text-sm min-h-screen w-screen'>
+            <Sidebar>
+                <div className='relative mb-20 min-h-screen'>
+                    {/* Header */}
+                    <div className=' flex h-16 items-center justify-between px-4 md:px-8 '>
+                        <div className="flex items-center gap-4">
                             <Link
                                 href="/"
-                                className="flex items-center md:hidden ml-10 gap-1 group transition-transform duration-200 hover:scale-105"
-                                aria-label="NeamX - Go to homepage"
+                                className="flex items-center md:hidden gap-2 group"
+                                aria-label="NeamX Home"
                             >
-                                <h1 className="text-xl font-extrabold bg-gradient-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent">
-                                    Neam
-                                </h1>
-                                <div className="relative">
+                                <div className="relative w-8 h-8 flex items-center justify-center bg-zinc-900 rounded-lg border border-white/10 group-hover:border-purple-500/50 transition-colors">
                                     <Image
-                                        className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 transition-transform duration-200 group-hover:rotate-12"
-                                        width={40}
-                                        height={40}
-                                        src="/logo1.png"
-                                        alt="Neam logo"
+                                        className="w-5 h-5 object-contain opacity-90"
+                                        width={20}
+                                        height={20}
+                                        src="/logo.webp"
+                                        alt="Logo"
                                         priority
                                     />
-                                    <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
                                 </div>
-                            </Link>
-
-                            <Link href='/pricing'>
-                                <button className='group relative overflow-hidden bg-gradient-to-br from-blue-700 to-blue-600  transition-all duration-300 text-white md:py-3 md:px-5 py-2 px-3 text-xs md:text-sm md:rounded-2xl rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl hover:scale-105 '>
-                                    <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
-                                    <div className='flex items-center gap-2'>
-                                        <Sparkles className="md:w-4 md:h-4 w-3 h-3" />
-                                        <span className='font-semibold'>{session?.user.credits || 0}</span>
-                                    </div>
-                                    <div className='w-px h-4 bg-white/30'></div>
-                                    <span className='font-medium'>Buy Credits</span>
-                                </button>
+                                <span className="font-bold text-lg tracking-tight text-white">NeamX</span>
                             </Link>
                         </div>
 
-                        {/* <LoginPopup
-                            isOpen={showAuthPopup}
-                            onClose={() => setShowAuthPopup(false)}
-                            title="Sign In Required"
-                            message="Please sign in to access this premium feature."
-                            redirectPath="/login"
-                        /> */}
+                        <Link href='/pricing'>
+                            <button className='group flex items-center gap-0 bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 hover:border-purple-500/30 rounded-full p-1 pl-4 transition-all duration-300 shadow-lg shadow-black/50'>
+                                <div className='flex items-center gap-2 mr-3'>
+                                    <div className="relative">
+                                        <Sparkle className="w-3.5 h-3.5 text-purple-400" />
+                                        <div className="absolute inset-0 bg-purple-500 blur-sm opacity-40 animate-pulse" />
+                                    </div>
+                                    <div className="flex flex-col items-start leading-none">
+                                        <span className='font-bold text-sm text-white tabular-nums tracking-tight'>
+                                            {session?.user.credits || 0}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className='flex items-center gap-1.5 bg-white/20 hover:bg-white/30 border border-white/5 px-3 py-1.5 rounded-full transition-colors'>
+                                    <span className='text-[10px] font-bold uppercase tracking-wider text-zinc-200 group-hover:text-white transition-colors'>
+                                        Add
+                                    </span>
+                                    <Plus className="w-3 h-3 text-zinc-200 group-hover:text-purple-400 transition-colors" />
+                                </div>
+                            </button>
+                        </Link>
+                    </div>
 
-
-
-
-                        <div className="text-center my-12">
-                            <div className="relative inline-flex items-center px-2 bg-gradient-to-r from-blue-500/15 via-purple-500/15 to-indigo-500/15 dark:from-blue-400/20 dark:via-purple-400/20 dark:to-indigo-400/20 border border-blue-400/30 dark:border-blue-300/40 rounded-md backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
-                                {/* Subtle inner highlight */}
-                                <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
-
-                                <span className="relative text-sm font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                                    Powered by AI
-                                </span>
-
-                                {/* Subtle outer glow - only visible in dark mode */}
-                                <div className="absolute inset-0 bg-gradient-to-r from-blue-400/10 via-purple-400/10 to-indigo-400/10 rounded-md blur-sm opacity-0 dark:opacity-100 -z-10"></div>
-                            </div>
-                            <h1 className='text-3xl mt-5 md:text-3xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 dark:from-white dark:via-blue-100 dark:to-purple-100 bg-clip-text text-transparent mb-4'>
-                                Keyword Generator for YouTube
-                            </h1>
-                            <p className="md:text-lg text-sm text-gray-600 dark:text-gray-400 max-w-4xl mx-auto">
-                                Generate trending YouTube keywords to boost views, rank higher, and grow your channel.
+                    <div className='md:mx-6 mx-3 relative'>
+                        <div className="text-center my-12 mb-16">
+                            <h2 className="text-3xl md:text-4xl font-bold  mb-4 text-white">
+                                AI Keyword Generator
+                            </h2>
+                            <p className="text-zinc-400 max-w-2xl mx-auto">
+                                Generate high-performing keywords to boost your YouTube visibility.
                             </p>
                         </div>
 
                         {/* Search Form */}
-                        <div className="bg-white dark:bg-gray-900/90 rounded-2xl shadow-2xl backdrop-blur-xl border border-gray-200 dark:border-gray-700 p-6 mb-8 max-w-5xl justify-center mx-auto">
+                        <div className="relative w-full max-w-5xl mx-auto rounded-[24px] backdrop-blur-xl shadow-2xl shadow-purple-900/20 p-6 transition-all duration-300 bg-zinc-900/50 border border-white/10 mb-12">
                             <div className="space-y-6">
                                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                                     <div className="lg:col-span-2">
-                                        <label htmlFor="topic" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                                        <label htmlFor="topic" className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
                                             Search Topic
                                         </label>
                                         <div className="relative">
-                                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-zinc-500 w-5 h-5" />
                                             <input
                                                 type="text"
                                                 id="topic"
                                                 value={topic}
                                                 onChange={(e) => setTopic(e.target.value)}
-                                                placeholder="e.g., how to make thumbnails, gaming tips, cooking recipes"
-                                                className="w-full pl-10 pr-4 py-3 border border-gray-200 dark:border-gray-700/50 bg-white dark:bg-gray-800/80 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                                                placeholder="e.g., gaming, cooking, tech reviews"
+                                                className="w-full pl-10 pr-4 py-3 bg-zinc-800/50 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-colors placeholder-zinc-600"
                                                 required
                                             />
                                         </div>
                                     </div>
 
                                     <div>
-                                        <label htmlFor="count" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                                            Keywords Count
+                                        <label htmlFor="count" className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
+                                            Count
                                         </label>
                                         <select
                                             id="count"
                                             value={count}
                                             onChange={(e) => setCount(Number(e.target.value))}
-                                            className="w-full px-3 py-3 border border-gray-200 dark:border-gray-700/50 bg-white dark:bg-gray-800/80 text-gray-900 dark:text-white rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-colors"
+                                            className="w-full px-3 py-3 bg-zinc-800/50 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-colors"
                                         >
-                                            {/* <option value={5}>5 Keywords</option> */}
                                             <option value={10}>10 Keywords</option>
-                                            {/* <option value={15}>15 Keywords</option> */}
                                             <option value={30}>30 Keywords</option>
-                                            {/* <option value={50}>50 Keywords</option> */}
                                         </select>
                                     </div>
                                 </div>
@@ -471,10 +435,10 @@ const NeamXKeywordResearch: React.FC = () => {
                                             id="includeMetrics"
                                             checked={includeMetrics}
                                             onChange={(e) => setIncludeMetrics(e.target.checked)}
-                                            className="w-4 h-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500 dark:bg-gray-700"
+                                            className="w-4 h-4 text-purple-600 bg-zinc-800 border-zinc-600 rounded focus:ring-purple-500 focus:ring-offset-zinc-900"
                                         />
-                                        <label htmlFor="includeMetrics" className="ml-2 text-sm text-gray-700 dark:text-gray-300">
-                                            Include detailed metrics and summary
+                                        <label htmlFor="includeMetrics" className="ml-2 text-sm text-zinc-300">
+                                            Include detailed metrics
                                         </label>
                                     </div>
 
@@ -482,118 +446,146 @@ const NeamXKeywordResearch: React.FC = () => {
                                         type="submit"
                                         disabled={loading}
                                         onClick={handleSubmit}
-                                        className="group relative overflow-hidden font-semibold w-full md:w-fit mt-3 md:mt-0 text-lg px-8 py-4 rounded-2xl transition-all duration-300 bg-blue-700 text-white shadow-lg hover:shadow-xl hover:scale-105 hover:cursor-pointer hover:bg-blue-700/90 disabled:bg-gray-400 dark:disabled:bg-gray-600  flex items-center gap-2 min-w-[140px] justify-center"
+                                        className={`
+                                            group relative flex items-center justify-center gap-2 
+                                            px-8 py-3 rounded-xl font-bold text-base
+                                            transition-all duration-300
+                                            ${loading
+                                                ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
+                                                : 'bg-[#8B5CF6] text-white hover:to-blue-500 shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:scale-105'
+                                            }
+                                        `}
                                     >
                                         {loading ? (
                                             <>
-                                                <RefreshCw className="w-4 h-4 animate-spin" />
-                                                Analyzing...
+                                                <Loader2 className="w-4 h-4 animate-spin" />
+                                                <span>Analyzing...</span>
                                             </>
                                         ) : (
                                             <>
-                                                {/* <Zap className="w-4 h-4" /> */}
-                                                <Wand2 className="w-5 h-5" />
-                                                Generate
-                                                {/* <span className='flex gap-1 items-center opacity-90 bg-white/20 text-sm rounded-lg px-2 py-1'>
-                                                    <Sparkles className="w-4 h-4" />
-                                                    Free
-                                                </span> */}
+                                                <Wand2 className="w-4 h-4" />
+                                                <span>Generate</span>
                                             </>
                                         )}
+                                        <div className={`flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-sm font-mono tracking-tight ${loading ? 'bg-black/5' : 'bg-black/10 text-white'}`}>
+                                            <Sparkle className="w-3.5 h-3.5 fill-current" /> {KEYWORD_GENERATION_COST}
+                                        </div>
                                     </button>
                                 </div>
                             </div>
-
                         </div>
-                        {loading && <div className=" max-w-5xl mx-auto text-center gap-y-6">
-                            <Progress className='mb-3' value={progress} />
-                            {progressText}
-                        </div>}
 
-                        {/* Error Message */}
+                        {/* Error Messages */}
+                        {showCreditMessage && (
+                            <div className="max-w-3xl mx-auto mb-8">
+                                <InsufficientCreditsMessage />
+                            </div>
+                        )}
+
                         {error && (
-                            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-4 mb-8">
-                                <div className="flex items-center gap-2">
-                                    <AlertCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
-                                    <span className="text-red-800 dark:text-red-400 font-medium">{error}</span>
-                                </div>
+                            <div className="max-w-3xl mx-auto mb-8 bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex items-center gap-3">
+                                <AlertCircle className="w-5 h-5 text-red-400" />
+                                <span className="text-red-200 font-medium">
+                                    {error.includes("buy credits") ? (
+                                        <>
+                                            {error.split("buy credits")[0]}
+                                            <Link href="/pricing" className="underline hover:text-red-100 transition-colors">
+                                                buy credits
+                                            </Link>
+                                            {error.split("buy credits")[1]}
+                                        </>
+                                    ) : (
+                                        error
+                                    )}
+                                </span>
+                            </div>
+                        )}
+
+                        {loading && (
+                            <div className="max-w-3xl mx-auto text-center space-y-4 mb-12">
+                                <Progress value={progress} className="h-2 bg-zinc-800" />
+                                <p className="text-zinc-400 animate-pulse">{progressText}</p>
                             </div>
                         )}
 
                         {/* Results */}
                         {results && (
-                            <div className="space-y-6 mt-20">
+                            <div className="max-w-6xl mx-auto space-y-8 pb-20">
                                 {/* Summary Cards */}
                                 {results.data.summary && (
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                        <div className="bg-white dark:bg-gray-900/90 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
+                                        <div className="bg-zinc-900/50 rounded-xl p-6 border border-white/5 backdrop-blur-sm">
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
-                                                    <Target className="w-6 h-6 text-green-600 dark:text-green-400" />
+                                                <div className="p-2 bg-green-500/10 rounded-lg">
+                                                    <Target className="w-6 h-6 text-green-400" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                                    <p className="text-2xl font-bold text-white">
                                                         {results.data.summary.highOpportunityKeywords}
                                                     </p>
-                                                    <p className="text-sm text-gray-600 dark:text-gray-400">High Opportunity   <span className="ml-1 inline-block align-middle"> </span>
+                                                    <div className="flex items-center gap-1 text-sm text-zinc-400">
+                                                        High Opportunity
                                                         <Tooltip content="Easy to rank + high interest = great keyword potential.">
                                                             <Info className="w-3 h-3" />
-                                                        </Tooltip></p>
+                                                        </Tooltip>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div className="bg-white dark:bg-gray-900/90 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
+                                        <div className="bg-zinc-900/50 rounded-xl p-6 border border-white/5 backdrop-blur-sm">
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
-                                                    <TrendingUp className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                                                <div className="p-2 bg-blue-500/10 rounded-lg">
+                                                    <TrendingUp className="w-6 h-6 text-blue-400" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                                    <p className="text-2xl font-bold text-white">
                                                         {results.data.summary.risingTrends}
                                                     </p>
-                                                    <p className="text-sm text-gray-600 dark:text-gray-400">Rising Trends <span className="ml-1 inline-block align-middle"></span>
+                                                    <div className="flex items-center gap-1 text-sm text-zinc-400">
+                                                        Rising Trends
                                                         <Tooltip content="These keywords are trending up on YouTube.">
                                                             <Info className="w-3 h-3" />
-                                                        </Tooltip></p>
+                                                        </Tooltip>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div className="bg-white dark:bg-gray-900/90 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
+                                        <div className="bg-zinc-900/50 rounded-xl p-6 border border-white/5 backdrop-blur-sm">
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-purple-100 dark:bg-purple-900/20 rounded-lg">
-                                                    <Eye className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                                                <div className="p-2 bg-purple-500/10 rounded-lg">
+                                                    <Eye className="w-6 h-6 text-purple-400" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                                    <p className="text-2xl font-bold text-white">
                                                         {results.data.summary.averageSearchVolume.toLocaleString()}
                                                     </p>
-                                                    <p className="text-sm text-gray-600 dark:text-gray-400">Avg. Volume
-                                                        <span className="ml-3 inline-block align-middle"> </span>
+                                                    <div className="flex items-center gap-1 text-sm text-zinc-400">
+                                                        Avg. Volume
                                                         <Tooltip content="How many people search these keywords monthly.">
                                                             <Info className="w-3 h-3" />
                                                         </Tooltip>
-                                                    </p>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div className="bg-white dark:bg-gray-900/90 rounded-xl p-6 border border-gray-200 dark:border-gray-700 shadow-sm">
+                                        <div className="bg-zinc-900/50 rounded-xl p-6 border border-white/5 backdrop-blur-sm">
                                             <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-orange-100 dark:bg-orange-900/20 rounded-lg">
-                                                    <BarChart3 className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+                                                <div className="p-2 bg-orange-500/10 rounded-lg">
+                                                    <BarChart3 className="w-6 h-6 text-orange-400" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-2xl font-bold text-gray-900 dark:text-white">
+                                                    <p className="text-2xl font-bold text-white">
                                                         {results.data.summary.averageDifficulty}%
                                                     </p>
-                                                    <p className="text-sm text-gray-600 dark:text-gray-400">Avg. Difficulty
-                                                        <span className="ml-3 inline-block align-middle"> </span>
+                                                    <div className="flex items-center gap-1 text-sm text-zinc-400">
+                                                        Avg. Difficulty
                                                         <Tooltip content="How hard it is to rank for these keywords.">
                                                             <Info className="w-3 h-3" />
                                                         </Tooltip>
-                                                    </p>
+                                                    </div>
                                                 </div>
                                             </div>
                                         </div>
@@ -601,14 +593,14 @@ const NeamXKeywordResearch: React.FC = () => {
                                 )}
 
                                 {/* Keywords Table */}
-                                <div className="bg-white dark:bg-gray-900/90 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden">
-                                    <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+                                <div className="bg-zinc-900/50 rounded-2xl border border-white/5 overflow-hidden backdrop-blur-sm">
+                                    <div className="px-6 py-4 border-b border-white/5">
                                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                             <div>
-                                                <h2 className="text-xl font-semibold text-gray-900 dark:text-white">
+                                                <h2 className="text-xl font-bold text-white">
                                                     Keyword Results
                                                 </h2>
-                                                <p className="text-sm text-gray-600 dark:text-gray-400">
+                                                <p className="text-sm text-zinc-400">
                                                     Found {results.data.metadata.totalKeywords} keywords for "{results.data.metadata.topic}"
                                                 </p>
                                             </div>
@@ -616,7 +608,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                                 {selectedKeywords.size > 0 && (
                                                     <button
                                                         onClick={copySelectedKeywords}
-                                                        className="flex items-center gap-2 px-4 py-2 text-sm text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg hover:bg-blue-100 dark:hover:bg-blue-900/30 transition-colors"
+                                                        className="flex items-center gap-2 px-4 py-2 text-sm text-blue-400 bg-blue-500/10 border border-blue-500/20 rounded-lg hover:bg-blue-500/20 transition-colors"
                                                     >
                                                         <Copy className="w-4 h-4" />
                                                         Copy Selected ({selectedKeywords.size})
@@ -624,7 +616,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                                 )}
                                                 <button
                                                     onClick={exportToCSV}
-                                                    className="flex items-center gap-2 px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white border border-gray-300 dark:border-gray-600 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                                                    className="flex items-center gap-2 px-4 py-2 text-sm text-zinc-300 hover:text-white border border-white/10 rounded-lg hover:bg-white/5 transition-colors"
                                                 >
                                                     <Download className="w-4 h-4" />
                                                     Export CSV
@@ -635,25 +627,25 @@ const NeamXKeywordResearch: React.FC = () => {
 
                                     <div className="overflow-x-auto">
                                         <table className="w-full">
-                                            <thead className="bg-gray-50 dark:bg-gray-900/50">
+                                            <thead className="bg-zinc-900/80">
                                                 <tr>
-                                                    <th className="px-6 py-3 text-left">
-                                                        <div className="flex items-center gap-2">
+                                                    <th className="px-6 py-4 text-left">
+                                                        <div className="flex items-center gap-3">
                                                             <input
                                                                 type="checkbox"
                                                                 checked={selectAll}
                                                                 onChange={handleSelectAll}
-                                                                className="w-4 h-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500 "
+                                                                className="w-4 h-4 text-purple-600 bg-zinc-800 border-zinc-600 rounded focus:ring-purple-500 focus:ring-offset-zinc-900"
                                                             />
-                                                            <span className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                            <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
                                                                 Keyword
                                                             </span>
                                                         </div>
                                                     </th>
-                                                    <th className="px-6 py-3 text-left">
+                                                    <th className="px-6 py-4 text-left">
                                                         <button
                                                             onClick={() => sortKeywords('searchVolume')}
-                                                            className="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-300"
+                                                            className="flex items-center gap-1 text-xs font-bold text-zinc-500 uppercase tracking-wider hover:text-zinc-300"
                                                         >
                                                             Volume
                                                             <Tooltip content="Monthly search volume estimate">
@@ -664,10 +656,10 @@ const NeamXKeywordResearch: React.FC = () => {
                                                             )}
                                                         </button>
                                                     </th>
-                                                    <th className="px-6 py-3 text-left">
+                                                    <th className="px-6 py-4 text-left">
                                                         <button
                                                             onClick={() => sortKeywords('keywordDifficulty')}
-                                                            className="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-300"
+                                                            className="flex items-center gap-1 text-xs font-bold text-zinc-500 uppercase tracking-wider hover:text-zinc-300"
                                                         >
                                                             Difficulty
                                                             <Tooltip content="How hard it is to rank for this keyword (0-100)">
@@ -678,18 +670,18 @@ const NeamXKeywordResearch: React.FC = () => {
                                                             )}
                                                         </button>
                                                     </th>
-                                                    <th className="px-6 py-3 text-left">
-                                                        <div className="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    <th className="px-6 py-4 text-left">
+                                                        <div className="flex items-center gap-1 text-xs font-bold text-zinc-500 uppercase tracking-wider">
                                                             Competition
                                                             <Tooltip content="Level of competition for this keyword">
                                                                 <Info className="w-3 h-3" />
                                                             </Tooltip>
                                                         </div>
                                                     </th>
-                                                    <th className="px-6 py-3 text-left">
+                                                    <th className="px-6 py-4 text-left">
                                                         <button
                                                             onClick={() => sortKeywords('overallOpportunityScore')}
-                                                            className="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider hover:text-gray-700 dark:hover:text-gray-300"
+                                                            className="flex items-center gap-1 text-xs font-bold text-zinc-500 uppercase tracking-wider hover:text-zinc-300"
                                                         >
                                                             Opportunity
                                                             <Tooltip content="Overall opportunity score based on volume, difficulty, and competition">
@@ -700,68 +692,68 @@ const NeamXKeywordResearch: React.FC = () => {
                                                             )}
                                                         </button>
                                                     </th>
-                                                    <th className="px-6 py-3 text-left">
-                                                        <div className="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    <th className="px-6 py-4 text-left">
+                                                        <div className="flex items-center gap-1 text-xs font-bold text-zinc-500 uppercase tracking-wider">
                                                             Trend
                                                             <Tooltip content="Search trend direction over time">
                                                                 <Info className="w-3 h-3" />
                                                             </Tooltip>
                                                         </div>
                                                     </th>
-                                                    <th className="px-6 py-3 text-left">
-                                                        <div className="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    <th className="px-6 py-4 text-left">
+                                                        <div className="flex items-center gap-1 text-xs font-bold text-zinc-500 uppercase tracking-wider">
                                                             Click Potential
                                                             <Tooltip content="Likelihood of getting clicks from this keyword">
                                                                 <Info className="w-3 h-3" />
                                                             </Tooltip>
                                                         </div>
                                                     </th>
-                                                    <th className="px-6 py-3 text-left">
-                                                        <div className="flex items-center gap-1 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    <th className="px-6 py-4 text-left">
+                                                        <div className="flex items-center gap-1 text-xs font-bold text-zinc-500 uppercase tracking-wider">
                                                             Est. CTR
                                                             <Tooltip content="Estimated click-through rate percentage">
                                                                 <Info className="w-3 h-3" />
                                                             </Tooltip>
                                                         </div>
                                                     </th>
-                                                    <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wider">
+                                                    <th className="px-6 py-4 text-left text-xs font-bold text-zinc-500 uppercase tracking-wider">
                                                         Action
                                                     </th>
                                                 </tr>
                                             </thead>
-                                            <tbody className="bg-white dark:bg-gray-900/90 divide-y divide-gray-200 dark:divide-gray-700">
+                                            <tbody className="divide-y divide-white/5">
                                                 {results.data.keywords.map((keyword, index) => (
-                                                    <tr key={index} className="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                                    <tr key={index} className="hover:bg-white/5 transition-colors">
                                                         <td className="px-6 py-4">
                                                             <div className="flex items-center gap-3">
                                                                 <input
                                                                     type="checkbox"
                                                                     checked={selectedKeywords.has(index)}
                                                                     onChange={() => handleKeywordSelect(index)}
-                                                                    className="w-4 h-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500 dark:bg-gray-700"
+                                                                    className="w-4 h-4 text-purple-600 bg-zinc-800 border-zinc-600 rounded focus:ring-purple-500 focus:ring-offset-zinc-900"
                                                                 />
                                                                 <div className="flex items-center gap-2">
-                                                                    <span className="text-xs font-medium text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">
+                                                                    <span className="text-xs font-medium text-zinc-400 bg-zinc-800 px-2 py-1 rounded">
                                                                         #{index + 1}
                                                                     </span>
-                                                                    <span className="text-sm font-medium text-gray-900 dark:text-white max-w-xs truncate">
+                                                                    <span className="text-sm font-medium text-white max-w-xs truncate">
                                                                         {keyword.keyword}
                                                                     </span>
                                                                 </div>
                                                             </div>
                                                         </td>
-                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white font-medium">
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-white font-medium">
                                                             {keyword.searchVolume.toLocaleString()}
                                                         </td>
                                                         <td className="px-6 py-4 whitespace-nowrap">
                                                             <div className="flex items-center gap-2">
-                                                                <div className="w-16 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                                                <div className="w-16 bg-zinc-800 rounded-full h-1.5">
                                                                     <div
-                                                                        className="bg-blue-600 dark:bg-blue-500 h-2 rounded-full transition-all duration-300"
+                                                                        className="bg-blue-500 h-1.5 rounded-full transition-all duration-300"
                                                                         style={{ width: `${keyword.keywordDifficulty}%` }}
                                                                     ></div>
                                                                 </div>
-                                                                <span className="text-sm text-gray-900 dark:text-white font-medium min-w-[35px]">
+                                                                <span className="text-sm text-white font-medium min-w-[35px]">
                                                                     {keyword.keywordDifficulty}%
                                                                 </span>
                                                             </div>
@@ -776,9 +768,9 @@ const NeamXKeywordResearch: React.FC = () => {
                                                                 <span className={`text-sm font-semibold ${getOpportunityColor(keyword.overallOpportunityScore)}`}>
                                                                     {keyword.overallOpportunityScore}%
                                                                 </span>
-                                                                <div className="w-12 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                                                                <div className="w-12 bg-zinc-800 rounded-full h-1.5">
                                                                     <div
-                                                                        className={`h-2 rounded-full transition-all duration-300 ${keyword.overallOpportunityScore >= 80
+                                                                        className={`h-1.5 rounded-full transition-all duration-300 ${keyword.overallOpportunityScore >= 80
                                                                             ? 'bg-green-500'
                                                                             : keyword.overallOpportunityScore >= 60
                                                                                 ? 'bg-yellow-500'
@@ -792,22 +784,22 @@ const NeamXKeywordResearch: React.FC = () => {
                                                         <td className="px-6 py-4 whitespace-nowrap">
                                                             <div className="flex items-center gap-2">
                                                                 {getTrendIcon(keyword.trendIndicator)}
-                                                                <span className="text-sm text-gray-700 dark:text-gray-300">
+                                                                <span className="text-sm text-zinc-300">
                                                                     {keyword.trendIndicator}
                                                                 </span>
                                                             </div>
                                                         </td>
                                                         <td className="px-6 py-4 whitespace-nowrap">
                                                             <span className={`inline-flex px-2 py-1 text-xs font-medium rounded-full ${keyword.clickPotential === 'High'
-                                                                ? 'text-green-700 bg-green-100 dark:text-green-400 dark:bg-green-900/20'
+                                                                ? 'text-green-400 bg-green-500/10'
                                                                 : keyword.clickPotential === 'Medium'
-                                                                    ? 'text-yellow-700 bg-yellow-100 dark:text-yellow-400 dark:bg-yellow-900/20'
-                                                                    : 'text-red-700 bg-red-100 dark:text-red-400 dark:bg-red-900/20'
+                                                                    ? 'text-yellow-400 bg-yellow-500/10'
+                                                                    : 'text-red-400 bg-red-500/10'
                                                                 }`}>
                                                                 {keyword.clickPotential}
                                                             </span>
                                                         </td>
-                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 dark:text-white font-medium">
+                                                        <td className="px-6 py-4 whitespace-nowrap text-sm text-white font-medium">
                                                             {keyword.estimatedCTR}%
                                                         </td>
                                                         <td className="px-6 py-4 whitespace-nowrap">
@@ -821,22 +813,23 @@ const NeamXKeywordResearch: React.FC = () => {
                                 </div>
 
                                 {/* Additional Insights */}
-                                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl my-10 p-6 border border-blue-200 dark:border-blue-800">
-                                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">
-                                        💡 Quick Insights
+                                <div className="bg-gradient-to-r from-blue-900/20 to-purple-900/20 rounded-xl p-6 border border-blue-500/20">
+                                    <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
+                                        <Sparkles className="w-4 h-4 text-yellow-400" />
+                                        Quick Insights
                                     </h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-700 dark:text-gray-300">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-zinc-300">
                                         <div>
-                                            <strong>Best Opportunities:</strong> Focus on keywords with high opportunity scores and low competition for quick wins.
+                                            <strong className="text-white">Best Opportunities:</strong> Focus on keywords with high opportunity scores and low competition for quick wins.
                                         </div>
                                         <div>
-                                            <strong>Rising Trends:</strong> Prioritize keywords with "Rising" trend indicators to catch momentum early.
+                                            <strong className="text-white">Rising Trends:</strong> Prioritize keywords with "Rising" trend indicators to catch momentum early.
                                         </div>
                                         <div>
-                                            <strong>Volume vs Difficulty:</strong> Balance high search volume with manageable difficulty scores for optimal results.
+                                            <strong className="text-white">Volume vs Difficulty:</strong> Balance high search volume with manageable difficulty scores for optimal results.
                                         </div>
                                         <div>
-                                            <strong>Long-tail Strategy:</strong> Consider longer, more specific keywords for better targeting and conversion.
+                                            <strong className="text-white">Long-tail Strategy:</strong> Consider longer, more specific keywords for better targeting and conversion.
                                         </div>
                                     </div>
                                 </div>
@@ -844,8 +837,8 @@ const NeamXKeywordResearch: React.FC = () => {
                         )}
                     </div>
                 </div>
-            </div>
-        </Sidebar>
+            </Sidebar>
+        </div>
     );
 };
 

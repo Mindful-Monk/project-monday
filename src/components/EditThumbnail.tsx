@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, ImageIcon, Plus, X, Loader2, UploadCloud } from 'lucide-react';
+import { Zap, ImageIcon, Plus, X, Loader2, UploadCloud, Sparkle } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { z } from "zod";
@@ -18,6 +18,7 @@ import {
     FormItem,
     FormMessage,
 } from "@/components/ui/form";
+import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage';
 
 // --- Schema ---
 const formSchema = z.object({
@@ -39,6 +40,7 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
     const [uploadedImages, setUploadedImages] = useState<string[]>([]);
     const [isDragging, setIsDragging] = useState(false);
     const [progress, setProgress] = useState(0);
+    const [showCreditMessage, setShowCreditMessage] = useState(false);
 
     // Refs & Hooks
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -160,9 +162,10 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
         }
 
         if (!session?.user.credits || session?.user.credits < parseInt(IMAGE_GENERATION_COST)) {
-            toast.showError("Insufficient credits");
+            setShowCreditMessage(true);
             return;
         }
+        setShowCreditMessage(false);
 
         setIsLoading(true);
         setProgress(0);
@@ -194,41 +197,59 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
 
             const payloadData = { ...data, images: finalImages };
 
-            // 1. Generate API
+            // 1. Generate API (Triggers Inngest)
             const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/editingImage`, { data: payloadData });
-            const uploadedImgUrl = res.data.res;
 
-            // 2. Save DB
-            const saveResponse = await axios.post(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/saveImgToDB`,
-                {
-                    uploadedImgUrl,
-                    imageData: data,
-                    category: null,
-                    type: "thumbnail-edit"
-                }
-            );
+            if (res.data.jobId) {
+                const jobId = res.data.jobId;
 
-            if (!saveResponse.data?.success) throw new Error("Failed to save history");
+                // Poll for status
+                const pollInterval = setInterval(async () => {
+                    try {
+                        const statusRes = await axios.get(
+                            `${process.env.NEXT_PUBLIC_API_URL}/api/imageStatus/${jobId}`
+                        );
 
-            await update(); // Refresh credits
+                        if (statusRes.data.status === "completed") {
+                            clearInterval(pollInterval);
+                            clearInterval(interval);
 
-            // 3. Update Parent Timeline
-            onSuccess(uploadedImgUrl.originalImageUrl, data.textPrompt);
+                            await update(); // Refresh credits
 
-            // Reset form for next edit
-            form.reset();
-            setUploadedImages([]);
+                            if (statusRes.data.image) {
+                                onSuccess(statusRes.data.image.url, data.textPrompt);
+                                toast.showSuccess("Image edited successfully!");
+                            } else {
+                                toast.showSuccess("Image edited! Check your library.");
+                            }
+
+                            // Reset form
+                            form.reset();
+                            setUploadedImages([]);
+                            setProgress(100);
+                            setIsLoading(false);
+                        } else if (statusRes.data.status === "failed") {
+                            clearInterval(pollInterval);
+                            clearInterval(interval);
+                            setIsLoading(false);
+                            toast.showError("Image editing failed");
+                        }
+                    } catch (pollError) {
+                        console.error("Polling error:", pollError);
+                        // Don't stop polling on transient errors, but maybe limit retries in a real app
+                    }
+                }, 2000);
+            } else {
+                throw new Error("No job ID returned");
+            }
 
         } catch (error: any) {
             console.error(error);
+            clearInterval(interval);
             const message = axios.isAxiosError(error)
                 ? error.response?.data?.message || error.message
                 : 'Editing failed. Please try again.';
             toast.showError(message);
-        } finally {
-            clearInterval(interval);
-            setProgress(100);
             setIsLoading(false);
         }
     }
@@ -375,7 +396,7 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
                                             'Edit'
                                         )}
                                         <div className={`flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${isLoading ? 'bg-black/5' : 'bg-black/10 text-black'}`}>
-                                            <Zap className="w-3 h-3 fill-current" /> {IMAGE_GENERATION_COST}
+                                            <Sparkle className="w-3 h-3 fill-current" /> {IMAGE_GENERATION_COST}
                                         </div>
                                     </button>
                                 </div>
@@ -385,6 +406,11 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
                     </div>
                 </div>
             </form>
+            {showCreditMessage && (
+                <div className="mt-4">
+                    <InsufficientCreditsMessage />
+                </div>
+            )}
         </Form>
     );
 };

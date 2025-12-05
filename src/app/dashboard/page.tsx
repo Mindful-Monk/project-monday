@@ -1,367 +1,293 @@
 'use client'
-import Sidebar from '@/components/Sidebar'
-import { signOut, useSession } from 'next-auth/react'
+
 import React from 'react'
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-} from "@/components/ui/breadcrumb"
-import { CircleFadingPlus, Pencil, Repeat2, SearchCode, Sparkles, WandSparkles } from 'lucide-react'
-import Image from 'next/image'
-import ExploreImages from '@/components/ExploreImages'
 import Link from 'next/link'
+import Image from 'next/image'
+import { useSession } from 'next-auth/react'
+import { motion } from 'framer-motion'
 import {
-  ChevronRight,
-} from 'lucide-react';
-import UpdatePopup2 from '@/components/UpdatePopup2'
+  CircleFadingPlus,
+  Pencil,
+  Repeat2,
+  SearchCode,
+  Sparkles,
+  Wand2,
+  ArrowRight,
+  Zap,
+  LayoutGrid,
+  Plus,
+  Sparkle
+} from 'lucide-react'
 
-const page = () => {
+// Components
+import Sidebar from '@/components/Sidebar'
+import ExploreImages from '@/components/ExploreImages'
 
-  const featuredTools = [
+const Dashboard = () => {
+  const { data: session } = useSession()
+  const userName = session?.user?.name?.split(' ')[0] || 'Creator'
+
+  // Animation Variants
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    show: {
+      opacity: 1,
+      transition: {
+        staggerChildren: 0.1
+      }
+    }
+  }
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 20 },
+    show: { opacity: 1, y: 0 }
+  }
+
+  const tools = [
     {
-      id: 'generate-thumbnail',
+      id: 'generate',
       title: 'Generate Thumbnail',
-      description: 'Turn you video title into an eye-catching thumbnail',
-      icon: CircleFadingPlus,
-      gradient: 'from-blue-500 to-purple-600',
-      bgGradient: 'from-blue-50 to-purple-50 dark:from-blue-900/20 dark:to-purple-900/20',
-      isNew: false,
-      category: 'Thumbnail',
-      action: 'dashboard/thumbnail-generate'
+      desc: 'Turn video title into viral thumbnails.',
+      icon: Sparkles,
+      href: '/dashboard/thumbnail-generate',
+      color: 'text-purple-400',
+      gradient: 'from-purple-500/20 to-blue-500/20',
+      border: 'group-hover:border-purple-500/50',
+      span: 'md:col-span-2 row-span-2', // Big Hero Card
+      isHero: true
     },
     {
-      id: 'edit-thumbnail',
+      id: 'edit',
       title: 'Edit Thumbnail',
-      description: 'Edit your thumbnails with just your words',
+      desc: 'Edit thumbnail with words.',
       icon: Pencil,
-      gradient: 'from-orange-500 to-red-600',
-      bgGradient: 'from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20',
-      label: null,
-      category: 'Thumbnail',
-      action: 'dashboard/thumbnail-edit'
+      href: '/dashboard/thumbnail-edit',
+      color: 'text-blue-400',
+      gradient: 'from-blue-500/10 to-cyan-500/10',
+      border: 'group-hover:border-blue-500/50',
+      span: 'col-span-1'
     },
     {
-      id: 'enhance-thumbnail',
+      id: 'enhance',
       title: 'Enhance Thumbnail',
-      description: 'Recreate or fix your dull and boring thumbnails',
-      icon: WandSparkles,
-      gradient: 'from-purple-500 to-pink-600',
-      bgGradient: 'from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20',
-      label: null,
-      category: 'Thumbnail',
-      action: 'dashboard/thumbnail-enhance'
+      desc: 'One click fix and enhance thumbnail.',
+      icon: Wand2,
+      href: '/dashboard/thumbnail-enhance',
+      color: 'text-green-400',
+      gradient: 'from-green-500/10 to-emerald-500/10',
+      border: 'group-hover:border-green-500/50',
+      span: 'col-span-1'
     },
-    {
-      id: 'keyword-generator',
-      title: 'Keyword Generator',
-      description: 'Generate YouTube keywords to boost views and grow your channel',
-      icon: SearchCode,
-      gradient: 'from-yellow-500 to-orange-600',
-      bgGradient: 'from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20',
-      label: "Free",
-      category: 'YouTube',
-      action: 'dashboard/keyword-generator'
-    },
-
     {
       id: 'recreate',
       title: 'Recreate',
-      description: 'Recreate viral images without any prompt',
+      desc: 'Steal the look of viral posts.',
       icon: Repeat2,
-      gradient: 'from-green-500 to-teal-600',
-      bgGradient: 'from-green-50 to-teal-50 dark:from-green-900/20 dark:to-teal-900/20 ',
-      label: null,
-      category: 'Image',
-      action: 'dashboard/recreate'
+      href: '/dashboard/recreate',
+      color: 'text-pink-400',
+      gradient: 'from-pink-500/10 to-rose-500/10',
+      border: 'group-hover:border-pink-500/50',
+      span: 'col-span-1'
     },
-
-
-    // {
-    //   id: 'interactive-avatar',
-    //   title: 'Interactive Avatar',
-    //   description: 'Create engaging interactive avatar experiences',
-    //   icon: Mic,
-    //   gradient: 'from-cyan-500 to-blue-600',
-    //   bgGradient: 'from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20',
-    //   isNew: false,
-    //   category: 'Interactive'
-    // },
-    // {
-    //   id: 'ppt-to-video',
-    //   title: 'PPT/PDF to Video',
-    //   description: 'Convert presentations into engaging video content',
-    //   icon: FileText,
-    //   gradient: 'from-violet-500 to-purple-600',
-    //   bgGradient: 'from-violet-50 to-purple-50 dark:from-violet-900/20 dark:to-purple-900/20',
-    //   isNew: false,
-    //   category: 'Conversion'
-    // },
-    // {
-    //   id: 'instant-highlights',
-    //   title: 'Instant Highlights',
-    //   description: 'Extract key moments from videos automatically',
-    //   icon: Zap,
-    //   gradient: 'from-yellow-500 to-orange-600',
-    //   bgGradient: 'from-yellow-50 to-orange-50 dark:from-yellow-900/20 dark:to-orange-900/20',
-    //   isNew: false,
-    //   category: 'Video Editing'
-    // },
-    // {
-    //   id: 'batch-mode',
-    //   title: 'Batch Mode',
-    //   description: 'Process multiple files simultaneously for efficiency',
-    //   icon: Layers,
-    //   gradient: 'from-emerald-500 to-green-600',
-    //   bgGradient: 'from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20',
-    //   isNew: true,
-    //   category: 'Productivity'
-    // }
-  ];
-
-
-  const { data: session } = useSession()
+    {
+      id: 'keywords',
+      title: 'SEO Keywords',
+      desc: 'Find ranking tags.',
+      icon: SearchCode,
+      href: '/dashboard/keyword-generator',
+      color: 'text-orange-400',
+      gradient: 'from-orange-500/10 to-yellow-500/10',
+      border: 'group-hover:border-orange-500/50',
+      span: 'col-span-1',
+      badge: 'Free'
+    },
+  ]
 
   return (
-    <div className='w-screen relative' >
-      <Sidebar>
-        {/* <UpdatePopup2/> */}
+    <Sidebar>
+      <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 relative overflow-x-hidden">
 
-        {/* Header */}
-        <div className='flex md:mx-6 mx-3 py-3 justify-between items-center backdrop-blur-sm'>
-          <div className=" items-center hidden md:flex gap-4">
-            <Breadcrumb>
-              <BreadcrumbList>
-                <BreadcrumbItem>
-                  <BreadcrumbLink href="/dashboard" className="text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400">
-                    Dashboard
-                  </BreadcrumbLink>
-                </BreadcrumbItem>
-              </BreadcrumbList>
-            </Breadcrumb>
-          </div>
+        {/* --- BACKGROUND AMBIENCE --- */}
+        <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-purple-900/20 rounded-full blur-[120px] pointer-events-none z-0" />
 
-          <Link
-            href="/"
-            className="flex items-center md:hidden ml-10 gap-1 group transition-transform duration-200 hover:scale-105"
-            aria-label="NeamX - Go to homepage"
-          >
-            <h1 className="text-xl font-extrabold bg-linear-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent">
-              Neam
-            </h1>
-            <div className="relative">
-              <Image
-                className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 transition-transform duration-200 group-hover:rotate-12"
-                width={40}
-                height={40}
-                src="/logo.webp"
-                alt="NeamX logo"
-                priority
-              />
-              <div className="absolute inset-0 rounded-full bg-linear-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
-            </div>
-          </Link>
+        <div className="relative z-10 flex flex-col min-h-screen">
 
-          <Link href='/pricing'>
-            <button className='group relative overflow-hidden bg-linear-to-br from-blue-700 to-blue-600  transition-all duration-300 text-white md:py-3 md:px-5 py-2 px-3 text-xs md:text-sm md:rounded-2xl rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl hover:scale-105 '>
-              <div className="absolute inset-0 bg-linear-to-r from-white/0 via-white/20 to-white/0 -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
-              <div className='flex items-center gap-2'>
-                <Sparkles className="md:w-4 md:h-4 w-3 h-3" />
-                <span className='font-semibold'>{session?.user.credits || 0}</span>
-              </div>
-              <div className='w-px h-4 bg-white/30'></div>
-              <span className='font-medium'>Buy Credits</span>
-            </button>
-          </Link>
-        </div>
+          {/* --- HEADER (HUD Style) --- */}
+          <header className=' flex h-16 items-center justify-between px-4 md:px-8 ' >
+
+            {/* LEFT: Breadcrumbs (Desktop) / Logo (Mobile) */}
+            <div className="flex items-center gap-4">
 
 
-        {/* Hero Banner Section */}
-        <div className='mx-4 block md:hidden mb-12 mt-8 relative overflow-hidden rounded-3xl bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 shadow-2xl'>
-          <div className='absolute inset-0 bg-linear-to-r from-black/50 via-transparent to-black/30'></div>
-          <div className='absolute inset-0 bg-[url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")]'></div>
-
-          <div className='relative z-10 p-6 sm:p-8 md:p-12 flex flex-col items-center justify-between'>
-            {/* Image Section - Positioned at top on mobile */}
-            <div className='w-full flex justify-center mb-6 md:mb-0 md:order-2 md:shrink-0 md:ml-8'>
-              <div className='w-full max-w-sm sm:max-w-md md:w-80 lg:w-96 relative animate-float'>
-                <div className='absolute inset-0 bg-linear-to-r from-blue-400 to-purple-500 rounded-full blur-xl opacity-50'></div>
-                <div className='relative z-10 w-full bg-linear-to-br p-1 from-white/20 to-white/5 rounded-2xl backdrop-blur-sm border border-white/20 flex items-center justify-center'>
+              {/* Mobile Logo */}
+              <Link
+                href="/"
+                className="flex items-center md:hidden gap-2 group"
+                aria-label="NeamX Home"
+              >
+                <div className="relative w-8 h-8 flex items-center justify-center bg-zinc-900 rounded-lg border border-white/10 group-hover:border-purple-500/50 transition-colors">
                   <Image
-                    className='rounded-2xl w-full h-auto'
-                    alt='AI Content Creation Preview'
-                    width={700}
-                    height={300}
-                    src='/Unknown-34.webp'
+                    className="w-5 h-5 object-contain opacity-90"
+                    width={20}
+                    height={20}
+                    src="/logo.webp"
+                    alt="Logo"
+                    priority
                   />
                 </div>
-              </div>
+                <span className="font-bold text-lg tracking-tight text-white">NeamX</span>
+              </Link>
             </div>
 
-            {/* Content Section */}
-            <div className='w-full text-center md:text-left md:order-1 md:flex-1'>
-              <h1 className='text-xl sm:text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4 animate-fadeInUp'>
-                AI-Powered
-                <span className='md:block bg-linear-to-r md:from-yellow-400 md:to-orange-400 md:bg-clip-text md:text-transparent'>
-                  {" "}Content Creation
-                </span>
-              </h1>
-              <p className='text-sm sm:text-xl text-white/90 mb-6 animate-fadeInUp animation-delay-200 max-w-2xl mx-auto md:mx-0'>
-                Transform your ideas into stunning visuals with cutting-edge AI technology
-              </p>
-              {/* Uncomment if you want to add buttons back */}
-              {/* <div className='flex flex-col sm:flex-row gap-4 justify-center md:justify-start animate-fadeInUp animation-delay-400'>
-        <button className='bg-white/20 backdrop-blur-sm text-white px-6 py-3 rounded-xl hover:bg-white/30 transition-all duration-300 flex items-center justify-center gap-2'>
-          <Stars className='w-5 h-5' />
-          Get Started
-        </button>
-        <button className='border border-white/30 text-white px-6 py-3 rounded-xl hover:bg-white/10 transition-all duration-300'>
-          Learn More
-        </button>
-      </div> */}
-            </div>
-          </div>
-        </div>
+            {/* RIGHT: Credit Status Pill */}
+            <Link href='/pricing'>
+              <button className='group flex items-center gap-0 bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 hover:border-purple-500/30 rounded-full p-1 pl-4 transition-all duration-300 shadow-lg shadow-black/50'>
 
-
-        <div className='mx-4 md:block hidden mb-12 mt-8 relative overflow-hidden rounded-3xl bg-linear-to-r from-indigo-600 via-purple-600 to-pink-600 shadow-2xl'>
-          <div className='absolute inset-0 bg-linear-to-r from-black/50 via-transparent to-black/30'></div>
-          <div className='absolute inset-0 bg-[url("data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")]'></div>
-
-          <div className='relative z-10 p-8 md:p-12 flex flex-col md:flex-row items-center justify-between'>
-            <div className='flex-1 mb-6 md:mb-0'>
-              <h1 className='text-4xl md:text-6xl font-bold text-white mb-4 animate-fadeInUp'>
-                AI-Powered
-                <span className='block bg-linear-to-r from-yellow-400 to-orange-400 bg-clip-text text-transparent'>
-                  Content Creation
-                </span>
-              </h1>
-              <p className='text-xl text-white/90 mb-6 animate-fadeInUp animation-delay-200'>
-                Transform your ideas into stunning visuals with cutting-edge AI technology
-              </p>
-              {/* <div className='flex gap-4 animate-fadeInUp animation-delay-400'>
-                <button className='bg-white/20 backdrop-blur-sm text-white px-6 py-3 rounded-xl hover:bg-white/30 transition-all duration-300 flex items-center gap-2'>
-                  <Stars className='w-5 h-5' />
-                  Get Started
-                </button>
-                <button className='border border-white/30 text-white px-6 py-3 rounded-xl hover:bg-white/10 transition-all duration-300'>
-                  Learn More
-                </button>
-              </div> */}
-            </div>
-
-            <div className='shrink-0 relative'>
-              <div className='w-64 md:w-96 relative animate-float'>
-                <div className='absolute inset-0 bg-linear-to-r from-blue-400 to-purple-500 rounded-full blur-xl opacity-50'></div>
-                <div className='relative z-10 w-full h-full bg-linear-to-br p-1 from-white/20 to-white/5 rounded-2xl backdrop-blur-sm border border-white/20 flex items-center justify-center'>
-                  <Image className='rounded-2xl' alt='' width={700} height={300} src='/Unknown-34.webp'></Image>
-
-                  {/* <video autoPlay muted loop src="/Unknown-4.mp4"></video> */}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 mb-12">
-          <div className="absolute inset-0 bg-gradient-to-r from-black/40 via-transparent to-black/20"></div> */}
-        {/* <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"%3E%3Cg fill="none" fill-rule="evenodd"%3E%3Cg fill="%23ffffff" fill-opacity="0.1"%3E%3Ccircle cx="30" cy="30" r="2"/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-20"></div> */}
-
-        {/* <div className="relative z-10 px-8 py-12 md:px-12 md:py-16">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center bg-white/20 backdrop-blur-sm text-white px-4 py-2 rounded-full text-sm font-medium mb-6">
-                <Stars className="w-4 h-4 mr-2" />
-                Join the waitlist
-              </div>
-              
-              <h1 className="text-4xl md:text-6xl font-bold text-white mb-4">
-                The first creative OS is coming.
-              </h1>
-              
-              <p className="text-xl text-white/90 mb-8 max-w-2xl leading-relaxed">
-                Soon, you'll be able to turn any idea, doc, or raw footage into a fully produced video just by prompting. It writes your script, generates voiceover, edits your footage, and delivers a ready-to-share video in seconds.
-              </p>
-              
-              <button className="inline-flex items-center bg-gray-900 text-white px-6 py-3 rounded-xl hover:bg-gray-800 transition-all duration-300 group">
-                View Waitlist
-                <ArrowUpRight className="w-4 h-4 ml-2 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-              </button>
-            </div> */}
-
-        {/* 3D Element */}
-        {/* <div className="absolute right-8 top-1/2 transform -translate-y-1/2 hidden lg:block">
-              <div className="relative">
-                <div className="w-40 h-40 bg-gradient-to-br from-purple-400/30 to-pink-400/30 rounded-3xl backdrop-blur-sm border border-white/20 transform rotate-12 animate-pulse"></div>
-                <div className="absolute inset-0 w-40 h-40 bg-gradient-to-br from-indigo-400/40 to-purple-400/40 rounded-3xl backdrop-blur-sm border border-white/20 transform -rotate-6 translate-x-4 translate-y-4"></div>
-              </div>
-            </div>
-          </div>
-        </div> */}
-
-
-
-        {/* Create something new section */}
-        <div className="mb-12 mt-20 mx-12">
-          <h2 className="md:text-2xl font-bold text-gray-900 dark:text-white mb-8">Pick your tool</h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {featuredTools.map((tool) => (
-              <div
-                key={tool.id}
-                className="group relative bg-white dark:bg-gray-800 rounded-2xl p-6 shadow-sm hover:shadow-xl border border-gray-200 dark:border-gray-700 transition-all duration-300 hover:scale-105 cursor-pointer"
-              >
-                <Link href={tool.action} >
-                  {tool.label && (
-                    <div className="absolute top-3 right-3 inline-flex items-center px-2 bg-linear-to-r from-blue-500/15 via-purple-500/15 to-indigo-500/15 dark:from-blue-400/20 dark:via-purple-400/20 dark:to-indigo-400/20 border border-blue-400/30 dark:border-blue-300/40 rounded-md backdrop-blur-sm shadow-sm hover:shadow-md transition-all duration-200">
-                      {/* Subtle inner highlight */}
-                      <div className="absolute top-0 right-0 inset-0 bg-linear-to-r from-white/10 to-transparent dark:from-white/5 rounded-md"></div>
-
-                      <span className="relative text-xs font-semibold bg-linear-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                        {tool.label}
-                      </span>
-
-                      {/* Subtle outer glow - only visible in dark mode */}
-                      <div className="absolute inset-0 bg-linear-to-r from-blue-400/10 via-purple-400/10 to-indigo-400/10 rounded-md blur-sm opacity-0 dark:opacity-100 -z-10"></div>
-                    </div>
-                  )}
-
-                  <div className={`w-12 h-12 bg-linear-to-r ${tool.gradient} rounded-xl flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300`}>
-                    <tool.icon className="w-6 h-6 text-white" />
+                {/* Balance Section */}
+                <div className='flex items-center gap-2 mr-3'>
+                  <div className="relative">
+                    <Sparkle className="w-3.5 h-3.5 text-purple-400" />
+                    <div className="absolute inset-0 bg-purple-500 blur-sm opacity-40 animate-pulse" />
                   </div>
-
-                  <h3 className="font-semibold text-gray-900 dark:text-white mb-2 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                    {tool.title}
-                  </h3>
-
-                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
-                    {tool.description}
-                  </p>
-
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
-                      {tool.category}
+                  <div className="flex flex-col items-start leading-none">
+                    <span className='font-bold text-sm text-white tabular-nums tracking-tight'>
+                      {session?.user.credits || 0}
                     </span>
-                    <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-blue-500 group-hover:translate-x-1 transition-all duration-200" />
                   </div>
-                </Link>
-              </div>
-            ))}
-          </div>
-        </div>
+                </div>
 
-        <div className='mt-40 md:mx-5 mx-2'>
-          <div className="text-center mb-12">
-            <h2 className="md:text-3xl text-base font-bold text-gray-600  dark:text-gray-400 mb-4">
-              Community
-            </h2>
+                {/* Action Section */}
+                <div className='flex items-center gap-1.5 bg-white/20 hover:bg-white/30 border border-white/5 px-3 py-1.5 rounded-full transition-colors'>
+                  <span className='text-[10px] font-bold uppercase tracking-wider text-zinc-200 group-hover:text-white transition-colors'>
+                    Add
+                  </span>
+                  <Plus className="w-3 h-3 text-zinc-200 group-hover:text-purple-400 transition-colors" />
+                </div>
+
+              </button>
+            </Link>
+          </header>
+
+          {/* --- MAIN CONTENT --- */}
+          <div className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">
+
+            {/* 1. Welcome Section */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-12 mt-4"
+            >
+              <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-2">
+                Welcome back, <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">{userName}</span>
+              </h1>
+              <p className="text-lg text-gray-400">Ready to create something viral today?</p>
+            </motion.div>
+
+            {/* 2. Tools Bento Grid */}
+            <motion.div
+              variants={containerVariants}
+              initial="hidden"
+              animate="show"
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-20"
+            >
+              {tools.map((tool) => (
+                <motion.div
+                  key={tool.id}
+                  variants={itemVariants}
+                  className={`${tool.span}`}
+                >
+                  <Link href={tool.href} className="h-full block">
+                    <div className={`
+                        group relative h-full overflow-hidden rounded-3xl 
+                        bg-zinc-900/50 backdrop-blur-md border border-white/10 
+                        hover:bg-zinc-900 hover:shadow-2xl hover:shadow-purple-500/10
+                        transition-all duration-300 hover:-translate-y-1
+                        ${tool.border}
+                    `}>
+                      {/* Hover Gradient Background */}
+                      <div className={`absolute inset-0 bg-gradient-to-br ${tool.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+
+                      {/* --- NEW: HERO VISUAL FOR GENERATE CARD --- */}
+                      {tool.isHero && (
+                        <div className="absolute right-0 bottom-0 w-3/4 h-3/4 opacity-50 group-hover:opacity-80 transition-opacity duration-500 pointer-events-none">
+                          {/* Abstract 'Thumbnail' Cards floating */}
+                          <motion.div
+                            className="absolute right-4 bottom-4 w-48 h-32 bg-zinc-800 rounded-lg border border-white/10 shadow-2xl rotate-[-6deg] z-10 overflow-hidden"
+                            animate={{ y: [0, -10, 0] }}
+                            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+                          >
+                            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-blue-500/20" />
+                            <div className="absolute bottom-2 left-2 w-24 h-4 bg-white/10 rounded-full" />
+                          </motion.div>
+
+                          <motion.div
+                            className="absolute right-16 bottom-12 w-48 h-32 bg-zinc-900 rounded-lg border border-white/10 shadow-xl rotate-[3deg] z-0"
+                            animate={{ y: [0, 10, 0] }}
+                            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: 0.5 }}
+                          />
+                        </div>
+                      )}
+
+                      <div className="relative z-10 p-6 flex flex-col h-full">
+                        <div className="flex justify-between items-start mb-4">
+                          <div className={`w-12 h-12 rounded-2xl bg-white/5 border border-white/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-300`}>
+                            <tool.icon className={`w-6 h-6 ${tool.color}`} />
+                          </div>
+                          {tool.badge && (
+                            <span className="px-2 py-1 rounded-full bg-white/10 text-[10px] font-bold uppercase tracking-wider text-white">
+                              {tool.badge}
+                            </span>
+                          )}
+                          {tool.isHero && (
+                            <div className="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-500/30 text-xs font-bold text-purple-300 flex items-center gap-1">
+                              <Zap className="w-3 h-3 fill-current" /> Popular
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="mt-auto relative">
+                          <h3 className="text-xl font-bold text-white mb-1 group-hover:text-purple-100 transition-colors">
+                            {tool.title}
+                          </h3>
+                          <p className="text-sm text-gray-500 group-hover:text-gray-300 transition-colors max-w-[60%]">
+                            {tool.desc}
+                          </p>
+                        </div>
+
+                        {/* Arrow Icon Interaction */}
+                        <div className="absolute bottom-6 right-6 opacity-0 group-hover:opacity-100 transform translate-x-4 group-hover:translate-x-0 transition-all duration-300 z-20">
+                          <div className="p-2 rounded-full bg-white text-black">
+                            <ArrowRight className="w-4 h-4" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </Link>
+                </motion.div>
+              ))}
+            </motion.div>
           </div>
-          <ExploreImages />
+          {/* 3. Community Section */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
+            viewport={{ once: true }}
+            className=" pt-16 mx-5"
+          >
+            <div className="flex items-center justify-between mb-8 px-2">
+              <h2 className="text-2xl font-bold text-white">Community Thumbnails</h2>
+              <Link href="/explore" className="text-sm text-purple-400 hover:text-purple-300 flex items-center gap-1">
+                View All <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+            <ExploreImages />
+          </motion.div>
+
+
         </div>
-      </Sidebar>
-    </div>
+      </div>
+    </Sidebar>
   )
 }
 
-export default page 
+export default Dashboard
