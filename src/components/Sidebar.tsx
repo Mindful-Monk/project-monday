@@ -32,6 +32,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
+import SubscriptionBadge from '@/app/customElements/SubscriptionBadge';
 
 const Sidebar = ({ children }: { children: React.ReactNode }) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -136,7 +137,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         {/* Logo Section */}
-        <div className="relative z-10 px-8 py-8">
+        <div className="relative flex items-center z-10 px-8 py-8">
           <Link href="/" className="flex items-center group transition-transform duration-200 hover:scale-105" aria-label="NeamX">
             <span className="font-bold text-3xl tracking-tight text-white">
               Neam
@@ -149,6 +150,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
               className="object-contain group-hover:rotate-12 transition-transform duration-300"
             />
           </Link>
+          <SubscriptionBadge />
         </div>
 
         {/* Navigation */}

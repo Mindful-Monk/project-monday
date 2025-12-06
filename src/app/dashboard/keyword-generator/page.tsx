@@ -467,9 +467,9 @@ const NeamXKeywordResearch: React.FC = () => {
                                                 <span>Generate</span>
                                             </>
                                         )}
-                                        <div className={`flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-sm font-mono tracking-tight ${loading ? 'bg-black/5' : 'bg-black/10 text-white'}`}>
+                                        {/* <div className={`flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-sm font-mono tracking-tight ${loading ? 'bg-black/5' : 'bg-black/10 text-white'}`}>
                                             <Sparkle className="w-3.5 h-3.5 fill-current" /> {KEYWORD_GENERATION_COST}
-                                        </div>
+                                        </div> */}
                                     </button>
                                 </div>
                             </div>

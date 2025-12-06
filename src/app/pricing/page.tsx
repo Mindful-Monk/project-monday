@@ -6,6 +6,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import PaymentMethodsSection from '../customElements/PaymentMethodsSection'
 import { getCountryFromIp } from '@/lib/getCountryFromIp';
+import CreditPlans from '@/components/CreditPlans';
 
 
 async function Page() {
@@ -63,9 +64,13 @@ async function Page() {
 
       <Header />
 
-      <div className="pt-20">
+      <div className="py-20">
         <PricingPlans />
       </div>
+
+      {/* <div >
+        <CreditPlans />
+      </div> */}
 
       <div className="max-w-7xl mx-auto px-4 pb-20">
         <PaymentMethodsSection paymentMethods={paymentMethods} />

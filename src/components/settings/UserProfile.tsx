@@ -4,6 +4,7 @@ import React from 'react';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
 import { Sparkles } from 'lucide-react';
+import SubscriptionBadge from '@/app/customElements/SubscriptionBadge';
 
 const UserProfile = () => {
     const { data: session } = useSession();
@@ -28,9 +29,10 @@ const UserProfile = () => {
                             </div>
                         </div>
                         <div className="min-w-0">
-                            <h3 className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white truncate mb-1">
+                            <span className="text-lg sm:text-xl font-bold text-gray-900 dark:text-white truncate mb-1 flex items-center gap-2">
                                 {user?.name || "User"}
-                            </h3>
+                                <SubscriptionBadge />
+                            </span>
                             <p className="text-sm sm:text-base text-gray-600 dark:text-gray-300 truncate">
                                 {user?.email || "email@example.com"}
                             </p>

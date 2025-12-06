@@ -56,7 +56,23 @@ const userSchema = new mongoose.Schema({
 
     customerId: {
         type: String,
-    }
+    },
+
+    subscriptionId: {
+        type: String,
+    },
+
+    subscriptionStatus: {
+        type: String,
+    },
+
+    subscriptionPlan: {
+        type: String,
+    },
+
+    subscriptionEnd: {
+        type: String,
+    },
 
 }, { timestamps: true })
 

@@ -105,7 +105,6 @@ const RecreatePageContent = () => {
     const toast = useToast();
 
     const { data: session, status, update } = useSession()
-    const currentPlan = session?.user.subscriptionType
     const userAuthenticated = status
     const imageEditUsed = session?.user?.imageEditUsed || 0
     const userCredits = session?.user?.credits || 0

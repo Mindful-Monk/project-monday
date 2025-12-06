@@ -11,10 +11,10 @@ declare module "next-auth" {
       email?: string | null;
       image?: string | null;
       credits?: number;
-      isSubscribed?: boolean;
-      subscriptionType?: string;
+      subscriptionStatus?: string;
+      subscriptionPlan?: string;
       isSuperUser?: boolean;
-      imageEditUsed?:number
+      imageEditUsed?: number
     };
   }
 

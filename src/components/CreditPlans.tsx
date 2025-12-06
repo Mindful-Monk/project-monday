@@ -1,286 +1,213 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Check, Zap, Sparkles, Crown, Star, Clock } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { useState } from 'react';
+import { ArrowRight, ShieldCheck, Check } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 
-interface Plan {
-  id: string;
-  planName: string;
-  price: number;
-  credits: number;
-  extra: number;
-  totalCredits: number;
-  isMostPopular?: boolean;
-  buttonVariant?: 'default' | 'outline';
-  highlight?: boolean;
-  actionLink?: string;
-  icon?: React.ReactNode;
-  features?: string[];
-}
-
 const CreditPlans = () => {
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
   const router = useRouter();
-  const { data: session, status } = useSession();
-  const userAuthenticated = status;
-  
-  // Timer logic
-  const initialExpiryDate = new Date('2025-06-06T08:38:59').getTime();
-  const [expiryDate, setExpiryDate] = useState(initialExpiryDate);
-  const [timeLeft, setTimeLeft] = useState('');
+  const { status, data: session } = useSession();
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date().getTime();
-      const distance = expiryDate - now;
-
-      if (distance <= 0) {
-        // Extend expiry date by 1 day
-        const newExpiryDate = expiryDate + 24 * 60 * 60 * 1000;
-        setExpiryDate(newExpiryDate);
-        localStorage.setItem('offerExpired', 'false');
-      } else {
-        const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((distance % (1000 * 60)) / 1000);
-
-        setTimeLeft(`${days}d ${hours}h ${minutes}m ${seconds}s`);
-      }
-    }, 1000);
-
-    return () => clearInterval(interval);
-  }, [expiryDate]);
-
-  const handlePlanButtonClick = async (plan: Plan) => {
-    if (userAuthenticated !== 'authenticated') {
+  const handlePlanButtonClick = async (planId: string) => {
+    if (status !== "authenticated") {
       router.push('/login');
       return;
     }
+
     try {
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/creemio`, {
-        planId: plan.id,
+      setIsLoading(true);
+      setSelectedPlan(planId);
+
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/dodopayments`, {
+        productId: planId,
         userId: session?.user.id,
         userEmail: session?.user.email,
-        credits: plan.totalCredits,
       });
-      window.open(response.data.checkoutUrl.checkout_url, '_blank');
+
+      window.location.href = response.data.data;
     } catch (error) {
-      console.error(error);
-      alert('Failed to buy product');
+      alert("Failed to process request");
+    } finally {
+      setIsLoading(false);
+      setSelectedPlan(null);
     }
   };
 
-  const isOfferActive = timeLeft !== '';
-
-  const plansData: Plan[] = [
+  const plans = [
     {
-      id: 'prod_6HWxbatB5tAWGYMa2pSHNK',
-      planName: 'Starter',
+      id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
+      name: 'Basic',
       price: 5,
-      credits: 17,
-      extra: 0,
-      totalCredits: 17,
-      icon: <Sparkles className="h-6 w-6 text-blue-400" />,
-      buttonVariant: 'outline',
-      features: ['Perfect for testing', 'Basic support', 'Commercial use'],
-      actionLink: '/contact/enterprise',
+      credits: 10,
+      thumbnails: 5,
+      desc: 'Just enough to begin',
+      gradient: 'from-gray-200 to-gray-400',
+      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
     },
     {
-      id: 'prod_1cvErV0CbQbtN8U8IKWDAq',
-      planName: 'Growth',
-      price: 9,
-      credits: 37,
-      extra: 3,
-      totalCredits: 40,
-      icon: <Zap className="h-6 w-6 text-green-400" />,
-      buttonVariant: 'outline',
-      features: ['Great for small projects', 'Email support', 'Bonus credits'],
-      actionLink: '/contact/enterprise',
+      id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
+      name: 'Basic',
+      price: 10,
+      credits: 25,
+      thumbnails: 12,
+      desc: 'Just enough to begin',
+      gradient: 'from-gray-200 to-gray-400',
+      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
     },
     {
-      id: 'prod_Ft4WKaxpswNuKvib0qApC',
-      planName: 'Professional',
-      price: 29,
-      credits: 120,
-      extra: 6,
-      totalCredits: 126,
-      icon: <Crown className="h-6 w-6 text-purple-400" />,
-      buttonVariant: 'outline',
-      features: ['Ideal for professionals', 'Priority support', 'Extra bonus credits'],
-      actionLink: '/contact/enterprise',
+      id: "pdt_aYEGezZE08PTwf7pBXYK2",
+      name: 'Plus',
+      price: 15,
+      credits: 40,
+      thumbnails: 20,
+      desc: 'Best value for YouTubers.',
+      popular: true,
+      gradient: 'from-purple-400 to-blue-500',
+      btnColor: 'bg-white text-black hover:bg-gray-200',
     },
     {
-      id: 'prod_5WNtnHvbBJfYDPc1UqcdFg',
-      planName: 'Enterprise',
-      price: 49,
-      credits: 200,
-      extra: 10,
-      totalCredits: 210,
-      isMostPopular: true,
-      buttonVariant: 'default',
-      highlight: true,
-      icon: <Star className="h-6 w-6 text-yellow-400" />,
-      features: ['Best value for agencies', '24/7 Priority support', 'Maximum bonus credits'],
-      actionLink: '/contact/enterprise',
+      id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
+      name: 'Basic',
+      price: 30,
+      credits: 90,
+      thumbnails: 45,
+      desc: 'Just enough to begin',
+      gradient: 'from-gray-200 to-gray-400',
+      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
+    },
+    {
+      id: "pdt_1Go9gRmI8w1UyEXBBuv37",
+      name: 'Pro',
+      price: 50,
+      credits: 160,
+      thumbnails: 80,
+      desc: 'Agency powerhouse.',
+      gradient: 'from-amber-200 to-amber-500',
+      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
+    },
+    {
+      id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
+      name: 'Basic',
+      price: 12,
+      credits: 40,
+      thumbnails: 20,
+      desc: 'Just enough to begin',
+      gradient: 'from-gray-200 to-gray-400',
+      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
     },
   ];
 
-  return (
-    <section className="py-1 md:py-1 mb-10 flex flex-col items-center mt-10 relative">
-      {/* Limited Time Offer Banner */}
-      {/* {isOfferActive && (
-        <div className="mb-8 w-full max-w-4xl mx-auto">
-          <div className="relative overflow-hidden bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500 text-white rounded-2xl p-4 shadow-2xl">
-            <div className="absolute inset-0 bg-black/10 backdrop-blur-sm"></div>
-            <div className="relative z-10 text-center">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <Clock className="h-5 w-5 animate-pulse" />
-                <span className="font-bold text-lg">LIMITED TIME OFFER</span>
-              </div>
-              <p className="text-2xl font-extrabold mb-1">🔥 50% OFF ALL CREDITS!</p>
-              <div className="flex items-center justify-center gap-2 text-lg font-semibold">
-                <span>Ends in:</span>
-                <div className="bg-black/20 px-3 py-1 rounded-lg font-mono">
-                  {timeLeft}
-                </div>
-              </div>
-            </div>
-            <div className="absolute inset-0 opacity-30">
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent animate-pulse"></div>
-            </div>
-          </div>
-        </div>
-      )} */}
 
-      <div className="container mx-auto px-4">
+  return (
+    <div className="relative overflow-hidden text-white font-sans py-16 md:py-24">
+
+      {/* Background Ambience */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none" />
+
+      <div className="container mx-auto px-4 relative z-10">
+
         {/* Header */}
-        <div className="text-center mb-8">
-          <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-            Buy Extra Credits
+        <div className="text-center mb-16 md:mb-24">
+          <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tighter mb-6">
+            Buy Credits. <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">No Subscriptions.</span>
           </h2>
-          <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-            Get credits to power your projects. No monthly commitments, use them when you need them.
+          <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
+            Pay once, use anytime. No monthly commitments. Your credits never expire.
           </p>
         </div>
 
-        {/* Plans Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-8 items-stretch w-full max-w-7xl mx-auto justify-center">
-          {plansData.map((plan) => {
-            const originalPrice = (plan.price * 2).toFixed(0);
+        {/* Pricing Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto items-center">
+          {plans.map((plan, idx) => {
+            const isPopular = plan.popular;
+            const isLoadingThis = isLoading && selectedPlan === plan.id;
+
             return (
-              <Card
+              <div
                 key={plan.id}
-                className={`flex flex-col w-full max-w-md mx-auto transition-all duration-300 hover:scale-105 ${
-                  plan.highlight 
-                    ? 'bg-gradient-to-br from-slate-800 to-slate-900 relative border-2 border-blue-500 shadow-2xl shadow-blue-500/20' 
-                    : 'bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700 hover:border-slate-600'
-                } text-white rounded-xl overflow-hidden relative group`}
+                className={`
+                  relative p-8 rounded-[32px] transition-all duration-300 group flex flex-col h-full
+                  ${isPopular
+                    ? 'bg-zinc-900/80 backdrop-blur-xl border border-white/10 scale-105 shadow-2xl shadow-purple-900/20 z-10'
+                    : 'bg-zinc-900/40 border border-white/5 hover:bg-zinc-900/60 hover:border-white/10'
+                  }
+                `}
               >
-                {/* Animated background gradient */}
-                <div className={`absolute inset-0 bg-gradient-to-br ${
-                  plan.highlight 
-                    ? 'from-blue-600/10 via-purple-600/5 to-transparent' 
-                    : 'from-slate-800/50 to-transparent'
-                } opacity-0 group-hover:opacity-100 transition-opacity duration-300`} />
-                
-                {plan.isMostPopular && (
-                  <div className="absolute top-3 left-1/2 transform -translate-x-1/2 z-10">
-                    <Badge className="bg-gradient-to-r from-blue-600 to-purple-600 text-white px-4 py-1 text-xs font-semibold rounded-full shadow-lg animate-pulse">
-                      ⭐ MOST POPULAR
-                    </Badge>
+                {/* Popular Glow */}
+                {isPopular && (
+                  <div className="absolute inset-0 bg-gradient-to-b from-purple-500/10 to-transparent rounded-[32px] pointer-events-none" />
+                )}
+
+                {/* Popular Badge */}
+                {isPopular && (
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#8B5CF6] text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-lg shadow-purple-500/40 z-20">
+                    Most Popular
                   </div>
                 )}
 
-                <CardHeader className={`pt-8 pb-4 relative z-10 ${plan.isMostPopular ? 'pt-10' : ''}`}>
-                  <div className="flex items-center justify-center gap-3 mb-2">
-                    {plan.icon}
-                    <CardTitle className="text-2xl font-bold text-center">{plan.planName}</CardTitle>
-                  </div>
-                  
-                  {/* Price Section */}
-                  <div className="text-center mb-4">
-                    <div className="flex items-center justify-center gap-2 mb-2">
-                      {isOfferActive && (
-                        <span className="text-2xl line-through text-slate-400 decoration-red-500">
-                          ${originalPrice}
-                        </span>
-                      )}
-                      <span className="text-4xl sm:text-5xl font-extrabold bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
-                        ${plan.price}
-                      </span>
-                    </div>
-                    {isOfferActive && (
-                      <Badge className="bg-red-600 text-white text-xs px-2 py-1 rounded-full">
-                        50% OFF
-                      </Badge>
-                    )}
-                  </div>
-                </CardHeader>
+                {/* Card Content */}
+                <div className="relative text-center flex-1 flex flex-col">
+                  <h3 className="text-lg font-medium text-gray-400 mb-2">{plan.name}</h3>
 
-                <CardContent className="flex-grow px-6 relative z-10">
-                  {/* Credits Section */}
-                  <div className="text-center mb-6 p-4 bg-slate-800/50 rounded-lg border border-slate-700">
-                    <div className="text-3xl font-bold text-blue-400 mb-1">
-                      {plan.credits}
-                      {plan.extra > 0 && (
-                        <span className="text-lg text-green-400 ml-2">
-                          +{plan.extra} Extra
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-slate-300 text-sm">
-                      Total: {plan.totalCredits} Credits
+                  {/* Price */}
+                  <div className="flex items-baseline justify-center gap-1 mb-2">
+                    <span className="text-2xl text-gray-500">$</span>
+                    <span className={`text-6xl md:text-7xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-b ${plan.gradient}`}>
+                      {plan.price}
+                    </span>
+                  </div>
+
+                  <p className="text-gray-500 text-sm mb-8">One Time Payment</p>
+
+                  {/* Credits Box */}
+                  <div className="mb-8 py-4 border-y border-white/5">
+                    <div className="text-3xl font-bold text-white mb-1">{plan.credits} Credits</div>
+                    <div className="text-xs text-gray-500 uppercase tracking-wide">
+                      Up to {plan.thumbnails} thumbnails
                     </div>
                   </div>
-                  
-                  {/* Features */}
-                  {plan.features && (
-                    <ul className="space-y-2 mb-4">
-                      {plan.features.map((feature, index) => (
-                        <li key={index} className="flex items-center group/feature">
-                          <Check className="h-4 w-4 text-green-400 mr-2 flex-shrink-0 group-hover/feature:scale-110 transition-transform" />
-                          <span className="text-sm text-slate-200">{feature}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </CardContent>
 
-                <CardFooter className="mt-auto pb-8 pt-6 px-6 relative z-10">
-                  <Button
-                    className={`w-full hover:cursor-pointer text-lg py-3 transition-all duration-200 transform hover:scale-105 ${
-                      plan.highlight
-                        ? 'bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white shadow-lg'
-                        : 'bg-slate-700 hover:bg-slate-600 border-2 border-slate-600 hover:border-slate-500 text-white'
-                    }`}
-                    onClick={() => handlePlanButtonClick(plan)}
+
+
+                  {/* Action Button */}
+                  <button
+                    onClick={() => handlePlanButtonClick(plan.id)}
+                    disabled={isLoading}
+                    className={`
+                      w-full h-12 rounded-xl font-bold text-base transition-all duration-300
+                      flex items-center justify-center gap-2 mt-auto
+                      ${plan.btnColor}
+                      ${!isPopular && 'opacity-80 hover:opacity-100'}
+                      hover:scale-[1.02] active:scale-95
+                    `}
                   >
-                    Buy Now
-                    <span className="ml-2">→</span>
-                  </Button>
-                </CardFooter>
-              </Card>
+                    {isLoadingThis ? (
+                      <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                    ) : (
+                      <>
+                        Get Credits <ArrowRight className="w-4 h-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
             );
           })}
         </div>
 
-        {/* Bottom Info */}
-        <div className="text-center mt-12">
-          <div className="inline-flex items-center gap-2 bg-gradient-to-r from-green-600/20 to-blue-600/20 border border-green-500/30 rounded-full px-6 py-3">
-            <Check className="h-5 w-5 text-green-400" />
-            <span className="text-green-400 font-medium">
-              Credits never expire • Instant activation • Commercial use included
-            </span>
+        {/* Footer Trust */}
+        <div className="mt-20 text-center">
+          <div className="inline-flex items-center gap-2 text-gray-500 text-sm bg-white/5 px-4 py-2 rounded-full border border-white/5">
+            <ShieldCheck className="w-4 h-4 text-green-500" />
+            <span>Payments secured by Dodopayments</span>
           </div>
         </div>
       </div>
-    </section>
+    </div>
   );
 };
 
