@@ -29,6 +29,11 @@ const userSchema = new mongoose.Schema({
         required: [true, 'Credits amount is required.'],
     },
 
+    subscriptionCredits: {
+        type: Number,
+        default: 0,
+    },
+
     imageEditUsed: {
         type: Number,
         required: [true, 'Set a imageEditLimit'],
@@ -71,7 +76,7 @@ const userSchema = new mongoose.Schema({
     },
 
     subscriptionEnd: {
-        type: String,
+        type: Date,
     },
 
 }, { timestamps: true })

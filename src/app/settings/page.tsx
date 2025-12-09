@@ -9,6 +9,7 @@ import PaymentReceipt from '@/components/PaymentReceipt'
 import DeleteAccount from '@/components/settings/DeleteAccount'
 import ThemeSwitch from '@/components/settings/ThemeSwitch'
 import UserProfile from '@/components/settings/UserProfile'
+import HeaderDashboard from '@/components/HeaderDashboard'
 
 const SettingsPage = () => {
     const { data: session } = useSession()
@@ -26,43 +27,7 @@ const SettingsPage = () => {
             <Sidebar>
                 <div className='relative min-h-screen '>
                     {/* Header */}
-                    <div className='flex md:mx-6 mx-3 py-3 justify-between items-center backdrop-blur-sm'>
-                        <div className=" hidden md:flex items-center gap-4">
-                        </div>
-
-                        <Link
-                            href="/"
-                            className="flex items-center md:hidden ml-10 gap-1 group transition-transform duration-200 hover:scale-105"
-                            aria-label="NeamX - Go to homepage"
-                        >
-                            <h1 className="text-xl font-extrabold bg-gradient-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent">
-                                Neam
-                            </h1>
-                            <div className="relative">
-                                <Image
-                                    className="w-6 h-6 sm:w-8 sm:h-8 lg:w-10 lg:h-10 transition-transform duration-200 group-hover:rotate-12"
-                                    width={40}
-                                    height={40}
-                                    src="/logo1.png"
-                                    alt="NeamX logo"
-                                    priority
-                                />
-                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
-                            </div>
-                        </Link>
-
-                        <Link href='/pricing'>
-                            <button className='group relative overflow-hidden bg-gradient-to-br from-blue-700 to-blue-600  transition-all duration-300 text-white md:py-3 md:px-5 py-2 px-3 text-xs md:text-sm md:rounded-2xl rounded-xl flex items-center gap-3 shadow-lg hover:shadow-xl hover:scale-105 '>
-                                <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
-                                <div className='flex items-center gap-2 relative z-10'>
-                                    <Sparkles className="md:w-4 md:h-4 w-3 h-3" />
-                                    <span className='font-semibold'>{session?.user?.credits || 0}</span>
-                                </div>
-                                <div className='w-px h-4 bg-white/30 relative z-10'></div>
-                                <span className='font-medium relative z-10'>Buy Credits</span>
-                            </button>
-                        </Link>
-                    </div>
+                    <HeaderDashboard />
 
                     {/* Page Title */}
                     <div className="text-center my-12">
@@ -89,7 +54,7 @@ const SettingsPage = () => {
                             <div className='space-y-4'>
                                 <PaymentReceipt />
                                 {/* <ThemeSwitch /> */}
-                                <DeleteAccount />
+                                {/* <DeleteAccount />  */}
                             </div>
                         </div>
 

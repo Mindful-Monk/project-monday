@@ -4,6 +4,7 @@ import axios, { AxiosError } from "axios";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "../auth/[...nextauth]/options";
+import User from "@/models/user.model";
 const { v4: uuidv4 } = require('uuid');
 
 interface CheckoutRequest {
@@ -73,18 +74,31 @@ export async function POST(request: NextRequest) {
       );
     }
 
-        const body = await request.json();
-        const validation = validateCheckoutRequest(body);
-    
-        if (!validation.valid) {
-          console.warn("Invalid checkout request:", validation.error);
-          return NextResponse.json(
-            { message: validation.error, success: false },
-            { status: 400 }
-          );
-        }
+    const body = await request.json();
+    const validation = validateCheckoutRequest(body);
 
-        const { productId, userId, userEmail } = validation.data!;
+    if (!validation.valid) {
+      console.warn("Invalid checkout request:", validation.error);
+      return NextResponse.json(
+        { message: validation.error, success: false },
+        { status: 400 }
+      );
+    }
+
+    const { productId, userId, userEmail } = validation.data!;
+
+    // Check user subscription status
+    const user = await User.findById(userId);
+    if (!user) {
+      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
+    }
+
+    if (user.subscriptionStatus !== 'active') {
+      return NextResponse.json({
+        success: false,
+        message: "Active subscription required to purchase credits"
+      }, { status: 403 });
+    }
 
     const redirectUrl = "https://neamx.com/dashboard"
     const recieptId = `RCPT-${Date.now()}-${uuidv4()}`;
@@ -92,8 +106,8 @@ export async function POST(request: NextRequest) {
 
     try {
       const response = await fetch(`https://checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}&metadata_recieptId=${recieptId}`,
-        
-      // const response = await fetch(`https://test.checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}&metadata_recieptId=${recieptId}`,     // -------- for test (2/3) -------
+
+        // const response = await fetch(`https://test.checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}&metadata_recieptId=${recieptId}`,     // -------- for test (2/3) -------
         {
           method: "POST",
           headers: {
@@ -103,7 +117,7 @@ export async function POST(request: NextRequest) {
         }
       )
 
-     data = response.url
+      data = response.url
 
     } catch (error) {
       if (axios.isAxiosError(error)) {

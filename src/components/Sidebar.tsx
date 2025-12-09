@@ -182,7 +182,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             <div className="space-y-1">
               {[
                 { name: 'Keywords', label: "Free", icon: SearchCode, href: '/dashboard/keyword-generator' },
-                { name: 'Recreate', icon: Repeat2, href: '/dashboard/recreate' },
+                // { name: 'Recreate', icon: Repeat2, href: '/dashboard/recreate' },
               ].map((item) => (
                 <MenuItem key={item.name} item={item} />
               ))}
@@ -230,12 +230,12 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                   <p className="text-sm font-semibold text-white truncate group-hover:text-purple-300 transition-colors">
                     {user?.name}
                   </p>
-                  <div className="flex items-center gap-1.5 mt-0.5">
+                  {/* <div className="flex items-center gap-1.5 mt-0.5">
                     <Sparkle className="w-3 h-3 text-amber-400" />
                     <p className="text-xs text-slate-400 truncate">
                       {user?.credits || 0} Credits
                     </p>
-                  </div>
+                  </div> */}
                 </div>
 
                 <ChevronUpIcon size={16} className="text-slate-500 group-hover:text-white transition-colors" />

@@ -11,6 +11,7 @@ declare module "next-auth" {
       email?: string | null;
       image?: string | null;
       credits?: number;
+      subscriptionCredits?: number;
       subscriptionStatus?: string;
       subscriptionPlan?: string;
       isSuperUser?: boolean;
@@ -21,5 +22,6 @@ declare module "next-auth" {
   interface User {
     id: string;
     credits?: number; // Add your custom fields here
+    subscriptionCredits?: number;
   }
 }

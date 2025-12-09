@@ -40,14 +40,14 @@ const UserProfile = () => {
                     </div>
 
                     {/* Right side: Credits badge */}
-                    <div className="flex-shrink-0">
+                    {/* <div className="flex-shrink-0">
                         <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-gradient-to-r from-amber-100 to-orange-100 dark:from-amber-500/20 dark:to-orange-500/20 rounded-full border border-amber-300 dark:border-amber-500/30">
                             <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                             <span className="text-sm font-semibold text-amber-700 dark:text-amber-300">
                                 {user?.credits || 0} credits
                             </span>
                         </div>
-                    </div>
+                    </div> */}
                 </div>
             </div>
         </div>

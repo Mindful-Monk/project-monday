@@ -83,6 +83,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
   }
 
+  if (user.subscriptionStatus === 'expired') {
+    return NextResponse.json({ success: false, message: "Subscription expired. Please renew." }, { status: 403 });
+  }
+
   const DAILY_LIMIT = parseInt(process.env.DAILY_IMAGE_EDIT_LIMIT || "5");
 
   async function checkUsageLimit(user: any) {
@@ -106,21 +110,30 @@ export async function POST(request: NextRequest) {
 
     // Case 1: User still within free daily limit
     if (user.imageEditUsed < DAILY_LIMIT) {
-      return { success: true, usedCredits: false };
+      return { success: true, type: 'free' };
     }
 
-    // Case 2: Daily free limit reached, but user has credits
+    // Case 2: Daily free limit reached, use Subscription Credits first
+    if (user.subscriptionCredits > 0) {
+      return {
+        success: true,
+        type: 'subscription',
+        message: "Daily limit reached, used 1 subscription credit."
+      };
+    }
+
+    // Case 3: Daily free limit reached, user has purchased credits
     if (user.credits > 0) {
       return {
         success: true,
-        usedCredits: true,
-        message: "Free limit reached, used 1 credit instead."
+        type: 'credit',
+        message: "Free limit reached, used 1 purchased credit instead."
       };
     }
 
     return {
       success: false,
-      error: `Your daily limit resets in ${hours}h ${mins}m, or buy credits to continue`,
+      error: `Your daily limit resets in ${hours}h ${mins}m, or upgrade plan to continue`,
     };
   }
 
@@ -206,7 +219,10 @@ export async function POST(request: NextRequest) {
     };
 
     // Update user usage/credits based on earlier check
-    if (usage.usedCredits) {
+    // Update user usage/credits based on priority
+    if (usage.type === 'subscription') {
+      user.subscriptionCredits -= 1;
+    } else if (usage.type === 'credit') {
       user.credits -= 1;
     } else {
       user.imageEditUsed += 1;

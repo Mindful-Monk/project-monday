@@ -70,6 +70,7 @@ export const authOptions: NextAuthOptions = {
         if (sessionUser) {
           session.user.id = sessionUser._id.toString(); // Add the user's database ID to the session
           session.user.credits = sessionUser.credits;
+          session.user.subscriptionCredits = sessionUser.subscriptionCredits;
           session.user.subscriptionStatus = sessionUser.subscriptionStatus;
           session.user.subscriptionPlan = sessionUser.subscriptionPlan;
           session.user.isSuperUser = sessionUser.isSuperUser;

@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/form";
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage';
 
+
 // --- Schema ---
 const formSchema = z.object({
     textPrompt: z.string().min(1, "Prompt is required"),
@@ -41,6 +42,7 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
     const [isDragging, setIsDragging] = useState(false);
     const [progress, setProgress] = useState(0);
     const [showCreditMessage, setShowCreditMessage] = useState(false);
+    const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false)
 
     // Refs & Hooks
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -161,10 +163,17 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
             return;
         }
 
-        if (!session?.user.credits || session?.user.credits < parseInt(IMAGE_GENERATION_COST)) {
-            setShowCreditMessage(true);
-            return;
+        if (session?.user.subscriptionStatus === 'expired') {
+            setShowSubscriptionMessage(true)
+            return
         }
+        const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
+        if (totalCredits < parseInt(IMAGE_GENERATION_COST)) {
+            setShowCreditMessage(true)
+            return
+        }
+
+
         setShowCreditMessage(false);
 
         setIsLoading(true);

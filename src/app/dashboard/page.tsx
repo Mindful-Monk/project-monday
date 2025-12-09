@@ -22,6 +22,7 @@ import {
 // Components
 import Sidebar from '@/components/Sidebar'
 import ExploreImages from '@/components/ExploreImages'
+import HeaderDashboard from '@/components/HeaderDashboard'
 
 const Dashboard = () => {
   const { data: session } = useSession()
@@ -78,17 +79,17 @@ const Dashboard = () => {
       border: 'group-hover:border-green-500/50',
       span: 'col-span-1'
     },
-    {
-      id: 'recreate',
-      title: 'Recreate',
-      desc: 'Steal the look of viral posts.',
-      icon: Repeat2,
-      href: '/dashboard/recreate',
-      color: 'text-pink-400',
-      gradient: 'from-pink-500/10 to-rose-500/10',
-      border: 'group-hover:border-pink-500/50',
-      span: 'col-span-1'
-    },
+    // {
+    //   id: 'recreate',
+    //   title: 'Recreate',
+    //   desc: 'Steal the look of viral posts.',
+    //   icon: Repeat2,
+    //   href: '/dashboard/recreate',
+    //   color: 'text-pink-400',
+    //   gradient: 'from-pink-500/10 to-rose-500/10',
+    //   border: 'group-hover:border-pink-500/50',
+    //   span: 'col-span-1'
+    // },
     {
       id: 'keywords',
       title: 'SEO Keywords',
@@ -112,61 +113,8 @@ const Dashboard = () => {
 
         <div className="relative z-10 flex flex-col min-h-screen">
 
-          {/* --- HEADER (HUD Style) --- */}
-          <header className=' flex h-16 items-center justify-between px-4 md:px-8 ' >
-
-            {/* LEFT: Breadcrumbs (Desktop) / Logo (Mobile) */}
-            <div className="flex items-center gap-4">
-
-
-              {/* Mobile Logo */}
-              <Link
-                href="/"
-                className="flex items-center md:hidden gap-2 group"
-                aria-label="NeamX Home"
-              >
-                <div className="relative w-8 h-8 flex items-center justify-center bg-zinc-900 rounded-lg border border-white/10 group-hover:border-purple-500/50 transition-colors">
-                  <Image
-                    className="w-5 h-5 object-contain opacity-90"
-                    width={20}
-                    height={20}
-                    src="/logo.webp"
-                    alt="Logo"
-                    priority
-                  />
-                </div>
-                <span className="font-bold text-lg tracking-tight text-white">NeamX</span>
-              </Link>
-            </div>
-
-            {/* RIGHT: Credit Status Pill */}
-            <Link href='/pricing'>
-              <button className='group flex items-center gap-0 bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 hover:border-purple-500/30 rounded-full p-1 pl-4 transition-all duration-300 shadow-lg shadow-black/50'>
-
-                {/* Balance Section */}
-                <div className='flex items-center gap-2 mr-3'>
-                  <div className="relative">
-                    <Sparkle className="w-3.5 h-3.5 text-purple-400" />
-                    <div className="absolute inset-0 bg-purple-500 blur-sm opacity-40 animate-pulse" />
-                  </div>
-                  <div className="flex flex-col items-start leading-none">
-                    <span className='font-bold text-sm text-white tabular-nums tracking-tight'>
-                      {session?.user.credits || 0}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Action Section */}
-                <div className='flex items-center gap-1.5 bg-white/20 hover:bg-white/30 border border-white/5 px-3 py-1.5 rounded-full transition-colors'>
-                  <span className='text-[10px] font-bold uppercase tracking-wider text-zinc-200 group-hover:text-white transition-colors'>
-                    Add
-                  </span>
-                  <Plus className="w-3 h-3 text-zinc-200 group-hover:text-purple-400 transition-colors" />
-                </div>
-
-              </button>
-            </Link>
-          </header>
+          {/* HEADER */}
+          <HeaderDashboard />
 
           {/* --- MAIN CONTENT --- */}
           <div className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full">

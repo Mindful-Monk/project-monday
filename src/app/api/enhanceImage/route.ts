@@ -70,13 +70,34 @@ export async function POST(request: NextRequest) {
     }
     // If isProcessing is false/undefined/null, proceed normally (no lock exists)
 
+    if (user.subscriptionStatus === 'expired') {
+      return NextResponse.json({
+        success: false,
+        message: "Subscription expired. Please renew your subscription"
+      }, { status: 402 });
+    }
+
+
     // Check if user has enough credits
-    if (user.credits < cost) {
+    // Check if user has enough credits (Regular + Subscription)
+    const totalCredits = (user.credits || 0) + (user.subscriptionCredits || 0);
+    if (totalCredits < cost) {
       return NextResponse.json({
         success: false,
         message: "Not enough credits. Please buy credits"
       }, { status: 402 });
     }
+
+    // --- FEATURE ACCESS CONTROL ---
+    // Enforce restrictions for Basic plan users
+    const userPlan = user.subscriptionPlan || 'Free';
+    if (userPlan === 'Basic') {
+      return NextResponse.json({
+        success: false,
+        message: "Plan Upgrade Required. Enhance Thumbnail feature is not available on the Basic plan.",
+      }, { status: 403 });
+    }
+    // ----------------------------
 
     // Atomic lock acquisition with findOneAndUpdate
     // Match on: _id AND (isProcessing is false OR isProcessing doesn't exist OR isProcessing is null)

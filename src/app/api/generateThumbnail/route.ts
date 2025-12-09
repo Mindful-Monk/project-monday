@@ -80,12 +80,65 @@ export async function POST(request: NextRequest) {
       cost = 2;
     }
 
-    if (user.credits < cost) {
+    // Check if user has enough credits (Regular + Subscription)
+    const totalCredits = (user.credits || 0) + (user.subscriptionCredits || 0);
+    if (totalCredits < cost) {
       return NextResponse.json({
         success: false,
         message: "Not enough credits. Please buy credits"
       }, { status: 402 });
     }
+
+
+    if (user.subscriptionStatus === 'expired') {
+      return NextResponse.json({
+        success: false,
+        message: "Subscription expired. Please renew your subscription"
+      }, { status: 402 });
+    }
+
+    // --- FEATURE ACCESS CONTROL ---
+    // Enforce restrictions for Basic plan users
+    const userPlan = user.subscriptionPlan || 'Free'; // Default to Basic if not set
+    const payload = data.data;
+    const restrictedFeatures: string[] = [];
+
+    if (userPlan === 'Basic') {
+
+      // 1. Check Custom Text (must be empty)
+      if (payload.textOnThumbnail && payload.textOnThumbnail.trim() !== '') {
+        restrictedFeatures.push('Custom Text');
+      }
+
+      // 2. Check Style (must be 'auto' or undefined/null)
+      // Note: Front-end sends 'auto' by default. 
+      if (payload.style && payload.style !== 'auto') {
+        restrictedFeatures.push('Premium Styles');
+      }
+
+      // 3. Check Aspect Ratio (must be '16:9' or undefined/null)
+      if (payload.aspectRatio && payload.aspectRatio !== '16:9') {
+        restrictedFeatures.push('Custom Aspect Ratio');
+      }
+    }
+
+    // Enforce restrictions for Basic AND Plus plans (Custom Instructions is Pro-only)
+    if (userPlan === 'Basic' || userPlan === 'Plus') {
+      // 4. Check Custom Instructions (must be empty)
+      if (payload.customInstructions && payload.customInstructions.trim() !== '') {
+        restrictedFeatures.push('Custom Instructions');
+      }
+    }
+
+    // If any restricted features are used, deny the request
+    if (restrictedFeatures.length > 0) {
+      return NextResponse.json({
+        success: false,
+        message: `Plan Upgrade Required. The following features are not available on your plan: ${restrictedFeatures.join(', ')}.`,
+        details: restrictedFeatures
+      }, { status: 403 });
+    }
+    // ----------------------------
 
     // Atomic lock acquisition with findOneAndUpdate
     // Match on: _id AND (isProcessing is false OR isProcessing doesn't exist OR isProcessing is null)

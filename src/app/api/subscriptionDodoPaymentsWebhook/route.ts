@@ -2,23 +2,26 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/dbConnect/dbConnect";
 import User from "@/models/user.model";
 import { Webhook } from "standardwebhooks";
-import OneTimeGlobalPayment from "@/models/oneTimeGlobalPayment.model";
 import GlobalPayment from "@/models/globalPayment.model";
 
 const PRODUCT_CREDITS_MAP: Record<string, number> = {
-  "pdt_ouLHaLYnUHA1fVDWFsCqE": 30,
-  "pdt_FVbWHN6kHsAcacdpPv5hx": 30,          // ----------- for test (3/3) -----------
-  "pdt_aYEGezZE08PTwf7pBXYK2": 133,
-  "pdt_1Go9gRmI8w1UyEXBBuv37": 530,
-  "pdt_7Jzp6TPMDr7PGlGlWyZOx": 1800,
+  // "pdt_FVbWHN6kHsAcacdpPv5hx": 30,          // ----------- for test (3/3) -----------
+  "pdt_29gaEK10xqxVdT4jPDPJY": 30,
+  "pdt_jC8Dlk43ygEva1ZEy6Rjx": 80,
+  "pdt_Oeircq7YmGIC1FjGlOjuM": 220,
+  "pdt_d8QqZSJZlqMBI8Yz4s72E": 360,
+  "pdt_H5JH9GRMVLL7bJJUlT894": 960,
+  "pdt_RQFlsEURFBhr8XBqfIydH": 2640,
 };
 
 const SUBSCRIPTION_PLAN_MAP: Record<string, string> = {
-  "pdt_ouLHaLYnUHA1fVDWFsCqE": "Basic",
-  "pdt_FVbWHN6kHsAcacdpPv5hx": "Basic",          // ----------- for test (3/3) -----------
-  "pdt_aYEGezZE08PTwf7pBXYK2": "Plus",
-  "pdt_1Go9gRmI8w1UyEXBBuv37": "Premium",
-  "pdt_7Jzp6TPMDr7PGlGlWyZOx": "Ultimate",
+  // "pdt_FVbWHN6kHsAcacdpPv5hx": "Basic",          // ----------- for test (3/3) -----------
+  "pdt_29gaEK10xqxVdT4jPDPJY": "Basic",
+  "pdt_jC8Dlk43ygEva1ZEy6Rjx": "Plus",
+  "pdt_Oeircq7YmGIC1FjGlOjuM": "Pro",
+  "pdt_d8QqZSJZlqMBI8Yz4s72E": "Basic",
+  "pdt_H5JH9GRMVLL7bJJUlT894": "Plus",
+  "pdt_RQFlsEURFBhr8XBqfIydH": "Pro",
 };
 
 export async function POST(request: NextRequest) {
@@ -37,7 +40,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const secret = process.env.DODOPAYMENTS_WEBHOOK_SIGNATURE;
+    const secret = process.env.DODOPAYMENTS_SUBSCRIPTION_WEBHOOK_SIGNATURE;
     if (!secret) {
       console.error("Missing webhook secret in environment variables");
       return NextResponse.json({ success: false }, { status: 500 });
@@ -62,9 +65,9 @@ export async function POST(request: NextRequest) {
     const data = JSON.parse(rawBody);
     const payload = data.data;
     const eventType = data.type;
-    console.log("Webhook data: ", data)
-    console.log("Webhook Payload :", payload);
-    console.log("Webhook Event Type:", eventType);
+    // console.log("Webhook data: ", data)
+    // console.log("Webhook Payload :", payload);
+    // console.log("Webhook Event Type:", eventType);
 
     if (eventType === "subscription.active") {
       // Handle subscription active
@@ -78,7 +81,7 @@ export async function POST(request: NextRequest) {
       const subscriptionEnd = payload?.next_billing_date;
 
 
-      console.log("Payload Product Id:", productId);
+      // console.log("Payload Product Id:", productId);
 
       if (!customerId || !productId || !userId) {
         console.error("Missing customerId or productId in subscription.active payload");
@@ -127,15 +130,25 @@ export async function POST(request: NextRequest) {
       }
 
       if (existingPayment.creditsAdded) {
-        console.log(`Duplicate webhook for recieptId ${recieptId}, skipping`);
+        // console.log(`Duplicate webhook for recieptId ${recieptId}, skipping`);
         return NextResponse.json(
           { message: "Already processed", success: true },
           { status: 200 }
         );
       }
 
+      const planLevels: Record<string, number> = { "Basic": 1, "Plus": 2, "Pro": 3 };
+      const currentLevel = planLevels[user?.subscriptionPlan || ""] || 0;
+      const targetLevel = planLevels[subscriptionPlan] || 0;
 
-      user.credits = (user.credits || 0) + credits;
+      if (currentLevel > 0 && targetLevel > currentLevel) {
+        // Upgrade Flow
+        console.log("Initiating upgrade to:", subscriptionPlan);
+        user.subscriptionCredits = (user.subscriptionCredits || 0) + credits;
+      }
+      else {
+        user.subscriptionCredits = credits;
+      }
       user.customerId = customerId;
       user.subscriptionId = subscriptionId;
       user.subscriptionStatus = subscriptionStatus;
@@ -155,7 +168,7 @@ export async function POST(request: NextRequest) {
       await existingPayment.save();
 
 
-      console.log(`Subscription added for user ${user._id}, added ${credits} credits`);
+      // console.log(`Subscription added for user ${user._id}, added ${credits} credits`);
 
       return NextResponse.json(
         { message: "Subscription Active processed successfully", success: true },
@@ -215,7 +228,7 @@ export async function POST(request: NextRequest) {
       }
 
       if (existingPayment.creditsAdded && existingPayment.subscriptionEnd === subscriptionEnd) {
-        console.log(`Duplicate webhook for recieptId ${recieptId}, skipping`);
+        // console.log(`Duplicate webhook for recieptId ${recieptId}, skipping`);
         return NextResponse.json(
           { message: "Already processed", success: true },
           { status: 200 }
@@ -223,7 +236,19 @@ export async function POST(request: NextRequest) {
       }
 
 
-      user.credits = (user.credits || 0) + credits;
+      const planLevels: Record<string, number> = { "Basic": 1, "Plus": 2, "Pro": 3 };
+      const currentLevel = planLevels[user?.subscriptionPlan || ""] || 0;
+      const targetLevel = planLevels[subscriptionPlan] || 0;
+
+      if (currentLevel > 0 && targetLevel > currentLevel) {
+        // Upgrade Flow
+        console.log("Initiating upgrade to:", subscriptionPlan);
+        user.subscriptionCredits = (user.subscriptionCredits || 0) + credits;
+      }
+      else {
+        user.subscriptionCredits = credits;
+      }
+
       user.subscriptionStatus = subscriptionStatus;
       user.subscriptionPlan = subscriptionPlan;
       user.subscriptionEnd = subscriptionEnd;
@@ -240,7 +265,7 @@ export async function POST(request: NextRequest) {
       await existingPayment.save();
 
 
-      console.log(`Subscription added for user ${user._id}, added ${credits} credits`);
+      // console.log(`Subscription added for user ${user._id}, added ${credits} credits`);
 
       return NextResponse.json(
         { message: "Subscription Active processed successfully", success: true },

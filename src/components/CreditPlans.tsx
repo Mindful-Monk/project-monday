@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowRight, ShieldCheck, Check } from "lucide-react";
+import { ArrowRight, ShieldCheck, Check, Lock } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
@@ -12,9 +12,21 @@ const CreditPlans = () => {
   const router = useRouter();
   const { status, data: session } = useSession();
 
+  const user = session?.user as any;
+  const isSubscriber = user?.subscriptionStatus === 'active';
+
   const handlePlanButtonClick = async (planId: string) => {
     if (status !== "authenticated") {
       router.push('/login');
+      return;
+    }
+
+    if (!isSubscriber) {
+      alert("You need an active subscription to purchase extra credits.");
+      const pricingSection = document.getElementById('pricing-plans');
+      if (pricingSection) {
+        pricingSection.scrollIntoView({ behavior: 'smooth' });
+      }
       return;
     }
 
@@ -37,67 +49,63 @@ const CreditPlans = () => {
     }
   };
 
+  /* 
+     Base Price Calculation:
+     $5 / 10 credits = $0.50 per credit
+  */
   const plans = [
     {
-      id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
-      name: 'Basic',
+      id: "pdt_T7aka1lSsnl94HjzUY3bR",
+      name: 'Starter',
       price: 5,
       credits: 10,
-      thumbnails: 5,
+      thumbnails: 10,
       desc: 'Just enough to begin',
-      gradient: 'from-gray-200 to-gray-400',
-      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
     },
     {
-      id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
+      id: "pdt_DFN298osBMM2oMGyXBDXq",
       name: 'Basic',
       price: 10,
       credits: 25,
-      thumbnails: 12,
+      thumbnails: 25,
       desc: 'Just enough to begin',
-      gradient: 'from-gray-200 to-gray-400',
-      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
+      savings: 'Save 20%',
     },
     {
-      id: "pdt_aYEGezZE08PTwf7pBXYK2",
+      id: "pdt_G4UijxWRs5wgUT0IjucdW",
       name: 'Plus',
       price: 15,
       credits: 40,
-      thumbnails: 20,
+      thumbnails: 40,
       desc: 'Best value for YouTubers.',
-      popular: true,
-      gradient: 'from-purple-400 to-blue-500',
-      btnColor: 'bg-white text-black hover:bg-gray-200',
+      savings: 'Save 25%',
     },
     {
-      id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
-      name: 'Basic',
+      id: "pdt_zp4eoauiLFpgLvSzHHPSf",
+      name: 'Standard',
       price: 30,
       credits: 90,
-      thumbnails: 45,
+      thumbnails: 90,
       desc: 'Just enough to begin',
-      gradient: 'from-gray-200 to-gray-400',
-      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
+      savings: 'Save 33%',
     },
     {
-      id: "pdt_1Go9gRmI8w1UyEXBBuv37",
+      id: "pdt_QOYZeqkult7DNlBjRTKs2",
       name: 'Pro',
       price: 50,
       credits: 160,
-      thumbnails: 80,
+      thumbnails: 160,
       desc: 'Agency powerhouse.',
-      gradient: 'from-amber-200 to-amber-500',
-      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
+      savings: 'Save 38%',
     },
     {
-      id: "pdt_ouLHaLYnUHA1fVDWFsCqE",
-      name: 'Basic',
-      price: 12,
-      credits: 40,
-      thumbnails: 20,
+      id: "pdt_E4KnSMHV4IsXic8CEH8pY",
+      name: 'Max',
+      price: 100,
+      credits: 340,
+      thumbnails: 340,
       desc: 'Just enough to begin',
-      gradient: 'from-gray-200 to-gray-400',
-      btnColor: 'bg-zinc-800 hover:bg-zinc-700 text-white',
+      savings: 'Save 41%',
     },
   ];
 
@@ -113,50 +121,44 @@ const CreditPlans = () => {
         {/* Header */}
         <div className="text-center mb-16 md:mb-24">
           <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tighter mb-6">
-            Buy Credits. <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">No Subscriptions.</span>
+            Buy Extra Credits
+            {/* <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">No Subscriptions.</span> */}
           </h2>
           <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
-            Pay once, use anytime. No monthly commitments. Your credits never expire.
+            {/* Pay once, use anytime. No monthly commitments. Your credits never expire. */}
+            Buy extra credits to boost your account.
           </p>
         </div>
 
         {/* Pricing Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto items-center">
-          {plans.map((plan, idx) => {
-            const isPopular = plan.popular;
+          {plans.map((plan: any, idx) => {
             const isLoadingThis = isLoading && selectedPlan === plan.id;
 
             return (
               <div
-                key={plan.id}
+                key={idx}
                 className={`
                   relative p-8 rounded-[32px] transition-all duration-300 group flex flex-col h-full
-                  ${isPopular
-                    ? 'bg-zinc-900/80 backdrop-blur-xl border border-white/10 scale-105 shadow-2xl shadow-purple-900/20 z-10'
-                    : 'bg-zinc-900/40 border border-white/5 hover:bg-zinc-900/60 hover:border-white/10'
-                  }
+                  bg-zinc-900/40 border border-white/5 hover:bg-zinc-900/60 hover:border-white/10
+                  hover:scale-[1.02]
                 `}
               >
-                {/* Popular Glow */}
-                {isPopular && (
-                  <div className="absolute inset-0 bg-gradient-to-b from-purple-500/10 to-transparent rounded-[32px] pointer-events-none" />
-                )}
 
-                {/* Popular Badge */}
-                {isPopular && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#8B5CF6] text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-lg shadow-purple-500/40 z-20">
-                    Most Popular
+                {/* Savings Badge */}
+                {plan.savings && (
+                  <div className="absolute top-0 right-0 bg-white/10 text-emerald-400 text-xs font-bold px-4 py-1.5 rounded-bl-[20px] rounded-tr-[30px] border-l border-b border-white/5">
+                    {plan.savings}
                   </div>
                 )}
 
                 {/* Card Content */}
-                <div className="relative text-center flex-1 flex flex-col">
-                  <h3 className="text-lg font-medium text-gray-400 mb-2">{plan.name}</h3>
+                <div className="relative text-center flex-1 flex flex-col pt-4">
 
                   {/* Price */}
                   <div className="flex items-baseline justify-center gap-1 mb-2">
                     <span className="text-2xl text-gray-500">$</span>
-                    <span className={`text-6xl md:text-7xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-b ${plan.gradient}`}>
+                    <span className="text-6xl md:text-7xl font-bold tracking-tighter text-white">
                       {plan.price}
                     </span>
                   </div>
@@ -164,14 +166,12 @@ const CreditPlans = () => {
                   <p className="text-gray-500 text-sm mb-8">One Time Payment</p>
 
                   {/* Credits Box */}
-                  <div className="mb-8 py-4 border-y border-white/5">
-                    <div className="text-3xl font-bold text-white mb-1">{plan.credits} Credits</div>
-                    <div className="text-xs text-gray-500 uppercase tracking-wide">
+                  <div className="mb-8 py-6 border-y border-white/5 bg-white/5 rounded-2xl">
+                    <div className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-gray-400 mb-1">{plan.credits} Credits</div>
+                    <div className="text-xs text-gray-500 uppercase tracking-wide font-medium">
                       Up to {plan.thumbnails} thumbnails
                     </div>
                   </div>
-
-
 
                   {/* Action Button */}
                   <button
@@ -180,16 +180,16 @@ const CreditPlans = () => {
                     className={`
                       w-full h-12 rounded-xl font-bold text-base transition-all duration-300
                       flex items-center justify-center gap-2 mt-auto
-                      ${plan.btnColor}
-                      ${!isPopular && 'opacity-80 hover:opacity-100'}
-                      hover:scale-[1.02] active:scale-95
+                      ${!isSubscriber ? 'bg-zinc-800/50 text-gray-400 cursor-not-allowed hover:bg-zinc-800/50' : 'bg-zinc-800 hover:bg-zinc-100 hover:text-black text-white'}
                     `}
                   >
                     {isLoadingThis ? (
                       <div className="w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin" />
                     ) : (
                       <>
-                        Get Credits <ArrowRight className="w-4 h-4" />
+                        {!isSubscriber && <Lock className="w-4 h-4" />}
+                        {isSubscriber ? 'Get Credits' : 'Subscription Required'}
+                        {isSubscriber && <ArrowRight className="w-4 h-4" />}
                       </>
                     )}
                   </button>
@@ -206,6 +206,7 @@ const CreditPlans = () => {
             <span>Payments secured by Dodopayments</span>
           </div>
         </div>
+
       </div>
     </div>
   );

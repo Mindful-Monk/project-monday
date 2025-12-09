@@ -35,7 +35,7 @@ export const InsufficientCreditsMessage = () => {
                         <div className='flex-1 space-y-3'>
                             <div className='flex flex-col md:flex-row md:items-center gap-2 md:gap-3 justify-center md:justify-start'>
                                 <h4 className='text-2xl font-bold text-white '>
-                                    You Need credits
+                                    Upgrade your plan
                                 </h4>
                                 {/* <span className='hidden md:inline-flex px-2.5 py-0.5 rounded-full bg-red-500/10 border border-red-500/20 text-red-400 text-[10px] font-bold uppercase tracking-wider'>
                                     Low Balance
@@ -43,7 +43,7 @@ export const InsufficientCreditsMessage = () => {
                             </div>
 
                             <p className='text-slate-400 text-base leading-relaxed max-w-xl mx-auto md:mx-0'>
-                                Buy credits now to continue generating <span className="text-purple-300 font-medium">viral thumbnails</span> without interruption.
+                                Upgrade your plan to continue generating <span className="text-purple-300 font-medium">viral thumbnails</span> without interruption.
                             </p>
                         </div>
 
@@ -56,13 +56,13 @@ export const InsufficientCreditsMessage = () => {
 
                                     <div className='relative z-10 flex items-center gap-3'>
                                         <CreditCard className='w-4 h-4 text-purple-600' />
-                                        <span>Get Credits</span>
+                                        <span>Upgrade Plan</span>
                                         <ArrowRight className='w-4 h-4 text-black group-hover/btn:translate-x-1 transition-transform duration-300' />
                                     </div>
                                 </button>
                             </Link>
                             <p className='text-center mt-3 text-xs text-slate-500 font-medium'>
-                                No subscriptions.
+                                Cancel anytime.
                             </p>
                         </div>
                     </div>

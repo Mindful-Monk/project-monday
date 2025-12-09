@@ -23,12 +23,15 @@ import { StyleFieldSection, AspectRatioFieldSection, ModelVersionFieldSection, C
 import { GenerateButton } from '@/components/thumbnail-generate/GenerateButton'
 import { GeneratedImageDisplay } from '@/components/thumbnail-generate/GeneratedImageDisplay'
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
+import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage'
+import HeaderDashboard from '@/components/HeaderDashboard'
 
 const Page = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
     const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
     const [generatedImageData, setGeneratedImageData] = useState<FormData>()
     const [showCreditMessage, setShowCreditMessage] = useState(false)
+    const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false)
     const [modelVersion, setModelVersion] = useState("V3")
     const { data: session, status, update } = useSession()
     const toast = useToast()
@@ -88,7 +91,12 @@ const Page = () => {
             return
         }
 
-        if (!session?.user.credits || session.user.credits < parseInt(creditCost)) {
+        if (session?.user.subscriptionStatus === 'expired') {
+            setShowSubscriptionMessage(true)
+            return
+        }
+        const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
+        if (totalCredits < parseInt(creditCost)) {
             setShowCreditMessage(true)
             return
         }
@@ -106,55 +114,7 @@ const Page = () => {
 
                 <div className='relative mb-20 min-h-screen'>
                     {/* Header */}
-                    <div className=' flex h-16 items-center justify-between px-4 md:px-8 '>
-
-                        {/* LEFT: Breadcrumbs (Desktop) / Logo (Mobile) */}
-                        <div className="flex items-center gap-4">
-
-
-                            {/* Mobile Logo */}
-                            <Link href="/" className="flex ml-12 items-center md:hidden group transition-transform duration-200 hover:scale-105" aria-label="NeamX">
-                                <span className="font-bold text-xl tracking-tight text-white">
-                                    Neam
-                                </span>
-                                <Image
-                                    src="/logo.webp"
-                                    alt="X"
-                                    width={24}
-                                    height={24}
-                                    className="object-contain group-hover:rotate-12 transition-transform duration-300"
-                                />
-                            </Link>
-                        </div>
-
-                        {/* RIGHT: Credit Status Pill */}
-                        <Link href='/pricing'>
-                            <button className='group flex items-center gap-0 bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 hover:border-purple-500/30 rounded-full p-1 pl-4 transition-all duration-300 shadow-lg shadow-black/50'>
-
-                                {/* Balance Section */}
-                                <div className='flex items-center gap-2 mr-3'>
-                                    <div className="relative">
-                                        <Sparkle className="w-3.5 h-3.5 text-purple-400" />
-                                        <div className="absolute inset-0 bg-purple-500 blur-sm opacity-40 animate-pulse" />
-                                    </div>
-                                    <div className="flex flex-col items-start leading-none">
-                                        <span className='font-bold text-sm text-white tabular-nums tracking-tight'>
-                                            {session?.user.credits || 0}
-                                        </span>
-                                    </div>
-                                </div>
-
-                                {/* Action Section */}
-                                <div className='flex items-center gap-1.5 bg-white/20 hover:bg-white/30 border border-white/5 px-3 py-1.5 rounded-full transition-colors'>
-                                    <span className='text-[10px] font-bold uppercase tracking-wider text-zinc-200 group-hover:text-white transition-colors'>
-                                        Add
-                                    </span>
-                                    <Plus className="w-3 h-3 text-zinc-200 group-hover:text-purple-400 transition-colors" />
-                                </div>
-
-                            </button>
-                        </Link>
-                    </div>
+                    <HeaderDashboard />
 
                     <div className='md:mx-6 mx-3 relative'>
                         {/* Main Title */}
@@ -213,15 +173,16 @@ const Page = () => {
                                             {/* Options Bar */}
                                             <div className='flex flex-wrap gap-3 justify-between items-center'>
                                                 <div className='flex flex-wrap gap-2'>
-                                                    <TextFieldSection form={form} />
+                                                    <TextFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
                                                     <FaceFieldSection form={form} />
-                                                    <StyleFieldSection form={form} />
-                                                    <AspectRatioFieldSection form={form} />
+                                                    <StyleFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
+                                                    <AspectRatioFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
                                                     <ModelVersionFieldSection
                                                         form={form}
                                                         onModelVersionChange={setModelVersion}
+                                                        userPlan={session?.user.subscriptionPlan}
                                                     />
-                                                    <CustomInstructionsFieldSection form={form} />
+                                                    <CustomInstructionsFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
                                                 </div>
 
                                                 {/* Generate Button */}
@@ -251,6 +212,10 @@ const Page = () => {
                         )}
 
                         {/* Error Messages */}
+                        {showSubscriptionMessage && (
+                            <SubscriptionExpiredMessage />
+                        )}
+
                         {showCreditMessage && (
                             <InsufficientCreditsMessage />
                         )}

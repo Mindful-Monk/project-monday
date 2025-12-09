@@ -25,6 +25,8 @@ import Sidebar from '@/components/Sidebar'
 import { GeneratedImageDisplay } from '@/components/thumbnail-generate/GeneratedImageDisplay'
 import { AspectRatioFieldSection } from '@/components/thumbnail-generate/OtherFieldSections'
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
+import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage'
+import HeaderDashboard from '@/components/HeaderDashboard'
 
 const formSchema = z.object({
   textPrompt: z.string().min(3, "Prompt is required").max(1300, "Prompt is too long"),
@@ -53,6 +55,7 @@ const EditPageContent = () => {
   const { data: session, status, update } = useSession()
   const [uploadErrors, setUploadErrors] = useState<UploadError[]>([]);
   const [showCreditMessage, setShowCreditMessage] = useState(false)
+  const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const contextInputRef = useRef<HTMLInputElement>(null);
@@ -274,18 +277,23 @@ const EditPageContent = () => {
       return;
     }
 
-    if (!session?.user.credits || session?.user.credits < (parseInt(IMAGE_GENERATION_COST) || 1)) {
-      setShowCreditMessage(true)
+    if (session?.user.subscriptionStatus === 'expired') {
+      setShowSubscriptionMessage(true)
       return
     }
 
+    const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
+    if (totalCredits < parseInt(IMAGE_GENERATION_COST)) {
+      setShowCreditMessage(true)
+      return
+    }
     setShowCreditMessage(false)
     setProgress(0)
     setIsLoading(true)
     setUploadErrors([]);
 
     // Start progress animation
-    const intervalMs = 450;
+    const intervalMs = 600;
     const interval = setInterval(() => {
       setProgress((prev) => {
         let newProgress = prev + 1;
@@ -380,49 +388,7 @@ const EditPageContent = () => {
       <Sidebar>
         <div className='relative mb-20 min-h-screen'>
           {/* Header */}
-          <div className=' flex h-16 items-center justify-between px-4 md:px-8 '>
-            <div className="flex items-center gap-4">
-              <Link
-                href="/"
-                className="flex items-center md:hidden gap-2 group"
-                aria-label="NeamX Home"
-              >
-                <div className="relative w-8 h-8 flex items-center justify-center bg-zinc-900 rounded-lg border border-white/10 group-hover:border-purple-500/50 transition-colors">
-                  <Image
-                    className="w-5 h-5 object-contain opacity-90"
-                    width={20}
-                    height={20}
-                    src="/logo.webp"
-                    alt="Logo"
-                    priority
-                  />
-                </div>
-                <span className="font-bold text-lg tracking-tight text-white">NeamX</span>
-              </Link>
-            </div>
-
-            <Link href='/pricing'>
-              <button className='group flex items-center gap-0 bg-zinc-900/80 hover:bg-zinc-800 border border-white/10 hover:border-purple-500/30 rounded-full p-1 pl-4 transition-all duration-300 shadow-lg shadow-black/50'>
-                <div className='flex items-center gap-2 mr-3'>
-                  <div className="relative">
-                    <Sparkle className="w-3.5 h-3.5 text-purple-400" />
-                    <div className="absolute inset-0 bg-purple-500 blur-sm opacity-40 animate-pulse" />
-                  </div>
-                  <div className="flex flex-col items-start leading-none">
-                    <span className='font-bold text-sm text-white tabular-nums tracking-tight'>
-                      {session?.user.credits || 0}
-                    </span>
-                  </div>
-                </div>
-                <div className='flex items-center gap-1.5 bg-white/20 hover:bg-white/30 border border-white/5 px-3 py-1.5 rounded-full transition-colors'>
-                  <span className='text-[10px] font-bold uppercase tracking-wider text-zinc-200 group-hover:text-white transition-colors'>
-                    Add
-                  </span>
-                  <Plus className="w-3 h-3 text-zinc-200 group-hover:text-purple-400 transition-colors" />
-                </div>
-              </button>
-            </Link>
-          </div>
+          <HeaderDashboard />
 
           <div className='md:mx-6 mx-3 relative'>
             <div className="text-center my-12 mb-20 ">
@@ -664,6 +630,10 @@ const EditPageContent = () => {
             )}
 
             {/* Error Messages (Premium Style) */}
+            {showSubscriptionMessage && (
+              <SubscriptionExpiredMessage />
+            )}
+
             {showCreditMessage && (
               <InsufficientCreditsMessage />
             )}

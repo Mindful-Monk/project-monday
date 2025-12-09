@@ -11,6 +11,8 @@ import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { useToast } from '@/context/ToastContext';
 
+import { UpgradePopup } from '../UpgradePopup';
+
 interface GeneratedImageDisplayProps {
     isLoading: boolean;
     generatedCompressedImage: string;
@@ -38,9 +40,12 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
     const [timeline, setTimeline] = useState<TimelineNode[]>([]);
     const [openEditIds, setOpenEditIds] = useState<number[]>([]);
     const [enhancingIds, setEnhancingIds] = useState<number[]>([]);
+    const [showUpgrade, setShowUpgrade] = useState(false);
     const bottomRef = useRef<HTMLDivElement>(null);
-    const { update } = useSession();
+    const { data: session, update } = useSession();
     const toast = useToast();
+
+    // ...
 
     // Initialize
     useEffect(() => {
@@ -86,6 +91,12 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
     }
 
     const handleEnhance = async (nodeId: number, imageUrl: string) => {
+        const userPlan = session?.user?.subscriptionPlan || 'Basic';
+        if (userPlan === 'Basic') {
+            setShowUpgrade(true);
+            return;
+        }
+
         if (enhancingIds.includes(nodeId)) return;
 
         setEnhancingIds(prev => [...prev, nodeId]);
@@ -310,6 +321,13 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                 );
             })}
             <div ref={bottomRef} />
+
+            <UpgradePopup
+                isOpen={showUpgrade}
+                onClose={() => setShowUpgrade(false)}
+                title="Unlock Image Enhancer"
+                description="Upscaling and enhancing thumbnails is available on Plus and Pro plans."
+            />
         </section>
     );
 };

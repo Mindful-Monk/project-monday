@@ -2,56 +2,52 @@ import dbConnect from "@/dbConnect/dbConnect";
 import User from "@/models/user.model";
 
 const updateSubscriptionStatus = async () => {
+  const logs: string[] = [];
+  const log = (msg: string) => { console.log(msg); logs.push(msg); };
+  const errorLog = (msg: string) => { console.error(msg); logs.push(msg); };
+
   try {
     await dbConnect();
+    log("Connected to DB for subscription check.");
 
+    // Calculate date 3 days ago
     const currentDate = new Date();
+    const threeDaysAgo = new Date(currentDate);
+    threeDaysAgo.setDate(currentDate.getDate() - 3);
 
-    // End trials for users whose trial has expired
-    await User.updateMany(
-      {
-        trial_end_time: { $lte: currentDate },
-        trial_status: { $ne: "ended" },
-      },
-      {
-        $set: { trial_status: "ended" },
-      }
-    );
+    // ISO String for comparison (assuming subscriptionEnd is stored as ISO String in DB)
+    const cutoffDate = threeDaysAgo.toISOString();
+    log(`Checking for subscriptions ending before: ${cutoffDate}`);
 
-    // For users whose trial expired and are not subscribed
-    await User.updateMany(
+    // Find and update users whose subscription ended more than 3 days ago
+    // NOTE: Ensure subscriptionEnd is a Date object in DB if comparing with Date objects, 
+    // or ensure string format consistency if using strings.
+    // Based on recent migration, we assume Date objects or comparable strings.
+    const result = await User.updateMany(
       {
-        trial_end_time: { $lte: currentDate },
-        trial_status: "ended",
-        isSubscribed: "no",
+        subscriptionEnd: { $lt: cutoffDate },
+        subscriptionStatus: { $ne: 'expired' }
       },
       {
         $set: {
-          subscriptionType: "Free",
-          subscription_status: "yet",
-        },
+          subscriptionPlan: 'Free',
+          subscriptionStatus: 'expired',
+          subscriptionCredits: 0,
+        }
       }
     );
 
-    // End subscriptions that have expired
-    await User.updateMany(
-      {
-        subscription_end_time: { $lte: currentDate },
-        subscription_status: { $ne: "ended" },
-      },
-      {
-        $set: {
-          subscription_status: "ended",
-          subscriptionType: "Free",
-          isSubscribed: "no",
-          credits: 0,
-        },
-      }
-    );
+    if (result.modifiedCount > 0) {
+      log(`✅ EXPIRED: ${result.modifiedCount} users marked as expired.`);
+    } else {
+      log(`ℹ️  No users found with expired subscriptions (outside grace period).`);
+    }
 
-    console.log("Subscription and trial statuses updated successfully.");
-  } catch (error) {
-    console.error("Error updating subscription statuses:", error);
+    return { success: true, logs };
+
+  } catch (error: any) {
+    errorLog("❌ Error updating subscription statuses: " + error);
+    return { success: false, logs: [`❌ Error: ${error.message}`] };
   }
 };
 

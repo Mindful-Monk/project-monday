@@ -128,8 +128,25 @@ export const editImage = inngest.createFunction(
 
             // Step 3: Update user credits and release lock
             await step.run("update-user", async () => {
+                const user = await User.findById(userId);
+                if (!user) throw new Error("User not found during credit deduction");
+
+                let subCredits = user.subscriptionCredits || 0;
+                let credits = user.credits || 0;
+                let remainingCost = cost;
+
+                if (subCredits >= remainingCost) {
+                    subCredits -= remainingCost;
+                    remainingCost = 0;
+                } else {
+                    remainingCost -= subCredits;
+                    subCredits = 0;
+                    credits -= remainingCost;
+                }
+
                 await User.findByIdAndUpdate(userId, {
-                    $inc: { credits: -cost },
+                    subscriptionCredits: subCredits,
+                    credits: credits,
                     isProcessing: false,
                     processingStartedAt: null,
                 });

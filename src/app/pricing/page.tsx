@@ -68,9 +68,9 @@ async function Page() {
         <PricingPlans />
       </div>
 
-      {/* <div >
+      <div >
         <CreditPlans />
-      </div> */}
+      </div>
 
       <div className="max-w-7xl mx-auto px-4 pb-20">
         <PaymentMethodsSection paymentMethods={paymentMethods} />
