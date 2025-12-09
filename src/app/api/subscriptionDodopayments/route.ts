@@ -94,9 +94,9 @@ export async function POST(request: NextRequest) {
         let data
 
         try {
-            // const response = await fetch(`https://checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}&metadata_recieptId=${recieptId}`,
+            const response = await fetch(`https://checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}&metadata_recieptId=${recieptId}`,
 
-            const response = await fetch(`https://test.checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}&metadata_recieptId=${recieptId}`,     // -------- for test (2/3) -------
+                // const response = await fetch(`https://test.checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}&metadata_recieptId=${recieptId}`,     // -------- for test (2/3) -------
                 {
                     method: "POST",
                     headers: {
