@@ -6,11 +6,11 @@ import GlobalPayment from "@/models/globalPayment.model";
 
 const PRODUCT_CREDITS_MAP: Record<string, number> = {
   // "pdt_FVbWHN6kHsAcacdpPv5hx": 30,          // ----------- for test (3/3) -----------
-  "pdt_29gaEK10xqxVdT4jPDPJY": 30,
-  "pdt_jC8Dlk43ygEva1ZEy6Rjx": 80,
+  "pdt_29gaEK10xqxVdT4jPDPJY": 20,
+  "pdt_jC8Dlk43ygEva1ZEy6Rjx": 70,
   "pdt_Oeircq7YmGIC1FjGlOjuM": 220,
-  "pdt_d8QqZSJZlqMBI8Yz4s72E": 360,
-  "pdt_H5JH9GRMVLL7bJJUlT894": 960,
+  "pdt_d8QqZSJZlqMBI8Yz4s72E": 240,
+  "pdt_H5JH9GRMVLL7bJJUlT894": 840,
   "pdt_RQFlsEURFBhr8XBqfIydH": 2640,
 };
 

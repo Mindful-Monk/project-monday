@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { ArrowRight, ShieldCheck, Check, CheckIcon, X, Info } from "lucide-react";
+import { useState, useEffect } from 'react';
+import { ArrowRight, ShieldCheck, Check, CheckIcon, X, Info, Zap } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
@@ -24,7 +24,7 @@ const FEATURE_DETAILS: Record<string, string> = {
   "AI Keyword Generator": "Get optimized keywords and tags for your video to boost discoverability.",
   "Full Commercial License": "You own 100% of the rights to the thumbnails you generate for commercial use.",
   "Custom Text on Thumbnail": "Add your own specific text to thumbnails with perfect placement and styling.",
-  "Premium Visual Styles": "Access our curated library of high-performing thumbnail styles and aesthetics.",
+  "Preset Thumbnail Styles": "Access our curated library of high-performing thumbnail styles and aesthetics.",
   "Social Media Formats": "Generate thumbnails optimized for Instagram, TikTok, Shorts, and more.",
   "All AI Models Access": "Get unrestricted access to our most powerful and latest AI generation models.",
   "Enhance Thumbnail": "One-click 4K upscaling and enhancement for your thumbnails, correcting lighting, text, and visuals.",
@@ -32,6 +32,62 @@ const FEATURE_DETAILS: Record<string, string> = {
   "Priority Support": "Get faster response times and dedicated assistance from our support team.",
   "Early Access Features": "Be the first to try out experimental and new features before they launch."
 };
+
+const CountdownTimer = () => {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const calculateTimeLeft = () => {
+      const now = new Date();
+
+      // Target: Next Midnight (Rolling 24h urgency)
+      const target = new Date(now);
+      target.setHours(24, 0, 0, 0);
+
+      // If you want a fixed date like "Dec 11" from the image, we can do that,
+      // but "Next Midnight" is better for evergreen urgency.
+
+      const diff = target.getTime() - now.getTime();
+
+      if (diff <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
+
+      return {
+        days: 0, // Keeping 0 for daily cycle, or we can mock a larger "Event" date
+        hours: Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+        minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
+        seconds: Math.floor((diff % (1000 * 60)) / 1000)
+      };
+    };
+
+    setTimeLeft(calculateTimeLeft());
+
+    const timer = setInterval(() => {
+      setTimeLeft(calculateTimeLeft());
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const TimerBlock = ({ value, label }: { value: number, label: string }) => (
+    <div className="flex flex-col items-center justify-center bg-zinc-800/80 backdrop-blur-sm border border-white/10 rounded-2xl w-20 h-20 md:w-24 md:h-24">
+      <span className="text-3xl md:text-4xl font-bold text-white tabular-nums tracking-tight">
+        {value < 10 ? `0${value}` : value}
+      </span>
+      <span className="text-[10px] md:text-xs font-medium text-zinc-500 uppercase tracking-wider mt-1">
+        {label}
+      </span>
+    </div>
+  );
+
+  return (
+    <div className="flex items-center gap-3 md:gap-4">
+      <TimerBlock value={timeLeft.days} label="Days" />
+      <TimerBlock value={timeLeft.hours} label="Hours" />
+      <TimerBlock value={timeLeft.minutes} label="Mins" />
+      <TimerBlock value={timeLeft.seconds} label="Secs" />
+    </div>
+  );
+}
 
 const PricingPlans = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -147,7 +203,7 @@ const PricingPlans = () => {
     "AI Keyword Generator",
     'Full Commercial License',
     'Custom Text on Thumbnail',
-    'Premium Visual Styles',
+    'Preset Thumbnail Styles',
     "Social Media Formats",
     'All AI Models Access',
     'Enhance Thumbnail',
@@ -163,17 +219,17 @@ const PricingPlans = () => {
       name: 'Basic',
       // Monthly Data
       monthly: {
-        price: 19,
+        price: 9,
         id: "pdt_29gaEK10xqxVdT4jPDPJY",
-        credits: 30,
+        credits: 20,
       },
       // Yearly Data
       yearly: {
-        price: 12,
+        price: 7,
         id: "pdt_d8QqZSJZlqMBI8Yz4s72E",
-        credits: 360, // Bonus for yearly
+        credits: 240, // Bonus for yearly
       },
-      thumbnails: 30,
+      thumbnails: 20,
       features: allFeatures.slice(0, 8),
       desc: 'For hobbyists.',
       gradient: 'from-gray-200 to-gray-400',
@@ -185,21 +241,21 @@ const PricingPlans = () => {
       popular: true,
       // Monthly Data
       monthly: {
-        price: 39,
+        price: 29,
         id: "pdt_jC8Dlk43ygEva1ZEy6Rjx",
-        credits: 80,
+        credits: 70,
       },
-      thumbnails: 80,
+      thumbnails: 70,
       // Yearly Data
       yearly: {
-        price: 29,
+        price: 24,
         id: "pdt_H5JH9GRMVLL7bJJUlT894",
-        credits: 960, // Bonus for yearly
+        credits: 840, // Bonus for yearly
       },
       features: allFeatures.slice(0, 13),
       desc: 'For serious creators.',
       gradient: 'from-purple-400 to-blue-500',
-      btnColor: 'bg-white text-black hover:bg-gray-200',
+      btnColor: 'bg-gradient-to-r from-pink-600 to-rose-600 text-white hover:brightness-110 shadow-lg shadow-pink-900/20',
     },
     {
       id: "pro",
@@ -213,7 +269,7 @@ const PricingPlans = () => {
       thumbnails: 220,
       // Yearly Data
       yearly: {
-        price: 79,
+        price: 74,
         id: "pdt_RQFlsEURFBhr8XBqfIydH",
         credits: 2640, // Bonus for yearly
       },
@@ -225,19 +281,52 @@ const PricingPlans = () => {
   ];
 
   return (
-    <div className="relative overflow-hidden text-white font-sans py-24">
+    <div className="relative overflow-hidden text-white font-sans">
 
-      {/* Background Ambience */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[500px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none" />
+      {/* 1. HERO BANNER - High Urgency */}
+      <div className="relative w-full bg-black py-16 px-4 overflow-hidden border-b border-white/5">
+        {/* Banner Background Effects */}
+        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-pink-600/10 blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-900/10 blur-[120px] rounded-full pointer-events-none" />
 
-      <div className="container mx-auto px-4 relative z-10">
+        <div className="container mx-auto max-w-6xl relative z-10 flex flex-col md:flex-row items-center justify-between gap-10">
+          {/* Left Text */}
+          <div className="text-center md:text-left">
+            <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-6">
+              <span className="px-3 py-1 bg-gradient-to-r from-pink-600 to-rose-600 rounded-full text-[10px] font-bold uppercase tracking-widest text-white shadow-lg shadow-pink-900/40">
+                <span className="flex items-center gap-1"><Zap className="w-3 h-3 fill-current" /> Last Chance</span>
+              </span>
+              <span className="px-3 py-1 bg-white/10 border border-white/10 rounded-full text-[10px] font-bold uppercase tracking-widest text-zinc-300">
+                Limited Offer
+              </span>
+            </div>
 
-        {/* Header & Toggle */}
-        <div className="text-center mb-16">
-          <h2 className="text-5xl md:text-7xl font-bold  mb-6">
-            Plans for <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">Everyone</span>
+            <h1 className="text-4xl md:text-6xl font-black text-white leading-tight mb-4">
+              NeamX Holiday Sale <br />
+              <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-rose-500">
+                50% OFF
+              </span> Access
+            </h1>
+            <p className="text-zinc-400 text-sm md:text-base max-w-xl mx-auto md:mx-0">
+              The biggest price drop in NeamX history. Get access to most powerful AI thumbnail generator today.
+            </p>
+          </div>
+
+          {/* Right Timer */}
+          <div className="flex-shrink-0">
+            <CountdownTimer />
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto px-4 relative z-10 py-16">
+
+        {/* Pricing Header (Reduced since we have a hero banner) */}
+        <div className="text-center mb-12">
+          <p className="text-sm font-bold text-pink-500 uppercase tracking-widest mb-3">Pick Your Plan</p>
+          <h2 className="text-3xl md:text-5xl font-bold mb-8">
+            Scale your creativity with <br /> higher limits.
           </h2>
-          <p className="text-xl text-gray-400 mb-8">Choose the plan that fits your needs.</p>
 
           {/* 4. Billing Toggle Switch */}
           <div className="flex justify-center items-center gap-4">
@@ -275,9 +364,9 @@ const PricingPlans = () => {
                   scale: billingCycle === 'yearly' ? 1 : 0.9,
                   filter: billingCycle === 'yearly' ? 'grayscale(0%)' : 'grayscale(100%) brightness(70%)'
                 }}
-                className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-[#8B5CF6] text-white text-[10px] font-bold uppercase tracking-wider rounded-full shadow-lg shadow-purple-500/40 whitespace-nowrap"
+                className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 bg-green-600 text-white text-[10px] font-bold uppercase tracking-wider rounded-full shadow-lg shadow-green-900/20 whitespace-nowrap"
               >
-                Save upto 37%
+                Save 50%
               </motion.div>
             </div>
           </div>
@@ -293,6 +382,9 @@ const PricingPlans = () => {
             // 5. Calculate Price based on Cycle
             const currentPlanData = billingCycle === 'monthly' ? plan.monthly : plan.yearly;
             const price = currentPlanData.price;
+
+            // Generate Fake Original Price (e.g., ~50% more to show a 33% discount)
+            const originalPrice = Math.round(price * 2);
 
             // 6. Determine Plan Status
             const user = session?.user as any;
@@ -310,42 +402,59 @@ const PricingPlans = () => {
                 className={`
                   relative p-8 rounded-[32px] transition-all duration-300 group
                   ${isPopular
-                    ? 'bg-zinc-900/80 backdrop-blur-xl border border-white/10 scale-105 shadow-2xl shadow-purple-900/20 z-10'
-                    : 'bg-transparent border border-white/5 hover:bg-white/5 hover:border-white/10'
+                    ? 'bg-zinc-900/80 backdrop-blur-xl border border-pink-500/50 scale-105 shadow-2xl shadow-pink-900/20 z-10'
+                    : 'bg-zinc-950 border border-white/5 hover:bg-zinc-900 hover:border-white/10'
                   }
                 `}
               >
                 {isPopular && (
-                  <div className="absolute inset-0 bg-gradient-to-b from-purple-500/10 to-transparent rounded-[32px] pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-b from-pink-600/10 to-transparent rounded-[32px] pointer-events-none" />
                 )}
 
                 {isPopular && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1 bg-[#8B5CF6] text-white text-xs font-bold uppercase tracking-wider rounded-full shadow-lg shadow-purple-500/40">
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-gradient-to-r from-pink-600 to-rose-600 text-white text-xs font-bold uppercase tracking-widest rounded-full shadow-lg shadow-pink-600/40">
                     Most Popular
                   </div>
                 )}
 
                 <div className="relative text-center">
-                  <h3 className="text-lg font-medium text-gray-400 mb-2">{plan.name}</h3>
+                  <h3 className="text-xl font-bold text-white mb-2">{plan.name}</h3>
+                  <p className="text-zinc-500 text-sm mb-6">{plan.desc}</p>
 
-                  {/* Animated Price Switch */}
-                  <div className="flex items-baseline justify-center gap-1 mb-2">
-                    <span className="text-2xl text-gray-500">$</span>
-                    <motion.span
-                      key={price} // Triggers animation on change
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      className={`text-6xl font-bold tracking-tighter text-transparent bg-clip-text bg-gradient-to-b ${plan.gradient}`}
-                    >
-                      {price}
-                    </motion.span>
-                    <span className="text-lg text-gray-500 font-medium">/mo</span>
+                  {/* Pricing Display */}
+                  <div className="flex flex-col items-center justify-center mb-6">
+                    {/* Urgency Pill */}
+                    {isPopular && (
+                      <span className="mb-2 text-[10px] font-bold uppercase tracking-wide text-pink-400 bg-pink-500/10 border border-pink-500/20 px-2 py-0.5 rounded">
+                        Limited Offer
+                      </span>
+                    )}
+
+                    {/* Strikethrough Price */}
+                    <span className="text-xl text-zinc-600 line-through decoration-pink-500/80 decoration-1 font-bold mb-1">
+                      ${originalPrice}/mo
+                    </span>
+
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-3xl text-zinc-400 font-medium">$</span>
+                      <motion.span
+                        key={price}
+                        initial={{ opacity: 0, scale: 0.9 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className={`text-6xl font-black tracking-tighter ${isPopular ? 'text-white' : 'text-zinc-200'}`}
+                      >
+                        {price}
+                      </motion.span>
+                      <span className="text-lg text-zinc-500 font-medium">/mo</span>
+                    </div>
                   </div>
 
                   {/* Billing Detail */}
-                  <p className="text-gray-500 text-sm mb-8 h-5">
-                    {billingCycle === 'yearly' ? `Billed $${price * 12} yearly` : 'Billed monthly'}
-                  </p>
+                  <div className="h-6 mb-8 flex items-center justify-center">
+                    <span className="text-xs font-medium text-zinc-500 bg-zinc-900 px-3 py-1 rounded-full border border-white/5">
+                      {billingCycle === 'yearly' ? `Billed $${price * 12} yearly` : 'Billed monthly'}
+                    </span>
+                  </div>
 
                   {/* Features */}
                   <div className="mb-8 py-6 border-y border-white/5">
@@ -366,12 +475,12 @@ const PricingPlans = () => {
                         <div key={i} className={`flex items-start gap-3 text-sm group/feature ${isIncluded ? 'text-gray-400' : 'text-gray-600'}`}>
                           <div className="mt-0.5 min-w-[16px]">
                             {isIncluded ? (
-                              <CheckIcon className={`w-4 h-4 ${isPopular ? 'text-purple-500' : 'text-gray-600'}`} />
+                              <CheckIcon className={`w-4 h-4 ${isPopular ? 'text-pink-500' : 'text-zinc-400'}`} />
                             ) : (
-                              <X className="w-4 h-4 text-gray-700" />
+                              <X className="w-4 h-4 text-zinc-800" />
                             )}
                           </div>
-                          <span className={`${isIncluded ? '' : 'line-through'} flex-1`}>{feat}</span>
+                          <span className={`${isIncluded ? 'text-zinc-300' : 'line-through text-zinc-700'} flex-1`}>{feat}</span>
 
                           {/* Info Tooltip */}
                           <Tooltip>
