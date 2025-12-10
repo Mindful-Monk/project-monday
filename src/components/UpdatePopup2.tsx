@@ -8,7 +8,7 @@ const UpdatePopup2 = () => {
   const popupRef = useRef<HTMLDivElement>(null);
 
   // Current version - update this when you have a new version
-  const CURRENT_VERSION = '2.2.2';
+  const CURRENT_VERSION = '2.3.2';
   const STORAGE_KEY = 'update_popup_last_shown_version';
 
   // Featured update
@@ -117,7 +117,7 @@ const UpdatePopup2 = () => {
   const handleTryNow = () => {
     // Handle try now action
     // console.log('Try now clicked');
-   window.location.href = 'https://neamx.com/dashboard/image-edit';
+    window.location.href = 'https://neamx.com/dashboard/image-edit';
     closePopup();
   };
 
@@ -175,8 +175,8 @@ const UpdatePopup2 = () => {
               <h1 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white mb-2">
                 {featuredUpdate.title}
                 <span className="relative text-lg m-4 font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
-                                    Beta
-                                </span>
+                  Beta
+                </span>
               </h1>
 
               <p className="text-lg text-gray-600 dark:text-gray-300">
@@ -238,22 +238,21 @@ const UpdatePopup2 = () => {
                 {/* Primary Action Button */}
                 <div
                   className={`group relative overflow-hidden ${isMobile ? 'w-full' : 'flex-1'}`}
-                  // target="_blank"
-                  // rel="noopener noreferrer"
+                // target="_blank"
+                // rel="noopener noreferrer"
                 >
                   <button onClick={handleTryNow} className="w-full px-8 py-4 bg-gradient-to-r from-blue-600 via-blue-700 to-blue-800 hover:from-blue-700 hover:via-blue-800 hover:to-blue-900 text-white rounded-xl font-semibold transition-all duration-300 flex items-center justify-center gap-3 shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] relative z-10">
                     <span className="text-base">Try Now</span>
                     <ArrowRight size={20} className="transition-transform duration-300 group-hover:translate-x-1" />
-                    
-                     </button>
+
+                  </button>
                 </div>
 
                 {/* Secondary Action Button */}
                 <button
                   onClick={closePopup}
-                  className={`px-8 py-4 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-200 rounded-xl font-semibold transition-all duration-300 border-2 border-blue-200 dark:border-blue-800 hover:border-blue-300 dark:hover:border-blue-700 transform hover:scale-[1.01] active:scale-[0.99] ${
-                    isMobile ? 'w-full' : 'flex-1'
-                  }`}
+                  className={`px-8 py-4 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-700 dark:text-blue-300 hover:text-blue-800 dark:hover:text-blue-200 rounded-xl font-semibold transition-all duration-300 border-2 border-blue-200 dark:border-blue-800 hover:border-blue-300 dark:hover:border-blue-700 transform hover:scale-[1.01] active:scale-[0.99] ${isMobile ? 'w-full' : 'flex-1'
+                    }`}
                 >
                   <span className="text-base">Got it</span>
                 </button>

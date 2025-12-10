@@ -65,7 +65,7 @@ export default function Home() {
 
           {/* CTA Buttons */}
           <div className="flex flex-col md:flex-row items-center justify-center gap-4 mb-16">
-            <Link href="/dashboard/thumbnail-generate">
+            <Link href="/dashboard">
               <button className="group relative px-8 py-4 bg-white text-black rounded-full font-bold text-lg hover:scale-105 transition-transform duration-200 flex items-center gap-2 shadow-[0_0_40px_-10px_rgba(255,255,255,0.3)]">
                 Create Now
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -156,91 +156,91 @@ export default function Home() {
             </button>
           </Link> */}
 
-          {/* Simple Visual Grid */}
-          {/* <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto opacity-50 hover:opacity-100 transition-opacity duration-500">
+      {/* Simple Visual Grid */}
+      {/* <div className="mt-20 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-5xl mx-auto opacity-50 hover:opacity-100 transition-opacity duration-500">
             {['3DFigurine', 'viralHug', 'retroRedBoy', 'moodyMirror'].map((style, i) => (
               <div key={i} className="aspect-[3/4] bg-zinc-900 rounded-xl border border-white/5 overflow-hidden"> */}
-                {/* Placeholder for Style Images */}
-                {/* <div className="w-full h-full bg-gradient-to-br from-zinc-800 to-black" />
+      {/* Placeholder for Style Images */}
+      {/* <div className="w-full h-full bg-gradient-to-br from-zinc-800 to-black" />
               </div>
             ))}
           </div>
         </div>
       </section> */}
 
-            
+
 
       <div className="relative mt-20 mb-10 flex flex-col items-center w-screen" >
-            <div className={`flex items-center justify-center text-center text-4xl md:text-7xl xl:text-6xl m-5 font-bold`}>
-              AI Keywords Generator
-            </div>
+        <div className={`flex items-center justify-center text-center text-4xl md:text-7xl xl:text-6xl m-5 font-bold`}>
+          AI Keywords Generator
+        </div>
 
-            <div className="flex m-5 justify-center gap-2 overflow-x-scroll">
-              <p
-                className="text-sm md:text-xl text-gray-600 dark:text-gray-400 mb-8 leading-relaxed"
-                itemProp="description"
-              >
-                Rank higher and grow your channel with AI-generated trending YouTube keywords.
-              </p>
-            </div>
+        <div className="flex m-5 justify-center gap-2 overflow-x-scroll">
+          <p
+            className="text-sm md:text-xl text-gray-600 dark:text-gray-400 mb-8 leading-relaxed"
+            itemProp="description"
+          >
+            Rank higher and grow your channel with AI-generated trending YouTube keywords.
+          </p>
+        </div>
 
-            <div className="flex-1 md:w-3/5 w-5/6 relative">
-              <div className="relative group">
-                {/* Glassmorphism Container */}
-                <div className="relative overflow-hidden rounded-3xl bg-white/40 dark:bg-slate-800/40 backdrop-blur-lg border border-white/30 dark:border-slate-700/30 p-4 shadow-2xl group-hover:shadow-3xl transition-all duration-500 transform group-hover:scale-[1.02]">
-                  {/* Background Gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 dark:from-purple-400/10 dark:to-blue-400/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+        <div className="flex-1 md:w-3/5 w-5/6 relative">
+          <div className="relative group">
+            {/* Glassmorphism Container */}
+            <div className="relative overflow-hidden rounded-3xl bg-white/40 dark:bg-slate-800/40 backdrop-blur-lg border border-white/30 dark:border-slate-700/30 p-4 shadow-2xl group-hover:shadow-3xl transition-all duration-500 transform group-hover:scale-[1.02]">
+              {/* Background Gradient */}
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 dark:from-purple-400/10 dark:to-blue-400/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                  {/* Image */}
-                  <div className="relative z-10 rounded-2xl overflow-hidden">
+              {/* Image */}
+              <div className="relative z-10 rounded-2xl overflow-hidden">
 
 
-                    <video autoPlay muted loop src="/demoVdo/keywordgeneratordemo.mp4"></video>
+                <video autoPlay muted loop src="/demoVdo/keywordgeneratordemo.mp4"></video>
 
-                    {/* Overlay */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  </div>
-
-                  {/* Floating Stats */}
-                  <div className="absolute top-8 right-8 px-4 py-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-xl border border-white/50 dark:border-slate-700/50 shadow-lg">
-                    <div className="flex items-center gap-2">
-                      <Eye className="w-4 h-4 text-purple-600" />
-                      <span className="text-sm font-semibold text-gray-900 dark:text-white">Live Demo</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Decorative Elements */}
-                <div className="absolute -top-4 -left-4 w-24 h-24 bg-gradient-to-br from-purple-400/20 to-blue-400/20 rounded-full blur-xl animate-pulse" />
-                <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-xl animate-pulse delay-1000" />
+                {/* Overlay */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </div>
 
-
+              {/* Floating Stats */}
+              <div className="absolute top-8 right-8 px-4 py-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm rounded-xl border border-white/50 dark:border-slate-700/50 shadow-lg">
+                <div className="flex items-center gap-2">
+                  <Eye className="w-4 h-4 text-purple-600" />
+                  <span className="text-sm font-semibold text-gray-900 dark:text-white">Live Demo</span>
+                </div>
+              </div>
             </div>
 
-            <a href="/dashboard/keyword-generator" className="ml-2 mt-10 mb-5">
-            <button className="group relative border  hover:from-purple-700 hover:to-blue-700 dark:text-white text-black font-semibold py-3 px-4 rounded-full text-base md:text-lg transition-all duration-500 transform hover:scale-[1.02] shadow-2xl hover:shadow-indigo-500/25 backdrop-blur-sm overflow-hidden">
-              {/* Animated background overlay */}
-              <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-out"></div>
-
-              {/* Button content */}
-              <span className="relative flex items-center justify-center gap-3">
-                <span className="tracking-wide ">Generate Keywords</span>
-                <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors duration-300">
-                  <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-300" />
-                </div>
-              </span>
-
-              {/* Subtle glow effect */}
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-600/20 via-purple-600/20 to-blue-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10"></div>
-            </button>
-          </a>
-
+            {/* Decorative Elements */}
+            <div className="absolute -top-4 -left-4 w-24 h-24 bg-gradient-to-br from-purple-400/20 to-blue-400/20 rounded-full blur-xl animate-pulse" />
+            <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-xl animate-pulse delay-1000" />
           </div>
 
-          <FeaturesSection />
 
-          
+        </div>
+
+        <a href="/dashboard/keyword-generator" className="ml-2 mt-10 mb-5">
+          <button className="group relative border  hover:from-purple-700 hover:to-blue-700 dark:text-white text-black font-semibold py-3 px-4 rounded-full text-base md:text-lg transition-all duration-500 transform hover:scale-[1.02] shadow-2xl hover:shadow-indigo-500/25 backdrop-blur-sm overflow-hidden">
+            {/* Animated background overlay */}
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-out"></div>
+
+            {/* Button content */}
+            <span className="relative flex items-center justify-center gap-3">
+              <span className="tracking-wide ">Generate Keywords</span>
+              <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center group-hover:bg-white/30 transition-colors duration-300">
+                <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform duration-300" />
+              </div>
+            </span>
+
+            {/* Subtle glow effect */}
+            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-600/20 via-purple-600/20 to-blue-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10"></div>
+          </button>
+        </a>
+
+      </div>
+
+      <FeaturesSection />
+
+
 
 
 

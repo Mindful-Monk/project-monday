@@ -1,500 +1,317 @@
+'use client';
+
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Sparkles, ArrowRight, ChevronRight, Video, FileText, Mic, Layers, Zap, Palette, Volume2, ChevronLeft, BadgeDollarSign, LayoutDashboard, Sun, Dot, Radar, MessageCircle, Wrench } from 'lucide-react';
+import {
+  X, Sparkles, ArrowRight, ChevronRight, Zap,
+  MessageCircle, Wrench, ChevronLeft, ExternalLink,
+  Play,
+  ImageIcon
+} from 'lucide-react';
 import Link from 'next/link';
+import { motion, AnimatePresence } from 'framer-motion';
 
 const UpdatePopup = () => {
   const [isVisible, setIsVisible] = useState(false);
   const [selectedFeature, setSelectedFeature] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
-  const [showFeatureDetail, setShowFeatureDetail] = useState(false);
+  const [showFeatureDetail, setShowFeatureDetail] = useState(false); // Mobile navigation state
   const popupRef = useRef<HTMLDivElement>(null);
 
-  // Current version - update this when you have a new version
-  const CURRENT_VERSION = '2.2.2';
-  const STORAGE_KEY = 'update_popup_last_shown_version';
+  const CURRENT_VERSION = '3.0.1';
+  const STORAGE_KEY = 'neamx_update_v3.0.1'; // Unique key per version
 
-  // Feature data
   const features = [
     {
-      id: 'keyword-generator',
-      title: 'AI Keyword Generator - New',
+      id: 'new-v3-update',
+      title: 'NeamX V3', // Stronger title
       icon: Zap,
-      description: 'We rebuilt keyword research from the ground up. NeamX Keyword Generator doesn’t just suggest words — it understands search intent, audience behavior, and trending topics. Every result is powered by real-time data and advanced AI analysis, helping you uncover hidden opportunities and rank faster. This isn’t just keyword research — it’s your growth engine.',
+      // Focus on the result: Photorealism and accuracy
+      description: 'Our most advanced model yet. V3 delivers superior photorealism, enhanced composition, and deeper understanding of complex prompts.',
+      tag: 'New', // "Major Update" creates more hype than just "New"
       content: {
         type: 'video',
-        src: '/demoVdo/keywordgeneratordemo.mp4',
-        thumbnail: '/demoVdo/V2demoshow1.jpg'
+        src: '/demoVdo/v3demo.mp4',
+        thumbnail: '/demoVdo/v3demo.mp4.webp',
+        features: [
+          'Supports up to 7 Reference Images', // Fixed "upto"
+          'Enhanced Typography & Text Rendering', // "Better Text Designs" sounded a bit weak
+          'Real-time World Knowledge', // "Current World Data" is okay, this is punchier
+          'High-Fidelity Facial Reconstruction' // "More Accurate Faces" -> Professional term
+        ]
       }
     },
     {
-      id: 'ai-chatbot-support',
-      title: 'AI Chatbot Support',
-      icon: MessageCircle,
-      description: 'Get instant answers anytime with our new AI-powered support chatbot. Whether you need guidance on features, billing, or best practices, NeamX Chatbot is here to assist you directly within the platform.',
+      id: 'multiple-face-images',
+      title: 'Multi-Image Support', // More professional than "Multiple Face..."
+      icon: ImageIcon,
+      // Focus on the capability: Composing complex scenes
+      description: 'Create complex scenes with ease. Seamlessly integrate multiple distinct faces, logos, and reference assets into a single cohesive image.',
+      tag: 'New',
       content: {
         type: 'list',
         details: [
-          '24/7 instant support for common questions',
-          'Seamless integration within the NeamX dashboard',
-          'Smart guidance for using tools and features effectively',
-          'Continuously learning to provide more accurate help over time'
+          'Upload up to 7 Reference Assets', // Assets covers logos/objects too
+          'Combine multiple distinct faces and objects',
+          'Context-aware subject mapping', // Replaces "Accurately puts different faces..."
         ]
       }
     },
     {
-      id: 'minor-improvements',
-      title: 'Minor Improvements',
-      icon: Wrench,
-      description: 'We’ve made several enhancements to improve your overall experience:',
+      id: 'subscription-launch',
+      title: 'New Membership Plans', // More inviting than "Subscription Model"
+      icon: Sparkles, // Or 'Crown' / 'CreditCard'
+      // Focus on value: "Uninterrupted workflow" and "Scaling"
+      description: 'Scale your content production with our new flexible membership tiers. Enjoy monthly credit refills and priority access.',
+      tag: 'New',
       content: {
-        type: 'text',
+        type: 'list',
         details: [
-          'Our thumbnail generator just got more smarter. Better context understanding and sharper visuals',
-          'Dedicated feedback and feature request option to shape future updates',
-          'New Help Center to quickly answer your questions',
-          'Some improvements in UI for a smoother and more intuitive workflow'
+          'Three tailored tiers: Basic, Plus, and Pro',
+          'Exclusive credit top-ups for active subscribers', // Professional way to say "subscription required"
+          'View new pricing options in the pricing page.'
         ]
       }
     },
+    {
+      id: 'performance',
+      title: 'UI & Performance Overhaul',
+      icon: Wrench,
+      description: 'A faster, smoother experience. We’ve refined the dashboard workflow and optimized generation speeds.',
+      tag: 'Improved',
+      content: {
+        type: 'list',
+        details: [
+          'New Timeline-based editing workflow', // "Thread like" can be confusing; Timeline is precise
+          'Immersive Generation Animations',
+          'Optimized Mobile Responsiveness',
+          'Critical Bug Fixes & Stability Improvements'
+        ]
+      }
+    },
+
   ];
 
-  // Check screen size
+  // --- Logic Hooks ---
   useEffect(() => {
-    const checkScreenSize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
 
-    checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
-    return () => window.removeEventListener('resize', checkScreenSize);
-  }, []);
-
-  // Check if popup should be shown based on version
-  const shouldShowPopup = () => {
-    // In artifacts, we'll show popup by default for demo purposes
-    // In production, uncomment the localStorage logic below
-    // return true;
-    
-    // Production version:
-    try {
-      const lastShownVersion = localStorage.getItem(STORAGE_KEY);
-      return !lastShownVersion || lastShownVersion !== CURRENT_VERSION;
-    } catch (error) {
-      return true;
-    }
-  };
-
-  // Mark popup as shown for current version
-  const markPopupAsShown = () => {
-    // In artifacts, we'll skip localStorage
-    // In production, uncomment the localStorage logic below
-    
-    // Production version:
-    try {
-      localStorage.setItem(STORAGE_KEY, CURRENT_VERSION);
-    } catch (error) {
-      console.warn('Could not save popup state to localStorage');
-    }
-  };
-
-  // Initialize popup visibility
-  useEffect(() => {
-    if (shouldShowPopup()) {
-      const timer = setTimeout(() => {
-        setIsVisible(true);
-      }, 1500);
+    // Check storage for popup display
+    const hasSeenUpdate = localStorage.getItem(STORAGE_KEY);
+    if (!hasSeenUpdate) {
+      const timer = setTimeout(() => setIsVisible(true), 1500); // Delay for better UX
       return () => clearTimeout(timer);
     }
+
+    return () => window.removeEventListener('resize', checkMobile);
   }, []);
-
-  // Handle click outside
-  useEffect(() => {
-    const handleClickOutside = (event:any) => {
-      if (popupRef.current && !popupRef.current.contains(event.target)) {
-        closePopup();
-      }
-    };
-
-    if (isVisible) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isVisible]);
-
-  // Handle escape key
-  useEffect(() => {
-    const handleEscape = (event:any) => {
-      if (event.key === 'Escape') {
-        closePopup();
-      }
-    };
-
-    if (isVisible) {
-      document.addEventListener('keydown', handleEscape);
-    }
-
-    return () => {
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [isVisible]);
 
   const closePopup = () => {
     setIsVisible(false);
-    setShowFeatureDetail(false);
-    markPopupAsShown();
+    localStorage.setItem(STORAGE_KEY, 'true');
   };
 
-  const handleFeatureSelect = (index:any) => {
+  const handleMobileNav = (index: number) => {
     setSelectedFeature(index);
-    if (isMobile) {
-      setShowFeatureDetail(true);
-    }
-  };
-
-  const handleBackToList = () => {
-    setShowFeatureDetail(false);
-  };
-
-  // Demo function to simulate version update
-  const simulateVersionUpdate = () => {
-    setIsVisible(false);
-    setSelectedFeature(0);
-    setShowFeatureDetail(false);
-    setTimeout(() => setIsVisible(true), 500);
-  };
-
-  if (!isVisible) {
-    return (
-      // <div className="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-      //   <div className="container mx-auto px-4 py-8">
-      //     <div className="max-w-md mx-auto">
-      //       <div className="p-6 rounded-lg border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-      //         <h2 className="text-xl font-semibold mb-4 text-gray-900 dark:text-white">
-      //           Demo Controls
-      //         </h2>
-      //         <div className="space-y-3">
-      //           <button
-      //             onClick={simulateVersionUpdate}
-      //             className="w-full px-4 py-2 rounded-lg border border-blue-300 dark:border-blue-600 text-blue-700 dark:text-blue-300 hover:bg-blue-50 dark:hover:bg-blue-900 transition-colors"
-      //           >
-      //             Show Update Popup
-      //           </button>
-      //         </div>
-      //         <div className="mt-4 p-3 rounded-lg text-sm bg-gray-100 dark:bg-gray-700">
-      //           <p className="font-medium text-gray-700 dark:text-gray-300">
-      //             Current Version: {CURRENT_VERSION}
-      //           </p>
-      //           <p className="text-xs mt-1 text-gray-500 dark:text-gray-400">
-      //             Popup will only show once per version
-      //           </p>
-      //         </div>
-      //       </div>
-      //     </div>
-      //   </div>
-      // </div>
-      <div></div>
-    );
+    setShowFeatureDetail(true);
   }
 
+  if (!isVisible) return null;
+
   const currentFeature = features[selectedFeature];
-  const IconComponent = currentFeature.icon;
+  const Icon = currentFeature.icon;
 
   return (
-    <div className="md:min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300">
-      {/* Backdrop */}
-      <div 
-        className="fixed inset-0 bg-black/30 bg-opacity-50 backdrop-blur-sm z-50 transition-opacity duration-300"
-        style={{ animation: 'fadeIn 0.3s ease-out' }}
-      />
-      
-      {/* Popup */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
-        <div
+    <AnimatePresence>
+      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 md:p-6">
+
+        {/* Backdrop */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={closePopup}
+          className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        />
+
+        {/* Modal Container */}
+        <motion.div
           ref={popupRef}
-          className={`relative w-full mx-auto rounded-lg sm:rounded-2xl shadow-2xl border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 transition-all duration-300 ${
-            isMobile 
-              ? 'h-fit max-h-none rounded-none sm:rounded-lg sm:max-h-fit sm:h-auto' 
-              : 'max-w-6xl h-[80vh] max-h-[700px]'
-          }`}
-          style={{ 
-            animation: 'slideUp 0.4s ease-out'
-          }}
+          initial={{ opacity: 0, scale: 0.95, y: 20 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.95, y: 20 }}
+          className={`
+                relative w-full bg-[#0F0F0F] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col md:flex-row
+                ${isMobile ? 'h-[85vh]' : 'max-w-5xl h-[600px]'}
+            `}
         >
+          {/* Background Glows */}
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-purple-900/10 blur-[120px] rounded-full pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-blue-900/10 blur-[120px] rounded-full pointer-events-none" />
+
           {/* Close Button */}
           <button
             onClick={closePopup}
-            className="absolute top-3 right-3 sm:top-4 sm:right-4 p-2 rounded-full transition-colors z-10 hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+            className="absolute top-4 right-4 z-50 p-2 text-zinc-400 hover:text-white bg-black/20 hover:bg-white/10 rounded-full transition-colors backdrop-blur-md"
           >
-            <X size={isMobile ? 18 : 20} />
+            <X size={20} />
           </button>
 
-          {/* Mobile Layout */}
-          {isMobile ? (
-            <div className="flex flex-col h-fit">
-              {/* Header */}
-              <div className="flex items-center gap-3 p-4 pb-2 border-b border-gray-200 dark:border-gray-700">
-                {showFeatureDetail && (
-                  <button
-                    onClick={handleBackToList}
-                    className="p-1 rounded-full transition-colors hover:bg-gray-100 dark:hover:bg-gray-700 text-gray-500 dark:text-gray-400"
-                  >
-                    <ChevronLeft size={20} />
-                  </button>
-                )}
-                <div className="p-2 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full">
-                  <Sparkles className="text-white" size={16} />
-                </div>
-                <div className="flex-1">
-                  <h3 className="text-lg font-bold text-gray-900 dark:text-white">
-                    What's New
-                  </h3>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">
-                    Version {CURRENT_VERSION} • 2025-08-21
-                  </p>
-                </div>
+          {/* --- LEFT SIDEBAR (Navigation) --- */}
+          <div className={`
+                flex-shrink-0 w-full md:w-80 border-r border-white/5 bg-zinc-900/30 p-6 flex flex-col
+                ${isMobile && showFeatureDetail ? 'hidden' : 'flex'}
+            `}>
+            <div className="mb-8">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-bold uppercase tracking-wider mb-3">
+                <Sparkles size={12} /> New Update
               </div>
-
-              {!showFeatureDetail ? (
-                // Features List View
-                <div className="flex-1 overflow-y-auto p-4">
-                  <div className="space-y-2">
-                    {features.map((feature, index) => {
-                      const FeatureIcon = feature.icon;
-                      return (
-                        <button
-                          key={feature.id}
-                          onClick={() => handleFeatureSelect(index)}
-                          className="w-full p-4 rounded-lg text-left transition-colors duration-200 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 hover:border-gray-300 dark:hover:border-gray-600"
-                        >
-                          <div className="flex items-center gap-3">
-                            <div className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
-                              <FeatureIcon size={18} className="text-gray-600 dark:text-gray-300" />
-                            </div>
-                            <div className="flex-1">
-                              <h4 className="font-semibold text-sm mb-1">{feature.title}</h4>
-                              <p className="text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-                                {feature.description.length > 100 
-                                  ? feature.description.substring(0, 100) + '...' 
-                                  : feature.description}
-                              </p>
-                            </div>
-                            <ChevronRight size={16} className="text-gray-500 dark:text-gray-400" />
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ) : (
-                // Feature Detail View
-                <div className="flex-1 flex flex-col p-4">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
-                      <IconComponent 
-                        size={20} 
-                        className="text-gray-600 dark:text-gray-300"
-                      />
-                    </div>
-                    <h4 className="text-lg font-bold text-gray-900 dark:text-white">
-                      {currentFeature.title}
-                    </h4>
-                  </div>
-
-                  <p className="text-sm mb-6 leading-relaxed text-gray-600 dark:text-gray-300">
-                    {currentFeature.description}
-                  </p>
-
-                  {/* Content Area */}
-                  <div className="flex-1 overflow-y-auto mb-6">
-                    {currentFeature.content.type === 'video' ? (
-                      <div className="w-full aspect-video rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700">
-                        <div className="w-full h-full flex items-center justify-center">
-                          {/* <div className="text-center">
-                            <Video size={48} className="text-gray-500 dark:text-gray-400" />
-                            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                              Video Preview
-                            </p>
-                          </div> */}
-                           <video autoPlay muted loop src={currentFeature.content.src}></video>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="space-y-3">
-                        {currentFeature.content.details!.map((detail, index) => (
-                          <div key={index} className="flex items-start gap-3">
-                            <div className="w-2 h-2 rounded-full mt-2 bg-blue-500 dark:bg-blue-400" />
-                            <p className="text-sm text-gray-600 dark:text-gray-300">
-                              {detail}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* Bottom Action Buttons */}
-              <div className="p-4 border-t border-gray-200 dark:border-gray-700">
-                <div className="flex gap-3">
-                  <Link href='https://help.neamx.com/articles/1262867-keyword-generator'>
-                  <button
-                    className="flex-1 px-4 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center justify-center gap-2"
-                  >
-                    <span className="text-sm">Learn more</span>
-                    <ArrowRight size={16} />
-                  </button>
-                  </Link>
-                  <button
-                    onClick={closePopup}
-                    className="flex-1 px-4 py-3 rounded-lg font-medium transition-colors bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-                  >
-                    Got it
-                  </button>
-                </div>
-              </div>
+              <h2 className="text-2xl font-bold text-white tracking-tight">What's New</h2>
+              <p className="text-sm text-zinc-500 mt-1">Version {CURRENT_VERSION}</p>
             </div>
-          ) : (
-            // Desktop Layout
-            <div className="flex h-full">
-              {/* Left Panel - Features List */}
-              <div className="w-1/2 p-6 border-r border-gray-200 dark:border-gray-700">
-                {/* Header */}
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="p-2 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full">
-                    <Sparkles className="text-white" size={20} />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold text-gray-900 dark:text-white">
-                      What's New
-                    </h3>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      Version {CURRENT_VERSION} • 2025-08-21
-                    </p>
-                  </div>
-                </div>
 
-                {/* Features List */}
-                <div className="space-y-1 overflow-y-auto" style={{ maxHeight: 'calc(100% - 120px)' }}>
-                  {features.map((feature, index) => {
-                    const FeatureIcon = feature.icon;
-                    return (
-                      <button
-                        key={feature.id}
-                        onClick={() => handleFeatureSelect(index)}
-                        className={`w-full p-3 rounded-lg text-left transition-colors duration-200 flex items-center justify-between group ${
-                          selectedFeature === index
-                            ? 'bg-blue-50 dark:bg-blue-900 text-blue-700 dark:text-blue-300'
-                            : 'hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <FeatureIcon size={18} />
-                          <span className="font-medium">{feature.title}</span>
-                        </div>
-                        <ChevronRight 
-                          size={16} 
-                          className={`transition-transform duration-200 ${
-                            selectedFeature === index ? 'rotate-90' : ''
-                          }`}
-                        />
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Right Panel - Feature Details */}
-              <div className="w-1/2 p-6 flex flex-col">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="p-2 rounded-full bg-gray-100 dark:bg-gray-700">
-                    <IconComponent 
-                      size={20} 
-                      className="text-gray-600 dark:text-gray-300"
-                    />
-                  </div>
-                  <h4 className="text-xl font-bold text-gray-900 dark:text-white">
-                    {currentFeature.title}
-                  </h4>
-                </div>
-
-                <p className="text-sm mb-6 leading-relaxed text-gray-600 dark:text-gray-300">
-                  {currentFeature.description}
-                </p>
-
-                {/* Content Area */}
-                <div className="flex-1 overflow-y-auto">
-                  {currentFeature.content.type === 'video' ? (
-                    <div className="w-full aspect-video rounded-lg overflow-hidden bg-gray-100 dark:bg-gray-700">
-                      <div className="w-full h-full flex items-center justify-center">
-                          {/* <div className="text-center">
-                            <Video size={48} className="text-gray-500 dark:text-gray-400" />
-                            <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">
-                              Video Preview
-                            </p>
-                          </div> */}
-                          <video autoPlay muted loop src={currentFeature.content.src}></video>
-                        </div>
+            <div className="flex-1 space-y-2 overflow-y-auto">
+              {features.map((feature, idx) => {
+                const ItemIcon = feature.icon;
+                const isSelected = selectedFeature === idx;
+                return (
+                  <button
+                    key={feature.id}
+                    onClick={() => isMobile ? handleMobileNav(idx) : setSelectedFeature(idx)}
+                    className={`
+                                    w-full text-left p-3 rounded-xl transition-all duration-200 border group
+                                    ${isSelected
+                        ? 'bg-zinc-800 border-purple-500/30 shadow-lg'
+                        : 'border-transparent hover:bg-zinc-800/50 hover:border-white/5'
+                      }
+                                `}
+                  >
+                    <div className="flex items-center gap-3 mb-1">
+                      <ItemIcon size={18} className={isSelected ? 'text-purple-400' : 'text-zinc-500 group-hover:text-zinc-300'} />
+                      <span className={`text-sm font-semibold ${isSelected ? 'text-white' : 'text-zinc-400 group-hover:text-white'}`}>
+                        {feature.title}
+                      </span>
+                      {feature.tag && (
+                        <span className="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-white/10 text-white border border-white/5">
+                          {feature.tag}
+                        </span>
+                      )}
                     </div>
-                  ) : (
-                    <div className="space-y-3">
-                      {currentFeature.content.details!.map((detail, index) => (
-                        <div key={index} className="flex items-start gap-3">
-                          <div className="w-2 h-2 rounded-full mt-2 bg-blue-500 dark:bg-blue-400" />
-                          <p className="text-sm text-gray-600 dark:text-gray-300">
-                            {detail}
-                          </p>
+                    <p className="text-xs text-zinc-500 line-clamp-1 pl-8">
+                      {feature.description}
+                    </p>
+                  </button>
+                )
+              })}
+            </div>
+
+            {/* Mobile: Dismiss Button */}
+            {isMobile && (
+              <button
+                onClick={closePopup}
+                className="mt-4 w-full py-3 bg-white text-black font-bold rounded-xl"
+              >
+                Close
+              </button>
+            )}
+          </div>
+
+          {/* --- RIGHT CONTENT (Detail View) --- */}
+          <div className={`
+                flex-1 relative bg-black/20 p-6 md:p-10 flex flex-col
+                ${isMobile && !showFeatureDetail ? 'hidden' : 'flex'}
+            `}>
+            {/* Mobile Back Button */}
+            {isMobile && (
+              <button
+                onClick={() => setShowFeatureDetail(false)}
+                className="flex items-center gap-1 text-zinc-400 mb-6 hover:text-white"
+              >
+                <ChevronLeft size={18} /> Back
+              </button>
+            )}
+
+            {/* Header */}
+            <div className="mb-6">
+              <div className="flex items-center gap-3 mb-2">
+                <div className="p-2 bg-zinc-800 rounded-lg text-purple-400">
+                  <Icon size={24} />
+                </div>
+                <h2 className="text-3xl font-bold text-white">{currentFeature.title}</h2>
+              </div>
+              <p className="text-zinc-400 text-lg leading-relaxed max-w-2xl">
+                {currentFeature.description}
+              </p>
+            </div>
+
+            {/* Visual Content Area */}
+            <div className="flex-1 min-h-0 bg-zinc-900/50 border border-white/5 rounded-2xl overflow-hidden relative group">
+
+              {currentFeature.content.type === 'video' ? (
+                <div className="relative w-full h-full">
+                  <video
+                    src={currentFeature.content.src}
+                    poster={currentFeature.content.thumbnail}
+                    autoPlay muted loop playsInline
+                    className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
+                  />
+                  {/* Gradient Overlay for Text Visibility */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
+
+                  {/* Feature Pills Overlay */}
+                  <div className="absolute bottom-6 left-6 right-6">
+                    <div className="flex flex-wrap gap-2">
+                      {currentFeature.content.features?.map((feat, i) => (
+                        <div key={i} className="flex items-center gap-1.5 px-3 py-1.5 bg-black/60 backdrop-blur-md border border-white/10 rounded-lg text-xs font-medium text-zinc-200">
+                          <Sparkles size={10} className="text-purple-400" /> {feat}
                         </div>
                       ))}
                     </div>
-                  )}
+                  </div>
                 </div>
-
-                {/* Action Buttons */}
-                <div className="mt-6 flex gap-3">
-                <Link href='https://help.neamx.com/articles/1262867-keyword-generator'>
-                  <button
-                    className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-lg font-medium hover:from-blue-700 hover:to-purple-700 transition-all duration-200 flex items-center gap-2"
-                  >
-                    Learn more
-                    <ArrowRight size={16} />
-                  </button>
-                  </Link> 
-                   <button
-                    onClick={closePopup}
-                    className="px-6 py-2.5 rounded-lg font-medium transition-colors bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-600"
-                  >
-                    Got it
-                  </button> 
-                 
+              ) : (
+                <div className="p-8 h-full flex flex-col justify-center">
+                  <h4 className="text-lg font-semibold text-white mb-6">Update Highlights</h4>
+                  <div className="grid gap-4">
+                    {currentFeature.content.details?.map((detail, i) => (
+                      <motion.div
+                        key={i}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: i * 0.1 }}
+                        className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/5"
+                      >
+                        <div className="mt-1 w-1.5 h-1.5 rounded-full bg-purple-500 shadow-[0_0_8px_rgba(168,85,247,0.8)]" />
+                        <span className="text-zinc-300 text-sm">{detail}</span>
+                      </motion.div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
-          )}
-        </div>
-      </div>
 
-      <style jsx>{`
-        @keyframes fadeIn {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        
-        @keyframes slideUp {
-          from { 
-            opacity: 0;
-            transform: translateY(20px) scale(0.95);
-          }
-          to { 
-            opacity: 1;
-            transform: translateY(0) scale(1);
-          }
-        }
-      `}</style>
-    </div>
+            {/* Footer Actions */}
+            <div className="mt-6 flex items-center justify-end gap-3">
+              {/* <Link href="https://help.neamx.com" target="_blank" className="text-zinc-500 hover:text-white text-sm font-medium transition-colors flex items-center gap-1 mr-auto">
+                View Changelog <ExternalLink size={12} />
+              </Link> */}
+
+              {!isMobile && (
+                <button
+                  onClick={closePopup}
+                  className="px-6 py-2.5 bg-white text-black hover:bg-zinc-200 rounded-xl text-sm font-bold transition-colors"
+                >
+                  Got it
+                </button>
+              )}
+            </div>
+
+          </div>
+
+        </motion.div>
+      </div>
+    </AnimatePresence>
   );
 };
 
