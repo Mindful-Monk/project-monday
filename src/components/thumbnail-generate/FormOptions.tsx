@@ -134,15 +134,6 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
     // Configuration for each model to keep the JSX clean
     const getModelInfo = (version: string) => {
         switch (version) {
-            case "V1":
-                return {
-                    name: "V1",
-                    description: "Our first model. Legacy version.",
-                    icon: Zap,
-                    colorClass: "text-blue-400",
-                    bgGradient: "from-blue-500/20 to-blue-600/5",
-                    badge: "Free"
-                };
             case "V2":
                 return {
                     name: "V2",
