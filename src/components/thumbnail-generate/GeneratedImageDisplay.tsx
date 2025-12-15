@@ -1,8 +1,10 @@
 "use client";
 
+import Link from 'next/link';
+
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { History, GitBranch, ArrowDown, Sparkles, Pencil, Quote, CornerDownRight, GitCommit } from 'lucide-react';
+import { History, GitBranch, ArrowDown, Sparkles, Pencil, Quote, CornerDownRight, GitCommit, ArrowRight, CheckCircle2, Crown } from 'lucide-react';
 import ImagePopupGeneratedImage from '@/components/ImagePopupGeneratedImage';
 import GeneratedImgBtns from '@/components/GeneratedImgBtns';
 import { EditThumbnail } from '../EditThumbnail';
@@ -270,6 +272,8 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                             </div>
                         </motion.div>
 
+
+
                         {/* --- ACTION BAR --- */}
                         <div className="mt-4 mb-2 z-10 flex flex-col items-center gap-4 w-full max-w-3xl">
                             {/* <div className="bg-zinc-900/80 border border-white/10 w-full rounded-xl backdrop-blur-md shadow-lg"> */}
@@ -317,6 +321,88 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                         </AnimatePresence>
 
                         <div className="h-12" />
+
+                        {/* V3 Upsell if V1 */}
+                        {isOriginal && generatedImageData?.modelVersion === "V1" && (
+                            <motion.div
+                                initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                transition={{ delay: 0.4, type: "spring", stiffness: 200 }}
+                                className="mt-6 w-full max-w-2xl relative group"
+                            >
+                                {/* Animated Gradient Border */}
+                                <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-600 rounded-xl opacity-40 blur animate-tilt group-hover:opacity-75 transition duration-500"></div>
+
+                                <div className="relative bg-[#0B0F17] border border-blue-500/30 rounded-xl p-5 md:p-6 overflow-hidden">
+
+                                    {/* Background Texture */}
+                                    <div className="absolute inset-0 bg-[url('/noise.png')] opacity-5 mix-blend-overlay"></div>
+                                    <div className="absolute right-0 top-0 w-64 h-64 bg-blue-600/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2"></div>
+
+                                    <div className="relative flex flex-col md:flex-row items-center justify-between gap-6">
+
+                                        {/* Left Side: Copy */}
+                                        <div className="flex-1 text-center md:text-left space-y-3">
+                                            <div className="flex items-center justify-center md:justify-start gap-2">
+                                                {/* Badge - FIXED TYPO */}
+                                                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                                                    <Crown className="w-3 h-3" /> Recommended
+                                                </span>
+                                            </div>
+
+                                            <div className="space-y-1">
+                                                <h3 className="text-xl font-bold text-white flex items-center justify-center md:justify-start gap-2">
+                                                    Want Better Thubmails? <Sparkles className="w-5 h-5 text-indigo-400" />
+                                                </h3>
+                                                {/* POLISHED TEXT */}
+                                                <p className="text-sm text-zinc-400">
+
+                                                    You’re currently using <span className="text-zinc-200 font-medium">V1, our first model. It creates basic thumbnails and is free.</span> Upgrade to V3 for photorealistic visuals and viral styles.
+
+                                                </p>
+                                                {/* <p className="text-xs text-amber-500/80 font-medium bg-amber-500/5 px-2 py-1 rounded border border-amber-500/10 inline-block mt-1">
+                                                    Note: You are using v1 free model and results will not be as expected.
+                                                </p> */}
+                                            </div>
+
+                                            {/* Features List */}
+                                            <div className="flex flex-wrap justify-center md:justify-start gap-x-6 gap-y-2 text-sm pt-1">
+                                                {[
+                                                    "Real Faces",
+                                                    "Viral Styles",
+                                                    "Current World Knowledge",
+                                                    "Better Text Design",
+                                                    "Upload Your Own Images"
+                                                ].map((feature, i) => (
+                                                    <div key={i} className="flex items-center gap-2 text-zinc-300">
+                                                        <CheckCircle2 className="w-4 h-4 text-blue-500" />
+                                                        <span>{feature}</span>
+                                                    </div>
+                                                ))}
+                                            </div>
+
+                                            {/* Link - FIXED UX */}
+                                            <div className="pt-2 flex justify-center md:justify-start">
+                                                <Link
+                                                    href="/explore"
+                                                    className="text-sm text-indigo-400 hover:text-indigo-300 font-medium hover:underline decoration-indigo-500/50 underline-offset-4 transition-all"
+                                                >
+                                                    View V3 Model Examples →
+                                                </Link>
+                                            </div>
+                                        </div>
+
+                                        {/* Right Side: CTA */}
+                                        <div className="flex-shrink-0">
+                                            <Link href="/pricing" className="flex items-center gap-2 text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-lg shadow-blue-900/40 px-5 py-3 rounded-lg transition-all transform group-hover:scale-105">
+                                                Use V3 Model
+                                                <Sparkles className="w-4 h-4 text-yellow-300" />
+                                            </Link>
+                                        </div>
+                                    </div>
+                                </div>
+                            </motion.div>
+                        )}
                     </div>
                 );
             })}

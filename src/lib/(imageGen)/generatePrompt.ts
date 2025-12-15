@@ -1,11 +1,9 @@
-import OpenAI from "openai";
-import { z } from "zod";
-import { zodTextFormat } from "openai/helpers/zod";
+import axios from "axios";
+
+const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY
+const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
 
 export async function generatePrompt({ data }: any) {
-
-    // console.log("This is prompt recieved data:------------------------- ", data)
-
 
     let includeText
     if (data.includeText == 'auto') {
@@ -45,7 +43,7 @@ export async function generatePrompt({ data }: any) {
     } else if (data.style == 'animatedConcept') {
         style = "Static compositions implying motion through blurred edges, directional streaks, or sequential imagery suggesting animation potential."
     } else if (data.style == 'mrbeast') {
-        style = "Thumbnail style should be exactly similar to popular thumbnails of youtuber ‘mrbeast’"
+        style = "Thumbnail style should be exactly similar to popular thumbnails of youtuber 'mrbeast'"
     } else {
         throw new Error("Invalid style type");
     }
@@ -60,7 +58,7 @@ export async function generatePrompt({ data }: any) {
         faceInstructions = "You should use the face of the person from the input image. The face should look natural and integrated as part of the thumbnail. You may change the person's clothing, pose, or expression to make it relevant to the thumbnail content while maintaining the person's facial features. Ensure the face is clearly visible and well-lit. No text should overlap the face area.";
     }
 
-    let prompt = `You are a professional thumbnail designer. Suggest a highly attractive and eye-catching YouTube thumbnail for the video titled: ‘${data.videoTitle}’. Your response must begin with the phrase: “An image of”.
+    let prompt = `You are a professional thumbnail designer. Suggest a highly attractive and eye-catching YouTube thumbnail for the video titled: '${data.videoTitle}'. Your response must begin with the phrase: "An image of".
 
 Follow these steps:
 1. Search online for existing popular thumbnails on this topic and take inspiration from their style.
@@ -77,11 +75,12 @@ Rules:
 4. Strictly follow this design style: ${style}
 5. Do NOT include:
    - Multiple suggestions
-   - YouTuber names or phrases like “big YouTubers”
+   - YouTuber names or phrases like "big YouTubers"
    - Irrelevant or excessive visual elements
    - Dull, unclear, or hard-to-read text
-   - Text ending in both “?!” (e.g., “This happened?!”)
+   - Text ending in both "?!" (e.g., "This happened?!")
    - Long, unrelated text
+   - Text should not be more than 5 words
 
 Important: You are giving this prompt to a machine. Be unambiguous and specific. Your answer should be a single, detailed paragraph (~100 words) describing exactly how the thumbnail should appear visually along with whether it should be highly realistic or animated or something else. No indecisiveness, no alternatives, no vague terms. Image should be ultra-realistic 8k, ultra-detailed, crisp, colorful and vivid. No pixelation, hyperreal clarity.
 Also please choose one or many categories from the prompt which suits best the prompt is about. Choose categories from these only- ['gaming',
@@ -96,90 +95,109 @@ Also please choose one or many categories from the prompt which suits best the p
     'business',
     'finance',
     'documentary']
+
+Please respond with a JSON object containing:
+- "prompt": the thumbnail description
+- "category": an array of relevant categories from the list provided
 `;
 
-    if (faceInstructions) {
-        prompt += ` 6. ${faceInstructions}`;
-    }
 
     if (data.customInstructions) {
-        prompt += ` 7. ${data.customInstructions}`;
+        prompt += ` 6. ${data.customInstructions}`;
     }
-
-    // console.log("This is the prompt sending to ai: ", prompt)
 
     try {
-        const openai = new OpenAI();
 
-        const outputFormat = z.object({
-            prompt: z.string(),
-            category: z.array(z.string()),
+        const requestData = {
+            model: "x-ai/grok-4.1-fast",
+            messages: [
+                {
+                    role: "user",
+                    content: prompt
+                }
+            ],
+
+            response_format: {
+                type: "json_object"
+            }
+        };
+
+        const response = await axios.post(OPENROUTER_URL, requestData, {
+            headers: {
+                "Authorization": `Bearer ${OPENROUTER_API_KEY}`,
+                "Content-Type": "application/json"
+            }
         });
 
-        if (hasFaceImages) {
-            // Use ChatGPT 5 with image input for face integration
-            // Note: Response API doesn't support image input, so we use chat completions
-            const enhancedPrompt = `${prompt}\n\nPlease respond with a JSON object containing:\n- "prompt": the thumbnail description\n- "category": an array of relevant categories from the list provided`;
+        // console.log("OpenRouter response:", response.data);
 
-            const response = await openai.chat.completions.create({
-                model: "gpt-5.1",
-                messages: [{
-                    role: "user",
-                    content: [
-                        {
-                            type: "text",
-                            text: enhancedPrompt
-                        },
-                        {
-                            type: "image_url",
-                            image_url: {
-                                url: data.faceImages[0],
-                                detail: "high"
-                            },
-                        },
-                    ],
-                }],
-                response_format: {
-                    type: "json_object"
-                }
-            });
-
-            // console.log("ChatGPT 5 with image (chat completions): ", response);
-            const reply = JSON.parse(response.choices[0].message.content || "{}");
-
-            // Ensure category is included, fallback to empty array if missing
-            if (!reply.category || !Array.isArray(reply.category)) {
-                reply.category = [];
-            }
-
-            return reply;
-
-        } else {
-            // Use regular ChatGPT 5 for text-only prompts
-            const response = await openai.responses.create({
-                model: "gpt-5.1",
-                input: prompt,
-                text: {
-                    format: zodTextFormat(outputFormat, "event"),
-                },
-            });
-
-            // console.log("ChatGPT 5 text-only: ", response);
-            const reply = JSON.parse(response.output_text);
-
-            // Ensure category is included, fallback to empty array if missing
-            if (!reply.category || !Array.isArray(reply.category)) {
-                reply.category = [];
-            }
-
-            return reply;
+        // Check for errors in the response
+        if (response.data.error) {
+            throw new Error(`OpenRouter API error: ${response.data.error.message || JSON.stringify(response.data.error)}`);
         }
 
-    } catch (error) {
-        console.log(error);
+        if (!response.data.choices || response.data.choices.length === 0) {
+            throw new Error("No choices returned from OpenRouter API");
+        }
+
+        // Parse the response from OpenRouter
+        let reply;
+        try {
+            const messageContent = response.data.choices[0].message.content;
+
+            // console.log("Raw message content:", messageContent);
+
+            // The content might be a JSON string or already parsed
+            if (typeof messageContent === 'string') {
+                // Remove markdown code blocks if present
+                let cleanedContent = messageContent
+                    .replace(/^```(?:json)?\s*/i, '')
+                    .replace(/\s*```\s*$/i, '')
+                    .trim();
+
+                reply = JSON.parse(cleanedContent);
+            } else {
+                reply = messageContent;
+            }
+
+            // console.log("Parsed reply:", reply);
+        } catch (parseError: any) {
+            console.error("Error parsing response:", parseError.message);
+
+            // More robust fallback parsing
+            try {
+                const messageContent = response.data.choices[0].message.content;
+
+                // Remove markdown code blocks first
+                let cleanedContent = messageContent
+                    .replace(/^```(?:json)?\s*/i, '')
+                    .replace(/\s*```\s*$/i, '')
+                    .trim();
+
+                // Try parsing the cleaned content directly
+                reply = JSON.parse(cleanedContent);
+                // console.log("Successfully parsed from cleaned fallback:", reply);
+
+            } catch (fallbackError: any) {
+                console.error("Fallback parsing also failed:", fallbackError.message);
+                // console.error("Raw response:", JSON.stringify(response.data, null, 2));
+                throw new Error("Could not parse JSON from response: " + parseError.message);
+            }
+        }
+
+        // Ensure category is included, fallback to empty array if missing
+        if (!reply.category || !Array.isArray(reply.category)) {
+            reply.category = [];
+        }
+
+        return reply;
+
+    } catch (error: any) {
+        console.error("Error calling OpenRouter API:", error.message);
+        if (error.response) {
+            console.error("Response status:", error.response.status);
+            console.error("Response data:", error.response.data);
+        }
         throw error;
     }
-
-
 }
-

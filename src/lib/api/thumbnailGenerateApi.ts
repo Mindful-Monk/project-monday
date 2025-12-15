@@ -44,8 +44,6 @@ export interface SaveImageResponse {
  */
 export const generateImage = async (data: FormData): Promise<GenerateImageResponse> => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-    const res = await axios.post(`${apiUrl}/api/generateThumbnail`, { data });
-    return res.data;
 
     // if (data.modelVersion === "V2_Fast") {
     //     const res = await axios.post(`${apiUrl}/api/generateImageV2_Fast`, { data });
@@ -53,10 +51,14 @@ export const generateImage = async (data: FormData): Promise<GenerateImageRespon
     // } else if (data.modelVersion === "V2") {
     //     const res = await axios.post(`${apiUrl}/api/generateImageV2`, { data });
     //     return res.data;
-    // } else if (data.modelVersion === "V1") {
-    //     const res = await axios.post(`${apiUrl}/api/generateImage`, { data });
-    //     return res.data;
-    // }
+    if (data.modelVersion === "V1") {
+        const res = await axios.post(`${apiUrl}/api/generateThumbnailV1`, { data });
+        return res.data;
+    }
+    else {
+        const res = await axios.post(`${apiUrl}/api/generateThumbnail`, { data });
+        return res.data;
+    }
 
     // throw new Error('Invalid model version');
 };

@@ -253,6 +253,7 @@ export const ModelVersionFieldSection: React.FC<ModelVersionFieldSectionProps> =
                                             ["V3", "v3"],
                                             ["V2", "v2"],
                                             ["V2_Fast", "v2 Fast"],
+                                            ["V1", "v1"],
                                         ].map(([value, label]) => (
                                             <div key={value} onClick={() => {
                                                 if (isLocked) {

@@ -1,65 +1,64 @@
-import { GoogleGenAI } from "@google/genai";
-import * as fs from "node:fs";
-import fetch from "node-fetch";
+import axios from "axios";
 
-async function sendSeg({ data }:any,reply: any) {
+async function sendSeg({ data }: any, reply: any) {
+
   const aspectRatio = data.aspectRatio
-  
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) throw new Error("GEMINI_API_KEY environment variable is missing");
+  const quality = "standard"
 
-  const ai = new GoogleGenAI({ apiKey });
+  let resolution;
+  if (aspectRatio === "16:9") resolution = "1536x1024";
+  else if (aspectRatio === "9:16") resolution = "1024x1536";
+  else if (aspectRatio === "1:1") resolution = "1024x1024";
+  else throw new Error("Invalid aspect ratio");
+
+  let imgQuality;
+  if (quality === "standard") imgQuality = "medium";
+  else if (quality === "high") imgQuality = "high";
+  else throw new Error("Invalid quality");
+
+  // console.log("This is uploadedImageUrl received in generateSeg", uploadedImageUrl)
+  // console.log("I am going to non-face route--------------")
+
+
+
+  function sanitizePrompt(prompt: any) {
+    return prompt
+      .replace(/[“”]/g, '"') // Replace curly double quotes with straight
+      .replace(/[‘’]/g, "'") // Replace curly single quotes with straight
+      .replace(/\u00A0/g, ' ') // Replace non-breaking spaces
+      .normalize('NFKC');     // Normalize unicode to plain ASCII where possible
+  }
+
+  const payload = {
+    "prompt": sanitizePrompt(
+      reply + " Image should be ultra-realistic 8k, ultra-detailed, crisp, and vivid. No pixelation, hyperreal clarity."
+    ),
+    "aspect_ratio": aspectRatio || "16:9",
+    "width": 1440,
+    "height": 1440,
+    "seed": -1,
+  };
+
+  const api_key = process.env.SEGMIND_API_KEY;
+  const url = "https://api.segmind.com/v1/p-image";
 
   try {
-    const response: any = await ai.models.generateImages({
-      model: "imagen-4.0-ultra-generate-001",
-      prompt: reply,
-      config: {
-        numberOfImages: 1,
-        aspectRatio: aspectRatio,
-      },
-    });
 
-    // console.log(response)
+    // console.log('Mobile Payload:', JSON.stringify(payload));
+    // console.log("Prompt on mobile:", payload.prompt);
 
-    const images =
-      response?.generatedImages ||
-      response?.images ||
-      response?.data ||
-      [];
 
-    if (!images.length) throw new Error("No images returned from Imagen");
 
-    let idx = 1;
-    let finalBuffer: Buffer | null = null;
+    const response = await axios.post(url, payload, { responseType: 'arraybuffer', headers: { 'x-api-key': api_key } });
+    const buffer = response.data;
 
-    for (const img of images) {
-      let b64 =
-        img?.image?.imageBytes ||
-        img?.imageBytes ||
-        img?.bytesBase64Encoded ||
-        img?.b64Json;
+    // console.log("This is image response: ", response)
+    // console.log("This is buffer image response: ", buffer)
+    return buffer;
 
-      if (b64) {
-        finalBuffer = Buffer.from(b64, "base64");
-      } else if (img?.uri) {
-        // fallback: fetch from uri
-        const res = await fetch(img.uri);
-        const arrBuf = await res.arrayBuffer();
-        finalBuffer = Buffer.from(arrBuf);
-      }
 
-      if (finalBuffer) {
-        fs.writeFileSync(`imagen-${idx}.png`, finalBuffer);
-        idx++;
-      }
-    }
-
-    if (!finalBuffer) throw new Error("Imagen did not return usable image data");
-
-    return finalBuffer;
-  } catch (error) {
-    console.error("sendSeg error:", error);
+  } catch (error: any) {
+    console.error("Error generating or uploading image or some error in sendSeg code:", error.response?.data || error.message);
     throw error;
   }
 }

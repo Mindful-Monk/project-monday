@@ -6,9 +6,10 @@ interface GenerateButtonProps {
     isDisabled: boolean;
     creditCost: string;
     text?: string;
+    isFree?: boolean;
 }
 
-export const GenerateButton: React.FC<GenerateButtonProps> = ({ isLoading, isDisabled, creditCost, text = 'Generate' }) => {
+export const GenerateButton: React.FC<GenerateButtonProps> = ({ isLoading, isDisabled, creditCost, text = 'Generate', isFree = false }) => {
     return (
         <button
             type="submit"
@@ -47,7 +48,7 @@ export const GenerateButton: React.FC<GenerateButtonProps> = ({ isLoading, isDis
                     ${isLoading || isDisabled ? 'bg-white/5' : 'bg-black/10'}
                 `}>
                     <Sparkle className="w-3.5 h-3.5 fill-current" />
-                    {creditCost}
+                    {isFree ? "FREE" : creditCost}
                 </div>
             </div>
         </button>

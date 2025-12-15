@@ -1,11 +1,11 @@
 "use client"
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import Image from 'next/image'
-import { Sparkles, Zap, ArrowRight, Plus, Slash, CreditCard, Sparkle } from 'lucide-react'
+import { Sparkles, Zap, ArrowRight, Plus, Slash, CreditCard, Sparkle, AlertCircle } from 'lucide-react'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { useSession } from 'next-auth/react'
@@ -33,6 +33,7 @@ const Page = () => {
     const [showCreditMessage, setShowCreditMessage] = useState(false)
     const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false)
     const [modelVersion, setModelVersion] = useState("V3")
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const { data: session, status, update } = useSession()
     const toast = useToast()
 
@@ -49,6 +50,35 @@ const Page = () => {
             modelVersion: "V3",
         },
     })
+
+    const [isFree, setIsFree] = useState(false); // State to track free availability
+
+    const checkIsFree = async () => {
+        try {
+            const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/fetchIsFree`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+            });
+            const data = await response.json();
+            if (data.success) {
+                setIsFree(data.isFree);
+            }
+        } catch (error) {
+            console.error("Failed to check free limit:", error);
+        }
+    };
+
+    // Automatically switch to V1 if user has 0 credits
+    useEffect(() => {
+        if (status === "authenticated" && session?.user) {
+            checkIsFree();
+            const totalCredits = (session.user.credits || 0) + (session.user.subscriptionCredits || 0);
+            if (totalCredits === 0) {
+                form.setValue("modelVersion", "V1");
+                setModelVersion("V1");
+            }
+        }
+    }, [status, session, form]);
 
     // Use custom hooks
     const creditCost = useCreditCalculation({ form })
@@ -78,7 +108,8 @@ const Page = () => {
             setGeneratedCompressedImage(compressedUrl)
         },
         onError: (message) => {
-            toast.showError(message)
+            setErrorMessage(message)
+            // toast.showError(message) // Optional: disable toast if showing inline
         },
         updateSession: update,
         saveJob,
@@ -95,13 +126,17 @@ const Page = () => {
             setShowSubscriptionMessage(true)
             return
         }
-        const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
-        if (totalCredits < parseInt(creditCost)) {
-            setShowCreditMessage(true)
-            return
+
+        if (data.modelVersion != "V1") {
+            const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
+            if (totalCredits < parseInt(creditCost)) {
+                setShowCreditMessage(true)
+                return
+            }
         }
 
         setShowCreditMessage(false)
+        setErrorMessage(null)
         await submitGeneration(data)
     }
 
@@ -197,6 +232,7 @@ const Page = () => {
                                                     isLoading={isLoading}
                                                     isDisabled={false}
                                                     creditCost={creditCost}
+                                                    isFree={isFree && modelVersion === "V1"}
                                                 />
                                             </div>
                                         </div>
@@ -226,6 +262,36 @@ const Page = () => {
                         {showCreditMessage && (
                             <InsufficientCreditsMessage />
                         )}
+
+                        {errorMessage && (<>
+                            <div className="max-w-3xl mx-auto my-8 bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex items-center gap-3">
+                                <AlertCircle className="w-5 h-5 text-red-400" />
+                                <span className="text-red-200 font-medium">
+                                    {errorMessage.includes("upgrade plan") ? (
+                                        <>
+                                            {errorMessage.split("upgrade plan")[0]}
+                                            <Link href="/pricing" className="underline hover:text-red-100 transition-colors">
+                                                upgrade plan
+                                            </Link>
+                                            {errorMessage.split("upgrade plan")[1]}
+                                        </>
+                                    ) : (
+                                        errorMessage
+                                    )}
+                                </span>
+                            </div>
+                            <InsufficientCreditsMessage />
+                        </>
+                        )}
+
+                        {isFree && modelVersion === "V1" && (
+                            <div className="flex my-7 justify-center">
+                                <p className="text-xs text-amber-500/80 font-medium bg-amber-500/5 px-2 py-1 rounded border border-amber-500/10 inline-block mt-1">
+                                    Note: You are using free model V1, results will not be as expected, upgrade to V3 to get best results.
+                                </p>
+                            </div>
+                        )}
+
 
                         {/* Generated Image */}
                         <GeneratedImageDisplay

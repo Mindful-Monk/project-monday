@@ -26,7 +26,7 @@ export const useImageGeneration = ({
 
     const getProgressInterval = (modelVersion: string, hasFaceImage: boolean): number => {
         if (modelVersion === "V1") {
-            return hasFaceImage ? 1400 : 600;
+            return hasFaceImage ? 1400 : 300;
         } else if (modelVersion === "V2_Fast") {
             return hasFaceImage ? 700 : 300;
         } else if (modelVersion === "V2") {
@@ -158,7 +158,7 @@ export const useImageGeneration = ({
             console.error('Generation Error:', error.response?.data || error.message);
 
             const message = axios.isAxiosError(error)
-                ? error.response?.data?.message || error.message
+                ? error.response?.data?.error || error.response?.data?.message || error.message
                 : 'Internal server error. Please try again.';
 
             onError(message);

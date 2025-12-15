@@ -134,10 +134,19 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
     // Configuration for each model to keep the JSX clean
     const getModelInfo = (version: string) => {
         switch (version) {
+            case "V1":
+                return {
+                    name: "V1",
+                    description: "Our first model. Legacy version.",
+                    icon: Zap,
+                    colorClass: "text-blue-400",
+                    bgGradient: "from-blue-500/20 to-blue-600/5",
+                    badge: "Free"
+                };
             case "V2":
                 return {
                     name: "V2",
-                    description: "Budget-friendly. Good for testing ideas.",
+                    description: "Budget-friendly. Ideal for testing ideas.",
                     icon: Zap,
                     colorClass: "text-blue-400",
                     bgGradient: "from-blue-500/20 to-blue-600/5",
@@ -146,7 +155,7 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
             case "V2_Fast":
                 return {
                     name: "V2 Fast",
-                    description: "Blazing fast generation in 4K resolution.",
+                    description: "Blazing fast generation with 4K resolution.",
                     icon: Gauge,
                     colorClass: "text-amber-400",
                     bgGradient: "from-amber-500/20 to-orange-600/5",
@@ -155,7 +164,7 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
             case "V3":
                 return {
                     name: "V3",
-                    description: "Our most advanced model. Viral quality.",
+                    description: "Our most advanced model. Built for viral-quality thumbnails",
                     icon: Sparkles,
                     colorClass: "text-purple-400",
                     bgGradient: "from-purple-500/20 to-pink-600/5",
