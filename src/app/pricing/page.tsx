@@ -45,17 +45,6 @@ async function Page() {
     }
   ];
 
-
-  const forwarded = (await headers()).get('x-forwarded-for');
-  const ip = forwarded?.split(',')[0] ?? '127.0.0.1';
-
-  let userCountryCode = await getCountryFromIp(ip);
-
-  if (userCountryCode === 'IN') {
-    console.log("Redirecting to India-specific pricing page.");
-    redirect('/pricing/in');
-  }
-
   return (
     <div className="">
 
