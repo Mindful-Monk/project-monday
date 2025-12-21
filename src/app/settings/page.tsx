@@ -10,6 +10,7 @@ import DeleteAccount from '@/components/settings/DeleteAccount'
 import ThemeSwitch from '@/components/settings/ThemeSwitch'
 import UserProfile from '@/components/settings/UserProfile'
 import HeaderDashboard from '@/components/HeaderDashboard'
+import FeaturebaseSupport from '@/components/FeaturebaseSupport'
 
 const SettingsPage = () => {
     const { data: session } = useSession()
@@ -24,6 +25,7 @@ const SettingsPage = () => {
 
     return (
         <div className='relative'>
+            <FeaturebaseSupport />
             <Sidebar>
                 <div className='relative min-h-screen '>
                     {/* Header */}
@@ -54,7 +56,7 @@ const SettingsPage = () => {
                             <div className='space-y-4'>
                                 <PaymentReceipt />
                                 {/* <ThemeSwitch /> */}
-                                {/* <DeleteAccount />  */}
+                                <DeleteAccount />
                             </div>
                         </div>
 

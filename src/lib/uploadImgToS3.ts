@@ -2,6 +2,7 @@
 import { S3Client, PutObjectCommand, HeadBucketCommand } from "@aws-sdk/client-s3";
 import { randomBytes } from "crypto";
 import sharp from "sharp";
+import { compressImageToTarget } from "./compressImage";
 import { performance } from "perf_hooks";
 
 // Configuration constants
@@ -183,11 +184,11 @@ const processImage = async (buffer: Buffer): Promise<{
   metadata: sharp.Metadata;
 }> => {
   const metadata = await validateImageBuffer(buffer);
-  
+
   try {
     // Process WebP conversion
     const webpBuffer = await sharp(buffer)
-      .webp({ 
+      .webp({
         quality: WEBP_QUALITY,
         effort: 4, // Good balance of compression vs speed
         smartSubsample: true
@@ -234,14 +235,14 @@ const uploadToS3 = async (
 };
 
 // Main upload function
-async function uploadImgToS3({ 
-  generatedImg, 
+async function uploadImgToS3({
+  generatedImg,
   userId,
-  maxFileSize = MAX_FILE_SIZE 
+  maxFileSize = MAX_FILE_SIZE
 }: UploadParams): Promise<UploadResult> {
   const startTime = performance.now();
   const requestId = randomBytes(8).toString('hex');
-  
+
   log.info('Upload started', {
     requestId,
     userId,
@@ -256,8 +257,15 @@ async function uploadImgToS3({
     }
 
     // Process image
-    const { originalBuffer, webpBuffer, metadata } = await processImage(generatedImg);
-    
+    let { originalBuffer, webpBuffer, metadata } = await processImage(generatedImg);
+
+    // Compress original image if needed (ensure < 2MB)
+    originalBuffer = await compressImageToTarget(originalBuffer);
+
+    // Update metadata after compression (size might have changed, dimensions might have changed if resized)
+    const compressedMetadata = await sharp(originalBuffer).metadata();
+    metadata = { ...metadata, ...compressedMetadata };
+
     // Generate filenames
     const baseName = generateSecureFilename();
     const originalKey = `${baseName}.${metadata.format}`;
@@ -270,7 +278,7 @@ async function uploadImgToS3({
     ]);
 
     const uploadTime = performance.now() - startTime;
-    
+
     log.info('Upload completed successfully', {
       requestId,
       userId,
@@ -292,7 +300,7 @@ async function uploadImgToS3({
 
   } catch (error) {
     const uploadTime = performance.now() - startTime;
-    
+
     // Log error with context
     log.error('Upload failed', error, {
       requestId,

@@ -129,7 +129,6 @@ export default async function RootLayout({
                 `}
               </Script>
               <FeaturebaseAuth />
-              <FeaturebaseSupport />
               <FeaturebaseSurvey />
 
               <Script

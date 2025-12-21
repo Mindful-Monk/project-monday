@@ -17,10 +17,13 @@ import {
 // Components
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import FeaturebaseSupport from "@/components/FeaturebaseSupport";
 
 const ContactPage = () => {
   return (
     <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 overflow-hidden">
+
+      <FeaturebaseSupport />
 
       <Header />
 

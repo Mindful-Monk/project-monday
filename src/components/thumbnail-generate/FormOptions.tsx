@@ -146,7 +146,7 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
             case "V2_Fast":
                 return {
                     name: "V2 Fast",
-                    description: "Blazing fast generation with 4K resolution.",
+                    description: "Blazing fast generation with high quality.",
                     icon: Gauge,
                     colorClass: "text-amber-400",
                     bgGradient: "from-amber-500/20 to-orange-600/5",

@@ -7,6 +7,7 @@ import { redirect } from 'next/navigation';
 import PaymentMethodsSection from '../customElements/PaymentMethodsSection'
 import { getCountryFromIp } from '@/lib/getCountryFromIp';
 import CreditPlans from '@/components/CreditPlans';
+import FeaturebaseSupport from '@/components/FeaturebaseSupport';
 
 
 async function Page() {
@@ -47,6 +48,7 @@ async function Page() {
 
   return (
     <div className="">
+      <FeaturebaseSupport />
 
       {/* Background Ambience */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none" />

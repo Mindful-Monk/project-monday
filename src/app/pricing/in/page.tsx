@@ -3,6 +3,7 @@ import AnnouncementBar from '@/components/AnnouncementBar'
 import CountdownTimer from '@/components/CountdownTimer'
 import CreditPlansIndia from '@/components/CreditsPlansIndia'
 import Faq from '@/components/Faq'
+import FeaturebaseSupport from '@/components/FeaturebaseSupport'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import { ArrowUpRight } from 'lucide-react'
@@ -53,6 +54,7 @@ const page = () => {
 
   return (
     <div className="relative">
+      <FeaturebaseSupport />
 
       {/* <AnnouncementBar/> */}
 

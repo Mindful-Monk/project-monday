@@ -25,6 +25,7 @@ import ExploreImages from '@/components/ExploreImages'
 import HeaderDashboard from '@/components/HeaderDashboard'
 import UpdatePopup from '@/components/UpdatePopup'
 import UpdatePopup2 from '@/components/UpdatePopup2'
+import FeaturebaseSupport from '@/components/FeaturebaseSupport'
 
 const Dashboard = () => {
   const { data: session } = useSession()
@@ -108,9 +109,10 @@ const Dashboard = () => {
 
   return (
     <Sidebar>
+      <FeaturebaseSupport />
       <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 relative overflow-x-hidden">
 
-        <UpdatePopup />
+        {/* <UpdatePopup /> */}
         {/* <UpdatePopup2 /> */}
         {/* --- BACKGROUND AMBIENCE --- */}
         <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-purple-900/20 rounded-full blur-[120px] pointer-events-none z-0" />

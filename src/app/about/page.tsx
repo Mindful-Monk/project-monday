@@ -10,6 +10,7 @@ import {
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import Link from 'next/link';
+import FeaturebaseSupport from '@/components/FeaturebaseSupport';
 
 export const metadata: Metadata = {
   title: "NeamX | Best AI Thumbnail Maker & YouTube Growth Tool",
@@ -34,6 +35,8 @@ const structuredData = {
 const AboutPage = () => {
   return (
     <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 overflow-x-hidden">
+
+      <FeaturebaseSupport />
 
       <script
         type="application/ld+json"
