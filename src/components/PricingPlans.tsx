@@ -302,7 +302,7 @@ const PricingPlans = () => {
             </div>
 
             <h1 className="text-4xl md:text-6xl font-black text-white leading-tight mb-4">
-              NeamX Holiday Sale <br />
+              NeamX Special Sale <br />
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-rose-500">
                 50% OFF
               </span> Access

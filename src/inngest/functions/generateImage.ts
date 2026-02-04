@@ -15,6 +15,9 @@ import sendGptV2 from "@/lib/(imageGenV2)/sendGptV2";
 import sendGptFaceV2 from "@/lib/(imageGenV2)/sendGptFaceV2";
 import sendGemini from "@/lib/(imageGenV3)/sendGemini";
 import sendGeminiFace from "@/lib/(imageGenV3)/sendGeminiFace";
+import { generateOpenRouterImage, generateOpenRouterImageWithFaces } from "@/lib/(imageGenV3)/sendOpenRouter";
+import { createPromptForGemini } from "@/lib/(imageGenV3)/createPromptForGemini";
+import axios from "axios";
 import { generateCategory } from "@/lib/(imageGenV3)/generateCategory";
 
 export const generateThumbnail = inngest.createFunction(
@@ -95,7 +98,27 @@ export const generateThumbnail = inngest.createFunction(
                     } else if (modelVersion === "V2_Fast") {
                         bufferImg = await sendSegFaceImgV2_Fast(data, promptResult.prompt);
                     } else if (modelVersion === "V3") {
-                        bufferImg = await sendGeminiFace(data);
+                        try {
+                            bufferImg = await sendGeminiFace(data);
+                        } catch (error: any) {
+                            console.warn("Vertex AI face generation failed, attempting fallback to OpenRouter...", error.message);
+                            if (!process.env.OPENROUTER_API_KEY) {
+                                throw new Error(`Vertex AI failed: ${error.message}. Fallback failed: OPENROUTER_API_KEY not set.`);
+                            }
+                            try {
+                                const prompt = await createPromptForGemini(data);
+                                const imageUrls = await generateOpenRouterImageWithFaces(prompt, data.data.faceImages);
+                                if (imageUrls && imageUrls.length > 0) {
+                                    const imageUrl = imageUrls[0];
+                                    const response = await axios.get(imageUrl, { responseType: 'arraybuffer' });
+                                    bufferImg = Buffer.from(response.data);
+                                } else {
+                                    throw new Error("OpenRouter fallback returned no images.");
+                                }
+                            } catch (fallbackError: any) {
+                                throw new Error(`Vertex AI failed: ${error.message} || Fallback failed: ${fallbackError.message}`);
+                            }
+                        }
                     } else {
                         throw new Error(`Invalid model version: ${modelVersion}`);
                     }
@@ -107,7 +130,27 @@ export const generateThumbnail = inngest.createFunction(
                     } else if (modelVersion === "V2_Fast") {
                         bufferImg = await sendSegV2_Fast(data, promptResult.prompt);
                     } else if (modelVersion === "V3") {
-                        bufferImg = await sendGemini(data);
+                        try {
+                            bufferImg = await sendGemini(data);
+                        } catch (error: any) {
+                            console.warn("Vertex AI generation failed, attempting fallback to OpenRouter...", error.message);
+                            if (!process.env.OPENROUTER_API_KEY) {
+                                throw new Error(`Vertex AI failed: ${error.message}. Fallback failed: OPENROUTER_API_KEY not set.`);
+                            }
+                            try {
+                                const prompt = await createPromptForGemini(data);
+                                const imageUrls = await generateOpenRouterImage(prompt);
+                                if (imageUrls && imageUrls.length > 0) {
+                                    const imageUrl = imageUrls[0];
+                                    const response = await axios.get(imageUrl, { responseType: 'arraybuffer' });
+                                    bufferImg = Buffer.from(response.data);
+                                } else {
+                                    throw new Error("OpenRouter fallback returned no images.");
+                                }
+                            } catch (fallbackError: any) {
+                                throw new Error(`Vertex AI failed: ${error.message} || Fallback failed: ${fallbackError.message}`);
+                            }
+                        }
                     } else {
                         throw new Error(`Invalid model version: ${modelVersion}`);
                     }

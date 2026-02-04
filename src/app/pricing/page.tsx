@@ -46,9 +46,21 @@ async function Page() {
     }
   ];
 
+
+  const forwarded = (await headers()).get('x-forwarded-for');
+  const ip = forwarded?.split(',')[0] ?? '127.0.0.1';
+
+  let userCountryCode = await getCountryFromIp(ip);
+
+  if (userCountryCode === 'IN') {
+    console.log("Redirecting to India-specific pricing page.");
+    redirect('/pricing/in');
+  }
+
+
   return (
     <div className="">
-      <FeaturebaseSupport />
+      {/* <FeaturebaseSupport /> */}
 
       {/* Background Ambience */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none" />

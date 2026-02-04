@@ -31,8 +31,9 @@ const PromoBanner = () => {
 
   return (
     <Link href="/pricing" className="w-full bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 hover:brightness-110 transition-all text-white h-10 md:h-11 flex items-center justify-center gap-3 text-xs md:text-sm font-bold uppercase tracking-wide px-4 cursor-pointer relative z-[60] shadow-xl shadow-pink-900/20">
-      <span className="hidden md:inline text-white/90">🔥 FLASH SALE:</span>
-      <span className="drop-shadow-sm">NeamX Holiday Deal Ends in: <span className="tabular-nums font-black text-white">{timeLeft}</span></span>
+      <span className="hidden md:inline text-white/90">🔥 LIMITED OFFER:</span>
+      <span className="drop-shadow-sm">NeamX Special Deal Ends in: <span className="tabular-nums font-black text-white">{timeLeft}</span>
+      </span>
       <span className="bg-white text-pink-600 px-2.5 py-0.5 rounded-full text-[10px] md:text-xs font-black ml-1 shadow-sm">GET 50% OFF</span>
       <ArrowRight className="w-4 h-4" />
     </Link>

@@ -54,7 +54,7 @@ const page = () => {
 
   return (
     <div className="relative">
-      <FeaturebaseSupport />
+      {/* <FeaturebaseSupport /> */}
 
       {/* <AnnouncementBar/> */}
 

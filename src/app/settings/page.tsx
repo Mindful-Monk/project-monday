@@ -25,7 +25,7 @@ const SettingsPage = () => {
 
     return (
         <div className='relative'>
-            <FeaturebaseSupport />
+            {/* <FeaturebaseSupport /> */}
             <Sidebar>
                 <div className='relative min-h-screen '>
                     {/* Header */}
