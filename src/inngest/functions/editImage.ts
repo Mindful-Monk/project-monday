@@ -78,7 +78,7 @@ export const editImage = inngest.createFunction(
                     }
 
                     const requestData = {
-                        model: "google/gemini-3-pro-image-preview",
+                        model: "google/gemini-3.1-flash-image-preview",
                         messages: [
                             {
                                 role: "user",
@@ -133,8 +133,8 @@ export const editImage = inngest.createFunction(
                     console.warn("OpenRouter edit failed, attempting fallback to Vertex AI...", openRouterError.message);
 
                     // Fallback to Vertex AI
-                    const project = process.env.GOOGLE_CLOUD_PROJECT_ID || 'gen-lang-client-0944058757';
-                    const location = process.env.GOOGLE_CLOUD_LOCATION || 'us-central1';
+                    const project = process.env.GOOGLE_CLOUD_PROJECT_ID;
+                    const location = process.env.GOOGLE_CLOUD_LOCATION;
 
                     const client = new GoogleGenAI({
                         vertexai: true,
@@ -147,7 +147,7 @@ export const editImage = inngest.createFunction(
                     };
 
                     const response = await client.models.generateContent({
-                        model: "gemini-3-pro-image-preview",
+                        model: "gemini-3.1-flash-image-preview",
                         contents: [
                             {
                                 role: "user",
@@ -159,7 +159,7 @@ export const editImage = inngest.createFunction(
                             tools: [groundingTool],
                             imageConfig: {
                                 aspectRatio: aspectRatio,
-                                imageSize: "2K",
+                                imageSize: "1K",
                             },
                         }
                     });

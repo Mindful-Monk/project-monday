@@ -105,26 +105,53 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
             const base64 = await imageUrlToBase64(imageUrl);
             if (!base64) throw new Error("Failed to process image");
 
-            // 1. Enhance API
+            // 1. Start enhance job (returns jobId)
             const res = await axios.post('/api/enhanceImage', {
                 data: { faceImage: base64 }
             });
 
             if (!res.data.success) throw new Error(res.data.message || "Enhancement failed");
 
-            const uploadedImgUrl = res.data.res;
+            const jobId = res.data.jobId;
+            if (!jobId) throw new Error("No job ID returned from enhance API");
 
-            // 2. Save DB
-            const saveResponse = await axios.post('/api/saveEnhanceImgToDB', {
-                uploadedImgUrl
-            });
+            // 2. Poll for job completion
+            let attempts = 0;
+            const maxAttempts = 60; // ~2 minutes at 2s intervals
+            let imageData: any = null;
 
-            if (!saveResponse.data.success) throw new Error("Failed to save history");
+            while (attempts < maxAttempts) {
+                await new Promise(resolve => setTimeout(resolve, 2000));
+                attempts++;
+
+                try {
+                    const statusRes = await axios.get(`/api/imageStatus/${jobId}`);
+                    const data = statusRes.data;
+
+                    if (data.status === 'completed') {
+                        imageData = data.image;
+                        break;
+                    }
+                    // "processing" means still running, keep polling
+                } catch (pollError: any) {
+                    if (pollError.response?.status === 404) {
+                        continue;
+                    }
+                    throw pollError;
+                }
+            }
+
+            if (!imageData || !imageData.url) {
+                throw new Error("Enhancement timed out. Please try again.");
+            }
+
+            // 3. Extract image URL from result
+            const originalImageUrl = imageData.url;
 
             await update(); // Refresh credits
 
-            // 3. Update Timeline
-            handleNewGeneration(uploadedImgUrl.originalImageUrl, nodeId, "Enhanced Version", 'enhance');
+            // 4. Update Timeline
+            handleNewGeneration(originalImageUrl, nodeId, "Enhanced Version", 'enhance');
 
             toast.showSuccess("Image enhanced successfully!");
 
@@ -132,7 +159,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
             console.error(error);
             const message = axios.isAxiosError(error)
                 ? error.response?.data?.message || error.message
-                : 'Enhancement failed. Please try again.';
+                : error.message || 'Enhancement failed. Please try again.';
             toast.showError(message);
         } finally {
             setEnhancingIds(prev => prev.filter(id => id !== nodeId));
