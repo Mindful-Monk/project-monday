@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "d2ajfnmm1yb72y.cloudfront.net"
+      },
+      {
+        protocol: "https",
+        hostname: "cdn.discordapp.com"
+      },
+      {
+        protocol: "https",
+        hostname: "avatars.githubusercontent.com"
       }
     ],
   },

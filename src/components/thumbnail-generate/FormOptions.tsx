@@ -159,7 +159,7 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
                     icon: Sparkles,
                     colorClass: "text-purple-400",
                     bgGradient: "from-purple-500/20 to-pink-600/5",
-                    badge: "New"
+                    badge: "Best"
                 };
             default:
                 return {

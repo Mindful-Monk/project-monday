@@ -12,7 +12,7 @@ const client = new GoogleGenAI({
 });
 
 // Instantiate the model
-const model = 'gemini-3-pro-image-preview';
+const model = 'gemini-3.1-flash-image-preview';
 
 async function sendGemini({ data }: any) {
 
@@ -38,7 +38,7 @@ async function sendGemini({ data }: any) {
         tools: [groundingTool],
         imageConfig: {
           aspectRatio: data.aspectRatio,
-          imageSize: "2K",
+          imageSize: "1K",
         },
       },
     });

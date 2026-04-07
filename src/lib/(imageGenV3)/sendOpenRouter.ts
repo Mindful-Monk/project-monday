@@ -33,7 +33,7 @@ export async function generateOpenRouterImageWithFaces(prompt: string, faceImage
     }
 
     const requestData = {
-      model: "google/gemini-3-pro-image-preview",
+      model: "google/gemini-3.1-flash-image-preview",
       messages: [
         {
           role: "user",
@@ -102,7 +102,7 @@ export async function generateOpenRouterImageWithFaces(prompt: string, faceImage
 export async function generateOpenRouterImage(prompt: string) {
   try {
     const requestData = {
-      model: "google/gemini-3-pro-image-preview",
+      model: "google/gemini-3.1-flash-image-preview",
       messages: [
         {
           role: "user",

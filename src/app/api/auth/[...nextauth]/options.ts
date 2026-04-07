@@ -1,6 +1,8 @@
 import dbConnect from "@/dbConnect/dbConnect";
 import { NextAuthOptions } from "next-auth"
 import GoogleProvider from "next-auth/providers/google";
+import DiscordProvider from "next-auth/providers/discord";
+import GitHubProvider from "next-auth/providers/github";
 import User from "@/models/user.model"
 import { headers } from "next/headers";
 import { getCountryFromIp } from "@/lib/getCountryFromIp";
@@ -10,6 +12,14 @@ export const authOptions: NextAuthOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    }),
+    DiscordProvider({
+      clientId: process.env.DISCORD_CLIENT_ID!,
+      clientSecret: process.env.DISCORD_CLIENT_SECRET!,
+    }),
+    GitHubProvider({
+      clientId: process.env.GITHUB_CLIENT_ID!,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET!,
     }),
   ],
 
@@ -43,11 +53,13 @@ export const authOptions: NextAuthOptions = {
           // Create a new user
           console.log(profile);
 
+          // Discord uses 'image_url' or constructs avatar from id+avatar hash
+          const avatar = (profile as any).picture || (profile as any).image_url || profile.image;
 
           await User.create({
             email: profile.email,
             name: profile.name,
-            avatar: profile.picture,
+            avatar: avatar,
             credits: defaultCredits || 0, // Default credits for new users
           });
         }

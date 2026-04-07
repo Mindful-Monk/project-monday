@@ -130,11 +130,13 @@ const Page = () => {
 
 
                         <div className="text-center md:mt-12 mt-20 mb-20">
+
                             {/* Badge */}
-                            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-#8B5CF6] text-sm font-bold text-blue-400 mb-8 backdrop-blur-sm shadow-[0_0_20px_-5px_rgba(59,130,246,0.3)]">
+                            {/* <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-#8B5CF6] text-sm font-bold text-blue-400 mb-8 backdrop-blur-sm shadow-[0_0_20px_-5px_rgba(59,130,246,0.3)]">
                                 <Sparkles className="w-4 h-4" />
                                 <span>New: NeamX V3 is Live Now</span>
-                            </div>
+                            </div> */}
+
                             <h2 className="text-4xl md:text-4xl font-bold tracking-tighter mb-6">
                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500"></span> Ready to go viral?
                             </h2>

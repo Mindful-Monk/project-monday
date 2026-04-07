@@ -34,6 +34,7 @@ yarn-error.log*
 .env*
 
 gen-lang-client-0944058757-f44d03d9d831.json
+mark2-454810-40d2581f2884.json
 
 # vercel
 .vercel
