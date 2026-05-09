@@ -22,9 +22,9 @@ const Footer = () => {
           <div className="lg:col-span-2 space-y-8">
             <Link href="/" className="group transition-transform duration-200 hover:scale-105 inline-block" aria-label="NeamX">
               <div className="flex items-center">
-              <span className="font-bold text-3xl tracking-tight text-white">
-                Neam
-              </span>
+                <span className="font-bold text-3xl tracking-tight text-white">
+                  Neam
+                </span>
                 <Image
                   src="/logo.webp"
                   alt="NeamX Logo"
@@ -49,11 +49,13 @@ const Footer = () => {
 
           {/* LINKS COLUMN 1 */}
           <div className="lg:col-span-1">
-            <h4 className="font-semibold text-white mb-6">Product</h4>
+            <h4 className="font-semibold text-white mb-6">Features</h4>
             <ul className="space-y-4">
-              <li><Link href="/pricing" className="text-gray-400 hover:text-white transition-colors">Pricing</Link></li>
-              <li><Link href="/explore" className="text-gray-400 hover:text-white transition-colors">Showcase</Link></li>
-              {/* <li><Link href="/recreate" className="text-gray-400 hover:text-white transition-colors">Recreate</Link></li> */}
+              <li><Link href="/dashboard/thumbnail-generate" className="text-gray-400 hover:text-white transition-colors">Thumbnail Generator</Link></li>
+              <li><Link href="/dashboard/thumbnail-edit" className="text-gray-400 hover:text-white transition-colors">Edit Thumbnail</Link></li>
+              <li><Link href="/dashboard/thumbnail-enhance" className="text-gray-400 hover:text-white transition-colors">Enhance Thumbnail</Link></li>
+              <li><Link href="/keyword-generator" className="text-gray-400 hover:text-white transition-colors">Keyword Generator</Link></li>
+              <li><Link href="/youtube-title-generator" className="text-gray-400 hover:text-white transition-colors">Title Generator</Link></li>
             </ul>
           </div>
 
@@ -61,6 +63,8 @@ const Footer = () => {
           <div className="lg:col-span-1">
             <h4 className="font-semibold text-white mb-6">Company</h4>
             <ul className="space-y-4">
+              <li><Link href="/pricing" className="text-gray-400 hover:text-white transition-colors">Pricing</Link></li>
+              <li><Link href="/explore" className="text-gray-400 hover:text-white transition-colors">Showcase</Link></li>
               <li><Link href="/about" className="text-gray-400 hover:text-white transition-colors">About</Link></li>
               {/* <li><Link href="/blog" className="text-gray-400 hover:text-white transition-colors">Blog</Link></li> */}
               <li><Link href="/contact" className="text-gray-400 hover:text-white transition-colors">Contact</Link></li>

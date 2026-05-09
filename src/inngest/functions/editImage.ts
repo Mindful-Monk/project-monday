@@ -16,8 +16,8 @@ export const editImage = inngest.createFunction(
         id: "edit-image",
         name: "Edit Image",
         retries: 2,
+        triggers: [{ event: "image.edit" }],
     },
-    { event: "image.edit" },
     async ({ event, step }) => {
         const { userId, data, cost } = event.data;
 

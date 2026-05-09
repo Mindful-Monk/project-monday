@@ -19,14 +19,17 @@ import { generateOpenRouterImage, generateOpenRouterImageWithFaces } from "@/lib
 import { createPromptForGemini } from "@/lib/(imageGenV3)/createPromptForGemini";
 import axios from "axios";
 import { generateCategory } from "@/lib/(imageGenV3)/generateCategory";
+import { generatePromptV4 } from "@/lib/(imageGenV4)/generatePromptV4";
+import sendGptFaceV4 from "@/lib/(imageGenV4)/sendGptFaceV4";
+import sendGptV4 from "@/lib/(imageGenV4)/sendGptV4";
 
 export const generateThumbnail = inngest.createFunction(
     {
         id: "generate-thumbnail",
         name: "Generate Thumbnail",
         retries: 2,
+        triggers: [{ event: "thumbnail.generate" }],
     },
-    { event: "thumbnail.generate" },
     async ({ event, step }) => {
         const { userId, data } = event.data;
         const hasFaceImages = !!(data.data.faceImages && data.data.faceImages.length > 0);
@@ -49,6 +52,11 @@ export const generateThumbnail = inngest.createFunction(
             if (hasFaceImages && data.data.faceImages.length > 7) {
                 throw new Error("V3 model supports maximum 7 face images");
             }
+        } else if (modelVersion === 'V4') {
+            cost = hasFaceImages ? 5 : 4;
+            if (hasFaceImages && data.data.faceImages.length > 4) {
+                throw new Error("V4 model supports maximum 4 face images");
+            }
         } else {
             cost = 2;
         }
@@ -68,6 +76,8 @@ export const generateThumbnail = inngest.createFunction(
                         prompt: "",
                         category: await generateCategory(data),
                     }
+                } else if (modelVersion === "V4") {
+                    res = await generatePromptV4(data);
                 } else {
                     throw new Error(`Invalid model version: ${modelVersion}`);
                 }
@@ -77,7 +87,8 @@ export const generateThumbnail = inngest.createFunction(
                 }
             });
 
-            console.log("Category generated: ", promptResult.category);
+            // console.log("Prompt generated: ", promptResult.prompt);
+            // console.log("Category generated: ", promptResult.category);
             // Step 2: Generate, process, and upload thumbnail
             const uploadedUrls = await step.run("generate-and-upload-thumbnail", async () => {
                 // Generate image
@@ -119,6 +130,8 @@ export const generateThumbnail = inngest.createFunction(
                                 throw new Error(`Vertex AI failed: ${error.message} || Fallback failed: ${fallbackError.message}`);
                             }
                         }
+                    } else if (modelVersion === "V4") {
+                        bufferImg = await sendGptFaceV4(data, promptResult.prompt);
                     } else {
                         throw new Error(`Invalid model version: ${modelVersion}`);
                     }
@@ -139,6 +152,7 @@ export const generateThumbnail = inngest.createFunction(
                             }
                             try {
                                 const prompt = await createPromptForGemini(data);
+                                // console.log("Prompt generated: ", promptResult.prompt);
                                 const imageUrls = await generateOpenRouterImage(prompt);
                                 if (imageUrls && imageUrls.length > 0) {
                                     const imageUrl = imageUrls[0];
@@ -151,6 +165,8 @@ export const generateThumbnail = inngest.createFunction(
                                 throw new Error(`Vertex AI failed: ${error.message} || Fallback failed: ${fallbackError.message}`);
                             }
                         }
+                    } else if (modelVersion === "V4") {
+                        bufferImg = await sendGptV4(data, promptResult.prompt);
                     } else {
                         throw new Error(`Invalid model version: ${modelVersion}`);
                     }

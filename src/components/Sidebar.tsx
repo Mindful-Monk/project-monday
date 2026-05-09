@@ -18,7 +18,8 @@ import {
   MessageCircle,
   LogOut,
   Sparkles,
-  Sparkle
+  Sparkle,
+  Type,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -181,7 +182,8 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </p>
             <div className="space-y-1">
               {[
-                { name: 'Keywords', label: "Free", icon: SearchCode, href: '/dashboard/keyword-generator' },
+                { name: 'Keywords', icon: SearchCode, href: '/dashboard/keyword-generator' },
+                { name: 'Video Title', label: "New", icon: Type, href: '/dashboard/youtube-title-generator' },
                 // { name: 'Recreate', icon: Repeat2, href: '/dashboard/recreate' },
               ].map((item) => (
                 <MenuItem key={item.name} item={item} />

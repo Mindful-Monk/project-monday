@@ -1,5 +1,6 @@
 'use client'
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import ReactDOM from 'react-dom';
 import {
     Search, TrendingUp, BarChart3, Target, Eye, Download,
     RefreshCw, AlertCircle, Copy, Check, Info, SortAsc, SortDesc,
@@ -58,21 +59,46 @@ const KEYWORD_GENERATION_COST = 1;
 // Tooltip Component
 const Tooltip: React.FC<{ content: string; children: React.ReactNode }> = ({ content, children }) => {
     const [showTooltip, setShowTooltip] = useState(false);
+    const [coords, setCoords] = useState({ x: 0, y: 0 });
+    const triggerRef = useRef<HTMLSpanElement>(null);
+
+    const handleMouseEnter = () => {
+        if (triggerRef.current) {
+            const rect = triggerRef.current.getBoundingClientRect();
+            setCoords({
+                x: rect.left + rect.width / 2,
+                y: rect.top - 8,
+            });
+        }
+        setShowTooltip(true);
+    };
 
     return (
         <span className="relative inline-block">
             <span
-                onMouseEnter={() => setShowTooltip(true)}
+                ref={triggerRef}
+                onMouseEnter={handleMouseEnter}
                 onMouseLeave={() => setShowTooltip(false)}
                 className="cursor-help"
             >
                 {children}
             </span>
-            {showTooltip && (
-                <span className="absolute z-50 px-3 py-2 text-sm bg-zinc-800 text-white rounded-lg shadow-xl border border-white/10 left-full ml-2 whitespace-nowrap normal-case transform -translate-y-1/2">
-                    {content}
-                </span>
-            )}
+            {showTooltip && typeof window !== 'undefined' &&
+                ReactDOM.createPortal(
+                    <span
+                        className="fixed px-3 py-2 text-sm bg-zinc-800 text-white rounded-lg shadow-xl border border-white/10 whitespace-nowrap normal-case pointer-events-none"
+                        style={{
+                            zIndex: 9999,
+                            left: coords.x,
+                            top: coords.y,
+                            transform: 'translate(-50%, -100%)',
+                        }}
+                    >
+                        {content}
+                    </span>,
+                    document.body
+                )
+            }
         </span>
     );
 };
@@ -97,10 +123,15 @@ const CopyButton: React.FC<{ text: string; size?: 'sm' | 'md' }> = ({ text, size
     return (
         <button
             onClick={handleCopy}
-            className={`${padding} text-zinc-400 hover:text-purple-400 hover:bg-white/5 rounded transition-colors`}
-            title="Copy keyword"
+            className={`${padding} rounded-lg transition-all duration-300 ${copied
+                ? 'bg-green-500/20 text-green-400 scale-110 shadow-sm shadow-green-500/20'
+                : 'text-zinc-500 hover:text-purple-400 hover:bg-purple-500/10'
+                }`}
+            title={copied ? "Copied!" : "Copy keyword"}
         >
-            {copied ? <Check className={`${iconSize} text-green-500`} /> : <Copy className={iconSize} />}
+            <span className={`block transition-transform duration-200 ${copied ? 'scale-110' : 'scale-100'}`}>
+                {copied ? <Check className={`${iconSize} text-green-400`} /> : <Copy className={iconSize} />}
+            </span>
         </button>
     );
 };
@@ -120,6 +151,7 @@ const NeamXKeywordResearch: React.FC = () => {
     const [progressText, setProgressText] = useState("Analyzing your topic...");
     const [showCreditMessage, setShowCreditMessage] = useState(false);
     const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false);
+    const [copiedSelected, setCopiedSelected] = useState(false);
 
     const { data: session, status, update } = useSession()
 
@@ -170,10 +202,10 @@ const NeamXKeywordResearch: React.FC = () => {
 
         let afterInterval;
         if (count === 10) {
-            afterInterval = 60;
+            afterInterval = 110;
         }
         else {
-            afterInterval = 120;
+            afterInterval = 190;
         }
 
         const interval = setInterval(() => {
@@ -261,6 +293,8 @@ const NeamXKeywordResearch: React.FC = () => {
 
         try {
             await navigator.clipboard.writeText(selectedKeywordTexts);
+            setCopiedSelected(true);
+            setTimeout(() => setCopiedSelected(false), 2000);
         } catch (err) {
             console.error('Failed to copy:', err);
         }
@@ -373,11 +407,14 @@ const NeamXKeywordResearch: React.FC = () => {
                     <div className='md:mx-6 mx-3 relative'>
                         <div className="text-center my-12 mb-16">
                             <h2 className="text-3xl md:text-4xl font-bold  mb-4 text-white">
-                                AI Keyword Generator
+                                YouTube Keyword {" "}
+                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-violet-400 to-blue-500">
+                                    Generator
+                                </span>
                             </h2>
-                            <p className="text-zinc-400 max-w-2xl mx-auto">
+                            {/* <p className="text-zinc-400 max-w-2xl mx-auto">
                                 Generate high-performing keywords to boost your YouTube visibility.
-                            </p>
+                            </p> */}
                         </div>
 
                         {/* Search Form */}
@@ -386,7 +423,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                                     <div className="lg:col-span-2">
                                         <label htmlFor="topic" className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                                            Search Topic
+                                            Enter topic or keyword
                                         </label>
                                         <div className="relative">
                                             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-zinc-500 w-5 h-5" />
@@ -395,7 +432,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                                 id="topic"
                                                 value={topic}
                                                 onChange={(e) => setTopic(e.target.value)}
-                                                placeholder="e.g., gaming, cooking, tech reviews"
+                                                placeholder="e.g. how to make pasta"
                                                 className="w-full pl-10 pr-4 py-3 bg-zinc-800/50 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-colors placeholder-zinc-600"
                                                 required
                                             />
@@ -404,7 +441,7 @@ const NeamXKeywordResearch: React.FC = () => {
 
                                     <div>
                                         <label htmlFor="count" className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                                            Count
+                                            Keyword Count
                                         </label>
                                         <select
                                             id="count"
@@ -523,7 +560,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                                     <div className="flex items-center gap-1 text-sm text-zinc-400">
                                                         High Opportunity
                                                         <Tooltip content="Easy to rank + high interest = great keyword potential.">
-                                                            <Info className="w-3 h-3" />
+                                                            <Info className="w-3 z-50 h-3" />
                                                         </Tooltip>
                                                     </div>
                                                 </div>
@@ -605,10 +642,15 @@ const NeamXKeywordResearch: React.FC = () => {
                                                 {selectedKeywords.size > 0 && (
                                                     <button
                                                         onClick={copySelectedKeywords}
-                                                        className="flex items-center gap-2 px-4 py-2 text-sm text-blue-400 bg-blue-500/10 border border-blue-500/20 rounded-lg hover:bg-blue-500/20 transition-colors"
+                                                        className={`flex items-center gap-2 px-4 py-2 text-sm rounded-lg transition-all duration-300 ${copiedSelected
+                                                            ? 'text-green-400 bg-green-500/15 border border-green-500/25 shadow-sm shadow-green-500/10 scale-105'
+                                                            : 'text-purple-300 bg-purple-500/10 border border-purple-500/20 hover:bg-purple-500/20'
+                                                            }`}
                                                     >
-                                                        <Copy className="w-4 h-4" />
-                                                        Copy Selected ({selectedKeywords.size})
+                                                        <span className={`transition-transform duration-200 ${copiedSelected ? 'scale-110' : 'scale-100'}`}>
+                                                            {copiedSelected ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
+                                                        </span>
+                                                        {copiedSelected ? 'Copied!' : `Copy Selected (${selectedKeywords.size})`}
                                                     </button>
                                                 )}
                                                 <button

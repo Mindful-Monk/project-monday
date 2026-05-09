@@ -207,10 +207,17 @@ interface ModelVersionFieldSectionProps {
 
 export const ModelVersionFieldSection: React.FC<ModelVersionFieldSectionProps> = ({ form, onModelVersionChange, userPlan }) => {
     const [showUpgrade, setShowUpgrade] = React.useState(false);
+    const [showLegacy, setShowLegacy] = React.useState(false);
     const currentModel = form.watch("modelVersion");
     const label = currentModel === "V2_Fast" ? "V2 Fast" : currentModel;
-    const isActive = currentModel !== "V3";
+    const isActive = currentModel !== "V4";
     const isLocked = userPlan === 'Basic';
+
+    const handleSelect = (field: any, value: string) => {
+        if (isLocked) { setShowUpgrade(true); return; }
+        field.onChange(value);
+        onModelVersionChange?.(value);
+    };
 
     return (
         <>
@@ -249,26 +256,44 @@ export const ModelVersionFieldSection: React.FC<ModelVersionFieldSectionProps> =
                             render={({ field }) => (
                                 <FormItem>
                                     <div className="space-y-1">
-                                        {[
-                                            ["V3", "v3"],
-                                            ["V2", "v2"],
-                                            ["V2_Fast", "v2 Fast"],
-                                        ].map(([value, label]) => (
-                                            <div key={value} onClick={() => {
-                                                if (isLocked) {
-                                                    setShowUpgrade(true);
-                                                    return;
-                                                }
-                                                field.onChange(value);
-                                                onModelVersionChange?.(value);
-                                            }}>
-                                                <ModelVersionOption
-                                                    value={value}
-                                                    isSelected={field.value === value}
-                                                    onClick={() => { }}
-                                                />
+                                        {/* ── V4 always visible ── */}
+                                        <div onClick={() => handleSelect(field, "V4")}>
+                                            <ModelVersionOption
+                                                value="V4"
+                                                isSelected={field.value === "V4"}
+                                                onClick={() => { }}
+                                            />
+                                        </div>
+
+                                        {/* ── Legacy toggle ── */}
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowLegacy(v => !v)}
+                                            className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] text-white/30 hover:text-white/50 transition-colors"
+                                        >
+                                            <span>{showLegacy ? "Hide older models" : "Show older models"}</span>
+                                            <svg
+                                                className={`w-3 h-3 transition-transform duration-200 ${showLegacy ? "rotate-180" : ""}`}
+                                                viewBox="0 0 12 12" fill="none"
+                                            >
+                                                <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                                            </svg>
+                                        </button>
+
+                                        {/* ── Legacy models (collapsible) ── */}
+                                        {showLegacy && (
+                                            <div className="space-y-1 pt-1 border-t border-white/5">
+                                                {(["V3", "V2", "V2_Fast"] as const).map((v) => (
+                                                    <div key={v} onClick={() => handleSelect(field, v)}>
+                                                        <ModelVersionOption
+                                                            value={v}
+                                                            isSelected={field.value === v}
+                                                            onClick={() => { }}
+                                                        />
+                                                    </div>
+                                                ))}
                                             </div>
-                                        ))}
+                                        )}
                                     </div>
                                     <FormMessage />
                                 </FormItem>

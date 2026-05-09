@@ -16,7 +16,8 @@ import {
   Zap,
   LayoutGrid,
   Plus,
-  Sparkle
+  Sparkle,
+  Type
 } from 'lucide-react'
 
 // Components
@@ -96,14 +97,26 @@ const Dashboard = () => {
     {
       id: 'keywords',
       title: 'SEO Keywords',
-      desc: 'Find ranking tags.',
+      desc: 'Find top ranking keywords.',
       icon: SearchCode,
       href: '/dashboard/keyword-generator',
       color: 'text-orange-400',
       gradient: 'from-orange-500/10 to-yellow-500/10',
       border: 'group-hover:border-orange-500/50',
       span: 'col-span-1',
-      badge: 'Free'
+      // badge: 'Free'
+    },
+    {
+      id: 'title-generator',
+      title: 'Video Title',
+      desc: 'YouTube video titles that get clicks.',
+      icon: Type,
+      href: '/dashboard/title-generator',
+      color: 'text-pink-400',
+      gradient: 'from-pink-500/10 to-rose-500/10',
+      border: 'group-hover:border-pink-500/50',
+      span: 'col-span-1',
+      badge: 'New'
     },
   ]
 
@@ -113,7 +126,7 @@ const Dashboard = () => {
       <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 relative overflow-x-hidden">
 
         {/* <UpdatePopup /> */}
-        {/* <UpdatePopup2 /> */}
+        <UpdatePopup2 />
         {/* --- BACKGROUND AMBIENCE --- */}
         <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-purple-900/20 rounded-full blur-[120px] pointer-events-none z-0" />
 

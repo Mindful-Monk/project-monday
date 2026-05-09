@@ -55,9 +55,9 @@ const Header = () => {
   }, [])
 
   const navLinks = [
-    { name: "Generate", href: "/dashboard/thumbnail-generate", badge: '' },
-    { name: "Edit", href: "/dashboard/thumbnail-edit" },
-    { name: "Keywords", href: "/dashboard/keyword-generator", },
+    { name: "Thumbnail", href: "/dashboard/thumbnail-generate", badge: '' },
+    { name: "Keyword", href: "/keyword-generator", },
+    { name: "Title", href: "/youtube-title-generator", },
     { name: "Pricing", href: "/pricing" },
   ]
 
@@ -66,7 +66,7 @@ const Header = () => {
       <header className="fixed top-0 left-0 right-0 z-50 flex flex-col items-center font-sans">
         {/* <PromoBanner /> */}
 
-        <div className="w-full flex justify-center px-4 pt-3 pb-2 transition-all duration-300">
+        <div className="w-full flex justify-center px-4 pt-5 pb-2 transition-all duration-300">
           <motion.div
             initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}

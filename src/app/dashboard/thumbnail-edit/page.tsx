@@ -27,6 +27,7 @@ import { AspectRatioFieldSection } from '@/components/thumbnail-generate/OtherFi
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
 import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage'
 import HeaderDashboard from '@/components/HeaderDashboard'
+import UpdatePopup2 from '@/components/UpdatePopup2'
 
 const formSchema = z.object({
   textPrompt: z.string().min(3, "Prompt is required").max(1300, "Prompt is too long"),
@@ -386,6 +387,7 @@ const EditPageContent = () => {
   return (
     <div className='relative text-sm min-h-screen w-screen '>
       <Sidebar>
+        <UpdatePopup2 />
         <div className='relative mb-20 min-h-screen'>
           {/* Header */}
           <HeaderDashboard />

@@ -167,7 +167,7 @@ export async function POST(request: NextRequest) {
     const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
     const completion = await openai.chat.completions.create({
-      model: "gpt-4o-search-preview",
+      model: "gpt-5-search-api",
       web_search_options: {},
       messages: [
         { role: "system", content: "Extract keyword research data." },

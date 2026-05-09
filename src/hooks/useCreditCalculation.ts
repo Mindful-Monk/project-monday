@@ -9,7 +9,7 @@ interface UseCreditCalculationProps {
 }
 
 export const useCreditCalculation = ({ form }: UseCreditCalculationProps) => {
-    const [creditCost, setCreditCost] = useState("2");
+    const [creditCost, setCreditCost] = useState("4");
 
     useEffect(() => {
         const currentModelVersion = form.watch("modelVersion");
@@ -24,6 +24,9 @@ export const useCreditCalculation = ({ form }: UseCreditCalculationProps) => {
             setCreditCost(hasFace ? "2" : "1");
         } else if (currentModelVersion === 'V3') {
             setCreditCost(hasFace ? "4" : "3");
+        }
+        else if (currentModelVersion === 'V4') {
+            setCreditCost(hasFace ? "5" : "4");
         }
     }, [form.watch("modelVersion"), form.watch("faceImages")]);
 

@@ -17,26 +17,27 @@ const UpdatePopup = () => {
   const [showFeatureDetail, setShowFeatureDetail] = useState(false); // Mobile navigation state
   const popupRef = useRef<HTMLDivElement>(null);
 
-  const CURRENT_VERSION = '3.0.1';
-  const STORAGE_KEY = 'neamx_update_v3.0.1'; // Unique key per version
+  const CURRENT_VERSION = '3.0.3';
+  const STORAGE_KEY = 'neamx_update_v3.0.3'; // Unique key per version
 
   const features = [
     {
-      id: 'new-v3-update',
-      title: 'NeamX V3', // Stronger title
+      id: 'new-v4-update',
+      title: 'NeamX V4', // Stronger title
       icon: Zap,
       // Focus on the result: Photorealism and accuracy
-      description: 'Our most advanced model yet. V3 delivers superior photorealism, enhanced composition, and deeper understanding of complex prompts.',
+      description: 'V4 thinks before it creates. It interprets your intent, considers spatial relationships, text placement, and visual logic — before a single pixel is generated.',
       tag: 'New', // "Major Update" creates more hype than just "New"
       content: {
         type: 'video',
         src: '/demoVdo/v3demo.mp4',
         thumbnail: '/demoVdo/v3demo.mp4.webp',
         features: [
-          'Supports up to 7 Reference Images', // Fixed "upto"
-          'Enhanced Typography & Text Rendering', // "Better Text Designs" sounded a bit weak
-          'Real-time World Knowledge', // "Current World Data" is okay, this is punchier
-          'High-Fidelity Facial Reconstruction' // "More Accurate Faces" -> Professional term
+          'Reasons through your prompt before generating',
+          'Multilingual Text Rendering (CJK & more)',
+          'Accurate Brand & Color Reproduction',
+          'Consistent Faces, Outfits & Expressions',
+          'Real-time Web Search During Generation'
         ]
       }
     },

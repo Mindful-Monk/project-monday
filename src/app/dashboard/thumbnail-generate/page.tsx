@@ -25,6 +25,7 @@ import { GeneratedImageDisplay } from '@/components/thumbnail-generate/Generated
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
 import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage'
 import HeaderDashboard from '@/components/HeaderDashboard'
+import UpdatePopup2 from '@/components/UpdatePopup2'
 
 const Page = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
@@ -32,7 +33,7 @@ const Page = () => {
     const [generatedImageData, setGeneratedImageData] = useState<FormData>()
     const [showCreditMessage, setShowCreditMessage] = useState(false)
     const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false)
-    const [modelVersion, setModelVersion] = useState("V3")
+    const [modelVersion, setModelVersion] = useState("V4")
     const { data: session, status, update } = useSession()
     const toast = useToast()
 
@@ -46,7 +47,7 @@ const Page = () => {
             style: "auto",
             aspectRatio: "16:9",
             customInstructions: "",
-            modelVersion: "V3",
+            modelVersion: "V4",
         },
     })
 
@@ -109,6 +110,7 @@ const Page = () => {
         <div className='relative text-sm min-h-screen w-screen '>
 
             <Sidebar>
+                <UpdatePopup2 />
                 {/* Background Ambience */}
                 {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none" /> */}
 
@@ -131,11 +133,13 @@ const Page = () => {
 
                         <div className="text-center md:mt-12 mt-20 mb-20">
 
-                            {/* Badge */}
-                            {/* <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-#8B5CF6] text-sm font-bold text-blue-400 mb-8 backdrop-blur-sm shadow-[0_0_20px_-5px_rgba(59,130,246,0.3)]">
-                                <Sparkles className="w-4 h-4" />
-                                <span>New: NeamX V3 is Live Now</span>
-                            </div> */}
+                            {/* V4 Badge */}
+                            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/25 text-xs font-semibold text-purple-300 mb-6 backdrop-blur-sm shadow-[0_0_24px_-4px_rgba(168,85,247,0.35)] transition-all hover:border-purple-500/50 hover:shadow-[0_0_32px_-4px_rgba(168,85,247,0.5)]">
+                                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shrink-0" />
+                                {/* <Sparkles className="w-3.5 h-3.5 text-purple-400" /> */}
+                                <span className="bg-gradient-to-r from-purple-300 to-violet-200 bg-clip-text text-transparent">NeamX V4 is Live</span>
+                                <span className="ml-0.5 px-1.5 py-0.5 rounded-md bg-purple-500/20 text-[10px] font-bold text-purple-200 tracking-wide">NEW</span>
+                            </div>
 
                             <h2 className="text-4xl md:text-4xl font-bold tracking-tighter mb-6">
                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500"></span> Ready to go viral?
@@ -215,6 +219,7 @@ const Page = () => {
                                         loading={isLoading}
                                         aspectRatio={generatedImageData?.aspectRatio || form.watch("aspectRatio")}
                                         progress={progress}
+                                        modelVersion={modelVersion}
                                     />
                                 </div>
                             </div>

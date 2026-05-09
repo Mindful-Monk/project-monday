@@ -112,16 +112,18 @@ Please respond with a JSON object containing:
     try {
         const messageContent: any[] = [];
 
+        // console.log("This is prompt sent ---", prompt)
+
         // 1. Add text first (Recommended by OpenRouter docs)
         messageContent.push({
             type: "text",
             text: prompt
         });
-    
+
         // 2. Add multiple images
         // Assuming data.faceImages is an array of strings: string[]
         if (hasFaceImages && Array.isArray(data.faceImages)) {
-            data.faceImages.forEach((imageUrl:any) => {
+            data.faceImages.forEach((imageUrl: any) => {
                 messageContent.push({
                     type: "image_url",
                     image_url: {
@@ -129,7 +131,7 @@ Please respond with a JSON object containing:
                     }
                 });
             });
-        } 
+        }
         // Fallback if it's just a single string
         else if (hasFaceImages && typeof data.faceImages === 'string') {
             messageContent.push({
@@ -139,7 +141,7 @@ Please respond with a JSON object containing:
                 }
             });
         }
-    
+
         const requestData = {
             model: "anthropic/claude-sonnet-4.5",
             messages: [

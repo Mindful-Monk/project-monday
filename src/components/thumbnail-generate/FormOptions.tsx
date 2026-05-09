@@ -137,7 +137,7 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
             case "V2":
                 return {
                     name: "V2",
-                    description: "Budget-friendly. Ideal for testing ideas.",
+                    description: "Budget-friendly. Ideal for testing ideas",
                     icon: Zap,
                     colorClass: "text-blue-400",
                     bgGradient: "from-blue-500/20 to-blue-600/5",
@@ -146,7 +146,7 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
             case "V2_Fast":
                 return {
                     name: "V2 Fast",
-                    description: "Blazing fast generation with high quality.",
+                    description: "Blazing fast generation with high quality",
                     icon: Gauge,
                     colorClass: "text-amber-400",
                     bgGradient: "from-amber-500/20 to-orange-600/5",
@@ -155,11 +155,20 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
             case "V3":
                 return {
                     name: "V3",
-                    description: "Our most advanced model. Built for viral-quality thumbnails",
+                    description: "Balanced quality with clean compositions",
                     icon: Sparkles,
                     colorClass: "text-purple-400",
                     bgGradient: "from-purple-500/20 to-pink-600/5",
-                    badge: "Best"
+                    badge: null
+                };
+            case "V4":
+                return {
+                    name: "V4",
+                    description: "Thinks before creating — web search, reasoning & precision",
+                    icon: Sparkles,
+                    colorClass: "text-purple-400",
+                    bgGradient: "from-purple-500/20 to-pink-600/5",
+                    badge: "New"
                 };
             default:
                 return {

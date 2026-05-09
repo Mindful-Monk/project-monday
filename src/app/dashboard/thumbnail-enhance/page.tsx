@@ -26,6 +26,7 @@ import { GeneratedImageDisplay } from '@/components/thumbnail-generate/Generated
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
 import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage'
 import HeaderDashboard from '@/components/HeaderDashboard'
+import UpdatePopup2 from '@/components/UpdatePopup2'
 
 const formSchema = z.object({
     faceImage: z.string().min(3, "Please upload a thumbnail first"),
@@ -240,6 +241,7 @@ const EnhancePageContent = () => {
     return (
         <div className='relative text-sm min-h-screen w-screen'>
             <Sidebar>
+                <UpdatePopup2 />
                 <div className='relative mb-20 min-h-screen'>
                     {/* Header */}
                     <HeaderDashboard />

@@ -76,8 +76,10 @@ export async function POST(request: NextRequest) {
       cost = hasFaceImages ? 2 : 1;
     } else if (modelVersion === 'V3') {
       cost = hasFaceImages ? 4 : 3;
+    } else if (modelVersion === 'V4') {
+      cost = hasFaceImages ? 5 : 4;
     } else {
-      cost = 2;
+      cost = 4;
     }
 
     // Check if user has enough credits (Regular + Subscription)

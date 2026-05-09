@@ -10,8 +10,8 @@ export const enhanceImage = inngest.createFunction(
         id: "enhance-image",
         name: "Enhance Image",
         retries: 2,
+        triggers: [{ event: "image.enhance" }],
     },
-    { event: "image.enhance" },
     async ({ event, step }) => {
         const { userId, data, cost } = event.data;
 
