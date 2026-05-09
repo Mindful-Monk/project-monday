@@ -45,8 +45,8 @@ const DarkModeBtn = () => {
           rounded-full border-2 transition-all duration-500 ease-in-out
           hover:scale-105 active:scale-95 focus:outline-none focus:ring-4
           ${isDark 
-            ? 'bg-gradient-to-r from-indigo-600 to-purple-600 border-indigo-500 focus:ring-indigo-500/30' 
-            : 'bg-gradient-to-r from-amber-400 to-orange-500 border-amber-400 focus:ring-amber-400/30'
+            ? 'bg-linear-to-r from-indigo-600 to-purple-600 border-indigo-500 focus:ring-indigo-500/30' 
+            : 'bg-linear-to-r from-amber-400 to-orange-500 border-amber-400 focus:ring-amber-400/30'
           }
         `}
         aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`}
@@ -55,8 +55,8 @@ const DarkModeBtn = () => {
         <div className={`
           absolute inset-0 rounded-full blur-md transition-opacity duration-500
           ${isDark 
-            ? 'bg-gradient-to-r from-indigo-600 to-purple-600 opacity-50' 
-            : 'bg-gradient-to-r from-amber-400 to-orange-500 opacity-50'
+            ? 'bg-linear-to-r from-indigo-600 to-purple-600 opacity-50' 
+            : 'bg-linear-to-r from-amber-400 to-orange-500 opacity-50'
           }
         `} />
         

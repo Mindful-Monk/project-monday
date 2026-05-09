@@ -40,7 +40,7 @@ export const UpgradePopup: React.FC<UpgradePopupProps> = ({
                         <div className="relative overflow-hidden rounded-2xl bg-[#0F0F16] border border-white/10 shadow-2xl">
 
                             {/* Animated Border Gradient */}
-                            <div className="absolute inset-0 bg-gradient-to-r from-purple-500 via-pink-500 to-purple-500 opacity-60 blur-sm pointer-events-none" />
+                            <div className="absolute inset-0 bg-linear-to-r from-purple-500 via-pink-500 to-purple-500 opacity-60 blur-sm pointer-events-none" />
 
                             {/* Main Card Content Overlay to ensure background is dark */}
                             <div className="absolute inset-[1px] bg-[#0F0F16] rounded-2xl" />
@@ -61,7 +61,7 @@ export const UpgradePopup: React.FC<UpgradePopupProps> = ({
                                 <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-purple-500/20 blur-[60px] rounded-full pointer-events-none" />
 
                                 {/* Icon */}
-                                <div className="relative mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-zinc-800 to-zinc-900 border border-white/10 flex items-center justify-center shadow-lg group">
+                                <div className="relative mx-auto w-16 h-16 rounded-2xl bg-linear-to-br from-zinc-800 to-zinc-900 border border-white/10 flex items-center justify-center shadow-lg group">
                                     <div className="absolute inset-0 bg-purple-500/20 rounded-2xl blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
                                     <Sparkles className="w-8 h-8 text-purple-400 relative z-10" />
                                 </div>

@@ -258,7 +258,7 @@ const UpdatePopup = () => {
                     className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-500"
                   />
                   {/* Gradient Overlay for Text Visibility */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-linear-to-t from-black/90 via-transparent to-transparent" />
 
                   {/* Feature Pills Overlay */}
                   <div className="absolute bottom-6 left-6 right-6">

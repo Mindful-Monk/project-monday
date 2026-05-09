@@ -63,8 +63,8 @@ const LoginPopup: React.FC<AuthPopupProps> = ({
     </button>
 
     {/* Header */}
-    <div className="relative bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-700 dark:from-blue-500 dark:via-blue-600 dark:to-indigo-600 px-6 py-8">
-      <div className="absolute inset-0 bg-gradient-to-r from-white/10 to-transparent"></div>
+    <div className="relative bg-linear-to-br from-blue-600 via-blue-700 to-indigo-700 dark:from-blue-500 dark:via-blue-600 dark:to-indigo-600 px-6 py-8">
+      <div className="absolute inset-0 bg-linear-to-r from-white/10 to-transparent"></div>
       <div className="relative flex items-center space-x-4">
         <div className="w-12 h-12 bg-white/20 dark:bg-white/30 rounded-2xl flex items-center justify-center backdrop-blur-sm">
           <Lock size={22} className="text-white" />
@@ -88,7 +88,7 @@ const LoginPopup: React.FC<AuthPopupProps> = ({
         <div className="space-y-4">
           <button
             onClick={handleLogin}
-            className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 dark:from-blue-500 dark:to-indigo-500 dark:hover:from-blue-600 dark:hover:to-indigo-600 text-white py-3.5 px-6 rounded-xl font-semibold shadow-lg hover:shadow-xl focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition-all duration-200 flex items-center justify-center space-x-2 group"
+            className="w-full bg-linear-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 dark:from-blue-500 dark:to-indigo-500 dark:hover:from-blue-600 dark:hover:to-indigo-600 text-white py-3.5 px-6 rounded-xl font-semibold shadow-lg hover:shadow-xl focus:ring-2 focus:ring-blue-500 dark:focus:ring-blue-400 focus:ring-offset-2 dark:focus:ring-offset-gray-900 transition-all duration-200 flex items-center justify-center space-x-2 group"
           >
             <span>Sign In</span>
             <ArrowRight 
@@ -108,7 +108,7 @@ const LoginPopup: React.FC<AuthPopupProps> = ({
     </div>
 
     {/* Bottom accent */}
-    <div className="h-1 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-500 dark:via-indigo-500 dark:to-purple-500"></div>
+    <div className="h-1 bg-linear-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-blue-500 dark:via-indigo-500 dark:to-purple-500"></div>
   </div>
 </div>
   );

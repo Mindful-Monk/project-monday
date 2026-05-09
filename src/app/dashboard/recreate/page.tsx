@@ -349,7 +349,7 @@ const RecreatePageContent = () => {
                     <div className="absolute inset-0 bg-black/30 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300" />
 
                     {/* Shimmer effect on hover */}
-                    {/* <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12" /> */}
+                    {/* <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-linear-to-r from-transparent via-white/20 to-transparent skew-x-12" /> */}
                 </div>
 
                 {/* Center label with enhanced styling */}
@@ -393,7 +393,7 @@ const RecreatePageContent = () => {
                             className="flex items-center md:hidden ml-2 gap-1 group transition-transform duration-200 hover:scale-105"
                             aria-label="NeamX - Go to homepage"
                         >
-                            <h1 className="text-lg sm:text-xl font-extrabold bg-gradient-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent">
+                            <h1 className="text-lg sm:text-xl font-extrabold bg-linear-to-r from-purple-600 to-blue-600 dark:from-purple-400 dark:to-blue-400 bg-clip-text text-transparent">
                                 Neam
                             </h1>
                             <div className="relative">
@@ -405,13 +405,13 @@ const RecreatePageContent = () => {
                                     alt="Neam logo"
                                     priority
                                 />
-                                <div className="absolute inset-0 rounded-full bg-gradient-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
+                                <div className="absolute inset-0 rounded-full bg-linear-to-r from-blue-400/20 to-purple-400/20 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
                             </div>
                         </Link>
 
                         <Link href='/pricing'>
-                            <button className='group relative overflow-hidden bg-gradient-to-br from-blue-700 to-blue-600 transition-all duration-300 text-white py-2 px-3 sm:py-3 sm:px-5 text-xs sm:text-sm rounded-xl sm:rounded-2xl flex items-center gap-2 sm:gap-3 shadow-lg hover:shadow-xl hover:scale-105'>
-                                <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
+                            <button className='group relative overflow-hidden bg-linear-to-br from-blue-700 to-blue-600 transition-all duration-300 text-white py-2 px-3 sm:py-3 sm:px-5 text-xs sm:text-sm rounded-xl sm:rounded-2xl flex items-center gap-2 sm:gap-3 shadow-lg hover:shadow-xl hover:scale-105'>
+                                <div className="absolute inset-0 bg-linear-to-r from-white/0 via-white/20 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-700"></div>
                                 <div className='flex items-center gap-1 sm:gap-2'>
                                     <Sparkles className="w-3 h-3 sm:w-4 sm:h-4" />
                                     <span className='font-semibold'>{session?.user.credits || 0}</span>
@@ -427,9 +427,9 @@ const RecreatePageContent = () => {
 
                         {/* Main Title */}
                         <div className="text-center my-8 sm:my-12">
-                            <h1 className='  text-2xl sm:text-3xl mt-3 sm:mt-5 font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 dark:from-white dark:via-blue-100 dark:to-purple-100 bg-clip-text text-transparent mb-3 sm:mb-4'>
+                            <h1 className='  text-2xl sm:text-3xl mt-3 sm:mt-5 font-bold bg-linear-to-r from-gray-900 via-blue-900 to-purple-900 dark:from-white dark:via-blue-100 dark:to-purple-100 bg-clip-text text-transparent mb-3 sm:mb-4'>
                                 Recreate
-                                {/* <span className="relative text-lg m-4 font-semibold bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
+                                {/* <span className="relative text-lg m-4 font-semibold bg-linear-to-r from-blue-600 via-purple-600 to-indigo-600 dark:from-blue-300 dark:via-purple-300 dark:to-indigo-300 bg-clip-text text-transparent tracking-wide">
                   Beta
                 </span> */}
                             </h1>
@@ -447,7 +447,7 @@ const RecreatePageContent = () => {
                                         <div className='relative bg-white/80 dark:bg-gray-900/80 backdrop-blur-2xl border border-white/20 dark:border-gray-700/30 rounded-2xl sm:rounded-3xl lg:rounded-[2rem] p-4 sm:p-6 lg:p-8 shadow-2xl shadow-black/10 dark:shadow-black/30'>
 
                                             {/* Subtle background pattern */}
-                                            <div className="absolute inset-0 rounded-2xl sm:rounded-3xl lg:rounded-[2rem] bg-gradient-to-br from-blue-50/30 via-transparent to-purple-50/30 dark:from-blue-900/10 dark:via-transparent dark:to-purple-900/10 pointer-events-none"></div>
+                                            <div className="absolute inset-0 rounded-2xl sm:rounded-3xl lg:rounded-[2rem] bg-linear-to-br from-blue-50/30 via-transparent to-purple-50/30 dark:from-blue-900/10 dark:via-transparent dark:to-purple-900/10 pointer-events-none"></div>
 
                                             {/* Content grid - Responsive layout */}
                                             <div className='relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 lg:gap-12'>
@@ -502,7 +502,7 @@ const RecreatePageContent = () => {
 
                                                                                 {/* Upload button */}
                                                                                 <label htmlFor="main-image-upload" className="cursor-pointer group/btn">
-                                                                                    <div className="bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 sm:px-8 lg:px-10 py-3 sm:py-4 lg:py-5 rounded-xl sm:rounded-2xl font-semibold transition-all duration-300 hover:scale-105 hover:shadow-xl shadow-lg text-sm sm:text-base lg:text-lg">
+                                                                                    <div className="bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white px-6 sm:px-8 lg:px-10 py-3 sm:py-4 lg:py-5 rounded-xl sm:rounded-2xl font-semibold transition-all duration-300 hover:scale-105 hover:shadow-xl shadow-lg text-sm sm:text-base lg:text-lg">
                                                                                         Choose File
                                                                                     </div>
                                                                                     <input
@@ -541,7 +541,7 @@ const RecreatePageContent = () => {
                                                                                     <X size={18} className="sm:w-5 sm:h-5" />
                                                                                 </button>
                                                                                 {/* Overlay gradient */}
-                                                                                <div className="absolute inset-0 bg-gradient-to-t from-black/10 via-transparent to-black/10 rounded-xl sm:rounded-2xl opacity-0 group-hover/image:opacity-100 transition-all duration-300"></div>
+                                                                                <div className="absolute inset-0 bg-linear-to-t from-black/10 via-transparent to-black/10 rounded-xl sm:rounded-2xl opacity-0 group-hover/image:opacity-100 transition-all duration-300"></div>
                                                                             </div>
                                                                         )}
                                                                     </div>
@@ -571,11 +571,11 @@ const RecreatePageContent = () => {
                                                                 <div className="relative w-full max-w-[240px] sm:max-w-[280px] lg:max-w-[320px] aspect-[3/4] rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden mb-4 sm:mb-6 hover:shadow-2xl hover:shadow-blue-500/20 group-hover/style:ring-2 group-hover/style:ring-blue-500/40">
 
                                                                     {/* Animated gradient border */}
-                                                                    <div className="absolute inset-0 bg-gradient-to-r from-blue-400 via-purple-500 to-indigo-500 p-[2px] rounded-xl sm:rounded-2xl lg:rounded-3xl group-hover/style:animate-none">
+                                                                    <div className="absolute inset-0 bg-linear-to-r from-blue-400 via-purple-500 to-indigo-500 p-[2px] rounded-xl sm:rounded-2xl lg:rounded-3xl group-hover/style:animate-none">
                                                                         <div className="w-full h-full bg-white dark:bg-gray-800 rounded-[calc(0.75rem-2px)] sm:rounded-[calc(1rem-2px)] lg:rounded-[calc(1.5rem-2px)] overflow-hidden">
 
                                                                             {/* Image container */}
-                                                                            <div className="relative w-full h-full bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800">
+                                                                            <div className="relative w-full h-full bg-linear-to-br from-gray-100 to-gray-200 dark:from-gray-700 dark:to-gray-800">
                                                                                 <img
                                                                                     src={selectedStyle.img}
                                                                                     alt={selectedStyle.label}
@@ -584,7 +584,7 @@ const RecreatePageContent = () => {
                                                                                 />
 
                                                                                 {/* Hover overlay */}
-                                                                                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 opacity-0 group-hover/style:opacity-100 transition-all duration-500"></div>
+                                                                                <div className="absolute inset-0 bg-linear-to-t from-black/70 via-transparent to-black/30 opacity-0 group-hover/style:opacity-100 transition-all duration-500"></div>
 
                                                                                 {/* Enhanced glassmorphism label */}
                                                                                 <div className="absolute inset-0 flex items-center justify-center p-4">
@@ -593,11 +593,11 @@ const RecreatePageContent = () => {
                                                                                         <div className="bg-white/10 dark:bg-white/5 backdrop-blur-xl px-2 sm:px-3 lg:px-5 py-1 sm:py-2 lg:py-2 rounded-xl sm:rounded-2xl lg:rounded-3xl border border-white/30 dark:border-white/20 shadow-2xl transform transition-all duration-700 group-hover/style:scale-110 group-hover/style:bg-white/20 dark:group-hover/style:bg-white/10 hover:border-white/50 dark:hover:border-white/30">
 
                                                                                             {/* Inner glow effect */}
-                                                                                            <div className="absolute inset-0 rounded-xl sm:rounded-2xl lg:rounded-3xl bg-gradient-to-r from-blue-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover/style:opacity-100 transition-opacity duration-700"></div>
+                                                                                            <div className="absolute inset-0 rounded-xl sm:rounded-2xl lg:rounded-3xl bg-linear-to-r from-blue-400/20 via-purple-400/20 to-pink-400/20 opacity-0 group-hover/style:opacity-100 transition-opacity duration-700"></div>
 
                                                                                             {/* Shimmer effect */}
                                                                                             <div className="absolute inset-0 rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden">
-                                                                                                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 translate-x-[-200%] group-hover/style:translate-x-[200%] transition-transform duration-1000 ease-out"></div>
+                                                                                                <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/20 to-transparent -skew-x-12 translate-x-[-200%] group-hover/style:translate-x-[200%] transition-transform duration-1000 ease-out"></div>
                                                                                             </div>
 
                                                                                             {/* Text content */}
@@ -606,11 +606,11 @@ const RecreatePageContent = () => {
                                                                                             </span>
 
                                                                                             {/* Bottom highlight */}
-                                                                                            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-3/4 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent opacity-60"></div>
+                                                                                            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-3/4 h-px bg-linear-to-r from-transparent via-white/40 to-transparent opacity-60"></div>
                                                                                         </div>
 
                                                                                         {/* Outer glow ring */}
-                                                                                        <div className="absolute inset-0 rounded-xl sm:rounded-2xl lg:rounded-3xl bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 blur-xl opacity-0 group-hover/style:opacity-100 transition-all duration-700 -z-10"></div>
+                                                                                        <div className="absolute inset-0 rounded-xl sm:rounded-2xl lg:rounded-3xl bg-linear-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 blur-xl opacity-0 group-hover/style:opacity-100 transition-all duration-700 -z-10"></div>
                                                                                     </div>
                                                                                 </div>
                                                                             </div>
@@ -623,7 +623,7 @@ const RecreatePageContent = () => {
                                                                 {/* No style selected - responsive design */}
                                                                 <div className="relative w-full max-w-[280px] sm:max-w-[320px] lg:max-w-[360px] aspect-[3/4] rounded-xl sm:rounded-2xl lg:rounded-3xl overflow-hidden mb-4 sm:mb-6 transition-all duration-500 hover:shadow-xl group-hover/style:ring-2 group-hover/style:ring-gray-400/30">
                                                                     <div className="absolute inset-0 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl sm:rounded-2xl lg:rounded-3xl group-hover/style:border-gray-400 dark:group-hover/style:border-gray-500 transition-colors duration-300">
-                                                                        <div className="w-full h-full bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
+                                                                        <div className="w-full h-full bg-linear-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 rounded-lg sm:rounded-xl lg:rounded-2xl flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8">
 
                                                                             {/* Icon with responsive sizing */}
                                                                             <div className="w-16 h-16 sm:w-20 sm:h-20 lg:w-24 lg:h-24 bg-gray-200 dark:bg-gray-700 rounded-2xl lg:rounded-3xl flex items-center justify-center mb-4 sm:mb-6 group-hover/style:scale-110 transition-transform duration-300">
@@ -739,7 +739,7 @@ const RecreatePageContent = () => {
                                                 <button
                                                     className={`w-full group/submit relative overflow-hidden py-4 sm:py-5 lg:py-6 px-6 sm:px-8 lg:px-10 rounded-xl sm:rounded-2xl lg:rounded-3xl text-white font-bold text-base sm:text-lg lg:text-xl transition-all duration-300 ${session?.user.credits! < 0 || isLoading
                                                         ? 'opacity-50 cursor-not-allowed bg-gray-500 dark:bg-gray-700'
-                                                        : 'bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg sm:shadow-xl lg:shadow-2xl hover:scale-[1.02] active:scale-95 hover:shadow-blue-500/25'
+                                                        : 'bg-linear-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 shadow-lg sm:shadow-xl lg:shadow-2xl hover:scale-[1.02] active:scale-95 hover:shadow-blue-500/25'
                                                         }`}
                                                     type="submit"
                                                     disabled={session?.user.credits! < 0 || isLoading || images.length === 0}
@@ -754,7 +754,7 @@ const RecreatePageContent = () => {
                                                         </span>
                                                     </div>
                                                     {!isLoading && (
-                                                        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -skew-x-12 -translate-x-full group-hover/submit:translate-x-full transition-transform duration-1000"></div>
+                                                        <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/20 to-transparent -skew-x-12 -translate-x-full group-hover/submit:translate-x-full transition-transform duration-1000"></div>
                                                     )}
                                                 </button>
                                             </div>
@@ -777,13 +777,13 @@ const RecreatePageContent = () => {
                         {/* Error Messages */}
                         {showCreditMessage && (
                             <div className='my-6 max-w-4xl mx-auto'>
-                                <div className='bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 dark:from-purple-950/30 dark:via-blue-950/30 dark:to-indigo-950/30 border-2 border-purple-200 dark:border-purple-800 rounded-2xl p-6 shadow-lg relative overflow-hidden'>
+                                <div className='bg-linear-to-br from-purple-50 via-blue-50 to-indigo-50 dark:from-purple-950/30 dark:via-blue-950/30 dark:to-indigo-950/30 border-2 border-purple-200 dark:border-purple-800 rounded-2xl p-6 shadow-lg relative overflow-hidden'>
                                     {/* Decorative background element */}
                                     <div className='absolute top-0 right-0 w-32 h-32 bg-purple-200 dark:bg-purple-800 rounded-full blur-3xl opacity-20 -mr-16 -mt-16'></div>
 
                                     <div className='flex items-start gap-4 relative'>
                                         {/* Icon */}
-                                        <div className='flex-shrink-0 w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md'>
+                                        <div className='flex-shrink-0 w-12 h-12 bg-linear-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md'>
                                             <Zap className='w-6 h-6 text-white fill-white' />
                                         </div>
 
@@ -801,7 +801,7 @@ const RecreatePageContent = () => {
 
                                             {/* CTA Button */}
                                             <Link href='/pricing'>
-                                                <button className='group bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-xl flex items-center gap-2 text-sm'>
+                                                <button className='group bg-linear-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-medium px-5 py-2.5 rounded-lg transition-all duration-200 shadow-md hover:shadow-xl flex items-center gap-2 text-sm'>
                                                     Get Credits
                                                     <ArrowRight className='w-4 h-4 group-hover:translate-x-1 transition-transform' />
                                                 </button>
@@ -818,12 +818,12 @@ const RecreatePageContent = () => {
                                 <div className='w-full max-w-2xl mx-auto px-4'>
                                     <div className='relative w-full'>
                                         {/* Optional gradient background - uncomment if needed */}
-                                        {/* <div className='absolute inset-0 bg-gradient-to-br from-green-500/20 via-emerald-500/20 to-teal-500/20 rounded-2xl sm:rounded-3xl blur-xl'></div> */}
+                                        {/* <div className='absolute inset-0 bg-linear-to-br from-green-500/20 via-emerald-500/20 to-teal-500/20 rounded-2xl sm:rounded-3xl blur-xl'></div> */}
                                         <div className='relative w-full bg-white/50 dark:bg-gray-900/50 backdrop-blur-3xl border border-gray-300/40 dark:border-gray-600/40 rounded-2xl sm:rounded-3xl p-4 sm:p-8 shadow-2xl'>
 
                                             {/* Header */}
                                             <div className='flex items-center justify-center gap-2 sm:gap-3 mb-4 sm:mb-6'>
-                                                <div className='p-1.5 sm:p-2 bg-gradient-to-r from-green-500/20 to-emerald-500/20 rounded-lg sm:rounded-xl'>
+                                                <div className='p-1.5 sm:p-2 bg-linear-to-r from-green-500/20 to-emerald-500/20 rounded-lg sm:rounded-xl'>
                                                     <Sparkles className='w-4 h-4 sm:w-5 sm:h-5 text-green-400' />
                                                 </div>
                                                 <h3 className='text-lg sm:text-xl font-semibold text-gray-900 dark:text-white'>Result</h3>
@@ -842,7 +842,7 @@ const RecreatePageContent = () => {
                                             {/* Download Button - Centered */}
                                             <div className='flex justify-center'>
                                                 <button
-                                                    className='flex items-center gap-2 sm:gap-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 transition-all duration-300 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold hover:scale-105 shadow-lg sm:shadow-xl hover:shadow-green-500/30 text-sm sm:text-base'
+                                                    className='flex items-center gap-2 sm:gap-3 bg-linear-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 transition-all duration-300 text-white px-4 sm:px-6 py-2 sm:py-3 rounded-lg sm:rounded-xl font-semibold hover:scale-105 shadow-lg sm:shadow-xl hover:shadow-green-500/30 text-sm sm:text-base'
                                                     onClick={() => handleDownload(generatedOriginalImage)}
                                                     aria-label="Download enhanced image in high definition"
                                                 >

@@ -11,7 +11,7 @@ const TermsAndConditions = () => {
     "@type": "WebPage",
     "name": "Terms and Conditions - NeamX",
     "description": "Read NeamX's terms and conditions. Understand the rules, regulations, and guidelines for using our services.",
-    "url": "https://neamx.com/terms&conditions",
+    "url": "https://neamx.com/terms-and-conditions",
     "datePublished": "2025-06-01",
     "dateModified": "2025-06-01",
     "publisher": {
@@ -37,7 +37,7 @@ const TermsAndConditions = () => {
         <meta property="og:title" content="Terms and Conditions - NeamX" />
         <meta property="og:description" content="Read NeamX's terms and conditions. Understand the rules, regulations, and guidelines for using our services." />
         <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://neamx.com/terms&conditions" />
+        <meta property="og:url" content="https://neamx.com/terms-and-conditions" />
         <meta property="og:image" content="https://neamx.com/og-terms.png" />
 
         {/* Twitter Card tags */}
@@ -47,7 +47,7 @@ const TermsAndConditions = () => {
         <meta name="twitter:image" content="https://neamx.com/og-terms.png" />
 
         {/* Canonical URL */}
-        <link rel="canonical" href="https://neamx.com/terms&conditions" />
+        <link rel="canonical" href="https://neamx.com/terms-and-conditions" />
 
         {/* Structured Data */}
         <script

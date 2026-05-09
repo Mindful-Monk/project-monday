@@ -161,8 +161,8 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
       >
         {/* SEO-optimized background decoration */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-          <div className="absolute top-1/4 left-1/4 hidden md:block w-96 h-96 bg-gradient-to-r from-purple-400/10 to-blue-400/10 rounded-full blur-3xl animate-pulse opacity-50" />
-          <div className="absolute bottom-1/4 right-1/4 hidden md:block w-80 h-80 bg-gradient-to-r from-pink-400/10 to-purple-400/10 rounded-full blur-3xl animate-pulse opacity-50" />
+          <div className="absolute top-1/4 left-1/4 hidden md:block w-96 h-96 bg-linear-to-r from-purple-400/10 to-blue-400/10 rounded-full blur-3xl animate-pulse opacity-50" />
+          <div className="absolute bottom-1/4 right-1/4 hidden md:block w-80 h-80 bg-linear-to-r from-pink-400/10 to-purple-400/10 rounded-full blur-3xl animate-pulse opacity-50" />
         </div>
 
         <div className="relative z-10 text-center max-w-6xl mx-auto">
@@ -170,7 +170,7 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
           <div className="flex items-center justify-center mb-10">
 
             {/* The Golden Border Wrapper */}
-            <div className="relative p-[1px] rounded-full bg-gradient-to-r from-amber-200 via-yellow-400 to-amber-600 shadow-[0_0_20px_-5px_rgba(251,191,36,0.3)]">
+            <div className="relative p-[1px] rounded-full bg-linear-to-r from-amber-200 via-yellow-400 to-amber-600 shadow-[0_0_20px_-5px_rgba(251,191,36,0.3)]">
 
               {/* The Inner Black Pill */}
               <div className="flex items-center gap-4 px-2 py-2 pr-6 bg-[#050505] rounded-full relative">
@@ -217,7 +217,7 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
               Viral Thumbnails <br />
               <span className="relative inline-block">
                 <span
-                  className="bg-gradient-to-r my-4 from-purple-600 via-fuchsia-600 to-blue-600 dark:from-purple-400 dark:via-fuchsia-400 dark:to-blue-400 bg-clip-text text-transparent font-bold relative"
+                  className="bg-linear-to-r my-4 from-purple-600 via-fuchsia-600 to-blue-600 dark:from-purple-400 dark:via-fuchsia-400 dark:to-blue-400 bg-clip-text text-transparent font-bold relative"
                   aria-label="Create viral content in seconds"
                 >
                   in Seconds
@@ -240,7 +240,7 @@ const NeamXHeroSection: React.FC<HeroSectionProps> = ({
             <Link
               href="/dashboard"
               onClick={handleCTAClick}
-              className="inline-block group bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold md:py-4 md:px-8 py-3 px-4 rounded-full md:text-xl text-base transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-purple-300 dark:focus:ring-purple-800 focus:ring-offset-2"
+              className="inline-block group bg-linear-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold md:py-4 md:px-8 py-3 px-4 rounded-full md:text-xl text-base transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-purple-300 dark:focus:ring-purple-800 focus:ring-offset-2"
               aria-label="Start creating viral thumbnails with NeamX AI thumbnail generator"
             >
               <span className="flex items-center justify-center gap-2">

@@ -30,8 +30,8 @@ const CreatorsScroll = () => {
       <div className="relative flex w-full">
 
         {/* Left/Right Fades (Crucial for the 'infinite' look) */}
-        <div className="absolute left-0 top-0 bottom-0 w-32 z-20 bg-gradient-to-r from-black via-black/80 to-transparent pointer-events-none" />
-        <div className="absolute right-0 top-0 bottom-0 w-32 z-20 bg-gradient-to-l from-black via-black/80 to-transparent pointer-events-none" />
+        <div className="absolute left-0 top-0 bottom-0 w-32 z-20 bg-linear-to-r from-black via-black/80 to-transparent pointer-events-none" />
+        <div className="absolute right-0 top-0 bottom-0 w-32 z-20 bg-linear-to-l from-black via-black/80 to-transparent pointer-events-none" />
 
         <div className="flex animate-infinite-scroll hover:[animation-play-state:paused]">
           {[...creators, ...creators].map((creator, idx) => (

@@ -56,7 +56,7 @@ const PaymentReceipt = () => {
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
             <div className="flex items-start gap-3 sm:gap-4 flex-1">
-              <div className="bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg p-2.5 sm:p-3 flex-shrink-0">
+              <div className="bg-linear-to-br from-blue-500 to-purple-600 rounded-lg p-2.5 sm:p-3 flex-shrink-0">
                 <Receipt className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
 

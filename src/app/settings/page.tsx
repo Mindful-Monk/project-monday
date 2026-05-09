@@ -3,7 +3,27 @@ import Sidebar from '@/components/Sidebar'
 import React from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
-import { Sparkles, Shield, FileText, HelpCircle, Twitter, Youtube, Instagram } from 'lucide-react'
+import { Sparkles, Shield, FileText, HelpCircle } from 'lucide-react'
+
+// Brand icons — removed from lucide-react v1
+const Youtube = ({ className }: { className?: string }) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+        <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
+        <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white" />
+    </svg>
+)
+const Instagram = ({ className }: { className?: string }) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+)
+const Twitter = ({ className }: { className?: string }) => (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+)
 import { useSession } from 'next-auth/react'
 import PaymentReceipt from '@/components/PaymentReceipt'
 import DeleteAccount from '@/components/settings/DeleteAccount'
@@ -17,7 +37,7 @@ const SettingsPage = () => {
 
     const quickLinks = [
         { icon: Shield, label: 'Privacy Policy', href: '/privacy-policy' },
-        { icon: FileText, label: 'Terms & Conditions', href: '/terms&conditions' },
+        { icon: FileText, label: 'Terms & Conditions', href: '/terms-and-conditions' },
         { icon: FileText, label: 'Refund Policy', href: '/refund-policy' },
         { icon: HelpCircle, label: 'Help Center', href: 'https://help.neamx.com/' },
     ]
@@ -33,7 +53,7 @@ const SettingsPage = () => {
 
                     {/* Page Title */}
                     <div className="text-center my-12">
-                        <h1 className='text-3xl mt-5 md:text-4xl font-bold bg-gradient-to-r from-gray-900 via-blue-900 to-purple-900 dark:from-white dark:via-blue-100 dark:to-purple-100 bg-clip-text text-transparent mb-4'>
+                        <h1 className='text-3xl mt-5 md:text-4xl font-bold bg-linear-to-r from-gray-900 via-blue-900 to-purple-900 dark:from-white dark:via-blue-100 dark:to-purple-100 bg-clip-text text-transparent mb-4'>
                             Settings
                         </h1>
                         <p className="md:text-lg text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
@@ -117,7 +137,7 @@ const SettingsPage = () => {
                         {/* Footer */}
                         <div className='text-center pb-8 pt-6 border-t border-gray-200 dark:border-gray-800'>
                             <p className='text-xs text-gray-500 dark:text-gray-500'>
-                                © 2025 NeamX. All rights reserved.
+                                © 2026 NeamX. All rights reserved.
                             </p>
                         </div>
                     </div>

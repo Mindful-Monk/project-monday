@@ -135,7 +135,7 @@ const Faq = () => {
 
                         {/* Question Text */}
                         <span className={`text-lg md:text-xl font-medium transition-all duration-300 ${isOpen
-                          ? 'bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent' // Gradient Text when open
+                          ? 'bg-linear-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent' // Gradient Text when open
                           : 'text-gray-200 group-hover:text-white'
                           }`}>
                           {item.question}

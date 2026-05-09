@@ -53,7 +53,7 @@ export default function Home() {
           {/* Headline - Matches "One Price. Infinite Possibilities" Style */}
           <h1 className="text-6xl md:text-8xl font-bold tracking-tighter mb-6">
             Viral Thumbnails <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-violet-400 to-blue-500">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 via-violet-400 to-blue-500">
               In Seconds
             </span>
           </h1>
@@ -141,7 +141,7 @@ export default function Home() {
 
       {/* <section className="py-32 relative overflow-hidden">
         <div className="container mx-auto px-4 relative z-10 text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-pink-600 to-purple-600 text-xs font-bold text-white mb-8 shadow-lg shadow-purple-500/20">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-linear-to-r from-pink-600 to-purple-600 text-xs font-bold text-white mb-8 shadow-lg shadow-purple-500/20">
             <Repeat className="w-3 h-3" />
             <span>NEW FEATURE</span>
           </div>
@@ -161,7 +161,7 @@ export default function Home() {
             {['3DFigurine', 'viralHug', 'retroRedBoy', 'moodyMirror'].map((style, i) => (
               <div key={i} className="aspect-[3/4] bg-zinc-900 rounded-xl border border-white/5 overflow-hidden"> */}
       {/* Placeholder for Style Images */}
-      {/* <div className="w-full h-full bg-gradient-to-br from-zinc-800 to-black" />
+      {/* <div className="w-full h-full bg-linear-to-br from-zinc-800 to-black" />
               </div>
             ))}
           </div>
@@ -189,7 +189,7 @@ export default function Home() {
             {/* Glassmorphism Container */}
             <div className="relative overflow-hidden rounded-3xl bg-white/40 dark:bg-slate-800/40 backdrop-blur-lg border border-white/30 dark:border-slate-700/30 p-4 shadow-2xl group-hover:shadow-3xl transition-all duration-500 transform group-hover:scale-[1.02]">
               {/* Background Gradient */}
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 dark:from-purple-400/10 dark:to-blue-400/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-linear-to-br from-purple-500/10 to-blue-500/10 dark:from-purple-400/10 dark:to-blue-400/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
               {/* Image */}
               <div className="relative z-10 rounded-2xl overflow-hidden">
@@ -198,7 +198,7 @@ export default function Home() {
                 <video autoPlay muted loop src="/demoVdo/keywordgeneratordemo.mp4"></video>
 
                 {/* Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </div>
 
               {/* Floating Stats */}
@@ -211,8 +211,8 @@ export default function Home() {
             </div>
 
             {/* Decorative Elements */}
-            <div className="absolute -top-4 -left-4 w-24 h-24 bg-gradient-to-br from-purple-400/20 to-blue-400/20 rounded-full blur-xl animate-pulse" />
-            <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-xl animate-pulse delay-1000" />
+            <div className="absolute -top-4 -left-4 w-24 h-24 bg-linear-to-br from-purple-400/20 to-blue-400/20 rounded-full blur-xl animate-pulse" />
+            <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-linear-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-xl animate-pulse delay-1000" />
           </div>
 
 
@@ -221,7 +221,7 @@ export default function Home() {
         <a href="/dashboard/keyword-generator" className="ml-2 mt-10 mb-5">
           <button className="group relative border  hover:from-purple-700 hover:to-blue-700 dark:text-white text-black font-semibold py-3 px-4 rounded-full text-base md:text-lg transition-all duration-500 transform hover:scale-[1.02] shadow-2xl hover:shadow-indigo-500/25 backdrop-blur-sm overflow-hidden">
             {/* Animated background overlay */}
-            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/5 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-out"></div>
+            <div className="absolute inset-0 bg-linear-to-r from-white/0 via-white/5 to-white/0 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-out"></div>
 
             {/* Button content */}
             <span className="relative flex items-center justify-center gap-3">
@@ -232,7 +232,7 @@ export default function Home() {
             </span>
 
             {/* Subtle glow effect */}
-            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-600/20 via-purple-600/20 to-blue-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10"></div>
+            <div className="absolute inset-0 rounded-2xl bg-linear-to-r from-indigo-600/20 via-purple-600/20 to-blue-600/20 blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10"></div>
           </button>
         </a>
 

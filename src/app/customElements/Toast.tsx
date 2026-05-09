@@ -45,13 +45,13 @@ const Toast = ({
   const getProgressColor = () => {
     switch (type) {
       case 'success':
-        return 'bg-gradient-to-r from-emerald-400 to-emerald-600';
+        return 'bg-linear-to-r from-emerald-400 to-emerald-600';
       case 'error':
-        return 'bg-gradient-to-r from-red-400 to-red-600';
+        return 'bg-linear-to-r from-red-400 to-red-600';
       case 'warning':
-        return 'bg-gradient-to-r from-amber-400 to-amber-600';
+        return 'bg-linear-to-r from-amber-400 to-amber-600';
       default:
-        return 'bg-gradient-to-r from-blue-400 to-blue-600';
+        return 'bg-linear-to-r from-blue-400 to-blue-600';
     }
   };
 
@@ -85,7 +85,7 @@ const Toast = ({
           transform transition-all duration-300 ease-out
           ${isAnimating ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-[-100%] opacity-0 scale-95'}
           hover:bg-white/15 hover:border-white/30 hover:shadow-3xl
-          before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/10 before:to-transparent before:pointer-events-none
+          before:absolute before:inset-0 before:bg-linear-to-br before:from-white/10 before:to-transparent before:pointer-events-none
         `}
         style={{
           background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
@@ -136,7 +136,7 @@ const Toast = ({
           </button>
         </div>
 
-        <div className="absolute -inset-1 bg-gradient-to-r from-transparent via-white/5 to-transparent blur-sm -z-10" />
+        <div className="absolute -inset-1 bg-linear-to-r from-transparent via-white/5 to-transparent blur-sm -z-10" />
       </div>
 
       <style jsx>{`

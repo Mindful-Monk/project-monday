@@ -93,7 +93,7 @@ const UpdatePopup2 = () => {
               <div>
                 <h2 className="text-[1.75rem] leading-tight font-bold text-white">
                   Introducing<br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">
+                  <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-400">
                     NeamX V4
                   </span>
                 </h2>
@@ -138,7 +138,7 @@ const UpdatePopup2 = () => {
           {/* ════════════════════════════════
               RIGHT — visual panel
           ════════════════════════════════ */}
-          <div className="relative flex-1 bg-gradient-to-br from-purple-900 via-indigo-900 to-[#0d0d1a] overflow-hidden">
+          <div className="relative flex-1 bg-linear-to-br from-purple-900 via-indigo-900 to-[#0d0d1a] overflow-hidden">
 
             {/* Ambient glow */}
             <div className="absolute inset-0 pointer-events-none">

@@ -69,7 +69,7 @@ const CountdownTimer = ({
 
       case 'gradient':
         return {
-          container: 'bg-gradient-to-r from-purple-600 via-pink-600 to-red-600 text-white rounded-2xl p-6 shadow-2xl',
+          container: 'bg-linear-to-r from-purple-600 via-pink-600 to-red-600 text-white rounded-2xl p-6 shadow-2xl',
           title: 'text-lg font-bold',
           subtitle: 'text-2xl font-extrabold mb-2',
           timer: 'bg-black/30 px-4 py-2 rounded-lg font-mono text-lg'
@@ -101,7 +101,7 @@ const CountdownTimer = ({
     <div className="text-center font-bold dark:border-slate-700/50">
       <div className="relative overflow-hidden rounded-3xl bg-white/40 dark:bg-slate-800/40 backdrop-blur-lg border border-white/30 dark:border-slate-700/30 py-12 lg:py-16 shadow-2xl">
         {/* Background Pattern */}
-        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-blue-500/10 to-indigo-500/10 dark:from-purple-400/10 dark:via-blue-400/10 dark:to-indigo-400/10" />
+        <div className="absolute inset-0 bg-linear-to-br from-purple-500/10 via-blue-500/10 to-indigo-500/10 dark:from-purple-400/10 dark:via-blue-400/10 dark:to-indigo-400/10" />
 
         <div className="relative z-10">
           <div className="text-sm flex items-center justify-center gap-2 lg:text-base font-bold text-gray-900 dark:text-white mb-3">

@@ -145,7 +145,7 @@ const Dashboard = () => {
               className="mb-12 mt-4"
             >
               <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-2">
-                Welcome back, <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">{userName}</span>
+                Welcome back, <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">{userName}</span>
               </h1>
               <p className="text-lg text-gray-400">Ready to create something viral today?</p>
             </motion.div>
@@ -172,7 +172,7 @@ const Dashboard = () => {
                         ${tool.border}
                     `}>
                       {/* Hover Gradient Background */}
-                      <div className={`absolute inset-0 bg-gradient-to-br ${tool.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
+                      <div className={`absolute inset-0 bg-linear-to-br ${tool.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500`} />
 
                       {/* --- NEW: HERO VISUAL FOR GENERATE CARD --- */}
                       {tool.isHero && (
@@ -183,7 +183,7 @@ const Dashboard = () => {
                             animate={{ y: [0, -10, 0] }}
                             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
                           >
-                            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-blue-500/20" />
+                            <div className="absolute inset-0 bg-linear-to-br from-purple-500/20 to-blue-500/20" />
                             <div className="absolute bottom-2 left-2 w-24 h-4 bg-white/10 rounded-full" />
                           </motion.div>
 

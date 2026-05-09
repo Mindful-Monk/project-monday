@@ -109,7 +109,7 @@ const EnhanceImagePopup = ({
                         <div className="flex-1 relative p-6 flex items-center justify-center min-h-[60vh] lg:min-h-[70vh]">
                             {/* Loading shimmer effect */}
                             <div 
-                                className={`absolute inset-6 rounded-xl bg-gradient-to-r from-white/5 via-white/10 to-white/5 animate-pulse transition-opacity duration-500 ${
+                                className={`absolute inset-6 rounded-xl bg-linear-to-r from-white/5 via-white/10 to-white/5 animate-pulse transition-opacity duration-500 ${
                                     imageLoaded ? 'opacity-0' : 'opacity-100'
                                 }`}
                             />
@@ -161,7 +161,7 @@ const EnhanceImagePopup = ({
                                     <div className="">
                                         <Button
                                             onClick={() => handleDownload(downloadLink)}
-                                            className="w-full group relative overflow-hidden rounded-xl border border-white/20 bg-gradient-to-r from-blue-600/80 to-purple-600/80 hover:from-blue-500 hover:to-purple-500 text-white font-medium py-3 px-6 shadow-lg hover:shadow-blue-500/25 transition-all duration-300 ease-out hover:scale-105 hover:-translate-y-0.5"
+                                            className="w-full group relative overflow-hidden rounded-xl border border-white/20 bg-linear-to-r from-blue-600/80 to-purple-600/80 hover:from-blue-500 hover:to-purple-500 text-white font-medium py-3 px-6 shadow-lg hover:shadow-blue-500/25 transition-all duration-300 ease-out hover:scale-105 hover:-translate-y-0.5"
                                         >
                                             <div className="flex items-center justify-center gap-2">
                                                 <Download size={18} className="group-hover:animate-bounce" />
@@ -169,7 +169,7 @@ const EnhanceImagePopup = ({
                                             </div>
                                             
                                             {/* Button shine effect */}
-                                            <div className="absolute inset-0 -top-2 -bottom-2 bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-12 transform translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-out" />
+                                            <div className="absolute inset-0 -top-2 -bottom-2 bg-linear-to-r from-transparent via-white/20 to-transparent skew-x-12 transform translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000 ease-out" />
                                         </Button>
                                     </div>
 
@@ -232,7 +232,7 @@ const EnhanceImagePopup = ({
                     <div 
                         className={`absolute inset-0 transition-all duration-500 ease-out ${
                             isHovered 
-                                ? 'bg-gradient-to-tr from-blue-500/20 via-transparent to-purple-500/20' 
+                                ? 'bg-linear-to-tr from-blue-500/20 via-transparent to-purple-500/20' 
                                 : 'bg-transparent'
                         }`}
                     />

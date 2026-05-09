@@ -14,7 +14,7 @@ const AnnouncementBar = () => {
           </div>
           <div className="relative flex items-center justify-center px-4 py-3 sm:py-4">
             <div className="text-center flex items-center justify-center gap-3 text-white">
-              <div className="inline-flex items-center px-3 py-1.5 rounded-full bg-gradient-to-r from-purple-600 via-purple-500 to-indigo-600 text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-purple-500/25">
+              <div className="inline-flex items-center px-3 py-1.5 rounded-full bg-linear-to-r from-purple-600 via-purple-500 to-indigo-600 text-white text-xs font-bold uppercase tracking-wider shadow-lg shadow-purple-500/25">
                 <span className="relative">
                   NEW
 

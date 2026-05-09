@@ -7,12 +7,29 @@ import {
   Mail,
   MessageCircle,
   Clock,
-  Youtube,
-  Instagram,
-  Twitter,
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";
+
+// Brand icons — removed from lucide-react v1
+const Youtube = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
+    <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white" />
+  </svg>
+)
+const Instagram = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+  </svg>
+)
+const Twitter = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+)
 
 // Components
 import Header from "@/components/Header";
@@ -59,7 +76,7 @@ const ContactPage = () => {
             className="text-5xl md:text-7xl font-bold tracking-tighter mb-6"
           >
             How can we <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-blue-400 to-purple-400 animate-gradient-x">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 via-blue-400 to-purple-400 animate-gradient-x">
               help you today?
             </span>
           </motion.h1>
@@ -84,7 +101,7 @@ const ContactPage = () => {
             transition={{ delay: 0.3 }}
             className="group relative overflow-hidden rounded-[32px] bg-zinc-900/50 border border-white/10 p-8 hover:border-purple-500/30 transition-all duration-500 hover:bg-zinc-900/80 lg:col-span-2"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute inset-0 bg-linear-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
             <div className="relative z-10 flex flex-col md:flex-row gap-8 items-start md:items-center justify-between h-full">
               <div className="space-y-4">
@@ -120,7 +137,7 @@ const ContactPage = () => {
             transition={{ delay: 0.4 }}
             className="group relative overflow-hidden rounded-[32px] bg-zinc-900/50 border border-white/10 p-8 hover:border-blue-500/30 transition-all duration-500 hover:bg-zinc-900/80 lg:col-span-1"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute inset-0 bg-linear-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
 
             <div className="relative z-10 h-full flex flex-col justify-between space-y-8">
               <div>
@@ -150,7 +167,7 @@ const ContactPage = () => {
             transition={{ delay: 0.5 }}
             className="group relative overflow-hidden rounded-[32px] bg-zinc-900/50 border border-white/10 p-8 hover:border-pink-500/30 transition-all duration-500 hover:bg-zinc-900/80 lg:col-span-3"
           >
-            <div className="absolute inset-0 bg-gradient-to-r from-pink-500/5 via-transparent to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+            <div className="absolute inset-0 bg-linear-to-r from-pink-500/5 via-transparent to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity" />
 
             <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8">
               <div className="text-left w-full">

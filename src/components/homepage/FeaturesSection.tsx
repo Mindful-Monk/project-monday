@@ -114,7 +114,7 @@ const FeaturesSection = () => {
           {/* Icon & Badge */}
           {/* <div className="flex items-center justify-center lg:justify-start gap-4 mb-6">
             <div className="relative">
-              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-500/20 to-blue-500/20 dark:from-purple-400/20 dark:to-blue-400/20 backdrop-blur-sm border border-purple-200/50 dark:border-purple-400/30 flex items-center justify-center">
+              <div className="w-16 h-16 rounded-2xl bg-linear-to-br from-purple-500/20 to-blue-500/20 dark:from-purple-400/20 dark:to-blue-400/20 backdrop-blur-sm border border-purple-200/50 dark:border-purple-400/30 flex items-center justify-center">
                 <feature.icon className="w-8 h-8 text-purple-600 dark:text-purple-400" />
               </div>
             </div>
@@ -131,7 +131,7 @@ const FeaturesSection = () => {
           </p>
 
           {/* Metrics */}
-          {/* <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-green-100 to-emerald-100 dark:from-green-500/20 dark:to-emerald-500/20 text-green-700 dark:text-green-300 rounded-full text-sm font-semibold border border-green-200/50 dark:border-green-400/30">
+          {/* <div className="inline-flex items-center gap-2 px-4 py-2 bg-linear-to-r from-green-100 to-emerald-100 dark:from-green-500/20 dark:to-emerald-500/20 text-green-700 dark:text-green-300 rounded-full text-sm font-semibold border border-green-200/50 dark:border-green-400/30">
             <Target className="w-4 h-4" />
             {feature.metrics}
           </div> */}
@@ -139,7 +139,7 @@ const FeaturesSection = () => {
           {/* CTA Button */}
           {/* <div className="pt-4">
             <a href="/dashboard">
-              <button className="group bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+              <button className="group bg-linear-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
                 <span className="flex items-center justify-center gap-2">
                   Create Now
                   <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -155,7 +155,7 @@ const FeaturesSection = () => {
             {/* Glassmorphism Container */}
             <div className="relative overflow-hidden rounded-3xl bg-white/40 dark:bg-slate-800/40 backdrop-blur-lg border border-white/30 dark:border-slate-700/30 p-4 shadow-2xl group-hover:shadow-3xl transition-all duration-500 transform group-hover:scale-[1.02]">
               {/* Background Gradient */}
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 to-blue-500/10 dark:from-purple-400/10 dark:to-blue-400/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+              <div className="absolute inset-0 bg-linear-to-br from-purple-500/10 to-blue-500/10 dark:from-purple-400/10 dark:to-blue-400/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
               {/* Image */}
               <div className="relative z-10 rounded-2xl overflow-hidden">
@@ -172,7 +172,7 @@ const FeaturesSection = () => {
                 }
 
                 {/* Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
               </div>
 
               {/* Floating Stats */}
@@ -185,8 +185,8 @@ const FeaturesSection = () => {
             </div>
 
             {/* Decorative Elements */}
-            <div className="absolute -top-4 -left-4 w-24 h-24 bg-gradient-to-br from-purple-400/20 to-blue-400/20 rounded-full blur-xl animate-pulse" />
-            <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-gradient-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-xl animate-pulse delay-1000" />
+            <div className="absolute -top-4 -left-4 w-24 h-24 bg-linear-to-br from-purple-400/20 to-blue-400/20 rounded-full blur-xl animate-pulse" />
+            <div className="absolute -bottom-4 -right-4 w-32 h-32 bg-linear-to-br from-blue-400/20 to-purple-400/20 rounded-full blur-xl animate-pulse delay-1000" />
           </div>
         </div>
       </div>
@@ -195,7 +195,7 @@ const FeaturesSection = () => {
 
   return (
     <section
-      className="w-full py-16 lg:py-24 px-4 bg-gradient-to-br 0"
+      className="w-full py-16 lg:py-24 px-4 bg-linear-to-br 0"
       aria-label="NeamX AI thumbnail generator features"
     >
       {/* SEO Structured Data */}
@@ -222,14 +222,14 @@ const FeaturesSection = () => {
       <div className="max-w-7xl mx-auto">
         {/* Header Section */}
         <div className="text-center mb-16 lg:mb-24">
-          {/* <div className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-500/20 dark:to-blue-500/20 text-purple-700 dark:text-purple-300 rounded-full text-sm font-semibold mb-8 border border-purple-200/50 dark:border-purple-400/30">
+          {/* <div className="inline-flex items-center gap-2 px-4 py-2 bg-linear-to-r from-purple-100 to-blue-100 dark:from-purple-500/20 dark:to-blue-500/20 text-purple-700 dark:text-purple-300 rounded-full text-sm font-semibold mb-8 border border-purple-200/50 dark:border-purple-400/30">
             <Cpu className="w-4 h-4" />
             AI-Powered Features
           </div> */}
 
           {/* <h2 className="text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-900 dark:text-white mb-6 leading-tight">
             Create like a 
-            <span className="bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
               Pro.
             </span>
           </h2> */}
@@ -242,7 +242,7 @@ const FeaturesSection = () => {
               Create like a {' '}
               <span className="relative inline-block">
                 <span 
-                  className="bg-gradient-to-r my-4 from-purple-600 via-fuchsia-600 to-blue-600 dark:from-purple-400 dark:via-fuchsia-400 dark:to-blue-400 bg-clip-text text-transparent font-bold relative"
+                  className="bg-linear-to-r my-4 from-purple-600 via-fuchsia-600 to-blue-600 dark:from-purple-400 dark:via-fuchsia-400 dark:to-blue-400 bg-clip-text text-transparent font-bold relative"
                   aria-label="Viral content creation"
                 >
                   Pro.
@@ -292,7 +292,7 @@ const FeaturesSection = () => {
         {/* <div className="text-center mt-24 pt-16  md:mx-20 border-gray-200/50 dark:border-slate-700/50">
           <div className="relative overflow-hidden rounded-3xl bg-white/40 dark:bg-slate-800/40 backdrop-blur-lg border border-white/30 dark:border-slate-700/30 p-12 px-4 lg:p-16 shadow-2xl">
            
-            <div className="absolute inset-0 bg-gradient-to-br from-purple-500/10 via-blue-500/10 to-indigo-500/10 dark:from-purple-400/10 dark:via-blue-400/10 dark:to-indigo-400/10" />
+            <div className="absolute inset-0 bg-linear-to-br from-purple-500/10 via-blue-500/10 to-indigo-500/10 dark:from-purple-400/10 dark:via-blue-400/10 dark:to-indigo-400/10" />
 
             <div className="relative z-10">
               <h3 className="text-xl lg:text-4xl font-bold text-gray-900 dark:text-white mb-6">
@@ -303,7 +303,7 @@ const FeaturesSection = () => {
               </p>
               <div className="text-center mt-12">
                 <a href="/dashboard">
-                  <button className="group bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                  <button className="group bg-linear-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
                     <span className="flex items-center justify-center gap-2">
                       <Sparkles className="w-5 h-5 animate-pulse" />
                       Start Creating Thumbnails

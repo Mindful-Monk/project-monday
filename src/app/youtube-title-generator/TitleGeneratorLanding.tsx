@@ -17,11 +17,18 @@ import {
   ChevronDown,
   Wand2,
   Rocket,
-  Youtube,
   Radio,
   BrainCircuit,
   Flame,
 } from 'lucide-react'
+
+// Youtube removed from lucide-react v1 — inline SVG
+const Youtube = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
+    <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white" />
+  </svg>
+)
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 
@@ -174,7 +181,7 @@ export default function TitleGeneratorLanding() {
             className="text-5xl sm:text-6xl md:text-8xl font-bold tracking-tighter mb-6 leading-[0.95]"
           >
             Generate Viral <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-violet-400 to-blue-500">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 via-violet-400 to-blue-500">
               YouTube Titles
             </span>
           </motion.h1>
@@ -254,7 +261,7 @@ export default function TitleGeneratorLanding() {
         <div className="container mx-auto px-4">
           <div className="text-center mb-20">
             <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-              How Our AI Crafts <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">Viral Titles</span>
+              How Our AI Crafts <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">Viral Titles</span>
             </h2>
             <p className="text-lg text-gray-400 max-w-xl mx-auto">
               From a rough idea to multiple click-worthy hooks in four simple steps.
@@ -264,7 +271,7 @@ export default function TitleGeneratorLanding() {
           {/* Vertical Timeline */}
           <div className="relative max-w-3xl mx-auto">
             {/* Center line */}
-            <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-purple-500/40 via-blue-500/30 to-transparent md:-translate-x-px" />
+            <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-linear-to-b from-purple-500/40 via-blue-500/30 to-transparent md:-translate-x-px" />
 
             {steps.map((item, i) => {
               const isEven = i % 2 === 0;
@@ -280,7 +287,7 @@ export default function TitleGeneratorLanding() {
                 >
                   {/* Dot on timeline */}
                   <div className="absolute left-6 md:left-1/2 -translate-x-1/2 z-10">
-                    <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${item.color} flex items-center justify-center shadow-lg shadow-purple-900/30 ring-4 ring-zinc-950`}>
+                    <div className={`w-12 h-12 rounded-full bg-linear-to-br ${item.color} flex items-center justify-center shadow-lg shadow-purple-900/30 ring-4 ring-zinc-950`}>
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
                   </div>
@@ -295,7 +302,7 @@ export default function TitleGeneratorLanding() {
                         }`} />
 
                       {/* Step number */}
-                      <span className={`inline-block text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br ${item.color} opacity-30 mb-2 leading-none`}>
+                      <span className={`inline-block text-5xl font-black text-transparent bg-clip-text bg-linear-to-br ${item.color} opacity-30 mb-2 leading-none`}>
                         {item.step}
                       </span>
 
@@ -330,7 +337,7 @@ export default function TitleGeneratorLanding() {
               </span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
                 The Best YouTube Title <br className="hidden md:block" />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">Brainstorming Tool</span>
+                <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">Brainstorming Tool</span>
               </h2>
               <p className="text-lg text-gray-400 max-w-2xl mx-auto">
                 Tired of writer's block? Use AI to generate irresistible titles that demand to be clicked. Engineered for high CTR and maximum views.
@@ -360,14 +367,14 @@ export default function TitleGeneratorLanding() {
                   className="relative group"
                 >
                   {/* Hover glow */}
-                  <div className={`absolute -inset-px rounded-2xl bg-gradient-to-br ${grad} opacity-0 group-hover:opacity-10 transition-opacity duration-500 blur-sm`} />
+                  <div className={`absolute -inset-px rounded-2xl bg-linear-to-br ${grad} opacity-0 group-hover:opacity-10 transition-opacity duration-500 blur-sm`} />
 
                   <div className="relative h-full p-6 rounded-2xl bg-zinc-900/70 border border-white/5 group-hover:border-white/15 transition-all duration-300 backdrop-blur-sm overflow-hidden">
                     {/* Gradient top accent */}
-                    <div className={`absolute top-0 left-0 right-0 h-px bg-gradient-to-r ${grad} opacity-40 group-hover:opacity-80 transition-opacity duration-300`} />
+                    <div className={`absolute top-0 left-0 right-0 h-px bg-linear-to-r ${grad} opacity-40 group-hover:opacity-80 transition-opacity duration-300`} />
 
                     {/* Icon */}
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${grad} bg-opacity-10 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg transition-all duration-300`}
+                    <div className={`w-12 h-12 rounded-xl bg-linear-to-br ${grad} bg-opacity-10 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg transition-all duration-300`}
                       style={{ background: `linear-gradient(135deg, rgba(139,92,246,0.15), rgba(59,130,246,0.15))` }}
                     >
                       <b.icon className="w-5 h-5 text-purple-400 group-hover:text-white transition-colors duration-300" />
@@ -471,7 +478,7 @@ export default function TitleGeneratorLanding() {
             </div>
             <h2 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
               Stop Guessing Titles.<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">
                 Start Getting Clicks.
               </span>
             </h2>

@@ -17,7 +17,7 @@ const LoginPage = () => {
   if (!mounted) return null
 
   return (
-    <div className="h-screen w-screen flex flex-col relative overflow-hidden bg-gradient-to-br from-purple-950/40 via-black to-blue-950/30">
+    <div className="h-screen w-screen flex flex-col relative overflow-hidden bg-linear-to-br from-purple-950/40 via-black to-blue-950/30">
 
       {/* Background Ambience — matching split design */}
       <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] bg-purple-600/15 rounded-full blur-[150px] pointer-events-none" />
@@ -41,7 +41,7 @@ const LoginPage = () => {
             className="flex justify-center mb-6"
           >
             <Link href="/" className="inline-flex items-center gap-0.5 group transition-transform duration-200 hover:scale-110" aria-label="NeamX - Go to homepage">
-              <h1 className="text-3xl sm:text-4xl font-extrabold bg-gradient-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
+              <h1 className="text-3xl sm:text-4xl font-extrabold bg-linear-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent">
                 Neam
               </h1>
               <Image
@@ -129,7 +129,7 @@ const LoginPage = () => {
             >
               By continuing, you agree to our{' '}
               <Link
-                href="/terms&conditions"
+                href="/terms-and-conditions"
                 className="text-gray-400 hover:text-white underline underline-offset-2 transition-colors"
               >
                 Terms of Service

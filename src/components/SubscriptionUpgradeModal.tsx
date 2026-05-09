@@ -123,14 +123,14 @@ const SubscriptionUpgradeModal = ({
                             className="w-full max-w-md bg-[#09090b] border border-white/10 rounded-[32px] shadow-2xl overflow-hidden relative"
                         >
                             {/* Ambient Glow */}
-                            <div className={`absolute -top-24 -right-24 w-64 h-64 bg-gradient-to-br ${gradient} opacity-20 blur-[80px] rounded-full pointer-events-none`} />
+                            <div className={`absolute -top-24 -right-24 w-64 h-64 bg-linear-to-br ${gradient} opacity-20 blur-[80px] rounded-full pointer-events-none`} />
 
                             <div className="p-8 relative z-10">
                                 {/* Header */}
                                 <div className="flex justify-between items-start mb-6">
                                     <div>
                                         <h3 className="text-2xl font-bold text-white mb-1">
-                                            Switch to <span className={`text-transparent bg-clip-text bg-gradient-to-r ${gradient}`}>{planName}</span>
+                                            Switch to <span className={`text-transparent bg-clip-text bg-linear-to-r ${gradient}`}>{planName}</span>
                                         </h3>
                                         <p className="text-zinc-400 text-sm">Review the prorated charges.</p>
                                     </div>
@@ -152,7 +152,7 @@ const SubscriptionUpgradeModal = ({
                                             <span className="text-sm font-medium">Pay Today</span>
                                         </div>
                                         <div className="text-right">
-                                            <p className={`text-3xl font-bold tracking-tight text-transparent bg-clip-text bg-gradient-to-r ${gradient}`}>
+                                            <p className={`text-3xl font-bold tracking-tight text-transparent bg-clip-text bg-linear-to-r ${gradient}`}>
                                                 {formatMoney(immediateCharge?.summary?.total_amount || 0, immediateCharge?.summary?.currency)}
                                             </p>
                                         </div>
@@ -199,7 +199,7 @@ const SubscriptionUpgradeModal = ({
                                     <button
                                         onClick={handleConfirm}
                                         disabled={isConfirming}
-                                        className={`w-full h-12 rounded-xl font-bold text-white transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-lg disabled:opacity-70 disabled:cursor-not-allowed bg-gradient-to-r ${gradient} hover:opacity-90`}
+                                        className={`w-full h-12 rounded-xl font-bold text-white transition-all transform active:scale-95 flex items-center justify-center gap-2 shadow-lg disabled:opacity-70 disabled:cursor-not-allowed bg-linear-to-r ${gradient} hover:opacity-90`}
                                     >
                                         {isConfirming ? (
                                             <>

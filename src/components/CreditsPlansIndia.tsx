@@ -119,7 +119,7 @@ const CreditsPlansIndia = () => {
       desc: 'Perfect for daily creators',
       popular: true,
       gradient: 'from-purple-400 to-blue-500',
-      btnColor: 'bg-gradient-to-r from-pink-600 to-rose-600 text-white hover:brightness-110 shadow-lg shadow-pink-900/20',
+      btnColor: 'bg-linear-to-r from-pink-600 to-rose-600 text-white hover:brightness-110 shadow-lg shadow-pink-900/20',
       thumbnails: 23,
     },
     {
@@ -147,7 +147,7 @@ const CreditsPlansIndia = () => {
           {/* Left Text */}
           <div className="text-center md:text-left">
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 mb-6">
-              <span className="px-3 py-1 bg-gradient-to-r from-pink-600 to-rose-600 rounded-full text-[10px] font-bold uppercase tracking-widest text-white shadow-lg shadow-pink-900/40">
+              <span className="px-3 py-1 bg-linear-to-r from-pink-600 to-rose-600 rounded-full text-[10px] font-bold uppercase tracking-widest text-white shadow-lg shadow-pink-900/40">
                 <span className="flex items-center gap-1"><Zap className="w-3 h-3 fill-current" /> Last Chance</span>
               </span>
               <span className="px-3 py-1 bg-white/10 border border-white/10 rounded-full text-[10px] font-bold uppercase tracking-widest text-zinc-300">
@@ -157,7 +157,7 @@ const CreditsPlansIndia = () => {
 
             <h1 className="text-4xl md:text-6xl font-black text-white leading-tight mb-4">
               NeamX Special Sale <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-rose-500">
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-pink-500 to-rose-500">
                 50% OFF
               </span> Access
             </h1>
@@ -204,12 +204,12 @@ const CreditsPlansIndia = () => {
               >
                 {/* Popular Glow */}
                 {isPopular && (
-                  <div className="absolute inset-0 bg-gradient-to-b from-pink-600/10 to-transparent rounded-[32px] pointer-events-none" />
+                  <div className="absolute inset-0 bg-linear-to-b from-pink-600/10 to-transparent rounded-[32px] pointer-events-none" />
                 )}
 
                 {/* Popular Badge */}
                 {isPopular && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-gradient-to-r from-pink-600 to-rose-600 text-white text-xs font-bold uppercase tracking-widest rounded-full shadow-lg shadow-pink-600/40">
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 px-4 py-1.5 bg-linear-to-r from-pink-600 to-rose-600 text-white text-xs font-bold uppercase tracking-widest rounded-full shadow-lg shadow-pink-600/40">
                     Most Popular
                   </div>
                 )}

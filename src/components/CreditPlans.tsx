@@ -122,7 +122,7 @@ const CreditPlans = () => {
         <div className="text-center mb-16 md:mb-24">
           <h2 className="text-4xl md:text-6xl lg:text-7xl font-bold tracking-tighter mb-6">
             Buy Extra Credits
-            {/* <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">No Subscriptions.</span> */}
+            {/* <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">No Subscriptions.</span> */}
           </h2>
           <p className="text-lg md:text-xl text-gray-400 max-w-2xl mx-auto">
             {/* Pay once, use anytime. No monthly commitments. Your credits never expire. */}
@@ -167,7 +167,7 @@ const CreditPlans = () => {
 
                   {/* Credits Box */}
                   <div className="mb-8 py-6 border-y border-white/5 bg-white/5 rounded-2xl">
-                    <div className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-br from-white to-gray-400 mb-1">{plan.credits} Credits</div>
+                    <div className="text-4xl font-bold text-transparent bg-clip-text bg-linear-to-br from-white to-gray-400 mb-1">{plan.credits} Credits</div>
                     <div className="text-xs text-gray-500 uppercase tracking-wide font-medium">
                       Up to {plan.thumbnails} thumbnails
                     </div>

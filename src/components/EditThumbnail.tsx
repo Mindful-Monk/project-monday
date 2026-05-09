@@ -276,7 +276,7 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
 
                         {/* 1. Ambient Glow (Active on Drag or Hover) */}
                         <div className={`
-                            absolute -inset-0.5 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 
+                            absolute -inset-0.5 bg-linear-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 
                             rounded-[24px] blur opacity-50 transition duration-500
                             ${isDragging ? 'opacity-100 scale-[1.02]' : 'group-hover:opacity-100'}
                         `} />

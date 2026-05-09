@@ -16,33 +16,33 @@ async function Page() {
     {
       name: 'Mastercard',
       logo: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMTYiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNFQjAwMUYiLz4KPGNpcmNsZSBjeD0iMjQiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNGRkY1RjAiLz4KPGNpcmNsZSBjeD0iMjQiIGN5PSIyMCIgcj0iMTAiIGZpbGw9IiNGRjVGMDAiLz4KPC9zdmc+',
-      bgClass: 'bg-gradient-to-br from-red-500/20 to-orange-500/20'
+      bgClass: 'bg-linear-to-br from-red-500/20 to-orange-500/20'
     },
     {
       name: 'Visa',
       logo: '/media/icons8-visa.svg',
-      bgClass: 'bg-gradient-to-br from-blue-700/20 to-blue-800/20'
+      bgClass: 'bg-linear-to-br from-blue-700/20 to-blue-800/20'
     },
     {
       name: 'Google Pay',
       logo: '/media/google-pay-primary-logo-logo-svgrepo-com.svg',
-      bgClass: 'bg-gradient-to-br to-zinc-600/20'
+      bgClass: 'bg-linear-to-br to-zinc-600/20'
     },
     {
       name: 'Discover',
       logo: '/media/icons8-discover-card.svg',
-      bgClass: 'bg-gradient-to-br from-orange-500/20 to-red-500/20'
+      bgClass: 'bg-linear-to-br from-orange-500/20 to-red-500/20'
     },
     {
       name: 'Apple Pay',
       logo: '/media/icons8-apple-pay.svg',
-      bgClass: 'bg-gradient-to-br from-white/90 to-white/40'
+      bgClass: 'bg-linear-to-br from-white/90 to-white/40'
     },
 
     {
       name: 'American Express',
       logo: '/media/amex-svgrepo-com.svg',
-      bgClass: 'bg-gradient-to-br from-blue-800/20 to-gray-700/20'
+      bgClass: 'bg-linear-to-br from-blue-800/20 to-gray-700/20'
     }
   ];
 

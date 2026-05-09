@@ -105,7 +105,7 @@ const EnhanceButton = ({ onClick, isLoading, cost }: EnhanceButtonProps) => {
               repeat: Infinity,
               ease: "linear"
             }}
-            className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-600/20 to-transparent z-0"
+            className="absolute inset-0 bg-linear-to-r from-transparent via-purple-600/20 to-transparent z-0"
           />
         )}
       </AnimatePresence>

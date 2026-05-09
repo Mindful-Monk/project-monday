@@ -27,7 +27,7 @@ export const GenerateButton: React.FC<GenerateButtonProps> = ({ isLoading, isDis
             {/* Background Shimmer Effect */}
             {!isLoading && !isDisabled && (
                 <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
-                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
+                    <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
                 </div>
             )}
 

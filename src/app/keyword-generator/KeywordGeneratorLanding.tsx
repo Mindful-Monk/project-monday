@@ -19,7 +19,6 @@ import {
   Tag,
   Globe,
   Layers,
-  Youtube,
   Radio,
   BrainCircuit,
   Flame,
@@ -33,6 +32,14 @@ import {
   Users,
   Hash,
 } from 'lucide-react'
+
+// Youtube removed from lucide-react v1 — inline SVG
+const Youtube = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
+    <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white" />
+  </svg>
+)
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 
@@ -395,7 +402,7 @@ export default function KeywordGeneratorLanding() {
             className="text-5xl sm:text-6xl md:text-8xl font-bold tracking-tighter mb-6 leading-[0.95]"
           >
             YouTube Keyword <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-violet-400 to-blue-500">
+            <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 via-violet-400 to-blue-500">
               Generator
             </span>
           </motion.h1>
@@ -482,7 +489,7 @@ export default function KeywordGeneratorLanding() {
             viewport={{ once: true }}
             className="relative group"
           >
-            <div className="absolute -inset-1 bg-gradient-to-r from-purple-600/20 via-blue-600/20 to-purple-600/20 rounded-3xl blur-xl opacity-50 group-hover:opacity-80 transition-opacity duration-500" />
+            <div className="absolute -inset-1 bg-linear-to-r from-purple-600/20 via-blue-600/20 to-purple-600/20 rounded-3xl blur-xl opacity-50 group-hover:opacity-80 transition-opacity duration-500" />
             <div className="relative overflow-hidden rounded-2xl bg-zinc-900 border border-white/5 p-2">
               <video
                 autoPlay
@@ -544,7 +551,7 @@ export default function KeywordGeneratorLanding() {
                 <Crown className="w-3 h-3" /> Exclusive Features
               </span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-                Metrics <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 to-orange-500">No Other Tool</span> Provides
+                Metrics <span className="text-transparent bg-clip-text bg-linear-to-r from-amber-400 to-orange-500">No Other Tool</span> Provides
               </h2>
               <p className="text-lg text-gray-400 max-w-2xl mx-auto">
                 NeamX goes beyond basic keyword data. Our AI analyzes 12+ unique signals to give you actionable metrics that competitors simply don&apos;t offer.
@@ -562,10 +569,10 @@ export default function KeywordGeneratorLanding() {
                 transition={{ delay: i * 0.08, duration: 0.4 }}
                 className="relative group"
               >
-                <div className={`absolute -inset-px rounded-2xl bg-gradient-to-br ${f.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500 blur-sm`} />
+                <div className={`absolute -inset-px rounded-2xl bg-linear-to-br ${f.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500 blur-sm`} />
                 <div className="relative h-full p-6 rounded-2xl bg-zinc-900/70 border border-white/5 group-hover:border-white/15 transition-all duration-300 backdrop-blur-sm overflow-hidden">
-                  <div className={`absolute top-0 left-0 right-0 h-px bg-gradient-to-r ${f.color} opacity-40 group-hover:opacity-80 transition-opacity duration-300`} />
-                  <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${f.color} flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg transition-all duration-300`}
+                  <div className={`absolute top-0 left-0 right-0 h-px bg-linear-to-r ${f.color} opacity-40 group-hover:opacity-80 transition-opacity duration-300`} />
+                  <div className={`w-12 h-12 rounded-xl bg-linear-to-br ${f.color} flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg transition-all duration-300`}
                     style={{ background: `linear-gradient(135deg, rgba(139,92,246,0.15), rgba(59,130,246,0.15))` }}
                   >
                     <f.icon className="w-5 h-5 text-purple-400 group-hover:text-white transition-colors duration-300" />
@@ -584,7 +591,7 @@ export default function KeywordGeneratorLanding() {
         <div className="container mx-auto px-4">
           <div className="text-center mb-20">
             <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-              How Our AI Finds <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">Viral Keywords</span>
+              How Our AI Finds <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">Viral Keywords</span>
             </h2>
             <p className="text-lg text-gray-400 max-w-xl mx-auto">
               Real-time YouTube data + powerful AI = the most trending, high-ranking keywords for your videos.
@@ -593,7 +600,7 @@ export default function KeywordGeneratorLanding() {
 
           {/* Vertical Timeline */}
           <div className="relative max-w-3xl mx-auto">
-            <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-purple-500/40 via-blue-500/30 to-transparent md:-translate-x-px" />
+            <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-linear-to-b from-purple-500/40 via-blue-500/30 to-transparent md:-translate-x-px" />
 
             {steps.map((item, i) => {
               const isEven = i % 2 === 0;
@@ -608,7 +615,7 @@ export default function KeywordGeneratorLanding() {
                     }`}
                 >
                   <div className="absolute left-6 md:left-1/2 -translate-x-1/2 z-10">
-                    <div className={`w-12 h-12 rounded-full bg-gradient-to-br ${item.color} flex items-center justify-center shadow-lg shadow-purple-900/30 ring-4 ring-black`}>
+                    <div className={`w-12 h-12 rounded-full bg-linear-to-br ${item.color} flex items-center justify-center shadow-lg shadow-purple-900/30 ring-4 ring-black`}>
                       <item.icon className="w-5 h-5 text-white" />
                     </div>
                   </div>
@@ -619,7 +626,7 @@ export default function KeywordGeneratorLanding() {
                         ? 'right-[-7px] border-l-0 border-b-0'
                         : 'left-[-7px] border-r-0 border-t-0'
                         }`} />
-                      <span className={`inline-block text-5xl font-black text-transparent bg-clip-text bg-gradient-to-br ${item.color} opacity-30 mb-2 leading-none`}>
+                      <span className={`inline-block text-5xl font-black text-transparent bg-clip-text bg-linear-to-br ${item.color} opacity-30 mb-2 leading-none`}>
                         {item.step}
                       </span>
                       <h3 className="text-xl font-bold text-white mb-2">{item.title}</h3>
@@ -647,7 +654,7 @@ export default function KeywordGeneratorLanding() {
                 <BarChart3 className="w-3 h-3" /> Honest Comparison
               </span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-                NeamX vs. <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">The Competition</span>
+                NeamX vs. <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">The Competition</span>
               </h2>
               <p className="text-lg text-gray-400 max-w-2xl mx-auto">
                 See why creators are switching to NeamX. We offer more unique metrics for free than competitors charge for.
@@ -667,7 +674,7 @@ export default function KeywordGeneratorLanding() {
                   <th className="text-left px-6 py-4 text-sm font-bold text-zinc-400">Feature</th>
                   <th className="px-6 py-4 text-center">
                     <div className="flex flex-col items-center gap-1">
-                      <span className="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">NeamX</span>
+                      <span className="text-sm font-bold text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">NeamX</span>
                       <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">FREE</span>
                     </div>
                   </th>
@@ -738,7 +745,7 @@ export default function KeywordGeneratorLanding() {
               </span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
                 The Best YouTube Keyword <br className="hidden md:block" />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">Research Tool</span>
+                <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">Research Tool</span>
               </h2>
               <p className="text-lg text-gray-400 max-w-2xl mx-auto">
                 Real-time AI that understands YouTube&apos;s search algorithm. Over 550,000 creators trust NeamX to find trending, high-ranking keywords that make their content go viral.
@@ -767,10 +774,10 @@ export default function KeywordGeneratorLanding() {
                   transition={{ delay: i * 0.1, duration: 0.4 }}
                   className="relative group"
                 >
-                  <div className={`absolute -inset-px rounded-2xl bg-gradient-to-br ${grad} opacity-0 group-hover:opacity-10 transition-opacity duration-500 blur-sm`} />
+                  <div className={`absolute -inset-px rounded-2xl bg-linear-to-br ${grad} opacity-0 group-hover:opacity-10 transition-opacity duration-500 blur-sm`} />
                   <div className="relative h-full p-6 rounded-2xl bg-zinc-900/70 border border-white/5 group-hover:border-white/15 transition-all duration-300 backdrop-blur-sm overflow-hidden">
-                    <div className={`absolute top-0 left-0 right-0 h-px bg-gradient-to-r ${grad} opacity-40 group-hover:opacity-80 transition-opacity duration-300`} />
-                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${grad} bg-opacity-10 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg transition-all duration-300`}
+                    <div className={`absolute top-0 left-0 right-0 h-px bg-linear-to-r ${grad} opacity-40 group-hover:opacity-80 transition-opacity duration-300`} />
+                    <div className={`w-12 h-12 rounded-xl bg-linear-to-br ${grad} bg-opacity-10 flex items-center justify-center mb-5 group-hover:scale-110 group-hover:shadow-lg transition-all duration-300`}
                       style={{ background: `linear-gradient(135deg, rgba(139,92,246,0.15), rgba(59,130,246,0.15))` }}
                     >
                       <b.icon className="w-5 h-5 text-purple-400 group-hover:text-white transition-colors duration-300" />
@@ -798,7 +805,7 @@ export default function KeywordGeneratorLanding() {
                 <Target className="w-3 h-3" /> For Every Niche
               </span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-                Built for <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-500">Every Creator</span>
+                Built for <span className="text-transparent bg-clip-text bg-linear-to-r from-blue-400 to-cyan-500">Every Creator</span>
               </h2>
               <p className="text-lg text-gray-400 max-w-2xl mx-auto">
                 Whether you&apos;re a gaming streamer, educator, tech reviewer, or vlogger — find the perfect keywords for your niche.
@@ -816,7 +823,7 @@ export default function KeywordGeneratorLanding() {
                 transition={{ delay: i * 0.1 }}
                 className="relative group"
               >
-                <div className={`absolute -inset-px rounded-2xl bg-gradient-to-br ${uc.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500 blur-sm`} />
+                <div className={`absolute -inset-px rounded-2xl bg-linear-to-br ${uc.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500 blur-sm`} />
                 <div className="relative p-6 rounded-2xl bg-zinc-900/70 border border-white/5 group-hover:border-white/15 transition-all duration-300">
                   <div className="flex items-center gap-3 mb-3">
                     <span className="text-2xl">{uc.emoji}</span>
@@ -851,7 +858,7 @@ export default function KeywordGeneratorLanding() {
                 <Star className="w-3 h-3" /> Creator Reviews
               </span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
-                Loved by <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-green-500">550K+ Creators</span>
+                Loved by <span className="text-transparent bg-clip-text bg-linear-to-r from-emerald-400 to-green-500">550K+ Creators</span>
               </h2>
               <p className="text-lg text-gray-400 max-w-2xl mx-auto">
                 See how creators across every niche use NeamX to grow their channels faster.
@@ -1021,7 +1028,7 @@ export default function KeywordGeneratorLanding() {
             </div>
             <h2 className="text-4xl md:text-6xl font-bold tracking-tight mb-6">
               Stop Guessing Keywords.<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500">
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">
                 Start Ranking.
               </span>
             </h2>

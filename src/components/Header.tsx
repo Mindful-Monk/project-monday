@@ -30,7 +30,7 @@ const PromoBanner = () => {
   }, [])
 
   return (
-    <Link href="/pricing" className="w-full bg-gradient-to-r from-pink-600 via-rose-500 to-pink-600 hover:brightness-110 transition-all text-white h-10 md:h-11 flex items-center justify-center gap-3 text-xs md:text-sm font-bold uppercase tracking-wide px-4 cursor-pointer relative z-[60] shadow-xl shadow-pink-900/20">
+    <Link href="/pricing" className="w-full bg-linear-to-r from-pink-600 via-rose-500 to-pink-600 hover:brightness-110 transition-all text-white h-10 md:h-11 flex items-center justify-center gap-3 text-xs md:text-sm font-bold uppercase tracking-wide px-4 cursor-pointer relative z-[60] shadow-xl shadow-pink-900/20">
       <span className="hidden md:inline text-white/90">🔥 LIMITED OFFER:</span>
       <span className="drop-shadow-sm">NeamX Special Deal Ends in: <span className="tabular-nums font-black text-white">{timeLeft}</span>
       </span>
@@ -125,7 +125,7 @@ const Header = () => {
                 {/* The "Glow" Button */}
                 <Link href="/dashboard">
                   <button className="group relative px-5 py-2 rounded-full bg-white text-black font-semibold text-sm overflow-hidden transition-transform hover:scale-105">
-                    <div className="absolute inset-0 bg-gradient-to-r from-purple-400 via-blue-400 to-purple-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
+                    <div className="absolute inset-0 bg-linear-to-r from-purple-400 via-blue-400 to-purple-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
                     <span className="relative flex items-center gap-2">
                       Create Now <ArrowRight className="w-3.5 h-3.5" />
                     </span>

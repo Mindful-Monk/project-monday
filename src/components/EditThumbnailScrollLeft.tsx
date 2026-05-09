@@ -20,10 +20,10 @@ const images = [
     <div className="relative w-full overflow-hidden ">
 
       {/* Left shadow overlay */}
-      <div className="absolute left-0 top-0 md:w-72 w-20 h-full z-10 bg-gradient-to-r from-black to-transparent pointer-events-none" />
+      <div className="absolute left-0 top-0 md:w-72 w-20 h-full z-10 bg-linear-to-r from-black to-transparent pointer-events-none" />
 
       {/* Right shadow overlay */}
-      <div className="absolute right-0 top-0 md:w-72 w-20 h-full z-10 bg-gradient-to-l from-black to-transparent pointer-events-none" />
+      <div className="absolute right-0 top-0 md:w-72 w-20 h-full z-10 bg-linear-to-l from-black to-transparent pointer-events-none" />
 
       <div className=" md:w-[calc(470px*9)] w-[calc(300px*9)]  flex relative">
         {/* First set of images */}

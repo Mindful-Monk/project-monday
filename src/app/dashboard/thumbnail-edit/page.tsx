@@ -408,7 +408,7 @@ const EditPageContent = () => {
                   <div className={`relative w-full max-w-3xl mx-auto rounded-[24px] backdrop-blur-xl shadow-2xl shadow-purple-900/20 p-1.5 transition-all duration-300 group
                       ${!mainImage
                       ? 'border-2 border-dashed border-white/10 bg-zinc-900/50 hover:bg-zinc-900/80 hover:border-purple-500/50'
-                      : 'bg-gradient-to-b from-zinc-800/80 to-zinc-900/80 border border-white/10 backdrop-blur-xl shadow-2xl'}
+                      : 'bg-linear-to-b from-zinc-800/80 to-zinc-900/80 border border-white/10 backdrop-blur-xl shadow-2xl'}
                     `}
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
@@ -472,7 +472,7 @@ const EditPageContent = () => {
                         className="relative z-30 flex flex-col items-center"
                       >
                         {/* Connector Line */}
-                        <div className="h-8 w-0.5 bg-gradient-to-b from-zinc-500/30 to-zinc-900/10 mt-2" />
+                        <div className="h-8 w-0.5 bg-linear-to-b from-zinc-500/30 to-zinc-900/10 mt-2" />
                         <div
                           className="relative group w-full"
                           onDragOver={handleEditDragOver}
@@ -480,7 +480,7 @@ const EditPageContent = () => {
                           onDrop={handleEditDrop}
                         >
                           {/* Glow */}
-                          <div className={`absolute -inset-0.5 bg-gradient-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-[24px] blur opacity-50 transition duration-500 ${isEditDragOver ? 'opacity-100 scale-[1.02]' : 'group-hover:opacity-100'}`} />
+                          <div className={`absolute -inset-0.5 bg-linear-to-r from-blue-500/20 via-purple-500/20 to-pink-500/20 rounded-[24px] blur opacity-50 transition duration-500 ${isEditDragOver ? 'opacity-100 scale-[1.02]' : 'group-hover:opacity-100'}`} />
 
                           <div className="relative bg-zinc-900/95 backdrop-blur-xl border border-white/10 rounded-[20px] shadow-2xl flex flex-col overflow-hidden">
 

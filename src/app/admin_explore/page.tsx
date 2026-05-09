@@ -39,7 +39,7 @@ const Page = () => {
         <div className="flex mx-4 my-4 items-end">
           <div className="ml-auto">
             <Link href="/pricing">
-              <button className="bg-gradient-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-gradient-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-2 rounded-4xl px-5 flex gap-2">
+              <button className="bg-linear-to-br from-[#0444ce] via-[#0444ce] to-[#2463eb] hover:bg-linear-to-br hover:from-[#033090] hover:via-[#033090] hover:to-[#033090] transition delay-50 duration-200 hover:cursor-pointer text-white py-2 rounded-4xl px-5 flex gap-2">
                 <span className="text-sm flex items-center gap-1">
                   <Sparkles width={17} />
                   {session?.user.credits}

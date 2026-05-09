@@ -191,7 +191,7 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
             className={`
                 group relative flex items-start gap-4 p-4 rounded-xl cursor-pointer border-2 transition-all duration-300 ease-out
                 ${isSelected
-                    ? `border-purple-500 bg-gradient-to-br ${info.bgGradient} shadow-[0_0_20px_rgba(168,85,247,0.15)]`
+                    ? `border-purple-500 bg-linear-to-br ${info.bgGradient} shadow-[0_0_20px_rgba(168,85,247,0.15)]`
                     : "border-white/5 bg-white/[0.02] hover:bg-white/[0.05] hover:border-white/10"
                 }
             `}

@@ -43,7 +43,7 @@ export default function WaterSplashReveal({ src }: { src: string }) {
             {Array.from({ length: 6 }).map((_, index) => (
               <motion.div
                 key={index}
-                className={`absolute rounded-full bg-gradient-to-r ${splashColors[index % splashColors.length]} opacity-30 blur-md`}
+                className={`absolute rounded-full bg-linear-to-r ${splashColors[index % splashColors.length]} opacity-30 blur-md`}
                 initial={{
                   width: 20,
                   height: 20,

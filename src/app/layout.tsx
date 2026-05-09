@@ -97,7 +97,7 @@ export default async function RootLayout({
               defaultTheme="dark"
               forcedTheme="dark"
             >
-              {/* <div className="w-full bg-gradient-to-r from-blue-600 via-indigo-500 to-purple-600 text-white text-center py-2 text-sm font-semibold tracking-wide shadow-md z-50 relative">
+              {/* <div className="w-full bg-linear-to-r from-blue-600 via-indigo-500 to-purple-600 text-white text-center py-2 text-sm font-semibold tracking-wide shadow-md z-50 relative">
                 v3 is Live Now 🚀
               </div> */}
 

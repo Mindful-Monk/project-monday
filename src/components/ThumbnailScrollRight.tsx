@@ -18,10 +18,10 @@ const ThumbnailScrollRight = () => {
     <div className="relative w-full mt-5 overflow-hidden ">
 
     {/* Left shadow overlay */}
-    <div className="absolute left-0 top-0 md:w-64 w-16 h-full z-10 bg-gradient-to-r from-black to-transparent pointer-events-none" />
+    <div className="absolute left-0 top-0 md:w-64 w-16 h-full z-10 bg-linear-to-r from-black to-transparent pointer-events-none" />
 
     {/* Right shadow overlay */}
-    <div className="absolute right-0 top-0 md:w-64 w-16 h-full z-10 bg-gradient-to-l from-black to-transparent pointer-events-none" />
+    <div className="absolute right-0 top-0 md:w-64 w-16 h-full z-10 bg-linear-to-l from-black to-transparent pointer-events-none" />
 
     <div className=" md:w-[calc(470px*10)] w-[calc(300px*10)]  flex relative">
       {/* First set of images */}

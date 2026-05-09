@@ -89,14 +89,14 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             </span>
 
             {item.label && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-gradient-to-r from-purple-500/20 to-blue-500/20 text-purple-300 border border-purple-500/20 shadow-[0_0_10px_rgba(168,85,247,0.1)]">
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-linear-to-r from-purple-500/20 to-blue-500/20 text-purple-300 border border-purple-500/20 shadow-[0_0_10px_rgba(168,85,247,0.1)]">
                 {item.label}
               </span>
             )}
           </div>
 
           {/* Hover Glow Effect */}
-          <div className="absolute inset-0 bg-gradient-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+          <div className="absolute inset-0 bg-linear-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
         </button>
       </Link>
     );
@@ -218,7 +218,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
                 {/* Avatar */}
                 <div className="relative shrink-0">
-                  <div className="absolute -inset-0.5 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full blur opacity-30 group-hover:opacity-60 transition duration-300"></div>
+                  <div className="absolute -inset-0.5 bg-linear-to-r from-purple-500 to-blue-500 rounded-full blur opacity-30 group-hover:opacity-60 transition duration-300"></div>
                   <div className="relative w-10 h-10 rounded-full overflow-hidden bg-slate-800 border-2 border-[#0a0a12]">
                     <Image
                       className="w-full h-full object-cover"
@@ -250,7 +250,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
               side="top"
               className="w-64 p-2 bg-[#0F0F16]/95 backdrop-blur-xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-2xl mb-2"
             >
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none rounded-2xl" />
+              <div className="absolute inset-0 bg-linear-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none rounded-2xl" />
 
               <DropdownMenuLabel className="px-3 py-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
                 My Account

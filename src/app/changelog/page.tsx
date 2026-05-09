@@ -28,9 +28,16 @@ interface Release {
 /* ── Accurate data from git history ── */
 const releases: Release[] = [
   {
-    version: '4.0',
+    version: '4.0.5',
     date: 'May 9, 2026',
     isLatest: true,
+    changes: [
+      { type: 'improved', text: 'Major security updates' },
+    ],
+  },
+  {
+    version: '4.0',
+    date: 'May 9, 2026',
     changes: [
       { type: 'new', text: 'V4 AI model — reasons through your prompt using a thinking step before generating' },
       { type: 'new', text: 'Real-time web search integration — V4 fetches trending context for your topic before generating' },

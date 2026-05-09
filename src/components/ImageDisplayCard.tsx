@@ -41,12 +41,12 @@ export const ImageDisplayCard: React.FC<ImageDisplayCardProps> = ({
                 className={`
                     relative w-full ${getAspectRatioClass(aspectRatio)}
                     max-w-2xl mx-auto rounded-[32px] p-1.5
-                    bg-gradient-to-b from-white/10 to-white/5 
+                    bg-linear-to-b from-white/10 to-white/5 
                     backdrop-blur-2xl shadow-2xl
                 `}
             >
                 {/* 1. Ambient Glow */}
-                <div className="absolute -inset-10 bg-gradient-to-r from-purple-600/30 via-blue-600/30 to-purple-600/30 blur-[80px] -z-10 rounded-full opacity-60 animate-pulse-slow" />
+                <div className="absolute -inset-10 bg-linear-to-r from-purple-600/30 via-blue-600/30 to-purple-600/30 blur-[80px] -z-10 rounded-full opacity-60 animate-pulse-slow" />
 
                 {/* 3. Image Container */}
                 <div className="relative w-full h-full rounded-[28px] overflow-hidden bg-black border border-white/5 shadow-inner">

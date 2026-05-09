@@ -4,9 +4,24 @@ import {
   Users, Target, Zap, Shield, Mail,
   TrendingUp, Globe, Sparkles, Heart,
   Lightbulb, CheckCircle2, ArrowRight,
-  Youtube, Instagram, Video, Play,
+  Video, Play,
   ArrowLeftIcon
 } from 'lucide-react';
+
+// Brand icons — removed from lucide-react v1
+const Youtube = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
+    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
+    <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white" />
+  </svg>
+)
+const Instagram = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+    <circle cx="12" cy="12" r="4" />
+    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+  </svg>
+)
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import Link from 'next/link';
@@ -66,7 +81,7 @@ const AboutPage = () => {
 
             <h1 className="text-5xl md:text-7xl font-bold tracking-tighter mb-8 leading-tight">
               We Engineer the <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-pink-400 to-blue-500">
+              <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 via-pink-400 to-blue-500">
                 Perfect Click.
               </span>
             </h1>
@@ -94,7 +109,7 @@ const AboutPage = () => {
               { label: 'Countries', value: '50+', icon: Globe, color: 'text-purple-400', bg: 'bg-purple-500/10' },
             ].map((stat, idx) => (
               <div key={idx} className="group relative overflow-hidden bg-zinc-900/50 border border-white/10 rounded-3xl p-6 hover:border-purple-500/30 transition-all duration-500 hover:bg-zinc-900/80">
-                <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+                <div className="absolute inset-0 bg-linear-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
                 <div className={`w-12 h-12 rounded-2xl ${stat.bg} flex items-center justify-center mb-4 border border-white/5`}>
                   <stat.icon className={`w-6 h-6 ${stat.color}`} />
                 </div>
@@ -114,7 +129,7 @@ const AboutPage = () => {
                   Our Mission
                 </div>
                 <h2 className="text-3xl md:text-5xl font-bold mb-4">Winning the <br />Attention War.</h2>
-                <div className="h-1 w-24 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full" />
+                <div className="h-1 w-24 bg-linear-to-r from-purple-500 to-blue-500 rounded-full" />
               </div>
               <div className="space-y-6 text-lg text-gray-400 leading-relaxed">
                 <p>
@@ -195,7 +210,7 @@ const AboutPage = () => {
 
         {/* --- 5. FOOTER CTA --- */}
         <section className="py-24 px-6 border-t border-white/5">
-          <div className="max-w-5xl mx-auto bg-gradient-to-b from-zinc-900 to-black rounded-[40px] border border-white/10 p-12 text-center relative overflow-hidden group">
+          <div className="max-w-5xl mx-auto bg-linear-to-b from-zinc-900 to-black rounded-[40px] border border-white/10 p-12 text-center relative overflow-hidden group">
             {/* Glow Effect */}
             <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-purple-500/5 blur-3xl pointer-events-none group-hover:bg-purple-500/10 transition-colors duration-700" />
 

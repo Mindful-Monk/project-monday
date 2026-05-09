@@ -45,26 +45,26 @@ const ActionPlanSection = () => {
     return (
         <section className="relative py-20 px-4 overflow-hidden">
             {/* Animated Background Elements */}
-            {/* <div className="absolute inset-0 bg-gradient-to-br from-purple-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-purple-900/20 dark:to-blue-900/20"></div> */}
+            {/* <div className="absolute inset-0 bg-linear-to-br from-purple-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-purple-900/20 dark:to-blue-900/20"></div> */}
 
             {/* Floating Glassmorphism Orbs */}
-            <div className="absolute top-20 left-10 w-32 h-32 bg-gradient-to-r from-purple-400/30 to-blue-400/30 rounded-full blur-xl animate-pulse"></div>
-            <div className="absolute bottom-20 right-10 w-40 h-40 bg-gradient-to-r from-blue-400/20 to-cyan-400/20 rounded-full blur-xl animate-pulse delay-1000"></div>
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-60 h-60 bg-gradient-to-r from-purple-300/10 to-blue-300/10 rounded-full blur-2xl animate-pulse delay-500"></div>
+            <div className="absolute top-20 left-10 w-32 h-32 bg-linear-to-r from-purple-400/30 to-blue-400/30 rounded-full blur-xl animate-pulse"></div>
+            <div className="absolute bottom-20 right-10 w-40 h-40 bg-linear-to-r from-blue-400/20 to-cyan-400/20 rounded-full blur-xl animate-pulse delay-1000"></div>
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-60 h-60 bg-linear-to-r from-purple-300/10 to-blue-300/10 rounded-full blur-2xl animate-pulse delay-500"></div>
 
             <div className="relative ">
                 {/* Header Section */}
                 <div className={`text-center mb-16 transform transition-all duration-1000 ${isVisible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'}`}>
                     <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/80 dark:bg-gray-800/80 border border-white/20 backdrop-blur-sm shadow-lg mb-6">
                         <Zap className="w-4 h-4 text-purple-600" />
-                        <span className="text-sm font-medium bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                        <span className="text-sm font-medium bg-linear-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
                             Most Popular AI Thumbnail Maker
                         </span>
                     </div>
 
                     <h2 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
                         Create{' '}
-                        <span className="bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
+                        <span className="bg-linear-to-r from-purple-600 via-blue-600 to-cyan-600 bg-clip-text text-transparent">
                             Viral Thumbnail
                         </span>
                         <br />
@@ -108,27 +108,27 @@ const ActionPlanSection = () => {
                                 {/* Glassmorphism Card */}
                                 <div className="relative p-8 rounded-3xl bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl border border-white/20 shadow-2xl hover:shadow-3xl transition-all duration-500 overflow-hidden">
                                     {/* Animated Border Gradient */}
-                                    <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${step.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500`}></div>
+                                    <div className={`absolute inset-0 rounded-3xl bg-linear-to-r ${step.color} opacity-0 group-hover:opacity-10 transition-opacity duration-500`}></div>
 
                                     {/* Step Number with Glassmorphism */}
                                     <div className="relative mb-6">
-                                        <div className={`w-20 h-20 mx-auto rounded-2xl bg-gradient-to-r ${step.color} p-0.5 shadow-lg`}>
+                                        <div className={`w-20 h-20 mx-auto rounded-2xl bg-linear-to-r ${step.color} p-0.5 shadow-lg`}>
                                             <div className="w-full h-full rounded-2xl bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm flex items-center justify-center">
                                                 <Icon  />
                                             </div>
                                         </div>
-                                        <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-gradient-to-r from-purple-600 to-blue-600 flex items-center justify-center text-white text-sm font-bold shadow-lg">
+                                        <div className="absolute -top-2 -right-2 w-8 h-8 rounded-full bg-linear-to-r from-purple-600 to-blue-600 flex items-center justify-center text-white text-sm font-bold shadow-lg">
                                             {step.id}
                                         </div>
                                     </div>
 
                                     {/* Content */}
                                     <div className="text-center">
-                                        <div className="inline-block px-3 py-1 rounded-full bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900/50 dark:to-blue-900/50 text-xs font-semibold text-purple-700 dark:text-purple-300 mb-4">
+                                        <div className="inline-block px-3 py-1 rounded-full bg-linear-to-r from-purple-100 to-blue-100 dark:from-purple-900/50 dark:to-blue-900/50 text-xs font-semibold text-purple-700 dark:text-purple-300 mb-4">
                                             {step.highlight}
                                         </div>
 
-                                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-purple-600 group-hover:to-blue-600 group-hover:bg-clip-text transition-all duration-300">
+                                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-4 group-hover:text-transparent group-hover:bg-linear-to-r group-hover:from-purple-600 group-hover:to-blue-600 group-hover:bg-clip-text transition-all duration-300">
                                             {step.title}
                                         </h3>
 
@@ -140,7 +140,7 @@ const ActionPlanSection = () => {
                                     {/* Hover Effect Glow */}
                                     <div className={`absolute inset-0 rounded-3xl transition-opacity duration-500 ${hoveredStep === step.id ? 'opacity-100' : 'opacity-0'
                                         }`}>
-                                        <div className={`absolute inset-0 rounded-3xl bg-gradient-to-r ${step.color} opacity-5 blur-xl`}></div>
+                                        <div className={`absolute inset-0 rounded-3xl bg-linear-to-r ${step.color} opacity-5 blur-xl`}></div>
                                     </div>
                                 </div>
 
@@ -162,7 +162,7 @@ const ActionPlanSection = () => {
                     <div className="relative inline-block">
 
                         <a href="/dashboard">
-                            <button className="group bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
+                            <button className="group bg-linear-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-bold py-4 px-8 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl">
                                 <span className="flex items-center justify-center gap-2">
                                     <Sparkles className="w-5 h-5 animate-pulse" />
                                     Start Creating Thumbnails

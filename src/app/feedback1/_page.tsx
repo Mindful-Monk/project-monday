@@ -219,8 +219,8 @@
 //     return (
 //       <div className={`min-h-screen transition-colors duration-300 ${
 //         darkMode 
-//           ? 'bg-gradient-to-br from-gray-900 via-purple-900 to-violet-900' 
-//           : 'bg-gradient-to-br from-blue-50 via-white to-purple-50'
+//           ? 'bg-linear-to-br from-gray-900 via-purple-900 to-violet-900' 
+//           : 'bg-linear-to-br from-blue-50 via-white to-purple-50'
 //       }`}>
 //         <div className="container mx-auto px-4 py-16 flex items-center justify-center min-h-screen">
 //           <div className={`max-w-md w-full text-center p-8 rounded-3xl shadow-2xl border ${
@@ -228,7 +228,7 @@
 //               ? 'bg-gray-800 border-gray-700' 
 //               : 'bg-white border-gray-100'
 //           }`}>
-//             <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+//             <div className="w-20 h-20 mx-auto mb-6 bg-linear-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
 //               <CheckCircle2 className="w-10 h-10 text-white" />
 //             </div>
 //             <h2 className={`text-2xl font-bold mb-4 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
@@ -239,7 +239,7 @@
 //             </p>
 //             <button
 //               onClick={() => window.location.href = '/'}
-//               className="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all duration-200 font-medium"
+//               className="bg-linear-to-r from-purple-500 to-blue-500 text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all duration-200 font-medium"
 //             >
 //               Back to NeamX
 //             </button>
@@ -258,7 +258,7 @@
 //           return (
 //             <div className="space-y-6">
 //               <div className="text-center">
-//                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center">
+//                 <div className="w-16 h-16 mx-auto mb-4 bg-linear-to-r from-purple-500 to-blue-500 rounded-2xl flex items-center justify-center">
 //                   <MessageCircle className="w-8 h-8 text-white" />
 //                 </div>
 //                 <h2 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
@@ -292,7 +292,7 @@
 //           return (
 //             <div className="space-y-6">
 //               <div className="text-center">
-//                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center">
+//                 <div className="w-16 h-16 mx-auto mb-4 bg-linear-to-r from-yellow-500 to-orange-500 rounded-2xl flex items-center justify-center">
 //                   <Star className="w-8 h-8 text-white" />
 //                 </div>
 //                 <h2 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
@@ -383,7 +383,7 @@
 //           return (
 //             <div className="space-y-6">
 //               <div className="text-center">
-//                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center">
+//                 <div className="w-16 h-16 mx-auto mb-4 bg-linear-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center">
 //                   <Zap className="w-8 h-8 text-white" />
 //                 </div>
 //                 <h2 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
@@ -459,7 +459,7 @@
 //           return (
 //             <div className="space-y-6">
 //               <div className="text-center">
-//                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center">
+//                 <div className="w-16 h-16 mx-auto mb-4 bg-linear-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center">
 //                   <DollarSign className="w-8 h-8 text-white" />
 //                 </div>
 //                 <h2 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
@@ -532,7 +532,7 @@
 //           return (
 //             <div className="space-y-6">
 //               <div className="text-center">
-//                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center">
+//                 <div className="w-16 h-16 mx-auto mb-4 bg-linear-to-r from-blue-500 to-cyan-500 rounded-2xl flex items-center justify-center">
 //                   <TrendingUp className="w-8 h-8 text-white" />
 //                 </div>
 //                 <h2 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
@@ -595,7 +595,7 @@
 //           return (
 //             <div className="space-y-6">
 //               <div className="text-center">
-//                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-red-500 to-pink-500 rounded-2xl flex items-center justify-center">
+//                 <div className="w-16 h-16 mx-auto mb-4 bg-linear-to-r from-red-500 to-pink-500 rounded-2xl flex items-center justify-center">
 //                   <Heart className="w-8 h-8 text-white" />
 //                 </div>
 //                 <h2 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
@@ -668,7 +668,7 @@
 //           return (
 //             <div className="space-y-6">
 //               <div className="text-center">
-//                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center">
+//                 <div className="w-16 h-16 mx-auto mb-4 bg-linear-to-r from-indigo-500 to-purple-500 rounded-2xl flex items-center justify-center">
 //                   <Sparkles className="w-8 h-8 text-white" />
 //                 </div>
 //                 <h2 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
@@ -800,19 +800,19 @@
 
 //       <div className={`min-h-screen transition-all duration-500 ${
 //         darkMode 
-//           ? 'bg-gradient-to-br from-gray-900 via-purple-900 to-violet-900' 
-//           : 'bg-gradient-to-br from-blue-50 via-white to-purple-50'
+//           ? 'bg-linear-to-br from-gray-900 via-purple-900 to-violet-900' 
+//           : 'bg-linear-to-br from-blue-50 via-white to-purple-50'
 //       }`}>
 //         {/* Header with NeamX branding */}
 //         <header className="px-4 py-6">
 //           <div className="max-w-4xl mx-auto flex items-center justify-between">
 //             <div className="flex items-center space-x-3">
-//               <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
+//               <div className="w-10 h-10 bg-linear-to-r from-purple-500 to-blue-500 rounded-xl flex items-center justify-center">
 //                 <span className="text-white font-bold text-lg">N</span>
 //               </div>
 //               <div>
 //                 <h1 className={`text-xl font-bold ${darkMode ? 'text-white' : 'text-gray-900'}`}>
-//                   Neam<span className="bg-gradient-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent">X</span>
+//                   Neam<span className="bg-linear-to-r from-purple-500 to-blue-500 bg-clip-text text-transparent">X</span>
 //                 </h1>
 //                 <p className={`text-sm ${darkMode ? 'text-gray-400' : 'text-gray-600'}`}>
 //                   Feedback Form
@@ -857,7 +857,7 @@
 //               {/* Progress Bar */}
 //               <div className={`w-full bg-gray-200 rounded-full h-2 ${darkMode ? 'bg-gray-700' : ''}`}>
 //                 <div 
-//                   className="bg-gradient-to-r from-purple-500 to-blue-500 h-2 rounded-full transition-all duration-500 ease-out"
+//                   className="bg-linear-to-r from-purple-500 to-blue-500 h-2 rounded-full transition-all duration-500 ease-out"
 //                   style={{ width: `${(currentStep / totalSteps) * 100}%` }}
 //                 />
 //               </div>
@@ -873,7 +873,7 @@
 //                         step < currentStep 
 //                           ? 'bg-green-500 text-white' 
 //                           : step === currentStep 
-//                             ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white' 
+//                             ? 'bg-linear-to-r from-purple-500 to-blue-500 text-white' 
 //                             : darkMode 
 //                               ? 'bg-gray-700 text-gray-500' 
 //                               : 'bg-gray-200 text-gray-400'
@@ -919,7 +919,7 @@
 //                   <button
 //                     onClick={handleSubmit}
 //                     disabled={isSubmitting}
-//                     className="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl font-medium hover:shadow-lg hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+//                     className="flex items-center space-x-2 px-8 py-3 bg-linear-to-r from-purple-500 to-blue-500 text-white rounded-xl font-medium hover:shadow-lg hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
 //                   >
 //                     {isSubmitting ? (
 //                       <>
@@ -936,7 +936,7 @@
 //                 ) : (
 //                   <button
 //                     onClick={nextStep}
-//                     className="flex items-center space-x-2 px-8 py-3 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl font-medium hover:shadow-lg hover:scale-105 transition-all duration-200"
+//                     className="flex items-center space-x-2 px-8 py-3 bg-linear-to-r from-purple-500 to-blue-500 text-white rounded-xl font-medium hover:shadow-lg hover:scale-105 transition-all duration-200"
 //                   >
 //                     <span>Next Step</span>
 //                     <ArrowRight className="w-4 h-4" />

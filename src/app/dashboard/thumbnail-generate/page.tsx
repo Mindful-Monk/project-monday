@@ -137,12 +137,12 @@ const Page = () => {
                             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-500/10 border border-purple-500/25 text-xs font-semibold text-purple-300 mb-6 backdrop-blur-sm shadow-[0_0_24px_-4px_rgba(168,85,247,0.35)] transition-all hover:border-purple-500/50 hover:shadow-[0_0_32px_-4px_rgba(168,85,247,0.5)]">
                                 <span className="w-1.5 h-1.5 rounded-full bg-purple-400 animate-pulse shrink-0" />
                                 {/* <Sparkles className="w-3.5 h-3.5 text-purple-400" /> */}
-                                <span className="bg-gradient-to-r from-purple-300 to-violet-200 bg-clip-text text-transparent">NeamX V4 is Live</span>
+                                <span className="bg-linear-to-r from-purple-300 to-violet-200 bg-clip-text text-transparent">NeamX V4 is Live</span>
                                 <span className="ml-0.5 px-1.5 py-0.5 rounded-md bg-purple-500/20 text-[10px] font-bold text-purple-200 tracking-wide">NEW</span>
                             </div>
 
                             <h2 className="text-4xl md:text-4xl font-bold tracking-tighter mb-6">
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-500"></span> Ready to go viral?
+                                <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500"></span> Ready to go viral?
                             </h2>
                         </div>
 

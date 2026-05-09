@@ -233,7 +233,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                         {index > 0 ? (
                             isDirectDescendant ? (
                                 // A. DIRECT FLOW (Straight Line)
-                                <div className="h-16 w-0.5 bg-gradient-to-b from-purple-500/50 to-purple-500/10 relative">
+                                <div className="h-16 w-0.5 bg-linear-to-b from-purple-500/50 to-purple-500/10 relative">
                                     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black border border-white/10 p-1 rounded-full text-purple-500 shadow-lg shadow-purple-900/20">
                                         <ArrowDown size={12} />
                                     </div>
@@ -253,7 +253,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                                             Branched from <span className="text-purple-400 font-bold group-hover/branch-label:underline">{node.parentLabel}</span>
                                         </span>
                                     </button>
-                                    <div className="h-8 w-0.5 bg-gradient-to-b from-purple-500/30 to-purple-500/10 mt-2" />
+                                    <div className="h-8 w-0.5 bg-linear-to-b from-purple-500/30 to-purple-500/10 mt-2" />
                                 </div>
                             )
                         ) : null}
@@ -285,7 +285,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                         <motion.div
                             initial={{ opacity: 0, y: 20, scale: 0.95 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            className="relative w-full aspect-[16/9] max-w-3xl mx-auto rounded-[24px] p-1.5 z-10 bg-gradient-to-b from-zinc-800/80 to-zinc-900/80 border border-white/10 backdrop-blur-xl shadow-2xl"
+                            className="relative w-full aspect-[16/9] max-w-3xl mx-auto rounded-[24px] p-1.5 z-10 bg-linear-to-b from-zinc-800/80 to-zinc-900/80 border border-white/10 backdrop-blur-xl shadow-2xl"
                         >
                             <div className="relative w-full h-full rounded-[20px] overflow-hidden bg-black shadow-inner">
                                 <ImagePopupGeneratedImage
@@ -330,7 +330,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                                     exit={{ opacity: 0, height: 0 }}
                                     className="w-full flex flex-col items-center relative overflow-visible"
                                 >
-                                    <div className="h-8 w-0.5 bg-gradient-to-b from-zinc-800 to-transparent" />
+                                    <div className="h-8 w-0.5 bg-linear-to-b from-zinc-800 to-transparent" />
                                     <div className="relative w-full flex justify-center">
                                         <div className="relative w-full max-w-2xl">
                                             <EditThumbnail

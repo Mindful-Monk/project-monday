@@ -408,7 +408,7 @@ const NeamXKeywordResearch: React.FC = () => {
                         <div className="text-center my-12 mb-16">
                             <h2 className="text-3xl md:text-4xl font-bold  mb-4 text-white">
                                 YouTube Keyword {" "}
-                                <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 via-violet-400 to-blue-500">
+                                <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 via-violet-400 to-blue-500">
                                     Generator
                                 </span>
                             </h2>
@@ -852,7 +852,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                 </div>
 
                                 {/* Additional Insights */}
-                                <div className="bg-gradient-to-r from-blue-900/20 to-purple-900/20 rounded-xl p-6 border border-blue-500/20">
+                                <div className="bg-linear-to-r from-blue-900/20 to-purple-900/20 rounded-xl p-6 border border-blue-500/20">
                                     <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
                                         <Sparkles className="w-4 h-4 text-yellow-400" />
                                         Quick Insights

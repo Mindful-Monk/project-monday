@@ -46,7 +46,7 @@ const PaymentMethodsSection = ({ paymentMethods }: any) => {
                   />
 
                   {/* Hover overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-gray-900/5 dark:from-white/10 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <div className="absolute inset-0 bg-linear-to-t from-gray-900/5 dark:from-white/10 to-transparent rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                 </div>
 
                 {/* Tooltip */}
@@ -62,9 +62,9 @@ const PaymentMethodsSection = ({ paymentMethods }: any) => {
           {/* "And more" text */}
           <div className="text-center">
             <p className="text-gray-500 dark:text-gray-400 text-sm font-medium flex items-center justify-center gap-2">
-              <span className="w-8 h-px bg-gradient-to-r from-transparent to-gray-300 dark:to-gray-400"></span>
+              <span className="w-8 h-px bg-linear-to-r from-transparent to-gray-300 dark:to-gray-400"></span>
               and many more
-              <span className="w-8 h-px bg-gradient-to-l from-transparent to-gray-300 dark:to-gray-400"></span>
+              <span className="w-8 h-px bg-linear-to-l from-transparent to-gray-300 dark:to-gray-400"></span>
             </p>
           </div>
 
@@ -82,8 +82,8 @@ const PaymentMethodsSection = ({ paymentMethods }: any) => {
         </div>
 
         {/* Decorative elements */}
-        {/* <div className="absolute -top-4 -left-4 w-8 h-8 bg-gradient-to-br from-blue-500/30 to-purple-600/30 rounded-full blur-sm"></div>
-        <div className="absolute -bottom-4 -right-4 w-6 h-6 bg-gradient-to-br from-pink-500/30 to-red-600/30 rounded-full blur-sm"></div> */}
+        {/* <div className="absolute -top-4 -left-4 w-8 h-8 bg-linear-to-br from-blue-500/30 to-purple-600/30 rounded-full blur-sm"></div>
+        <div className="absolute -bottom-4 -right-4 w-6 h-6 bg-linear-to-br from-pink-500/30 to-red-600/30 rounded-full blur-sm"></div> */}
       </div>
     </div>
   );

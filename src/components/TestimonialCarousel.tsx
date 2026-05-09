@@ -1,7 +1,7 @@
 'use client'
 
 import React from 'react';
-import { Star, CheckCircle, TrendingUp, Twitter } from 'lucide-react';
+import { Star, CheckCircle, TrendingUp } from 'lucide-react';
 import Image from 'next/image';
 
 const testimonials = [
@@ -87,7 +87,7 @@ const TestimonialCard = ({ data, index }: { data: any, index: number }) => (
     className="group relative p-6 rounded-2xl bg-zinc-900/50 border border-white/10 hover:border-purple-500/30 transition-all duration-300 hover:-translate-y-1"
   >
     {/* Glow on Hover */}
-    <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
+    <div className="absolute inset-0 bg-linear-to-br from-purple-500/5 to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
 
     {/* Header: User Info */}
     <div className="flex items-center gap-4 mb-4 relative z-10">

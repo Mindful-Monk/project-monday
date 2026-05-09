@@ -72,7 +72,7 @@ export default function FeedbackForm() {
               initial={{ width: 0 }}
               animate={{ width: `${((stepIndex + 1) / steps.length) * 100}%` }}
               transition={{ duration: 0.4 }}
-              className="h-full bg-gradient-to-r from-purple-500 to-blue-500"
+              className="h-full bg-linear-to-r from-purple-500 to-blue-500"
             />
           </div>
         </div>
@@ -168,7 +168,7 @@ export default function FeedbackForm() {
                 <button
                   onClick={handleNext}
                   disabled={submitting}
-                  className="flex-1 py-3 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl hover:shadow-lg transition flex items-center justify-center gap-2"
+                  className="flex-1 py-3 bg-linear-to-r from-purple-500 to-blue-500 text-white rounded-xl hover:shadow-lg transition flex items-center justify-center gap-2"
                 >
                   {submitting && <Loader2 className="animate-spin w-4 h-4" />}
                   {stepIndex === steps.length - 1 ? 'Submit' : 'Next'}
