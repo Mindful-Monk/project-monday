@@ -111,7 +111,7 @@ const Dashboard = () => {
       title: 'Video Title',
       desc: 'YouTube video titles that get clicks.',
       icon: Type,
-      href: '/dashboard/title-generator',
+      href: '/dashboard/youtube-title-generator',
       color: 'text-pink-400',
       gradient: 'from-pink-500/10 to-rose-500/10',
       border: 'group-hover:border-pink-500/50',

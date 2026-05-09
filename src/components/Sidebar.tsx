@@ -20,6 +20,7 @@ import {
   Sparkles,
   Sparkle,
   Type,
+  History,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -199,6 +200,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
               {[
                 { name: 'Explore', icon: Compass, href: '/explore' },
                 { name: 'My Media', icon: Folder, href: '/library' },
+                { name: 'Changelog', icon: History, href: '/changelog', label: 'New' },
                 { name: 'Feedback', icon: MessageCircle, href: '/settings/feedback' },
               ].map((item) => (
                 <MenuItem key={item.name} item={item} />
