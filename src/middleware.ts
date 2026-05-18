@@ -25,7 +25,7 @@ export async function middleware(request: NextRequest) {
     (url.pathname.startsWith("/thumbnail") ||
       url.pathname.startsWith("/keywords") ||
       url.pathname.startsWith("/title") ||
-      url.pathname.startsWith("/media") ||
+      url.pathname.startsWith("/library") ||
       url.pathname.startsWith("/settings") ||
       url.pathname.startsWith("/dashboard")) // keep during transition
   ) {
@@ -40,9 +40,9 @@ export const config = {
     "/",
     "/login",
     "/thumbnail/:path*",
-    "/edit/:path*",
-    "/enhance/:path*",
-    "/media/:path*",
+    "/keywords/:path*",
+    "/title/:path*",
+    "/library/:path*",
     "/settings/:path*",
     "/dashboard/:path*", // keep during transition period
   ],
