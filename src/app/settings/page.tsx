@@ -2,10 +2,15 @@
 import Sidebar from '@/components/Sidebar'
 import React from 'react'
 import Link from 'next/link'
-import Image from 'next/image'
-import { Sparkles, Shield, FileText, HelpCircle } from 'lucide-react'
+import { Shield, FileText, HelpCircle, ArrowUpRight, Settings2 } from 'lucide-react'
+import { useSession } from 'next-auth/react'
+import PaymentReceipt from '@/components/PaymentReceipt'
+import DeleteAccount from '@/components/settings/DeleteAccount'
+import UserProfile from '@/components/settings/UserProfile'
+import HeaderDashboard from '@/components/HeaderDashboard'
+import ParticleBackground from '@/components/ParticleBackground'
 
-// Brand icons — removed from lucide-react v1
+/* ── Brand SVG icons ─────────────────────────────────────── */
 const Youtube = ({ className }: { className?: string }) => (
     <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
         <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
@@ -24,122 +29,156 @@ const Twitter = ({ className }: { className?: string }) => (
         <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
     </svg>
 )
-import { useSession } from 'next-auth/react'
-import PaymentReceipt from '@/components/PaymentReceipt'
-import DeleteAccount from '@/components/settings/DeleteAccount'
-import ThemeSwitch from '@/components/settings/ThemeSwitch'
-import UserProfile from '@/components/settings/UserProfile'
-import HeaderDashboard from '@/components/HeaderDashboard'
-import FeaturebaseSupport from '@/components/FeaturebaseSupport'
 
+/* ── Section label ───────────────────────────────────────── */
+const SectionLabel = ({ children }: { children: React.ReactNode }) => (
+    <div className="flex items-center gap-3 mb-5 px-1">
+        <div className="h-px flex-1 bg-white/[0.05]" />
+        <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/30">
+            {children}
+        </span>
+        <div className="h-px flex-1 bg-white/[0.05]" />
+    </div>
+)
+
+/* ── Dark card wrapper ───────────────────────────────────── */
+const DarkCard = ({ children, className = '' }: { children: React.ReactNode; className?: string }) => (
+    <div className={`bg-[#111113] border border-white/[0.07] rounded-2xl overflow-hidden transition-all duration-200 hover:border-[#FF2D87]/20 ${className}`}>
+        {children}
+    </div>
+)
+
+/* ── Page ────────────────────────────────────────────────── */
 const SettingsPage = () => {
     const { data: session } = useSession()
 
     const quickLinks = [
-        { icon: Shield, label: 'Privacy Policy', href: '/privacy-policy' },
-        { icon: FileText, label: 'Terms & Conditions', href: '/terms-and-conditions' },
-        { icon: FileText, label: 'Refund Policy', href: '/refund-policy' },
-        { icon: HelpCircle, label: 'Help Center', href: 'https://help.neamx.com/' },
+        { icon: Shield,   label: 'Privacy Policy',      href: '/privacy-policy' },
+        { icon: FileText, label: 'Terms & Conditions',  href: '/terms-and-conditions' },
+        { icon: FileText, label: 'Refund Policy',       href: '/refund-policy' },
+        { icon: HelpCircle, label: 'Help Center',       href: 'https://help.neamx.com/' },
     ]
 
-
     return (
-        <div className='relative'>
-            {/* <FeaturebaseSupport /> */}
+        <div className="relative bg-[#1414148e]">
             <Sidebar>
-                <div className='relative min-h-screen '>
-                    {/* Header */}
+                <div className="relative min-h-screen">
+                    <ParticleBackground />
                     <HeaderDashboard />
 
-                    {/* Page Title */}
-                    <div className="text-center my-12">
-                        <h1 className='text-3xl mt-5 md:text-4xl font-bold bg-linear-to-r from-gray-900 via-blue-900 to-purple-900 dark:from-white dark:via-blue-100 dark:to-purple-100 bg-clip-text text-transparent mb-4'>
-                            Settings
-                        </h1>
-                        <p className="md:text-lg text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-                            Manage your account settings and preferences
-                        </p>
-                    </div>
+                    <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-20">
 
-                    {/* User Profile */}
-                    <div className='my-10'>
-                        <UserProfile />
-                    </div>
-
-                    {/* Main Settings Sections */}
-                    <div className='flex flex-col mt-10 justify-center max-w-4xl mx-auto px-4 sm:px-6'>
-                        {/* Account Settings Card */}
-                        <div className='mb-6'>
-                            <h2 className='text-lg font-semibold text-gray-900 dark:text-white mb-4 px-2'>
-                                Account Settings
-                            </h2>
-                            <div className='space-y-4'>
-                                <PaymentReceipt />
-                                {/* <ThemeSwitch /> */}
-                                <DeleteAccount />
+                        {/* ── Page Header ── */}
+                        <div className="mb-10 mt-4">
+                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] text-xs font-semibold mb-4 tracking-wider uppercase">
+                                <Settings2 className="w-3.5 h-3.5" />
+                                Account
                             </div>
+                            <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight leading-tight">
+                                Settings
+                            </h1>
+                            <p className="mt-2 text-white/40 text-sm">
+                                Manage your account, billing, and preferences
+                            </p>
                         </div>
 
-                        {/* Quick Links Section */}
-                        <div className='mb-6 mt-12'>
-                            <h2 className='text-lg font-semibold text-gray-900 dark:text-white mb-4 px-2'>
-                                Resources & Support
-                            </h2>
-                            <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+                        {/* ── Profile card ── */}
+                        <section className="mb-10">
+                            <SectionLabel>Your Account</SectionLabel>
+                            {/* UserProfile renders its own card; wrap in our dark shell */}
+                            <DarkCard>
+                                <UserProfile />
+                            </DarkCard>
+                        </section>
+
+                        {/* ── Billing & Danger Zone ── */}
+                        <section className="mb-10">
+                            <SectionLabel>Billing & Account</SectionLabel>
+                            <div className="space-y-3">
+                                <DarkCard>
+                                    <PaymentReceipt />
+                                </DarkCard>
+                                <DarkCard>
+                                    <DeleteAccount />
+                                </DarkCard>
+                            </div>
+                        </section>
+
+                        {/* ── Resources & Support ── */}
+                        <section className="mb-10">
+                            <SectionLabel>Resources & Support</SectionLabel>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 {quickLinks.map((link) => (
                                     <Link
                                         key={link.label}
                                         href={link.href}
-                                        className='group flex items-center gap-3 p-4 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:border-blue-500 dark:hover:border-blue-400 transition-all duration-200 hover:shadow-md'
+                                        target={link.href.startsWith('http') ? '_blank' : undefined}
+                                        rel={link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                                        className="group flex items-center gap-4 p-4 bg-[#111113] border border-white/[0.07] rounded-2xl hover:border-[#FF2D87]/25 hover:bg-[#161618] transition-all duration-200"
                                     >
-                                        <div className='p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg group-hover:bg-blue-100 dark:group-hover:bg-blue-900/30 transition-colors'>
-                                            <link.icon className='w-5 h-5 text-blue-600 dark:text-blue-400' />
+                                        <div className="p-2.5 bg-[#FF2D87]/10 border border-[#FF2D87]/15 rounded-xl flex-shrink-0 group-hover:bg-[#FF2D87]/15 transition-colors duration-200">
+                                            <link.icon className="w-4 h-4 text-[#FF2D87]" />
                                         </div>
-                                        <span className='text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-blue-600 dark:group-hover:text-blue-400'>
+                                        <span className="flex-1 text-sm font-medium text-white/60 group-hover:text-white transition-colors duration-200">
                                             {link.label}
                                         </span>
+                                        <ArrowUpRight className="w-4 h-4 text-white/20 group-hover:text-[#FF2D87] transition-colors duration-200 flex-shrink-0" />
                                     </Link>
                                 ))}
                             </div>
-                        </div>
+                        </section>
 
-                        {/* Contact & Social Section */}
-                        <div className='mb-12 flex mt-8 gap-4 justify-center'>
-                            <a
-                                href="https://youtube.com/@neamxai"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group w-12 h-12 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl flex items-center justify-center hover:bg-red-50 dark:hover:bg-red-900/20 hover:border-red-300 dark:hover:border-red-700 transition-all duration-300 hover:scale-110"
-                                aria-label="Follow us on YouTube"
-                            >
-                                <Youtube className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-red-600 dark:group-hover:text-red-400" />
-                            </a>
-                            <a
-                                href="https://instagram.com/neamx.ai"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group w-12 h-12 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl flex items-center justify-center hover:bg-pink-50 dark:hover:bg-pink-900/20 hover:border-pink-300 dark:hover:border-pink-700 transition-all duration-300 hover:scale-110"
-                                aria-label="Follow us on Instagram"
-                            >
-                                <Instagram className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-pink-600 dark:group-hover:text-pink-400" />
-                            </a>
-                            <a
-                                href="https://twitter.com/neamxai"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="group w-12 h-12 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl flex items-center justify-center hover:bg-blue-50 dark:hover:bg-blue-900/20 hover:border-blue-300 dark:hover:border-blue-700 transition-all duration-300 hover:scale-110"
-                                aria-label="Follow us on Twitter"
-                            >
-                                <Twitter className="w-6 h-6 text-gray-600 dark:text-gray-400 group-hover:text-blue-600 dark:group-hover:text-blue-400" />
-                            </a>
-                        </div>
+                        {/* ── Social / Community ── */}
+                        <section className="mb-10">
+                            <SectionLabel>Follow NeamX</SectionLabel>
+                            <div className="flex items-center justify-center gap-3">
+                                {[
+                                    {
+                                        href: 'https://youtube.com/@neamxai',
+                                        label: 'YouTube',
+                                        icon: Youtube,
+                                        hoverBg: 'hover:bg-red-500/10',
+                                        hoverBorder: 'hover:border-red-500/30',
+                                        hoverText: 'group-hover:text-red-400',
+                                    },
+                                    {
+                                        href: 'https://instagram.com/neamx.ai',
+                                        label: 'Instagram',
+                                        icon: Instagram,
+                                        hoverBg: 'hover:bg-[#FF2D87]/10',
+                                        hoverBorder: 'hover:border-[#FF2D87]/30',
+                                        hoverText: 'group-hover:text-[#FF2D87]',
+                                    },
+                                    {
+                                        href: 'https://twitter.com/neamxai',
+                                        label: 'X / Twitter',
+                                        icon: Twitter,
+                                        hoverBg: 'hover:bg-white/5',
+                                        hoverBorder: 'hover:border-white/20',
+                                        hoverText: 'group-hover:text-white',
+                                    },
+                                ].map(({ href, label, icon: Icon, hoverBg, hoverBorder, hoverText }) => (
+                                    <a
+                                        key={label}
+                                        href={href}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        aria-label={label}
+                                        className={`group w-12 h-12 bg-[#111113] border border-white/[0.07] rounded-xl flex items-center justify-center transition-all duration-200 hover:scale-105 ${hoverBg} ${hoverBorder}`}
+                                    >
+                                        <Icon className={`w-5 h-5 text-white/30 transition-colors duration-200 ${hoverText}`} />
+                                    </a>
+                                ))}
+                            </div>
+                        </section>
 
-                        {/* Footer */}
-                        <div className='text-center pb-8 pt-6 border-t border-gray-200 dark:border-gray-800'>
-                            <p className='text-xs text-gray-500 dark:text-gray-500'>
-                                © 2026 NeamX. All rights reserved.
+                        {/* ── Footer ── */}
+                        <div className="text-center pt-6 border-t border-white/[0.05]">
+                            <p className="text-xs text-white/20">
+                                © 2026 NeamX Inc. All rights reserved.
                             </p>
                         </div>
+
                     </div>
                 </div>
             </Sidebar>

@@ -6,7 +6,7 @@ export default function SubscriptionBadge() {
   const user = session?.user;
 
   return (
-    <div className="flex items-center justify-center ml-3">
+    <div className="flex items-center justify-center">
       <div className="relative inline-flex items-center px-2 bg-linear-to-br from-gray-800/90 to-gray-900/90 backdrop-blur-md  rounded-sm shadow-2xl">
         {/* Glass reflection effect */}
         <div className="absolute inset-0 bg-linear-to-br from-white/5 to-transparent rounded-sm"></div>
@@ -22,7 +22,7 @@ export default function SubscriptionBadge() {
         </div>
 
         {/* Outer glow */}
-        <div className="absolute inset-0 bg-linear-to-br from-purple-500/20 to-pink-500/20 rounded-sm blur-lg -z-10"></div>
+        {/* <div className="absolute inset-0 bg-linear-to-br from-purple-500/20 to-pink-500/20 rounded-sm blur-lg -z-10"></div> */}
       </div>
     </div>
   );

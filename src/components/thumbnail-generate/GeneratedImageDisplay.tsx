@@ -201,9 +201,9 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
         if (element) {
             element.scrollIntoView({ behavior: 'smooth', block: 'center' });
             // Optional: Add a temporary highlight effect
-            element.classList.add('ring-2', 'ring-purple-500', 'ring-offset-2', 'ring-offset-black');
+            element.classList.add('ring-2', 'ring-[#FF2D87]', 'ring-offset-2', 'ring-offset-black');
             setTimeout(() => {
-                element.classList.remove('ring-2', 'ring-purple-500', 'ring-offset-2', 'ring-offset-black');
+                element.classList.remove('ring-2', 'ring-[#FF2D87]', 'ring-offset-2', 'ring-offset-black');
             }, 2000);
         }
     };
@@ -233,8 +233,8 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                         {index > 0 ? (
                             isDirectDescendant ? (
                                 // A. DIRECT FLOW (Straight Line)
-                                <div className="h-16 w-0.5 bg-linear-to-b from-purple-500/50 to-purple-500/10 relative">
-                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black border border-white/10 p-1 rounded-full text-purple-500 shadow-lg shadow-purple-900/20">
+                                <div className="h-16 w-0.5 bg-linear-to-b from-[#FF2D87]/50 to-[#FF2D87]/10 relative">
+                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black border border-white/10 p-1 rounded-full text-[#FF2D87] shadow-lg shadow-[#FF2D87]/20">
                                         <ArrowDown size={12} />
                                     </div>
                                 </div>
@@ -246,14 +246,14 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
 
                                     <button
                                         onClick={() => node.parentId && scrollToNode(node.parentId)}
-                                        className="z-10 bg-zinc-900 border border-purple-500/30 px-4 py-1.5 rounded-full flex items-center gap-2 shadow-xl hover:scale-105 hover:border-purple-500/60 transition-all cursor-pointer group/branch-label"
+                                        className="z-10 bg-zinc-900 border border-[#FF2D87]/30 px-4 py-1.5 rounded-full flex items-center gap-2 shadow-xl hover:scale-105 hover:border-[#FF2D87]/60 transition-all cursor-pointer group/branch-label"
                                     >
-                                        <GitBranch className="w-3.5 h-3.5 text-purple-400" />
+                                        <GitBranch className="w-3.5 h-3.5 text-[#FF2D87]" />
                                         <span className="text-xs text-gray-400 font-mono">
-                                            Branched from <span className="text-purple-400 font-bold group-hover/branch-label:underline">{node.parentLabel}</span>
+                                            Branched from <span className="text-[#FF2D87] font-bold group-hover/branch-label:underline">{node.parentLabel}</span>
                                         </span>
                                     </button>
-                                    <div className="h-8 w-0.5 bg-linear-to-b from-purple-500/30 to-purple-500/10 mt-2" />
+                                    <div className="h-8 w-0.5 bg-linear-to-b from-[#FF2D87]/30 to-[#FF2D87]/10 mt-2" />
                                 </div>
                             )
                         ) : null}
@@ -313,7 +313,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                             {!isEditing && (
                                 <button
                                     onClick={() => toggleEdit(node.id)}
-                                    className="flex items-center gap-2 text-sm text-gray-500 hover:text-purple-400 transition-colors py-2 group/btn"
+                                    className="flex items-center gap-2 text-sm text-gray-500 hover:text-[#FF2D87] transition-colors py-2 group/btn"
                                 >
                                     <CornerDownRight className="w-3 h-3 group-hover/btn:translate-x-0.5 transition-transform" />
                                     <span>Edit this thumbnail</span>

@@ -4,23 +4,25 @@ import {
   Home,
   Menu,
   X,
-  CircleFadingPlus,
-  WandSparkles,
+  ImagePlus,
+  Wand2,
   Compass,
-  Folder,
+  FolderOpen,
   ChevronUpIcon,
-  SearchCode,
-  Repeat2,
+  Search,
   Pencil,
   Settings,
   CreditCard,
   Info,
-  MessageCircle,
+  MessageSquare,
   LogOut,
-  Sparkles,
-  Sparkle,
   Type,
-  History,
+  Clock,
+  ArrowRight,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronDown,
+  Wrench,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -36,8 +38,71 @@ import { usePathname } from 'next/navigation';
 import { signOut, useSession } from 'next-auth/react';
 import SubscriptionBadge from '@/app/customElements/SubscriptionBadge';
 
+// ── MenuItem — defined at module level so React identity is stable across re-renders ──
+const MenuItem = ({ item, collapsed, isActive, onItemClick }: {
+  item: { name: string; icon: any; href: string; label?: string };
+  collapsed: boolean;
+  isActive: boolean;
+  onItemClick: () => void;
+}) => {
+  return (
+    <Link href={item.href} title={collapsed ? item.name : undefined}>
+      <button
+        onClick={onItemClick}
+        className={`
+          group relative w-full flex items-center gap-3 my-0.5 rounded-xl transition-all duration-200 ease-out overflow-hidden
+          ${collapsed ? 'justify-center px-0 py-2.5' : 'px-4 py-2.5'}
+          ${isActive
+            ? 'bg-white/[0.04] text-white/80'
+            : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.03]'
+          }
+        `}
+      >
+        <item.icon
+          size={14}
+          strokeWidth={1.75}
+          className={`
+            relative z-10
+            ${isActive
+              ? 'text-white/50'
+              : 'text-white/50'
+            }
+          `}
+        />
+
+        {/* Labels — hidden when collapsed */}
+        {!collapsed && (
+          <div className='relative z-10 flex justify-between w-full items-center'>
+            <span className={`text-[0.8rem] tracking-wide ${isActive ? 'font-semibold' : 'font-medium'}`}>
+              {item.name}
+            </span>
+            {item.label && (
+              <span className="ml-1 px-1.5 py-0.5 rounded-md bg-[#ff8fbe2d] text-[9px] font-bold text-[#FF8FBE]  tracking-widest ">New</span>
+
+            )}
+          </div>
+        )}
+
+        {/* Hover Glow */}
+        {/* <div className="absolute inset-0 bg-linear-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" /> */}
+      </button>
+    </Link>
+  );
+};
+
+// ── Section label — hidden when collapsed ──
+const SectionLabel = ({ label, collapsed }: { label: string; collapsed: boolean }) => (
+  collapsed ? null : (
+    <p className="px-4 mb-2 text-[9px] font-semibold uppercase tracking-[0.15em] text-[#A1A1AA]/50">
+      {label}
+    </p>
+  )
+);
+
 const Sidebar = ({ children }: { children: React.ReactNode }) => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const pathname = usePathname();
   const { data: session } = useSession()
   const user = session?.user
@@ -46,257 +111,273 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
     signOut();
   }
 
-  const toggleSidebar = () => {
-    setIsOpen(!isOpen);
-  };
-
   const handleItemClick = () => {
-    if (window.innerWidth < 768) {
-      setIsOpen(false);
-    }
+    if (window.innerWidth < 768) setMobileOpen(false);
   };
 
   const isMenuItemActive = (href: string) => pathname === href;
 
-  const MenuItem = ({ item }: { item: any }) => {
-    const isActive = isMenuItemActive(item.href);
-    return (
-      <Link href={item.href}>
-        <button
-          onClick={handleItemClick}
-          className={`
-            group relative w-full flex items-center gap-3 my-1 px-4 py-3 text-left rounded-xl transition-all duration-300 ease-out overflow-hidden
-            ${isActive
-              ? 'bg-white/[0.03] text-white'
-              : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.03]'
-            }
-          `}
-        >
-          <item.icon
-            size={20}
-            className={`
-              relative z-10 transition-all duration-300
-              ${isActive
-                ? 'text-purple-400 drop-shadow-[0_0_8px_rgba(168,85,247,0.5)]'
-                : 'text-slate-500 group-hover:text-purple-300 group-hover:scale-110'
-              }
-            `}
-          />
-
-          <div className='relative z-10 flex justify-between w-full items-center'>
-            <span className={`text-sm font-medium tracking-wide ${isActive ? 'font-semibold' : ''}`}>
-              {item.name}
-            </span>
-
-            {item.label && (
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-linear-to-r from-purple-500/20 to-blue-500/20 text-purple-300 border border-purple-500/20 shadow-[0_0_10px_rgba(168,85,247,0.1)]">
-                {item.label}
-              </span>
-            )}
-          </div>
-
-          {/* Hover Glow Effect */}
-          <div className="absolute inset-0 bg-linear-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-        </button>
-      </Link>
-    );
-  };
-
   return (
-    <div className="flex h-screen w-full  text-slate-200">
+    <div className="flex h-screen w-full text-slate-200">
 
       {/* Mobile Toggle Button */}
       <button
-        onClick={toggleSidebar}
+        onClick={() => setMobileOpen(!mobileOpen)}
         className="md:hidden fixed top-3 left-3 z-50 p-2.5 bg-[#0a0a12]/80 backdrop-blur-xl border border-white/10 text-white rounded-xl shadow-lg hover:bg-white/5 transition-colors"
       >
-        {isOpen ? <X size={20} /> : <Menu size={20} />}
+        {mobileOpen ? <X size={20} /> : <Menu size={20} />}
       </button>
 
       {/* Mobile Overlay */}
-      {isOpen && (
+      {mobileOpen && (
         <div
           className="md:hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-40 animate-in fade-in duration-300"
-          onClick={toggleSidebar}
+          onClick={() => setMobileOpen(false)}
         />
       )}
 
       {/* Sidebar Container */}
       <aside
         className={`
-          fixed left-0 top-0 h-full w-64 
-           border-r border-white/[0.08]
-          z-50 transform transition-transform duration-300 cubic-bezier(0.4, 0, 0.2, 1)
+          isolate will-change-transform
+          fixed left-0 top-0 h-full bg-[#141414] drop-shadow-md
+          z-50 transition-all duration-300 ease-in-out
           flex flex-col
-          ${isOpen ? 'translate-x-0 shadow-[20px_0_50px_rgba(0,0,0,0.5)]' : '-translate-x-full'} 
-          md:translate-x-0 md:relative md:z-auto flex-shrink-0
+          ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
+          md:translate-x-0 md:relative md:z-10 flex-shrink-0
+          ${collapsed ? 'w-16' : 'w-54'}
         `}
       >
-        {/* Background Gradients */}
-        <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none z-0">
-          <div className="absolute top-[-10%] left-[-20%] w-[300px] h-[300px] bg-purple-900/10 blur-[100px] rounded-full" />
-          <div className="absolute bottom-[-10%] right-[-20%] w-[300px] h-[300px] bg-blue-900/10 blur-[100px] rounded-full" />
-        </div>
 
         {/* Logo Section */}
-        <div className="relative flex items-center z-10 px-8 py-8">
-          <Link href="/" className="flex items-center group transition-transform duration-200 hover:scale-105" aria-label="NeamX">
-            <span className="font-bold text-3xl tracking-tight text-white">
-              Neam
-            </span>
-            <Image
-              src="/logo.webp"
-              alt="X"
-              width={38}
-              height={38}
-              className="object-contain group-hover:rotate-12 transition-transform duration-300"
-            />
-          </Link>
-          <SubscriptionBadge />
+        <div className={`relative flex items-center z-10 py-6 ${collapsed ? 'justify-center px-2' : 'px-6 justify-between'}`}>
+          {!collapsed ? (
+            <>
+              <Link href="/" className="flex items-center group transition-transform duration-200 hover:scale-105" aria-label="NeamX">
+                <span className="font-bold text-2xl tracking-tight text-white">Neam</span>
+                <Image
+                  src="/logo.webp"
+                  alt="X"
+                  width={32}
+                  height={32}
+                  className="object-contain group-hover:rotate-12 transition-transform duration-300"
+                />
+              </Link>
+              <SubscriptionBadge />
+            </>
+          ) : (
+            <Link href="/" aria-label="NeamX">
+              <Image
+                src="/logo.webp"
+                alt="NeamX"
+                width={28}
+                height={28}
+                className="object-contain hover:rotate-12 transition-transform duration-300"
+              />
+            </Link>
+          )}
         </div>
 
         {/* Navigation */}
-        <nav className="relative z-10 flex-1 px-4 overflow-y-auto scrollbar-none space-y-8">
-
-          <div className="space-y-1">
-            <MenuItem item={{ name: 'Home', icon: Home, href: '/dashboard' }} />
-          </div>
+        <nav className="relative z-10 flex-1 px-2 overflow-y-auto scrollbar-none space-y-5">
 
           <div>
-            <p className="px-4 mb-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-              Thumbnail
-            </p>
-            <div className="space-y-1">
+            <div className="space-y-0.5">
               {[
-                { name: 'Generate', icon: CircleFadingPlus, href: '/dashboard/thumbnail-generate' },
-                { name: 'Edit', icon: Pencil, href: '/dashboard/thumbnail-edit' },
-                { name: 'Enhance', icon: WandSparkles, href: '/dashboard/thumbnail-enhance' },
-              ].map((item) => (
-                <MenuItem key={item.name} item={item} />
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <p className="px-4 mb-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-              Tools
-            </p>
-            <div className="space-y-1">
-              {[
-                { name: 'Keywords', icon: SearchCode, href: '/dashboard/keyword-generator' },
-                { name: 'Video Title', label: "New", icon: Type, href: '/dashboard/youtube-title-generator' },
-                // { name: 'Recreate', icon: Repeat2, href: '/dashboard/recreate' },
-              ].map((item) => (
-                <MenuItem key={item.name} item={item} />
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <p className="px-4 mb-3 text-[10px] font-bold uppercase tracking-widest text-slate-500">
-              Library
-            </p>
-            <div className="space-y-1">
-              {[
+                { name: 'Generate', icon: ImagePlus, href: '/thumbnail' },
+                { name: 'My Thumbnails', icon: FolderOpen, href: '/library' },
                 { name: 'Explore', icon: Compass, href: '/explore' },
-                { name: 'My Media', icon: Folder, href: '/library' },
-                { name: 'Changelog', icon: History, href: '/changelog', label: 'New' },
-                { name: 'Feedback', icon: MessageCircle, href: '/settings/feedback' },
               ].map((item) => (
-                <MenuItem key={item.name} item={item} />
+                <MenuItem key={item.name} item={item} collapsed={collapsed} isActive={isMenuItemActive(item.href)} onItemClick={handleItemClick} />
               ))}
+              <div>
+
+                {/* Tools — collapsible group */}
+                {!collapsed ? (
+                  <>
+                    <button
+                      onClick={() => setToolsOpen(!toolsOpen)}
+                      className="group relative w-full flex items-center gap-3 rounded-xl transition-all duration-200 ease-out text-[#A1A1AA] hover:text-white hover:bg-white/[0.03] px-4 py-2.5"
+                    >
+                      <Wrench size={14} strokeWidth={1.75} className="shrink-0 text-white/50 transition-colors duration-200" />
+                      <div className="flex justify-between w-full items-center">
+                        <span className="text-[0.8rem] font-medium tracking-wide">Tools</span>
+                        <ChevronDown size={14} className={`text-[#A1A1AA]/50 transition-transform duration-200 ${toolsOpen ? 'rotate-180' : ''}`} />
+                      </div>
+                    </button>
+                    {toolsOpen && (
+                      <div className="ml-4 pl-0 space-y-0.5">
+                        {[
+                          { name: 'Keywords', icon: Search, href: '/keywords' },
+                          { name: 'Video Title', label: 'New', icon: Type, href: '/title' },
+                        ].map((item) => (
+                          <MenuItem key={item.name} item={item} collapsed={collapsed} isActive={isMenuItemActive(item.href)} onItemClick={handleItemClick} />
+                        ))}
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  /* Collapsed: popover to the right */
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        title="Tools"
+                        className="group relative w-full flex items-center justify-center gap-3 rounded-xl transition-all duration-200 ease-out text-[#A1A1AA] hover:text-white hover:bg-white/[0.03] py-2.5"
+                      >
+                        <Wrench size={14} strokeWidth={1.75} className="shrink-0 text-white/50 transition-colors duration-200" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      side="right"
+                      align="start"
+                      sideOffset={8}
+                      className="min-w-[160px] p-1.5 bg-[#1a1a1a] border border-white/[0.08] shadow-xl rounded-xl"
+                    >
+                      <DropdownMenuLabel className="px-2.5 py-1.5 text-[10px] font-semibold text-[#A1A1AA]/50 uppercase tracking-wider">Tools</DropdownMenuLabel>
+                      {[
+                        { name: 'Keywords', icon: Search, href: '/keywords' },
+                        { name: 'Video Title', icon: Type, href: '/title' },
+                      ].map((item) => (
+                        <Link key={item.name} href={item.href}>
+                          <DropdownMenuItem className="cursor-pointer flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-white/[0.06] focus:bg-white/[0.06] transition-colors text-[13px]">
+                            <item.icon size={14} strokeWidth={1.75} className="text-white/40" />
+                            <span className="font-medium">{item.name}</span>
+                          </DropdownMenuItem>
+                        </Link>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                )}
+              </div>
             </div>
+          </div>
+
+          <div>
+          </div>
+
+
+
+
+
+
+
+          <div className="pt-2 border-t border-white/[0.06] space-y-0.5">
+            <MenuItem item={{ name: 'Changelog', icon: Clock, href: '/changelog', label: 'New' }} collapsed={collapsed} isActive={isMenuItemActive('/changelog')} onItemClick={handleItemClick} />
+            <MenuItem item={{ name: 'Feedback', icon: MessageSquare, href: '/settings/feedback' }} collapsed={collapsed} isActive={isMenuItemActive('/settings/feedback')} onItemClick={handleItemClick} />
           </div>
 
         </nav>
 
+        {/* Collapse Toggle — desktop only */}
+        <div className="hidden md:flex relative z-10 px-2 pb-2">
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className={`
+              w-full flex items-center gap-2 px-3 py-2 rounded-xl text-[#A1A1AA] hover:text-white hover:bg-white/[0.04]
+              border border-transparent hover:border-white/[0.06] transition-all duration-200 text-xs font-medium
+              ${collapsed ? 'justify-center' : ''}
+            `}
+          >
+            {collapsed
+              ? <PanelLeftOpen size={16} strokeWidth={1.75} />
+              : <>
+                <PanelLeftClose size={16} strokeWidth={1.75} />
+                <span>Collapse</span>
+              </>
+            }
+          </button>
+        </div>
+
         {/* User Footer */}
-        <div className="relative z-10 p-4 border-t border-white/[0.08] bg-[#0a0a12]/50 backdrop-blur-md">
+        <div className="relative z-10 px-2 pb-3 pt-2 border-t border-white/[0.06]">
           <DropdownMenu>
             <DropdownMenuTrigger className="w-full outline-none group">
-              <div className="flex items-center gap-3 p-3 rounded-xl transition-all duration-300 hover:bg-white/5 border border-transparent hover:border-white/5 active:scale-[0.98]">
+              <div className={`flex items-center gap-3 px-2 py-2 rounded-xl transition-all duration-200 hover:bg-white/[0.03] ${collapsed ? 'justify-center' : ''}`}>
 
                 {/* Avatar */}
                 <div className="relative shrink-0">
-                  <div className="absolute -inset-0.5 bg-linear-to-r from-purple-500 to-blue-500 rounded-full blur opacity-30 group-hover:opacity-60 transition duration-300"></div>
-                  <div className="relative w-10 h-10 rounded-full overflow-hidden bg-slate-800 border-2 border-[#0a0a12]">
+                  <div className="w-7 h-7 rounded-full overflow-hidden bg-[#1a1a1a]">
                     <Image
                       className="w-full h-full object-cover"
                       src={user?.image || "/logo.png"}
-                      width={40}
-                      height={40}
+                      width={28}
+                      height={28}
                       alt="Profile"
                     />
                   </div>
                 </div>
 
-                <div className="flex-1 text-left min-w-0">
-                  <p className="text-sm font-semibold text-white truncate group-hover:text-purple-300 transition-colors">
-                    {user?.name}
-                  </p>
-                  {/* <div className="flex items-center gap-1.5 mt-0.5">
-                    <Sparkle className="w-3 h-3 text-amber-400" />
-                    <p className="text-xs text-slate-400 truncate">
-                      {user?.credits || 0} Credits
-                    </p>
-                  </div> */}
-                </div>
-
-                <ChevronUpIcon size={16} className="text-slate-500 group-hover:text-white transition-colors" />
+                {/* Name (hidden when collapsed) */}
+                {!collapsed && (
+                  <>
+                    <div className="flex-1 text-left min-w-0">
+                      <p className="text-[0.8rem] font-medium text-[#A1A1AA] truncate group-hover:text-white transition-colors">
+                        {user?.name}
+                      </p>
+                      {user?.subscriptionPlan === 'Basic' && (
+                        <Link
+                          href="/pricing"
+                          onClick={(e) => e.stopPropagation()}
+                          className="flex items-center gap-1 mt-0.5 text-[11px] text-[#FF2D87] hover:text-[#FF4D9E] transition-colors font-medium"
+                        >
+                          Upgrade to Pro
+                          <ArrowRight className="w-3 h-3" />
+                        </Link>
+                      )}
+                    </div>
+                    <ChevronUpIcon size={14} className="text-[#A1A1AA]/40 group-hover:text-white/60 transition-colors" />
+                  </>
+                )}
               </div>
             </DropdownMenuTrigger>
 
             <DropdownMenuContent
               side="top"
-              className="w-64 p-2 bg-[#0F0F16]/95 backdrop-blur-xl border border-white/10 shadow-[0_0_40px_rgba(0,0,0,0.5)] rounded-2xl mb-2"
+              className="w-56 p-1.5 bg-[#1a1a1a] border border-white/[0.08] shadow-xl rounded-xl mb-1"
             >
-              <div className="absolute inset-0 bg-linear-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none rounded-2xl" />
-
-              <DropdownMenuLabel className="px-3 py-2 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                My Account
+              <DropdownMenuLabel className="px-2.5 py-1.5 text-[10px] font-semibold text-[#A1A1AA]/50 uppercase tracking-wider">
+                Account
               </DropdownMenuLabel>
 
               <Link href="/settings">
-                <DropdownMenuItem className="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 focus:bg-white/10 transition-colors">
-                  <Settings className="w-4 h-4" />
-                  <span className="text-sm font-medium">Settings</span>
+                <DropdownMenuItem className="cursor-pointer flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-white/[0.06] focus:bg-white/[0.06] transition-colors">
+                  <Settings size={14} strokeWidth={1.75} className="text-white/40" />
+                  <span className="text-[13px] font-medium">Settings</span>
                 </DropdownMenuItem>
               </Link>
 
               <Link href="/pricing">
-                <DropdownMenuItem className="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 focus:bg-white/10 transition-colors">
-                  <CreditCard className="w-4 h-4" />
-                  <div className="flex-1 flex justify-between items-center">
-                    <span className="text-sm font-medium">Buy Credits</span>
-                    <div className="w-1.5 h-1.5 rounded-full bg-purple-500 animate-pulse" />
-                  </div>
+                <DropdownMenuItem className="cursor-pointer flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-white/[0.06] focus:bg-white/[0.06] transition-colors">
+                  <CreditCard size={14} strokeWidth={1.75} className="text-white/40" />
+                  <span className="text-[13px] font-medium">Buy Credits</span>
                 </DropdownMenuItem>
               </Link>
 
-              <DropdownMenuSeparator className="bg-white/10 my-1" />
+              <DropdownMenuSeparator className="bg-white/[0.06] my-1" />
 
               <Link href="/about">
-                <DropdownMenuItem className="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 focus:bg-white/10 transition-colors">
-                  <Info className="w-4 h-4" />
-                  <span className="text-sm font-medium">About</span>
+                <DropdownMenuItem className="cursor-pointer flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-white/[0.06] focus:bg-white/[0.06] transition-colors">
+                  <Info size={14} strokeWidth={1.75} className="text-white/40" />
+                  <span className="text-[13px] font-medium">About</span>
                 </DropdownMenuItem>
               </Link>
 
               <Link href="/contact">
-                <DropdownMenuItem className="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 focus:bg-white/10 transition-colors">
-                  <MessageCircle className="w-4 h-4" />
-                  <span className="text-sm font-medium">Support</span>
+                <DropdownMenuItem className="cursor-pointer flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-white/[0.06] focus:bg-white/[0.06] transition-colors">
+                  <MessageSquare size={14} strokeWidth={1.75} className="text-white/40" />
+                  <span className="text-[13px] font-medium">Support</span>
                 </DropdownMenuItem>
               </Link>
 
-              <DropdownMenuSeparator className="bg-white/10 my-1" />
+              <DropdownMenuSeparator className="bg-white/[0.06] my-1" />
 
               <DropdownMenuItem
                 onClick={handleLogout}
-                className="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 focus:bg-red-500/10 transition-colors"
+                className="cursor-pointer flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-red-400/80 hover:text-red-300 hover:bg-red-500/[0.06] focus:bg-red-500/[0.06] transition-colors"
               >
-                <LogOut className="w-4 h-4" />
-                <span className="text-sm font-medium">Log out</span>
+                <LogOut size={14} strokeWidth={1.75} />
+                <span className="text-[13px] font-medium">Log out</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -305,8 +386,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 overflow-auto bg-[#05050a] relative scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
-        {/* Subtle noise texture or gradient for content area background */}
+      <main className="flex-1 overflow-auto relative scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
         <div className="absolute inset-0 pointer-events-none bg-[url('/noise.png')] opacity-[0.02]" />
         {children}
       </main>

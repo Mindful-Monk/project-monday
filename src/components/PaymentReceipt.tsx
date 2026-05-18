@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Receipt, Loader2, AlertCircle } from 'lucide-react';
+import { Receipt, Loader2, AlertCircle, ArrowUpRight } from 'lucide-react';
 import axios from 'axios';
 
 const PaymentReceipt = () => {
@@ -13,10 +13,7 @@ const PaymentReceipt = () => {
     setError(null);
 
     try {
-      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/billing/redirect`)
-
-      // console.log("This is response in the client: ", response.data.link)
-
+      const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/billing/redirect`);
       const data = response.data;
 
       if (data.success && data.link) {
@@ -27,7 +24,6 @@ const PaymentReceipt = () => {
     } catch (err: any) {
       console.error('Billing redirect error:', err);
       setError(err.message || 'Something went wrong');
-
       setTimeout(() => setError(null), 5000);
     } finally {
       setIsLoading(false);
@@ -35,75 +31,40 @@ const PaymentReceipt = () => {
   };
 
   return (
-    <div className="w-full max-w-4xl mx-auto p-4 sm:p-6">
+    <div className="p-4 sm:p-5">
       {error && (
-        <div className="mb-4 p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-lg text-sm flex items-start gap-2 animate-slide-down">
-          <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+        <div className="mb-3 p-3 bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl text-xs flex items-start gap-2">
+          <AlertCircle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      <div className="space-y-3 sm:space-y-4">
-        <button
-          className={`bg-white w-full dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-6 transition-all duration-200 group ${isLoading
-            ? 'opacity-60 cursor-not-allowed'
-            : 'cursor-pointer hover:shadow-lg hover:border-blue-500 dark:hover:border-blue-400'
-            }`}
-          onClick={handleBillingClick}
-          disabled={isLoading}
-          aria-busy={isLoading}
-          aria-label="View payment history"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
-            <div className="flex items-start gap-3 sm:gap-4 flex-1">
-              <div className="bg-linear-to-br from-blue-500 to-purple-600 rounded-lg p-2.5 sm:p-3 flex-shrink-0">
-                <Receipt className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-              </div>
+      <button
+        onClick={handleBillingClick}
+        disabled={isLoading}
+        aria-busy={isLoading}
+        aria-label="Manage Subscriptions"
+        className={`w-full flex items-center gap-4 group text-left transition-all duration-200 ${isLoading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+      >
+        {/* Icon */}
+        <div className="p-2.5 bg-[#FF2D87]/10 border border-[#FF2D87]/15 rounded-xl flex-shrink-0 group-hover:bg-[#FF2D87]/20 transition-colors duration-200">
+          <Receipt className="w-5 h-5 text-[#FF2D87]" />
+        </div>
 
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <h3 className="font-semibold text-gray-900 dark:text-white text-sm sm:text-base truncate">
-                    Manage Subscriptions
-                  </h3>
-                </div>
+        {/* Text */}
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold text-white mb-0.5">Manage Subscriptions</p>
+          <p className="text-xs text-white/35">View subscriptions and payment history</p>
+        </div>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-gray-600 dark:text-gray-400">
-                  <span className="flex items-center gap-1">
-                    View your subscriptions and payment history
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between sm:justify-end gap-4 sm:flex-col sm:items-end sm:gap-1">
-              <span className={`text-xs sm:text-sm font-medium flex-shrink-0 flex items-center gap-1.5 ${isLoading
-                ? 'text-gray-500 dark:text-gray-400'
-                : 'text-blue-600 dark:text-blue-400 group-hover:underline'
-                }`}>
-                {isLoading && <Loader2 className="w-4 h-4 animate-spin" />}
-                {isLoading ? 'Loading...' : 'Manage Subscriptions'}
-              </span>
-            </div>
-          </div>
-        </button>
-      </div>
-
-      <style jsx>{`
-        @keyframes slide-down {
-          from {
-            transform: translateY(-10px);
-            opacity: 0;
+        {/* Action */}
+        <div className="flex-shrink-0 flex items-center gap-1.5 text-[#FF2D87]/60 group-hover:text-[#FF2D87] transition-colors duration-200">
+          {isLoading
+            ? <Loader2 className="w-4 h-4 animate-spin" />
+            : <ArrowUpRight className="w-4 h-4" />
           }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
-
-        .animate-slide-down {
-          animation: slide-down 0.3s ease-out;
-        }
-      `}</style>
+        </div>
+      </button>
     </div>
   );
 };

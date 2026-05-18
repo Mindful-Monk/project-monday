@@ -28,9 +28,23 @@ interface Release {
 /* ── Accurate data from git history ── */
 const releases: Release[] = [
   {
+    version: '4.1.0',
+    date: 'May 18, 2026',
+    isLatest: true,
+    changes: [
+      { type: 'new', text: 'Login page fully redesigned — split-screen layout' },
+      { type: 'new', text: 'About page redesigned' },
+      { type: 'new', text: 'Settings page redesigned' },
+      { type: 'improved', text: 'Homepage — hero section, before/after comparison, how-it-works, and features sections all refreshed with updated copy and visuals' },
+      { type: 'improved', text: 'Header made fully responsive with mobile menu and layout fixes' },
+      { type: 'improved', text: 'Sidebar UI overhauled — cleaner navigation structure consistent across all dashboard pages' },
+      { type: 'improved', text: 'Thumbnail generation page UI polished — better input layout and interaction states' },
+      { type: 'fixed', text: 'Removed broken /dashboard route — users now land in the correct app flow on sign-in' },
+    ],
+  },
+  {
     version: '4.0.5',
     date: 'May 9, 2026',
-    isLatest: true,
     changes: [
       { type: 'improved', text: 'Major security updates' },
     ],
@@ -219,7 +233,7 @@ export default function ChangelogPage() {
             <p className="text-sm font-semibold text-white mb-1">Ready to try V4?</p>
             <p className="text-sm text-white/40">The AI that thinks before it creates — live now.</p>
           </div>
-          <Link href="/dashboard/thumbnail-generate">
+          <Link href="/thumbnail">
             <button className="inline-flex items-center gap-2 px-5 py-2.5 bg-white text-black rounded-lg font-semibold text-sm hover:bg-white/90 transition-all hover:scale-[1.02]">
               <Sparkles className="w-4 h-4" />
               Try V4

@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { Menu, X, ArrowRight, Sparkles } from "lucide-react"
+import { Menu, X, ArrowRight } from "lucide-react"
 
 const PromoBanner = () => {
   const [timeLeft, setTimeLeft] = useState('')
@@ -16,26 +16,26 @@ const PromoBanner = () => {
       const target = new Date(now)
       target.setHours(24, 0, 0, 0)
       const diff = target.getTime() - now.getTime()
-
       const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
       const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60))
       const s = Math.floor((diff % (1000 * 60)) / 1000)
-
       return `${h}h ${m}m ${s}s`
     }
-
     setTimeLeft(calculateTimeLeft())
     const timer = setInterval(() => setTimeLeft(calculateTimeLeft()), 1000)
     return () => clearInterval(timer)
   }, [])
 
   return (
-    <Link href="/pricing" className="w-full bg-linear-to-r from-pink-600 via-rose-500 to-pink-600 hover:brightness-110 transition-all text-white h-10 md:h-11 flex items-center justify-center gap-3 text-xs md:text-sm font-bold uppercase tracking-wide px-4 cursor-pointer relative z-[60] shadow-xl shadow-pink-900/20">
-      <span className="hidden md:inline text-white/90">🔥 LIMITED OFFER:</span>
-      <span className="drop-shadow-sm">NeamX Special Deal Ends in: <span className="tabular-nums font-black text-white">{timeLeft}</span>
-      </span>
-      <span className="bg-white text-pink-600 px-2.5 py-0.5 rounded-full text-[10px] md:text-xs font-black ml-1 shadow-sm">GET 50% OFF</span>
-      <ArrowRight className="w-4 h-4" />
+    <Link
+      href="/thumbnail"
+      className="w-full bg-[#FF2D87] hover:bg-[#FF4D9E] transition-colors text-white h-8 md:h-9 flex items-center justify-center gap-1.5 md:gap-2 text-[11px] md:text-sm font-bold tracking-wide px-3 md:px-4 cursor-pointer relative z-[60]"
+    >
+      <span className="uppercase hidden xs:inline">NEW:</span>
+      <span className="uppercase">NeamX 4.0 is live</span>
+      <span className="text-white/50 hidden sm:inline">—</span>
+      <span className="font-medium text-white/80 hidden sm:inline">Try now</span>
+      <ArrowRight className="w-3 h-3 md:w-3.5 md:h-3.5" />
     </Link>
   )
 }
@@ -45,28 +45,28 @@ const Header = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const pathname = usePathname()
 
-  // Detect Scroll for "Shrinking" effect
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20)
-    }
+    const handleScroll = () => setIsScrolled(window.scrollY > 20)
     window.addEventListener("scroll", handleScroll)
     return () => window.removeEventListener("scroll", handleScroll)
   }, [])
 
+  // Close menu on route change
+  useEffect(() => { setMobileMenuOpen(false) }, [pathname])
+
   const navLinks = [
-    { name: "Thumbnail", href: "/dashboard/thumbnail-generate", badge: '' },
-    { name: "Keyword", href: "/keyword-generator", },
-    { name: "Title", href: "/youtube-title-generator", },
+    { name: "Features", href: "/#features", badge: '' },
+    { name: "How It Works", href: "/#how-it-works" },
     { name: "Pricing", href: "/pricing" },
   ]
 
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 flex flex-col items-center font-sans">
-        {/* <PromoBanner /> */}
+        <PromoBanner />
 
-        <div className="w-full flex justify-center px-4 pt-5 pb-2 transition-all duration-300">
+        {/* ── Nav Pill ── */}
+        <div className="w-full flex justify-center px-3 md:px-4 pt-2.5 md:pt-5 pb-1.5 md:pb-2 transition-all duration-300">
           <motion.div
             initial={{ y: -20, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -74,28 +74,28 @@ const Header = () => {
             className={`
               relative w-full max-w-7xl rounded-full transition-all duration-300
               ${isScrolled
-                ? "bg-zinc-900/80 backdrop-blur-xl border border-white/10 shadow-2xl py-2 px-4 scale-[0.98]"
-                : "bg-zinc-900/60 backdrop-blur-lg border border-white/5 py-3 px-6"
+                ? "bg-zinc-900/85 backdrop-blur-xl border border-white/10 shadow-2xl py-1.5 md:py-2 px-3 md:px-4 scale-[0.98]"
+                : "bg-zinc-900/60 backdrop-blur-lg border border-white/5 py-2 md:py-3 px-3 md:px-6"
               }
             `}
           >
             <div className="flex items-center justify-between">
 
-              {/* 1. LOGO */}
+              {/* Logo */}
               <Link href="/" className="flex items-center group transition-transform duration-200 hover:scale-105" aria-label="NeamX">
-                <span className="font-bold text-2xl tracking-tight text-white">
+                <span className="font-bold text-lg md:text-2xl tracking-tight text-white leading-none">
                   Neam
                 </span>
                 <Image
                   src="/logo.webp"
                   alt="X"
-                  width={28}
-                  height={28}
-                  className="object-contain group-hover:rotate-12 transition-transform duration-300"
+                  width={22}
+                  height={22}
+                  className="object-contain group-hover:rotate-12 transition-transform duration-300 md:w-7 md:h-7"
                 />
               </Link>
 
-              {/* 2. DESKTOP NAV (Centered) */}
+              {/* Desktop Nav */}
               <nav className="hidden md:flex items-center gap-1">
                 {navLinks.map((link) => {
                   const isActive = pathname === link.href
@@ -111,8 +111,8 @@ const Header = () => {
                       {link.name}
                       {link.badge && (
                         <span className="absolute top-1 right-0 flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-purple-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-purple-500"></span>
+                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF2D87] opacity-75" />
+                          <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF2D87]" />
                         </span>
                       )}
                     </Link>
@@ -120,66 +120,90 @@ const Header = () => {
                 })}
               </nav>
 
-              {/* 3. CTA BUTTONS */}
+              {/* Desktop CTA */}
               <div className="hidden md:flex items-center gap-4">
-                {/* The "Glow" Button */}
-                <Link href="/dashboard">
+                <Link href="/thumbnail">
                   <button className="group relative px-5 py-2 rounded-full bg-white text-black font-semibold text-sm overflow-hidden transition-transform hover:scale-105">
                     <div className="absolute inset-0 bg-linear-to-r from-purple-400 via-blue-400 to-purple-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300" />
                     <span className="relative flex items-center gap-2">
-                      Create Now <ArrowRight className="w-3.5 h-3.5" />
+                      Try Now <ArrowRight className="w-3.5 h-3.5" />
                     </span>
                   </button>
                 </Link>
               </div>
 
-              {/* 4. MOBILE MENU TOGGLE */}
-              <button
-                className="md:hidden p-2 text-gray-400 hover:text-white"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              >
-                {mobileMenuOpen ? <X /> : <Menu />}
-              </button>
+              {/* Mobile: CTA pill + hamburger */}
+              <div className="flex md:hidden items-center gap-2">
+                <Link href="/thumbnail">
+                  <button className="px-3 py-1.5 rounded-full bg-white text-black font-bold text-[11px] tracking-wide flex items-center gap-1">
+                    Try Now <ArrowRight className="w-2.5 h-2.5" />
+                  </button>
+                </Link>
+                <button
+                  className="p-1.5 text-gray-400 hover:text-white rounded-lg hover:bg-white/5 transition-colors"
+                  onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                  aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+                >
+                  {mobileMenuOpen ? <X size={18} /> : <Menu size={18} />}
+                </button>
+              </div>
+
             </div>
           </motion.div>
         </div>
       </header>
 
-      {/* 5. MOBILE MENU OVERLAY */}
+      {/* Mobile Menu */}
       <AnimatePresence>
         {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-x-4 top-24 z-40 p-4 rounded-3xl bg-zinc-900 border border-white/10 shadow-2xl md:hidden"
-          >
-            <nav className="flex flex-col gap-2">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.name}
-                  href={link.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between p-4 rounded-xl bg-white/5 hover:bg-white/10 transition-colors"
-                >
-                  <span className="text-white font-medium">{link.name}</span>
-                  {link.badge && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-500 text-white uppercase tracking-wider">
-                      {link.badge}
-                    </span>
-                  )}
-                </Link>
-              ))}
-              <div className="h-px bg-white/10 my-2" />
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-3 rounded-xl bg-white text-black font-bold text-center flex items-center justify-center gap-2"
-              >
-                Create Now <ArrowRight className="w-4 h-4" />
-              </Link>
-            </nav>
-          </motion.div>
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm md:hidden"
+              onClick={() => setMobileMenuOpen(false)}
+            />
+
+            {/* Menu panel */}
+            <motion.div
+              initial={{ opacity: 0, y: -8, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.97 }}
+              transition={{ duration: 0.18, ease: 'easeOut' }}
+              className="fixed inset-x-3 top-[88px] z-40 md:hidden"
+            >
+              <div className="rounded-2xl bg-zinc-900/95 border border-white/10 shadow-2xl backdrop-blur-xl overflow-hidden">
+                <nav className="p-3 flex flex-col gap-1">
+                  {navLinks.map((link) => (
+                    <Link
+                      key={link.name}
+                      href={link.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-white/[0.06] transition-colors group"
+                    >
+                      <span className="text-[15px] font-medium text-white/80 group-hover:text-white transition-colors">{link.name}</span>
+                      {link.badge
+                        ? <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-[#FF2D87] text-white uppercase tracking-wider">{link.badge}</span>
+                        : <ArrowRight size={13} className="text-white/20 group-hover:text-white/50 group-hover:translate-x-0.5 transition-all" />
+                      }
+                    </Link>
+                  ))}
+                </nav>
+
+                <div className="px-3 pb-3">
+                  <Link
+                    href="/thumbnail"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full py-3 rounded-xl bg-[#FF2D87] hover:bg-[#FF4D9E] text-white font-bold text-sm text-center flex items-center justify-center gap-2 transition-colors"
+                  >
+                    Generate Thumbnail <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </>

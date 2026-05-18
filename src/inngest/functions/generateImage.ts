@@ -22,6 +22,7 @@ import { generateCategory } from "@/lib/(imageGenV3)/generateCategory";
 import { generatePromptV4 } from "@/lib/(imageGenV4)/generatePromptV4";
 import sendGptFaceV4 from "@/lib/(imageGenV4)/sendGptFaceV4";
 import sendGptV4 from "@/lib/(imageGenV4)/sendGptV4";
+import { generatePromptV4Cloude } from "@/lib/(imageGenV4)/generatePromptV4Cloude";
 
 export const generateThumbnail = inngest.createFunction(
     {
@@ -77,7 +78,7 @@ export const generateThumbnail = inngest.createFunction(
                         category: await generateCategory(data),
                     }
                 } else if (modelVersion === "V4") {
-                    res = await generatePromptV4(data);
+                    res = await generatePromptV4Cloude(data);
                 } else {
                     throw new Error(`Invalid model version: ${modelVersion}`);
                 }

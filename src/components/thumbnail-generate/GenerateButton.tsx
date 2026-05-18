@@ -1,5 +1,5 @@
 import React from 'react';
-import { Wand2, Zap, Loader2, Sparkles, Sparkle } from 'lucide-react';
+import { ArrowUp, Loader2, Sparkles } from 'lucide-react';
 
 interface GenerateButtonProps {
     isLoading: boolean;
@@ -8,48 +8,58 @@ interface GenerateButtonProps {
     text?: string;
 }
 
-export const GenerateButton: React.FC<GenerateButtonProps> = ({ isLoading, isDisabled, creditCost, text = 'Generate' }) => {
+export const GenerateButton: React.FC<GenerateButtonProps> = ({ isLoading, isDisabled, creditCost }) => {
     return (
-        <button
-            type="submit"
-            disabled={isLoading || isDisabled}
-            className={`
-                group relative flex items-center justify-center gap-3 
-                px-8 py-3.5 rounded-2xl font-bold text-lg text-white
-                transition-all duration-500 ease-out
-                w-full md:w-auto
-                ${isLoading || isDisabled
-                    ? 'bg-zinc-800 cursor-not-allowed opacity-50'
-                    : 'bg-[#8B5CF6] hover:to-blue-500 shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:scale-[1.02] active:scale-[0.98]'
-                }
-            `}
-        >
-            {/* Background Shimmer Effect */}
-            {!isLoading && !isDisabled && (
-                <div className="absolute inset-0 rounded-2xl overflow-hidden pointer-events-none">
-                    <div className="absolute inset-0 bg-linear-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000 ease-in-out" />
-                </div>
-            )}
-
-            {/* Button Content */}
-            <div className="relative flex items-center gap-3">
+        <>
+            {/* Mobile: full-width bar */}
+            <button
+                type="submit"
+                disabled={isLoading || isDisabled}
+                className={`
+                    md:hidden w-full flex items-center justify-center gap-2
+                    py-2.5 rounded-xl text-sm font-semibold
+                    transition-all duration-200 ease-out
+                    ${isLoading || isDisabled
+                        ? 'bg-zinc-800 cursor-not-allowed opacity-40 text-white/50'
+                        : 'bg-[#FF2D87] hover:bg-[#FF4D9E] text-white shadow-lg shadow-[#FF2D87]/25 active:scale-[0.98]'
+                    }
+                `}
+            >
                 {isLoading ? (
-                    <Loader2 className="w-5 h-5 animate-spin" />
+                    <Loader2 className="w-4 h-4 animate-spin" strokeWidth={2.5} />
                 ) : (
-                    <Wand2 className="w-5 h-5" />
+                    <>
+                        Generate
+                        <span className="text-white/50 text-xs font-normal">·</span>
+                        {/* <span className="flex items-center gap-1 text-xs font-medium text-white/60">
+                            <Sparkles className="w-3 h-3" />
+                            {creditCost}
+                        </span> */}
+                    </>
                 )}
+            </button>
 
-                <span>{isLoading ? (text === 'Edit' ? 'Editing...' : 'Generating...') : text}</span>
-
-                {/* Credit Cost Badge */}
-                <div className={`
-                    flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-sm font-mono tracking-tight
-                    ${isLoading || isDisabled ? 'bg-white/5' : 'bg-black/10'}
-                `}>
-                    <Sparkle className="w-3.5 h-3.5 fill-current" />
-                    {creditCost}
-                </div>
-            </div>
-        </button>
+            {/* Desktop: compact icon circle */}
+            <button
+                type="submit"
+                disabled={isLoading || isDisabled}
+                className={`
+                    hidden md:flex items-center justify-center
+                    w-10 h-10 rounded-xl
+                    transition-all duration-200 ease-out
+                    ${isLoading || isDisabled
+                        ? 'bg-zinc-800 cursor-not-allowed opacity-40'
+                        : 'bg-[#FF2D87] hover:bg-[#FF4D9E] shadow-lg shadow-[#FF2D87]/30 hover:shadow-[#FF2D87]/50 hover:scale-105 active:scale-95'
+                    }
+                `}
+                title="Generate thumbnail"
+            >
+                {isLoading ? (
+                    <Loader2 className="w-[18px] h-[18px] text-white animate-spin" strokeWidth={2.5} />
+                ) : (
+                    <ArrowUp className="w-[18px] h-[18px] text-white" strokeWidth={2.5} />
+                )}
+            </button>
+        </>
     );
 };

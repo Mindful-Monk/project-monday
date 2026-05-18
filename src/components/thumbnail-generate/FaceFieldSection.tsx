@@ -14,7 +14,7 @@ import {
     FormItem,
 } from "@/components/ui/form";
 import { FormData } from '@/lib/api/thumbnailGenerateApi';
-import { InfoTooltip } from './FormOptions';
+import { activeChipCls, inactiveChipCls, InfoTooltip } from './FormOptions';
 
 interface FaceFieldSectionProps {
     form: UseFormReturn<FormData>;
@@ -66,37 +66,31 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
         <Popover>
             <PopoverTrigger asChild>
                 <button
+                    title="Face / reference image — upload your photo so AI places you in the thumbnail automatically"
                     className={`
-                        flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition-all data-[state=open]:bg-zinc-800 data-[state=open]:text-white data-[state=open]:border-[#8B5CF6] duration-200 border
-                        ${isActive
-                            ? 'bg-zinc-800 text-white border-[#8B5CF6] shadow-[0_0_10px_-3px_rgba(168,85,247,0.3)]'
-                            : 'bg-zinc-900 border-white/10 text-gray-400 hover:text-white hover:bg-zinc-800 hover:border-[#8B5CF6]'
-                        }
+                        inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all data-[state=open]:bg-[#FF2D87]/15 data-[state=open]:text-[#FF4D9E] data-[state=open]:border-[#FF2D87]/50 duration-200 border
+                        ${isActive ? activeChipCls : inactiveChipCls}
                     `}
                 >
-                    <User className="w-4 h-4" />
-                    <span>Image</span>
-
+                    <User className="w-3.5 h-3.5" strokeWidth={2} />
+                    <span>Face</span>
                 </button>
             </PopoverTrigger>
 
             <PopoverContent
-                className="w-[90vw] md:w-96 p-0 bg-[#0F0F0F] border border-white/10 rounded-xl shadow-2xl overflow-hidden"
+                className="w-[90vw] md:w-96 p-0 bg-[#111111] border border-white/[0.08] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] z-[60]"
                 align="start"
-                sideOffset={8}
+                sideOffset={10}
             >
-                {/* 1. Header & Mode Switch */}
-                <div className="p-5 border-b border-white/5">
+                <div className="px-4 py-3 border-b border-white/[0.06]">
                     <FormField
                         control={form.control}
                         name="includePerson"
                         render={({ field }) => (
-                            <FormItem className="space-y-3">
-                                <div className="flex items-center justify-between">
-                                    <span className="text-xs font-mono text-gray-400 uppercase tracking-widest">
-                                        Include Person
-                                    </span>
-                                    <InfoTooltip content="Auto: AI decides. Yes: Force person. No: Scenery only." />
+                            <FormItem className="space-y-0">
+                                <div className="flex items-center justify-between mb-3">
+                                    <span className="text-xs font-semibold text-zinc-400">Include person</span>
+                                    <InfoTooltip content="Auto: AI decides. Yes: force a person. No: scenery only." />
                                 </div>
                                 <div className="grid grid-cols-3 gap-2">
                                     {["auto", "yes", "no"].map((option) => {
@@ -108,7 +102,7 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
                                                 className={`
                                                     cursor-pointer text-center py-2 rounded-lg text-sm font-medium transition-all border
                                                     ${isSelected
-                                                        ? 'bg-[#26154c] border-[#8B5CF6] text-purple-200'
+                                                        ? 'bg-[#FF2D87]/15 border-[#FF2D87] text-[#FF4D9E]'
                                                         : 'bg-zinc-900 border-white/5 text-gray-500 hover:bg-zinc-800 hover:text-gray-300'
                                                     }
                                                 `}
@@ -156,7 +150,7 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
                                     className={`
                                         relative border-2 border-dashed rounded-xl p-6 text-center transition-all cursor-pointer group
                                         ${isDragOver
-                                            ? 'border-purple-500/50 bg-purple-500/10'
+                                            ? 'border-[#FF2D87]/50 bg-[#FF2D87]/10'
                                             : 'border-white/10 bg-zinc-900/50 hover:bg-zinc-900 hover:border-white/20'
                                         }
                                     `}
@@ -169,7 +163,7 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
                                         onChange={(e) => e.target.files && handleFiles(Array.from(e.target.files))}
                                     />
                                     <div className="flex flex-col items-center gap-3">
-                                        <div className={`p-2.5 rounded-xl transition-colors duration-300 ${isDragOver ? 'bg-purple-500/20 text-purple-300' : 'bg-white/5 text-zinc-500 group-hover:bg-white/10 group-hover:text-zinc-300'}`}>
+                                        <div className={`p-2.5 rounded-xl transition-colors duration-300 ${isDragOver ? 'bg-[#FF2D87]/20 text-[#FF4D9E]' : 'bg-white/5 text-zinc-500 group-hover:bg-white/10 group-hover:text-zinc-300'}`}>
                                             <UploadCloud className="w-6 h-6" />
                                         </div>
                                         <div>

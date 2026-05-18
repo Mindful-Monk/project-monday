@@ -220,7 +220,7 @@ export default function TitleGeneratorLanding() {
             transition={{ delay: 0.55 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
           >
-            <Link href="/dashboard/youtube-title-generator">
+            <Link href="/title">
               <button className="group relative px-8 py-4 bg-white text-black rounded-full font-bold text-lg hover:scale-105 transition-transform duration-200 flex items-center gap-2 shadow-[0_0_40px_-10px_rgba(255,255,255,0.3)] cursor-pointer">
                 Generate Titles — Free
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
@@ -395,7 +395,7 @@ export default function TitleGeneratorLanding() {
             viewport={{ once: true }}
             className="text-center mt-14"
           >
-            <Link href="/dashboard/video-title-generator">
+            <Link href="/title">
               <button className="group px-8 py-4 bg-zinc-900 border border-white/10 text-white rounded-full font-semibold text-base hover:bg-zinc-800 hover:border-purple-500/30 transition-all duration-300 flex items-center gap-2 mx-auto cursor-pointer">
                 Try It Free — No Signup Needed
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
@@ -485,7 +485,7 @@ export default function TitleGeneratorLanding() {
             <p className="text-xl text-gray-400 max-w-xl mx-auto mb-10">
               Join half a million creators who use NeamX to package their videos effectively.
             </p>
-            <Link href="/dashboard/youtube-title-generator">
+            <Link href="/title">
               <button className="group px-10 py-5 bg-white text-black rounded-full font-bold text-lg hover:scale-105 transition-transform flex items-center gap-3 mx-auto shadow-[0_0_50px_-10px_rgba(255,255,255,0.4)] cursor-pointer">
                 Write Viral Titles — Now
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />

@@ -36,7 +36,7 @@ const Faq = () => {
       answer: (
         <span>
           Yes, we offer refunds — but only for unused credits. Please check our refund policy at{' '}
-          <Link href="/refund-policy" className="text-purple-400 hover:underline">
+          <Link href="/refund-policy" className="text-[#FF2D87] hover:underline">
             refund policy.
           </Link>
         </span>
@@ -64,7 +64,7 @@ const Faq = () => {
   };
 
   return (
-    <section className="w-full py-24 relative overflow-hidden text-white font-sans selection:bg-purple-500/30">
+    <section className="w-full py-24 relative overflow-hidden text-white font-sans selection:bg-[#FF2D87]/30">
 
       {/* 1. Background Grid & Glows */}
       {/* <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none" /> */}
@@ -82,7 +82,7 @@ const Faq = () => {
           {/* LEFT COLUMN: Sticky Header */}
           <div className="lg:col-span-4">
             <div className="sticky top-24">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-purple-300 mb-6">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-[#FF4D9E] mb-6">
                 <MessageCircle className="w-3 h-3" />
                 <span>Support</span>
               </div>
@@ -129,13 +129,13 @@ const Faq = () => {
                     <AccordionTrigger className="hover:no-underline py-6 group">
                       <div className="flex items-start text-left gap-4">
                         {/* Custom Icon: Rotates and changes color */}
-                        <div className={`mt-1 transition-colors duration-300 ${isOpen ? 'text-purple-400' : 'text-gray-500 group-hover:text-gray-300'}`}>
+                        <div className={`mt-1 transition-colors duration-300 ${isOpen ? 'text-[#FF2D87]' : 'text-gray-500 group-hover:text-gray-300'}`}>
                           {isOpen ? <Minus className="w-5 h-5" /> : <Plus className="w-5 h-5" />}
                         </div>
 
                         {/* Question Text */}
                         <span className={`text-lg md:text-xl font-medium transition-all duration-300 ${isOpen
-                          ? 'bg-linear-to-r from-purple-400 to-blue-400 bg-clip-text text-transparent' // Gradient Text when open
+                          ? 'bg-linear-to-r from-[#FF2D87] to-[#FF4D9E] bg-clip-text text-transparent' // Gradient Text when open
                           : 'text-gray-200 group-hover:text-white'
                           }`}>
                           {item.question}

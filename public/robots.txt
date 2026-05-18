@@ -2,7 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin/
 Disallow: /admin_explore
-Disallow: /dashboard/
 Disallow: /settings/
 Disallow: /library
 Disallow: /login

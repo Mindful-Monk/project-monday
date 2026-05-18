@@ -1,36 +1,24 @@
 import React from 'react';
 import { Metadata } from "next";
 import {
-  Users, Target, Zap, Shield, Mail,
-  TrendingUp, Globe, Sparkles, Heart,
-  Lightbulb, CheckCircle2, ArrowRight,
-  Video, Play,
-  ArrowLeftIcon
+  Zap, TrendingUp, Globe,
+  ArrowRight, Mail, CheckCircle2,
+  Heart, Target, Users
 } from 'lucide-react';
-
-// Brand icons — removed from lucide-react v1
-const Youtube = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
-    <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" />
-    <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="white" />
-  </svg>
-)
-const Instagram = ({ className }: { className?: string }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-    <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-    <circle cx="12" cy="12" r="4" />
-    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
-  </svg>
-)
 import Footer from '@/components/Footer';
 import Header from '@/components/Header';
 import Link from 'next/link';
-import FeaturebaseSupport from '@/components/FeaturebaseSupport';
 
 export const metadata: Metadata = {
-  title: "NeamX | Best AI Thumbnail Maker & YouTube Growth Tool",
-  description: "Create viral thumbnails in seconds with NeamX. The #1 free AI thumbnail maker for YouTube, Instagram, and TikTok. Boost your CTR today.",
-  keywords: ["ai thumbnail maker", "free thumbnail maker", "youtube thumbnail generator", "viral thumbnails", "ctr booster", "content creator tools"],
+  title: "About NeamX — AI Thumbnail Generator for YouTube",
+  description: "NeamX is an AI thumbnail generator built specifically for YouTube creators. Generate click-worthy thumbnails in 60 seconds. No design skills needed.",
+  keywords: [
+    "ai thumbnail maker",
+    "youtube thumbnail generator",
+    "ai thumbnail generator",
+    "youtube thumbnail maker",
+    "thumbnail generator for youtube",
+  ],
 };
 
 const structuredData = {
@@ -41,202 +29,311 @@ const structuredData = {
   operatingSystem: 'Web',
   offers: {
     '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD'
+    price: '9',
+    priceCurrency: 'USD',
   },
-  description: 'Free AI thumbnail maker for YouTube and social media.',
+  description: 'AI thumbnail generator built specifically for YouTube creators.',
 };
+
+const stats = [
+  {
+    label: 'Creator Signups',
+    value: '550K+',
+    icon: Users,
+    accent: true,
+  },
+  {
+    label: 'Thumbnails Generated',
+    value: '40K+',
+    icon: Zap,
+    accent: false,
+  },
+  {
+    label: 'Countries',
+    value: '20+',
+    icon: Globe,
+    accent: false,
+  },
+  {
+    label: 'Generation Time',
+    value: '60s',
+    icon: TrendingUp,
+    accent: true,
+  },
+];
+
+const values = [
+  {
+    title: "YouTube-first, always",
+    desc: "Every feature is built for one platform. Not general image generation. Not social media suites. YouTube thumbnails — done right.",
+    icon: Target,
+  },
+  {
+    title: "Speed over complexity",
+    desc: "Type a title, get a thumbnail in 60 seconds. No tutorials, no design software, no wasted hours before you publish.",
+    icon: Zap,
+  },
+  {
+    title: "Creators over aesthetics",
+    desc: "We optimize for CTR and real human attention — not generic AI outputs that look the same as every other channel.",
+    icon: Heart,
+  },
+  {
+    title: "Honest and improving",
+    desc: "We're not the biggest tool. We're the most focused one. Every update makes thumbnails more click-worthy for YouTube specifically.",
+    icon: CheckCircle2,
+  },
+];
+
+const timeline = [
+  {
+    period: "2024 · The Problem",
+    title: "Great content, bad thumbnails.",
+    body: "Creators were spending hours on videos, then losing clicks because the thumbnail didn't land. Canva was too slow. ChatGPT didn't understand YouTube formatting. Nothing was built for this specific job.",
+    accent: true,
+  },
+  {
+    period: "2025 · The Launch",
+    title: "NeamX V1 goes live.",
+    body: "The first version launched — a focused AI thumbnail generator trained on high-performing YouTube thumbnails. Type a title, get a thumbnail in under 60 seconds. Creators in gaming, finance, and vlogs started using it immediately.",
+    accent: false,
+  },
+  {
+    period: "2026 · Today",
+    title: "V4 — faster, smarter, more consistent.",
+    body: "550K+ creators have signed up. V4 brings faster generation, better face integration, smarter style matching, and a generate page built around the creator's workflow — not a form with a submit button.",
+    accent: true,
+  },
+];
 
 const AboutPage = () => {
   return (
-    <div className="min-h-screen bg-black text-white font-sans selection:bg-purple-500/30 overflow-x-hidden">
-
-      <FeaturebaseSupport />
+    <div className="min-h-screen bg-[#080808] text-white font-sans selection:bg-[#FF2D87]/20 overflow-x-hidden">
 
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(structuredData),
-        }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
       />
 
       <Header />
 
-      {/* --- SHARED BACKGROUND SYSTEM (Matches Contact Page) --- */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-purple-900/20 rounded-full blur-[120px] pointer-events-none z-0" />
-      <div className="fixed bottom-0 right-0 w-[800px] h-[600px] bg-blue-900/10 rounded-full blur-[120px] pointer-events-none z-0" />
-
-      {/* The Grid Overlay */}
-      <div className="fixed inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] pointer-events-none z-0" />
+      {/* Background atmosphere */}
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-[#FF2D87]/[0.04] rounded-full blur-[130px]" />
+        <div className="absolute bottom-0 right-0 w-[600px] h-[400px] bg-[#FF2D87]/[0.02] rounded-full blur-[100px]" />
+      </div>
 
       <main className="relative z-10">
 
-        {/* --- 1. HERO SECTION --- */}
-        <section className="pt-32 pb-20 px-6 text-center">
-          <div className="max-w-5xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-sm font-medium text-purple-300 mb-8 backdrop-blur-md">
-              <Sparkles className="w-4 h-4" />
-              <span>The #1 AI Thumbnail Maker</span>
+        {/* ─── Hero ─────────────────────────────────────────────── */}
+        <section className="pt-36 pb-24 px-6 text-center">
+          <div className="max-w-4xl mx-auto">
+
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] text-xs font-semibold uppercase tracking-wider mb-10">
+              Built for YouTube creators
             </div>
 
-            <h1 className="text-5xl md:text-7xl font-bold tracking-tighter mb-8 leading-tight">
-              We Engineer the <br />
-              <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 via-pink-400 to-blue-500">
-                Perfect Click.
+            <h1 className="text-5xl md:text-7xl font-bold tracking-tighter leading-[1.05] mb-8">
+              Your content is good.{' '}
+              <br className="hidden md:block" />
+              <span className="text-[#FF2D87]">
+                Your thumbnail should prove it.
               </span>
             </h1>
 
-            <p className="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed mb-12">
-              NeamX is the advanced <strong>AI thumbnail maker</strong> built to hack the attention economy.
-              Whether you need a <strong>free thumbnail maker</strong> for YouTube or viral visuals for TikTok, we help you stop the scroll.
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto leading-relaxed">
+              NeamX is an AI thumbnail generator built specifically for YouTube.
+              Type your video title and get a click-worthy thumbnail in 60 seconds —
+              no design skills, no Canva, no guesswork.
             </p>
 
-            <div className="flex justify-center gap-8 opacity-60 grayscale hover:grayscale-0 transition-all duration-500">
-              <div className="flex items-center gap-2"><Youtube className="w-6 h-6" /> <span className="text-sm font-bold hidden sm:block">YouTube</span></div>
-              <div className="flex items-center gap-2"><Instagram className="w-6 h-6" /> <span className="text-sm font-bold hidden sm:block">Instagram</span></div>
-              <div className="flex items-center gap-2"><Video className="w-6 h-6" /> <span className="text-sm font-bold hidden sm:block">TikTok</span></div>
-            </div>
           </div>
         </section>
 
-        {/* --- 2. STATS BENTO GRID (Glass Monolith Style) --- */}
-        <section className="px-4 sm:px-6 lg:px-8 pb-32">
-          <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6">
-            {[
-              { label: 'Creators', value: '500K+', icon: Users, color: 'text-blue-400', bg: 'bg-blue-500/10' },
-              { label: 'Thumbnails Made', value: '40K+', icon: Zap, color: 'text-yellow-400', bg: 'bg-yellow-500/10' },
-              { label: 'CTR Increase', value: '60%', icon: TrendingUp, color: 'text-green-400', bg: 'bg-green-500/10' },
-              { label: 'Countries', value: '50+', icon: Globe, color: 'text-purple-400', bg: 'bg-purple-500/10' },
-            ].map((stat, idx) => (
-              <div key={idx} className="group relative overflow-hidden bg-zinc-900/50 border border-white/10 rounded-3xl p-6 hover:border-purple-500/30 transition-all duration-500 hover:bg-zinc-900/80">
-                <div className="absolute inset-0 bg-linear-to-br from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
-                <div className={`w-12 h-12 rounded-2xl ${stat.bg} flex items-center justify-center mb-4 border border-white/5`}>
-                  <stat.icon className={`w-6 h-6 ${stat.color}`} />
+        {/* ─── Stats ────────────────────────────────────────────── */}
+        <section className="pb-28 px-4 sm:px-6">
+          <div className="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4">
+            {stats.map((stat, i) => (
+              <div
+                key={i}
+                className={`
+                  rounded-2xl p-6 border transition-all duration-300
+                  ${stat.accent
+                    ? 'bg-[#FF2D87]/[0.06] border-[#FF2D87]/20 hover:bg-[#FF2D87]/[0.09]'
+                    : 'bg-[#111] border-white/[0.06] hover:bg-[#141414]'
+                  }
+                `}
+              >
+                <div className={`
+                  w-10 h-10 rounded-xl flex items-center justify-center mb-4
+                  ${stat.accent
+                    ? 'bg-[#FF2D87]/15 border border-[#FF2D87]/25'
+                    : 'bg-white/[0.05] border border-white/[0.08]'
+                  }
+                `}>
+                  <stat.icon className={`w-5 h-5 ${stat.accent ? 'text-[#FF2D87]' : 'text-gray-400'}`} />
                 </div>
-                <div className="text-3xl md:text-4xl font-bold text-white mb-1 tracking-tight">{stat.value}</div>
-                <div className="text-xs text-gray-500 font-bold uppercase tracking-widest">{stat.label}</div>
+                <div className="text-3xl md:text-4xl font-bold text-white mb-1 tracking-tight">
+                  {stat.value}
+                </div>
+                <div className="text-xs text-gray-500 font-medium uppercase tracking-widest">
+                  {stat.label}
+                </div>
               </div>
             ))}
           </div>
         </section>
 
-        {/* --- 3. THE MISSION (Split Layout) --- */}
-        <section className="py-20 border-y border-white/5 bg-black/40 backdrop-blur-sm">
-          <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
-            <div className="space-y-8">
+        {/* ─── Mission ──────────────────────────────────────────── */}
+        <section className="py-24 border-y border-white/[0.04] bg-[#0a0a0a]">
+          <div className="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-start">
+
+            {/* Left — mission copy */}
+            <div className="space-y-7">
               <div>
-                <div className="inline-block px-3 py-1 mb-4 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300 text-xs font-bold uppercase tracking-wider">
-                  Our Mission
+                <div className="inline-block px-3 py-1 mb-5 rounded-lg bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] text-xs font-semibold uppercase tracking-wider">
+                  Why we exist
                 </div>
-                <h2 className="text-3xl md:text-5xl font-bold mb-4">Winning the <br />Attention War.</h2>
-                <div className="h-1 w-24 bg-linear-to-r from-purple-500 to-blue-500 rounded-full" />
+                <h2 className="text-4xl md:text-5xl font-bold leading-tight mb-5">
+                  Great content dies every day.
+                </h2>
+                <div className="h-0.5 w-14 bg-[#FF2D87] rounded-full" />
               </div>
-              <div className="space-y-6 text-lg text-gray-400 leading-relaxed">
+
+              <div className="space-y-5 text-[17px] text-gray-400 leading-relaxed">
                 <p>
-                  Great content dies every day because of bad packaging. You spend hours filming and editing, only to get ignored because your thumbnail didn't "pop."
+                  You spend hours filming and editing. Then the thumbnail doesn't
+                  land and the video gets ignored. The content wasn't the problem —
+                  the packaging was.
                 </p>
                 <p>
-                  We built NeamX to solve the <span className="text-white font-semibold">"Creative Bottleneck."</span>
+                  Existing tools weren't solving this.{' '}
+                  <span className="text-white font-medium">Canva</span> requires design
+                  skills and 40 minutes per thumbnail.{' '}
+                  <span className="text-white font-medium">ChatGPT</span> generates
+                  images but knows nothing about YouTube CTR, text placement, or
+                  what makes people actually click.
                 </p>
                 <p>
-                  Unlike a standard photo editor, our <strong>AI thumbnail generator</strong> understands psychology. It knows what makes a human click, transforming hours of work into seconds of strategic creativity.
+                  NeamX is built for one job:{' '}
+                  <span className="text-white font-medium">
+                    YouTube thumbnails that get clicked.
+                  </span>
                 </p>
               </div>
             </div>
 
-            {/* Values Grid */}
-            <div className="grid gap-4">
-              {[
-                { title: "Cross-Platform Ready", desc: "Instantly resize for Shorts, Reels, and Posts.", icon: Target },
-                { title: "Creator First", desc: "Start with our free thumbnail maker tools.", icon: Heart },
-                { title: "4K Quality", desc: "Professional resolution that looks crisp on any screen.", icon: CheckCircle2 },
-              ].map((val, i) => (
-                <div key={i} className="flex items-start gap-5 p-6 rounded-3xl bg-zinc-900/40 border border-white/5 hover:border-purple-500/30 hover:bg-zinc-900/60 transition-all duration-300 group">
-                  <div className="p-3 bg-zinc-800 rounded-2xl text-purple-400 group-hover:scale-110 transition-transform">
-                    <val.icon className="w-6 h-6" />
+            {/* Right — values */}
+            <div className="grid gap-3">
+              {values.map((val, i) => (
+                <div
+                  key={i}
+                  className="flex items-start gap-4 p-5 rounded-2xl bg-[#111] border border-white/[0.06] hover:border-[#FF2D87]/20 hover:bg-[#141414] transition-all duration-300 group"
+                >
+                  <div className="p-2.5 bg-[#FF2D87]/10 border border-[#FF2D87]/20 rounded-xl text-[#FF2D87] flex-shrink-0 group-hover:scale-110 transition-transform duration-200 mt-0.5">
+                    <val.icon className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="text-white font-bold text-lg mb-1 group-hover:text-purple-200 transition-colors">{val.title}</h3>
-                    <p className="text-gray-500 text-sm leading-relaxed">{val.desc}</p>
+                    <h3 className="text-white font-semibold text-sm mb-1">
+                      {val.title}
+                    </h3>
+                    <p className="text-gray-500 text-sm leading-relaxed">
+                      {val.desc}
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
+
           </div>
         </section>
 
-        {/* --- 4. THE ORIGIN STORY (Timeline) --- */}
+        {/* ─── Timeline ─────────────────────────────────────────── */}
         <section className="py-32 px-6">
-          <div className="max-w-3xl mx-auto">
+          <div className="max-w-2xl mx-auto">
+
             <div className="text-center mb-20">
-              <h2 className="text-3xl md:text-5xl font-bold mb-4">The Origin Story</h2>
-              <p className="text-gray-400">From a simple script to a global platform.</p>
+              <h2 className="text-4xl md:text-5xl font-bold mb-4">
+                How we got here
+              </h2>
+              <p className="text-gray-500">
+                From a gap nobody was filling to 550K+ creators.
+              </p>
             </div>
 
-            <div className="relative border-l-2 border-zinc-800 ml-4 md:ml-0 space-y-16">
-              {/* Node 1 */}
-              <div className="relative pl-10 md:pl-16 group">
-                <div className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-black border-2 border-purple-500 shadow-[0_0_15px_rgba(168,85,247,0.5)] group-hover:scale-125 transition-transform" />
-                <span className="text-xs font-bold text-purple-400 mb-2 block tracking-widest">2024 • THE INSIGHT</span>
-                <h3 className="text-2xl font-bold text-white mb-3">The CTR Crisis</h3>
-                <p className="text-gray-400 leading-relaxed">
-                  We realized that 90% of a video's success depends on the click. Yet, existing tools were just "editors," not "generators." We needed an automated solution.
-                </p>
-              </div>
+            <div className="relative border-l border-white/[0.07] ml-3 space-y-16 pl-10">
+              {timeline.map((node, i) => (
+                <div key={i} className="relative group">
+                  {/* Node dot */}
+                  <div className={`
+                    absolute -left-[41px] top-1.5 w-3.5 h-3.5 rounded-full
+                    bg-[#080808] border-2 transition-transform duration-200
+                    group-hover:scale-125
+                    ${node.accent
+                      ? 'border-[#FF2D87] shadow-[0_0_12px_rgba(255,45,135,0.4)]'
+                      : 'border-white/30 shadow-[0_0_8px_rgba(255,255,255,0.1)]'
+                    }
+                  `} />
 
-              {/* Node 2 */}
-              <div className="relative pl-10 md:pl-16 group">
-                <div className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-black border-2 border-blue-500 shadow-[0_0_15px_rgba(59,130,246,0.5)] group-hover:scale-125 transition-transform" />
-                <span className="text-xs font-bold text-blue-400 mb-2 block tracking-widest">2025 • THE LAUNCH</span>
-                <h3 className="text-2xl font-bold text-white mb-3">NeamX V1 Goes Live</h3>
-                <p className="text-gray-400 leading-relaxed">
-                  We launched the first version of our <strong>YouTube thumbnail generator</strong>. It exploded. 400,000 creators joined to automate their channel growth.
-                </p>
-              </div>
-
-              {/* Node 3 */}
-              <div className="relative pl-10 md:pl-16 group">
-                <div className="absolute -left-[9px] top-1 w-4 h-4 rounded-full bg-black border-2 border-white shadow-[0_0_15px_rgba(255,255,255,0.3)] group-hover:scale-125 transition-transform" />
-                <span className="text-xs font-bold text-white mb-2 block tracking-widest">TODAY • THE ECOSYSTEM</span>
-                <h3 className="text-2xl font-bold text-white mb-3">Multi-Platform Domination</h3>
-                <p className="text-gray-400 leading-relaxed">
-                  We expanded beyond YouTube. NeamX now powers visuals for Instagram Reels, TikToks, and LinkedIn posts, serving creators in 50+ countries.
-                </p>
-              </div>
+                  <span className={`
+                    text-xs font-semibold mb-2 block tracking-widest uppercase
+                    ${node.accent ? 'text-[#FF2D87]' : 'text-gray-500'}
+                  `}>
+                    {node.period}
+                  </span>
+                  <h3 className="text-xl font-bold text-white mb-3">
+                    {node.title}
+                  </h3>
+                  <p className="text-gray-400 leading-relaxed text-sm">
+                    {node.body}
+                  </p>
+                </div>
+              ))}
             </div>
 
           </div>
         </section>
 
-        {/* --- 5. FOOTER CTA --- */}
-        <section className="py-24 px-6 border-t border-white/5">
-          <div className="max-w-5xl mx-auto bg-linear-to-b from-zinc-900 to-black rounded-[40px] border border-white/10 p-12 text-center relative overflow-hidden group">
-            {/* Glow Effect */}
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full bg-purple-500/5 blur-3xl pointer-events-none group-hover:bg-purple-500/10 transition-colors duration-700" />
+        {/* ─── CTA ──────────────────────────────────────────────── */}
+        <section className="py-24 px-6 border-t border-white/[0.04]">
+          <div className="max-w-4xl mx-auto">
+            <div className="relative overflow-hidden rounded-3xl bg-[#0f0f0f] border border-white/[0.07] p-12 text-center">
 
-            <div className="relative z-10">
-              <h2 className="text-3xl md:text-5xl font-bold mb-6 tracking-tight">Ready to go viral?</h2>
-              <p className="text-xl text-gray-400 mb-10 max-w-lg mx-auto">
-                Join the creators who are growing 60% faster with the best <strong>AI thumbnail maker</strong> on the market.
-              </p>
+              {/* Subtle glow behind CTA */}
+              <div className="absolute inset-0 bg-[#FF2D87]/[0.03] rounded-3xl pointer-events-none" />
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[200px] bg-[#FF2D87]/[0.05] blur-[80px] rounded-full pointer-events-none" />
 
-              <div className="flex flex-col sm:flex-row justify-center gap-4">
-                <Link href="/dashboard">
-                  <button className="flex items-center justify-center gap-2 px-8 py-4 bg-white text-black rounded-full font-bold text-lg hover:scale-105 transition-transform shadow-[0_0_30px_-5px_rgba(255,255,255,0.3)]">
-                    <ArrowRight className="w-5 h-5 fill-current" /> Create Now
-                  </button>
-                </Link>
-                <a href="mailto:support@neamx.com">
-                  <button className="flex items-center justify-center gap-2 px-8 py-4 bg-zinc-900 border border-white/10 rounded-full font-bold text-white hover:bg-zinc-800 transition-colors">
-                    <Mail className="w-5 h-5" /> Contact Sales
-                  </button>
-                </a>
+              <div className="relative z-10">
+                <h2 className="text-4xl md:text-5xl font-bold mb-5 tracking-tight">
+                  Ready to get more clicks?
+                </h2>
+                <p className="text-lg text-gray-400 mb-10 max-w-md mx-auto leading-relaxed">
+                  Type a title. Get a thumbnail in 60 seconds.
+                  No design skills needed.
+                </p>
+
+                <div className="flex flex-col sm:flex-row justify-center gap-4">
+                  <Link href="/thumbnail">
+                    <button className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-[#FF2D87] text-white rounded-full font-semibold text-base hover:bg-[#FF4D9E] transition-colors shadow-[0_0_30px_rgba(255,45,135,0.25)]">
+                      Generate Your First Thumbnail
+                      <ArrowRight className="w-4 h-4" />
+                    </button>
+                  </Link>
+                  <a href="mailto:support@neamx.com">
+                    <button className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-transparent border border-white/10 rounded-full font-semibold text-white hover:bg-white/[0.04] transition-colors">
+                      <Mail className="w-4 h-4" />
+                      Get in touch
+                    </button>
+                  </a>
+                </div>
               </div>
+
             </div>
           </div>
         </section>
 
       </main>
+
       <Footer />
     </div>
   );

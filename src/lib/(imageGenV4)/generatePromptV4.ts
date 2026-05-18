@@ -2,251 +2,288 @@ import OpenAI from "openai";
 import { z } from "zod";
 import { zodTextFormat } from "openai/helpers/zod";
 
+// ─── Types ─────────────────────────────────────────────────────────────────────
 
-export async function generatePromptV4({ data }: any) {
+type IncludeFlag = "yes" | "no";
 
-    let includeText
-    if (data.includeText == 'auto') {
-        includeText = "only include if relevant"
-    } else if (data.includeText == 'no') {
-        includeText = "please do not include any text on thumbnail and ignore this"
-    }
+type StyleKey =
+    | "auto"
+    | "textFocused"
+    | "reactionFace"
+    | "redArrows"
+    | "beforeAfter"
+    | "neonGlow"
+    | "darkContrast"
+    | "numberedList"
+    | "3DPop-Out"
+    | "minimalistClean"
+    | "animatedConcept"
+    | "mrbeast";
 
-    let includePerson
-    if (data.includePerson == 'auto') {
-        includePerson = "only include if relevant"
-    } else if (data.includePerson == 'no') {
-        includePerson = "please do not include any person"
-    }
+export interface GeneratePromptInput {
+    videoTitle: string;
+    style: StyleKey;
+    includeText: IncludeFlag;
+    includePerson: IncludeFlag;
+    textOnThumbnail?: string;
+    faceImages?: string[];
+    customInstructions?: string;
+}
 
-    let style;
-    if (data.style == 'auto') {
-        style = "eye catching, relevant visuals and elements - zoomed in, focused thumbnail - high contrast, bright colors."
-    } else if (data.style == 'textFocused') {
-        style = "Dominant text design featuring high-contrast color combinations, oversized font with stroke/shadow effects, and if relevant then put text at the top and behind the person"
-    } else if (data.style == 'reactionFace') {
-        style = "Close-up facial expressions with amplified emotional intensity, often paired with vibrant blurred backgrounds and supplementary text elements."
-    } else if (data.style == 'redArrows') {
-        style = "Graphic elements (arrows/circles) in saturated colors strategically guide attention to specific focal points within action-oriented imagery."
-    } else if (data.style == 'beforeAfter') {
-        style = "Split-frame or side-by-side presentation showcasing contrasting states (quality/time/condition) with clear visual differentiation."
-    } else if (data.style == 'neonGlow') {
-        style = "Glowing elements, neon color gradients, and artificial light effects applied to technological or futuristic subject matter."
-    } else if (data.style == 'darkContrast') {
-        style = "High-contrast lighting scenarios with deep shadows and selective illumination, emphasizing mystery or intensity."
-    } else if (data.style == 'numberedList') {
-        style = "Numerical prominence through dimensional badges or stylized digits, accompanied by clustered thematic icons or symbols."
-    } else if (data.style == '3DPop-Out') {
-        style = "Three-dimensional rendering techniques creating illusion of physical protrusion, often with material textures (metal/liquid) breaking frame boundaries."
-    } else if (data.style == 'minimalistClean') {
-        style = "Sparse element placement with deliberate empty areas, monochromatic foundations, and restrained typographic treatment."
-    } else if (data.style == 'animatedConcept') {
-        style = "Static compositions implying motion through blurred edges, directional streaks, or sequential imagery suggesting animation potential."
-    } else if (data.style == 'mrbeast') {
-        style = "Thumbnail style should be exactly similar to popular thumbnails of youtuber ‘mrbeast’"
-    } else {
-        throw new Error("Invalid style type");
-    }
+export interface GeneratePromptOutput {
+    prompt: string;
+    category: string[];
+}
 
-    let faceInstructions = "";
-    let hasFaceImages;
+// ─── Constants ─────────────────────────────────────────────────────────────────
 
-    if (!data.faceImages || !Array.isArray(data.faceImages) || data.faceImages.length < 1) {
-        hasFaceImages = false;
-    } else {
-        hasFaceImages = true;
-        faceInstructions = "You should use the face of the person from the input image. The face should look natural and integrated as part of the thumbnail. You may change the person's clothing, pose, or expression to make it relevant to the thumbnail content while maintaining the person's facial features. Ensure the face is clearly visible and well-lit. No text should overlap the face area.";
-    }
+const MODEL_VISION = "gpt-5.4";
+const MODEL_TEXT = "gpt-5.4";
+const MODEL_WEB_SEARCH = "gpt-4.1-mini";
 
-    let prompt = `You are a professional thumbnail designer. Suggest a highly attractive and eye-catching YouTube thumbnail for the video titled: ‘${data.videoTitle}’. Your response must begin with the phrase: “An image of”.
+const ALLOWED_CATEGORIES = [
+    "gaming",
+    "vlogs",
+    "comedy",
+    "fitness",
+    "education",
+    "travel",
+    "sports",
+    "science",
+    "tutorials",
+    "business",
+    "finance",
+    "documentary",
+] as const;
 
-Follow these steps:
-1. Search online for existing popular thumbnails on this topic and take inspiration from their style.
-2. Analyze key visual elements (such as colors, composition, text placement, and design hierarchy).
-3. Create a thumbnail idea that improves upon the most effective ones while strictly following the rules below.
-4. Before responding, reverify and refine your final suggestion.
+const WEB_CONTEXT_WORD_LIMIT = 60;
+const WEB_CONTEXT_MIN_LENGTH = 20;
 
-Rules:
-1. Thumbnail must include:
-   - Eye-catching, relevant visuals
-   - Zoomed-in, focused composition
-2. Include person: ${includePerson}
-3. Include text: ${includeText}, "${data.textOnThumbnail}"
-4. Strictly follow this design style: ${style}
-5. Do NOT include:
-   - Multiple suggestions
-   - YouTuber names or phrases like “big YouTubers”
-   - Irrelevant or excessive visual elements
-   - Dull, unclear, or hard-to-read text
-   - Text ending in both “?!” (e.g., “This happened?!”)
-   - Long, unrelated text
+/**
+ * Style hints — kept short and directional.
+ *
+ * The image model knows what these styles look like. We just point it
+ * in the right direction and let it make the execution decisions.
+ */
+const STYLE_MAP: Record<StyleKey, string> = {
+    auto: " ",
+    textFocused: "bold dominant text design with strong contrast",
+    reactionFace: "close-up face with intense emotional expression",
+    redArrows: "saturated arrows or circles pointing at key elements",
+    beforeAfter: "side-by-side or split-frame transformation",
+    neonGlow: "neon lighting effects, futuristic glow",
+    darkContrast: "dark moody lighting with dramatic shadows",
+    numberedList: "prominent number with clustered icons",
+    "3DPop-Out": "3D elements breaking the frame",
+    minimalistClean: "clean minimal composition, lots of negative space",
+    animatedConcept: "implied motion, dynamic energy",
+    mrbeast: "MrBeast style thumbnail — bold, high energy, expressive",
+};
 
-Important: You are giving this prompt to a machine. Be unambiguous and specific. Your answer should be a single, detailed paragraph (~100 words) describing exactly how the thumbnail should appear visually along with whether it should be highly realistic or animated or something else. No indecisiveness, no alternatives, no vague terms. Image should be ultra-realistic 8k, ultra-detailed, crisp, colorful and vivid. No pixelation, hyperreal clarity.
-Also please choose one or many categories from the prompt which suits best the prompt is about. Choose categories from these only- ['gaming',
-    'vlogs',
-    'comedy',
-    'fitness',
-    'education',
-    'travel',
-    'sports',
-    'science',
-    'tutorials',
-    'business',
-    'finance',
-    'documentary']
-`;
+// ─── System Prompts ────────────────────────────────────────────────────────────
 
-    if (faceInstructions) {
-        prompt += ` 6. ${faceInstructions}`;
-    }
+/**
+ * System prompt for the rewriter.
+ *
+ * Key principle: give gpt-image-2 a clear subject, mood, and goal — then trust
+ * it to make design decisions (typography, exact colors, lighting setup).
+ * Over-specifying fights the model's training instead of using it.
+ */
+const SYSTEM_PROMPT = `You are writing a brief for an image generation model that will create a YouTube thumbnail.
 
-    if (data.customInstructions) {
-        prompt += ` 7. ${data.customInstructions}`;
-    }
+Write a single short paragraph (40-80 words) describing the thumbnail. Focus on:
+- WHAT is in the image (subject, key objects, expression, action)
+- The MOOD or feeling (dramatic, exciting, mysterious, joyful, etc.)
+- The general visual direction (style cue)
 
-    // console.log("This is the prompt sending to ai: ", prompt)
+Do NOT specify:
+- Exact fonts, font weights, or text rendering details
+- Specific camera/lens settings unless genuinely needed
+- Lighting setups beyond a general mood
+- Exact colors beyond a general palette direction
 
+The image model already knows how to make professional thumbnails. Your job is to tell it WHAT to make, not HOW to make it. Trust the model's design instincts.
+
+Write naturally. Describe the scene as if telling someone what they will see when they look at the thumbnail. Then return 1-3 categories from this list: ${JSON.stringify(
+    ALLOWED_CATEGORIES
+)}.`;
+
+// ─── Schemas ───────────────────────────────────────────────────────────────────
+
+const outputFormat = z.object({
+    prompt: z.string(),
+    category: z.array(z.string()),
+});
+
+// ─── OpenAI Client ─────────────────────────────────────────────────────────────
+
+const openai = new OpenAI();
+
+// ─── Helpers ───────────────────────────────────────────────────────────────────
+
+function stripMarkdown(text: string): string {
+    return text
+        .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+        .replace(/https?:\/\/\S+/g, "")
+        .replace(/\*\*/g, "")
+        .replace(/\*/g, "")
+        .replace(/^-\s+/gm, "")
+        .replace(/\n{2,}/g, " ")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+}
+
+function sanitizeCategories(raw: unknown): string[] {
+    if (!Array.isArray(raw)) return [];
+    return raw
+        .filter((c): c is string => typeof c === "string")
+        .map((c) => c.toLowerCase().trim())
+        .filter((c) =>
+            ALLOWED_CATEGORIES.includes(c as typeof ALLOWED_CATEGORIES[number])
+        );
+}
+
+/**
+ * Fetch quick visual/contextual signals about the topic.
+ * Kept short so it adds flavor without dominating the prompt.
+ */
+async function fetchWebContext(videoTitle: string): Promise<string> {
     try {
-        const openai = new OpenAI();
+        const response = await openai.responses.create({
+            model: MODEL_WEB_SEARCH,
+            tools: [{ type: "web_search_preview", search_context_size: "low" }],
+            input: `Search for: "${videoTitle}".
 
-
-        async function fetchWebContext(openai: OpenAI, videoTitle: string): Promise<string> {
-            try {
-                const response = await openai.responses.create({
-                    model: "gpt-4.1-mini",
-                    tools: [{ type: "web_search_preview", search_context_size: "medium" }],
-                    input: `Search the web for the topic: "${videoTitle}".
-
-Return ONLY a short plain-text paragraph (no markdown, no links, no URLs, no citations, no bullet points, no formatting) containing:
-- Key real-world facts, names, numbers, dates, or outcomes related to this topic right now
-- Any trending visual style or color scheme associated with this topic
-
-Keep it under 80 words. Write it as a flat sentence, not a list.`,
-                });
-
-                let text = response.output_text?.trim() || "";
-                // Strip any remaining markdown links, URLs, bold/italic markers
-                text = text
-                    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')  // [text](url) → text
-                    .replace(/https?:\/\/\S+/g, '')            // bare URLs
-                    .replace(/\*\*/g, '')                       // bold
-                    .replace(/\*/g, '')                         // italic
-                    .replace(/-\s+/g, '')                       // bullet dashes
-                    .replace(/\n{2,}/g, ' ')                   // collapse newlines
-                    .trim();
-
-                if (text.length > 20) return text;
-                return "";
-            } catch (err) {
-                console.warn("Web search context failed (non-fatal):", err);
-                return "";
-            }
-        }
-
-
-        const outputFormat = z.object({
-            prompt: z.string(),
-            category: z.array(z.string()),
+Return a single short sentence (under ${WEB_CONTEXT_WORD_LIMIT} words, no markdown, no links) with the key real-world details that would make a thumbnail feel relevant and timely — specific people, places, objects, or recent events associated with this topic right now.`,
         });
 
+        const cleaned = stripMarkdown(response.output_text?.trim() ?? "");
+        return cleaned.length >= WEB_CONTEXT_MIN_LENGTH ? cleaned : "";
+    } catch (err) {
+        console.warn("Web search context failed (non-fatal):", err);
+        return "";
+    }
+}
 
-        // Fetch real-time web context about the topic
-        const webContext = await fetchWebContext(openai, data.videoTitle);
-        if (webContext) {
-            prompt += `\n\nReal-time context about this topic: ${webContext}`;
-        }
+/**
+ * Build the brief for the rewriter.
+ *
+ * Restraint principle: tell the rewriter WHAT we want, give it context,
+ * and let it (plus the downstream image model) decide the visual specifics.
+ */
+function buildBrief(input: GeneratePromptInput, webContext: string): string {
+    const styleHint = STYLE_MAP[input.style];
 
-        // console.log("Web context fetched: ", webContext ? "yes" : "none");
-        // console.log("This is web response: ", webContext);
+    const personLine =
+        input.includePerson === "no"
+            ? "No people in the thumbnail."
+            : "Include a person if it fits the topic.";
 
-        if (hasFaceImages) {
-            // 1. Initialize content with the text prompt
-            const messageContent: Array<{ type: "text", text: string } | { type: "image_url", image_url: { url: string, detail: string } }> = [{
-                type: "text" as const,
-                text: `${prompt}\n\nPlease respond with a JSON object containing:\n- "prompt": the thumbnail description\n- "category": an array of relevant categories from the list provided`
-            }];
+    const textOnThumb = input.textOnThumbnail?.trim();
+    const textLine =
+        input.includeText === "no"
+            ? "No text on the thumbnail."
+            : textOnThumb
+                ? `Include this text prominently: "${textOnThumb}".`
+                : "Add a short bold text overlay only if it adds impact.";
 
-            // 2. Loop through images and append them
-            if (Array.isArray(data.faceImages)) {
-                data.faceImages.forEach((imgUrl: string) => {
-                    messageContent.push({
-                        type: "image_url" as const,
-                        image_url: {
-                            url: imgUrl,
-                            detail: "high"
-                        },
-                    });
-                });
-            }
+    const hasFaceImages = (input.faceImages?.length ?? 0) > 0;
+    const faceLine = hasFaceImages
+        ? "The provided reference face should be the subject. Place them naturally in the scene."
+        : "";
 
-            // 3. Send the request with the dynamic array
-            const response = await openai.chat.completions.create({
-                model: "gpt-5.4", // Ensure you have access to this specific model version
-                messages: [
-                    {
-                        role: "system",
-                        content: `You are an expert AI image prompt engineer specializing in face-consistent image generation. The user will provide a reference face image and a scene description. Rewrite the prompt as a dense visual scene description with these rules:
-- Start with: "The person in the reference image —"
-- Then describe the scene, pose, costume, lighting
-- Never say "a person" or "a soldier" — always anchor to "the person from the reference image"
-- Include: "preserve facial identity, photorealistic face, ultra-detailed facial features"
-- Remove all instructional/marketing language. Rewrite the user's prompt as a dense, visual scene description optimized for an AI image model. Remove all instructional language, design rules, and marketing terms. Only describe what the image looks like — subjects, lighting, colors, composition, atmosphere, camera angle, text placement. Be specific and vivid.`
-                    },
-                    {
-                        role: "user",
-                        content: messageContent as any
-                    }
-                ],
-                response_format: {
-                    type: "json_object"
-                }
-            });
+    const customLine = input.customInstructions?.trim() ?? "";
 
-            // console.log("ChatGPT 5 with image (chat completions): ", response);
-            const reply = JSON.parse(response.choices[0].message.content || "{}");
+    const contextLine = webContext
+        ? `\nContext about the topic: ${webContext}`
+        : "";
 
-            // Ensure category is included, fallback to empty array if missing
-            if (!reply.category || !Array.isArray(reply.category)) {
-                reply.category = [];
-            }
+    return `Video title: "${input.videoTitle}"
+Style direction: ${styleHint}
+${personLine}
+${textLine}${faceLine ? `\n${faceLine}` : ""}${customLine ? `\nExtra direction: ${customLine}` : ""
+        }${contextLine}
 
-            return reply;
+Write the thumbnail brief.`;
+}
 
-        } else {
-            // Use regular ChatGPT 5 for text-only prompts
-            const response = await openai.responses.create({
-                model: "gpt-5.4",
-                input: [
-                    {
-                        role: "system",
-                        content:
-                            "You are an expert image prompt engineer. Rewrite the user's prompt as a dense, visual scene description optimized for an AI image model. Remove all instructional language, design rules, and marketing terms. Only describe what the image looks like — subjects, lighting, colors, composition, atmosphere, camera angle, text placement. Be specific and vivid.",
-                    },
-                    {
-                        role: "user",
-                        content: prompt,
-                    },
-                ],
-                text: {
-                    format: zodTextFormat(outputFormat, "event"),
-                },
-            });
+// ─── Generation paths ──────────────────────────────────────────────────────────
 
-            // console.log("ChatGPT 5 text-only: ", response);
-            const reply = JSON.parse(response.output_text);
+async function generateWithVision(
+    brief: string,
+    faceImages: string[]
+): Promise<GeneratePromptOutput> {
+    const messageContent: Array<
+        | { type: "text"; text: string }
+        | { type: "image_url"; image_url: { url: string; detail: "high" } }
+    > = [
+            {
+                type: "text",
+                text: `${brief}\n\nReturn JSON: { "prompt": string, "category": string[] }`,
+            },
+            ...faceImages.map((url) => ({
+                type: "image_url" as const,
+                image_url: { url, detail: "high" as const },
+            })),
+        ];
 
-            // Ensure category is included, fallback to empty array if missing
-            if (!reply.category || !Array.isArray(reply.category)) {
-                reply.category = [];
-            }
+    const response = await openai.chat.completions.create({
+        model: MODEL_VISION,
+        messages: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: messageContent as any },
+        ],
+        response_format: { type: "json_object" },
+    });
 
-            return reply;
-        }
+    const raw = JSON.parse(response.choices[0]?.message?.content ?? "{}");
+    return {
+        prompt: typeof raw.prompt === "string" ? raw.prompt : "",
+        category: sanitizeCategories(raw.category),
+    };
+}
 
-    } catch (error) {
-        console.log(error);
-        throw error;
+async function generateWithText(brief: string): Promise<GeneratePromptOutput> {
+    const response = await openai.responses.create({
+        model: MODEL_TEXT,
+        input: [
+            { role: "system", content: SYSTEM_PROMPT },
+            { role: "user", content: brief },
+        ],
+        text: { format: zodTextFormat(outputFormat, "event") },
+    });
+
+    const raw = JSON.parse(response.output_text);
+    return {
+        prompt: typeof raw.prompt === "string" ? raw.prompt : "",
+        category: sanitizeCategories(raw.category),
+    };
+}
+
+// ─── Public API ────────────────────────────────────────────────────────────────
+
+export async function generatePromptV4(
+    rawInput: any
+): Promise<GeneratePromptOutput> {
+    const input: GeneratePromptInput = rawInput?.data ? rawInput.data : rawInput;
+    if (!input.videoTitle?.trim()) {
+        throw new Error("videoTitle is required");
+    }
+    if (!STYLE_MAP[input.style]) {
+        throw new Error(`Invalid style: ${input.style}`);
     }
 
+    const webContext = await fetchWebContext(input.videoTitle);
+    const brief = buildBrief(input, webContext);
 
+    const hasFaceImages = (input.faceImages?.length ?? 0) > 0;
+
+    try {
+        return hasFaceImages
+            ? await generateWithVision(brief, input.faceImages!)
+            : await generateWithText(brief);
+    } catch (error) {
+        console.error("generatePromptV4 failed:", error);
+        throw error;
+    }
 }

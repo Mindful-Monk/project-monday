@@ -3,16 +3,16 @@ import Image from "next/image";
 const ThumbnailScrollLeft = () => {
 
   const images = [
-    "/showcaseImg/up/1.webp",
-    "/showcaseImg/up/2.webp",
-    "/showcaseImg/up/3.webp",
-    "/showcaseImg/up/4.webp",
-    "/showcaseImg/up/5.webp",
-    "/showcaseImg/up/6.webp",
-    "/showcaseImg/up/7.webp",
-    "/showcaseImg/up/8.webp",
-    "/showcaseImg/up/9.webp",
-    "/showcaseImg/up/10.webp",
+    "/showcaseImg/left/1.webp",
+    "/showcaseImg/left/2.webp",
+    "/showcaseImg/left/3.webp",
+    "/showcaseImg/left/4.webp",
+    "/showcaseImg/left/5.webp",
+    "/showcaseImg/left/6.webp",
+    "/showcaseImg/left/7.webp",
+    "/showcaseImg/left/8.webp",
+    "/showcaseImg/left/9.webp",
+    "/showcaseImg/left/10.webp",
   ];
 
   return (

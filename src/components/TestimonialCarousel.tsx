@@ -54,7 +54,7 @@ const Testimonials = () => {
     <section className="py-24 relative overflow-hidden bg-black text-white">
 
       {/* Background Gradients */}
-      <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-purple-900/20 via-black to-black pointer-events-none" />
+      <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-[#FF2D87]/15 via-black to-black pointer-events-none" />
 
       <div className="container mx-auto px-4 relative z-10">
 
@@ -84,10 +84,10 @@ const Testimonials = () => {
 
 const TestimonialCard = ({ data, index }: { data: any, index: number }) => (
   <div
-    className="group relative p-6 rounded-2xl bg-zinc-900/50 border border-white/10 hover:border-purple-500/30 transition-all duration-300 hover:-translate-y-1"
+    className="group relative p-6 rounded-2xl bg-zinc-900/50 border border-white/10 hover:border-[#FF2D87]/30 transition-all duration-300 hover:-translate-y-1"
   >
     {/* Glow on Hover */}
-    <div className="absolute inset-0 bg-linear-to-br from-purple-500/5 to-blue-500/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
+    <div className="absolute inset-0 bg-linear-to-br from-[#FF2D87]/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity rounded-2xl" />
 
     {/* Header: User Info */}
     <div className="flex items-center gap-4 mb-4 relative z-10">
