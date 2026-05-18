@@ -55,8 +55,8 @@ export const generateThumbnail = inngest.createFunction(
             }
         } else if (modelVersion === 'V4') {
             cost = hasFaceImages ? 5 : 4;
-            if (hasFaceImages && data.data.faceImages.length > 4) {
-                throw new Error("V4 model supports maximum 4 face images");
+            if (hasFaceImages && data.data.faceImages.length > 7) {
+                throw new Error("V4 model supports maximum 7 face images");
             }
         } else {
             cost = 2;
