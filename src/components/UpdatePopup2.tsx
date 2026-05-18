@@ -1,7 +1,7 @@
 'use client'
 
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Zap, Brain, Globe, Palette, Users } from 'lucide-react';
+import { X, Brain, Globe, Palette, Users } from 'lucide-react';
 import Link from 'next/link';
 
 const CURRENT_VERSION = '4.0.0';
@@ -61,18 +61,19 @@ const UpdatePopup2 = () => {
         style={{ animation: 'v4FadeIn 0.3s ease-out' }}
       />
 
-      {/* ── Modal wrapper ── */}
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      {/* ── Modal wrapper ──
+          Mobile: slides up from bottom as a sheet (items-end, no padding, rounded-t-3xl)
+          Desktop sm+: centered card with padding (items-center, p-4, rounded-2xl)
+      */}
+      <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
         <div
           ref={popupRef}
-          className="relative flex w-full max-w-[780px] overflow-hidden rounded-2xl shadow-2xl"
+          className="relative flex flex-col sm:flex-row w-full sm:max-w-[780px] overflow-hidden rounded-t-3xl sm:rounded-2xl shadow-2xl"
           style={{ animation: 'v4SlideUp 0.4s cubic-bezier(0.22,1,0.36,1)' }}
         >
 
-          {/* ════════════════════════════════
-              LEFT — text panel
-          ════════════════════════════════ */}
-          <div className="relative flex flex-col justify-between bg-[#111113] px-8 py-8 w-[45%] shrink-0">
+          {/* ════ LEFT — text panel (always visible) ════ */}
+          <div className="relative flex flex-col justify-between bg-[#111113] px-6 py-7 sm:px-8 sm:py-8 w-full sm:w-[45%] sm:shrink-0">
 
             {/* Close button */}
             <button
@@ -83,7 +84,7 @@ const UpdatePopup2 = () => {
               <X size={18} />
             </button>
 
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col gap-5">
               {/* Badge */}
               <span className="w-fit px-2.5 py-0.5 rounded-full bg-purple-500/20 border border-purple-500/40 text-purple-300 text-xs font-semibold tracking-widest uppercase">
                 New
@@ -91,9 +92,9 @@ const UpdatePopup2 = () => {
 
               {/* Headline */}
               <div>
-                <h2 className="text-[1.75rem] leading-tight font-bold text-white">
+                <h2 className="text-2xl sm:text-[1.75rem] leading-tight font-bold text-white">
                   Introducing<br />
-                  <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-400">
+                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-blue-400">
                     NeamX V4
                   </span>
                 </h2>
@@ -118,9 +119,9 @@ const UpdatePopup2 = () => {
             </div>
 
             {/* CTAs */}
-            <div className="flex flex-col gap-2 mt-8">
+            <div className="flex flex-col gap-2 mt-7">
               <Link
-                href="/dashboard/thumbnail-generate"
+                href="/thumbnail"
                 onClick={close}
                 className="w-full py-3 rounded-xl bg-white text-black text-sm font-semibold text-center hover:bg-white/90 transition-colors"
               >
@@ -135,10 +136,8 @@ const UpdatePopup2 = () => {
             </div>
           </div>
 
-          {/* ════════════════════════════════
-              RIGHT — visual panel
-          ════════════════════════════════ */}
-          <div className="relative flex-1 bg-linear-to-br from-purple-900 via-indigo-900 to-[#0d0d1a] overflow-hidden">
+          {/* ════ RIGHT — visual panel (hidden on mobile) ════ */}
+          <div className="relative hidden sm:block flex-1 bg-gradient-to-br from-purple-900 via-indigo-900 to-[#0d0d1a] overflow-hidden min-h-[380px]">
 
             {/* Ambient glow */}
             <div className="absolute inset-0 pointer-events-none">
@@ -152,12 +151,6 @@ const UpdatePopup2 = () => {
               alt="NeamX V4 — AI generated thumbnail example"
               className="absolute inset-0 w-full h-full object-cover z-10"
             />
-
-            {/* Floating pill */}
-            {/* <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 px-4 py-2 rounded-full bg-black/50 border border-white/10 backdrop-blur-md">
-              <Zap size={13} className="text-purple-400" />
-              <span className="text-xs text-white/70 font-medium">Powered by reasoning AI</span>
-            </div> */}
           </div>
 
         </div>
