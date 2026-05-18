@@ -299,10 +299,10 @@ export const EditTabContent = () => {
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
           {/* Main Image Upload / Preview */}
-          <div className={`relative w-full rounded-2xl backdrop-blur-xl p-1.5 transition-all duration-300 group
+          <div className={`relative w-full rounded-2xl p-1.5 transition-all duration-300 group
               ${!mainImage
-              ? 'border-2 border-dashed border-white/10 bg-zinc-900/50 hover:bg-zinc-900/80 hover:border-[#FF2D87]/30'
-              : 'bg-zinc-900/80 border border-white/10'}`}
+              ? 'border-2 border-dashed border-white/[0.08] bg-[#1f1f1f] hover:bg-[#242424] hover:border-[#FF2D87]/30'
+              : 'bg-[#181818] border border-white/[0.06]'}`}
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
@@ -352,7 +352,7 @@ export const EditTabContent = () => {
                 onDragLeave={handleEditDragLeave}
                 onDrop={handleEditDrop}
               >
-                <div className="relative bg-zinc-900/95 backdrop-blur-xl border border-white/10 rounded-2xl flex flex-col overflow-hidden">
+                <div className="relative bg-[#1f1f1f] border border-white/[0.06] rounded-2xl flex flex-col overflow-hidden">
                   {/* Drag Overlay */}
                   <AnimatePresence>
                     {isEditDragOver && (

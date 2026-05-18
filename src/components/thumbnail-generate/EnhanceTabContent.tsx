@@ -191,10 +191,10 @@ export const EnhanceTabContent = () => {
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                     {/* Image Upload / Preview */}
-                    <div className={`relative w-full rounded-2xl backdrop-blur-xl p-1.5 transition-all duration-300 group
+                    <div className={`relative w-full rounded-2xl p-1.5 transition-all duration-300 group
                         ${!faceImage
-                        ? 'border-2 border-dashed border-white/10 bg-zinc-900/50 hover:bg-zinc-900/80 hover:border-[#FF2D87]/30'
-                        : 'bg-zinc-900/80 border border-white/10'}`}
+                        ? 'border-2 border-dashed border-white/[0.08] bg-[#1f1f1f] hover:bg-[#242424] hover:border-[#FF2D87]/30'
+                        : 'bg-[#181818] border border-white/[0.06]'}`}
                         onDragOver={handleDragOver}
                         onDragLeave={handleDragLeave}
                         onDrop={handleDrop}

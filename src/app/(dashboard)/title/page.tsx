@@ -13,6 +13,7 @@ import {
   Gauge,
 } from "lucide-react"
 import Sidebar from "@/components/Sidebar"
+import ParticleBackground from "@/components/ParticleBackground"
 import HeaderDashboard from "@/components/HeaderDashboard"
 import { InsufficientCreditsMessage } from "@/components/InsufficientCreditsMessage"
 import { SubscriptionExpiredMessage } from "@/components/SubscriptionExpiredMessage"
@@ -173,83 +174,91 @@ export default function VideoTitleGeneratorPage() {
   const charCount = primary?.title?.length || 0
 
   return (
-    <div className="relative text-sm min-h-screen w-screen">
+    <div className="relative text-sm min-h-screen w-screen bg-[#1414148e]">
       <Sidebar>
         <div className="relative mb-20 min-h-screen">
+          <ParticleBackground />
           <HeaderDashboard />
 
           <div className="md:mx-6 mx-3 relative">
             {/* ═══ PAGE HEADER ═══ */}
-            <div className="text-center md:mt-12 mt-20 mb-10">
-
-              <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">
-                YouTube Title{" "}
-                <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">
-                  Generator
-                </span>
+            <div className="text-center mt-16 md:mt-30 mb-10 md:mb-20">
+              <h1 className="text-xl sm:text-2xl md:text-4xl font-bold tracking-tighter mb-4 md:mb-6 text-white px-2">
+                Write a title that gets clicked.
               </h1>
             </div>
 
             {/* ═══ INPUT CARD ═══ */}
             <div className="max-w-3xl mx-auto">
-              <div className="bg-zinc-900/50 backdrop-blur-xl border border-white/10 rounded-[24px] p-6 md:p-8 shadow-2xl shadow-purple-900/20 transition-all duration-300">
-                {/* Topic Input */}
-                <div className="mb-6">
-                  <label className="block text-xs font-semibold text-zinc-400 uppercase tracking-wider mb-2">
-                    Enter Video Title or Topic
-                  </label>
+              <div className="bg-[#1f1f1f] rounded-3xl overflow-hidden">
+                <div className="px-3 py-3 md:px-5 md:py-4">
+                  {/* Topic textarea */}
                   <textarea
                     value={topic}
                     onChange={(e) => setTopic(e.target.value)}
+                    onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleGenerate(); } }}
                     placeholder="e.g. How to start a YouTube channel in 2025 with zero subscribers..."
-                    className="w-full bg-zinc-800/40 border border-white/[0.07] rounded-xl px-5 py-4 text-white placeholder-zinc-600 focus:border-purple-500/40 focus:outline-none focus:ring-1 focus:ring-purple-500/15 transition-all resize-none text-[15px] leading-relaxed"
-                    rows={3}
+                    className="w-full resize-none text-sm md:text-base text-white bg-transparent border-none outline-none ring-0 shadow-none focus:ring-0 focus:border-none px-1 md:px-2 py-2 md:py-3 placeholder:text-white/25 leading-relaxed mb-1"
+                    rows={2}
                   />
-                </div>
 
-
-                {/* Count + Generate */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <div className="relative">
-                    <select
-                      value={count}
-                      onChange={(e) => setCount(parseInt(e.target.value))}
-                      className="appearance-none bg-zinc-800/40 border border-white/[0.07] rounded-xl px-4 py-3 pr-10 text-white text-sm font-medium focus:outline-none focus:border-purple-500/40 cursor-pointer w-full sm:w-auto"
-                    >
-                      {countOptions.map((c) => (
-                        <option key={c} value={c}>
-                          {c} Titles
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600 pointer-events-none" />
-                  </div>
-
-                  <button
-                    onClick={handleGenerate}
-                    disabled={isLoading || !topic.trim()}
-                    className={`flex-1 flex items-center justify-center gap-2 px-8 py-3 rounded-xl font-bold text-base transition-all duration-300 cursor-pointer ${isLoading
-                        ? "bg-zinc-800 text-zinc-500 cursor-not-allowed"
-                        : "bg-[#8B5CF6] text-white shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:scale-105"
-                      }`}
-                  >
-                    {isLoading ? (
-                      <>
-                        <RefreshCw className="w-4 h-4 animate-spin" />
-                        <span>Generating...</span>
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="w-4 h-4" />
-                        <span>Generate</span>
-                      </>
-                    )}
-                    <div className={`flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-sm font-mono tracking-tight ${isLoading ? 'bg-black/5' : 'bg-black/10 text-white'}`}>
-                      <Sparkle className="w-3.5 h-3.5 fill-current" />{isFree ? "FREE" : TITLE_GENERATION_COST}
+                  {/* Options bar */}
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div className="flex flex-wrap gap-2">
+                      <select
+                        value={count}
+                        onChange={(e) => setCount(parseInt(e.target.value))}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.08] text-xs text-white/70 hover:bg-white/[0.09] transition-colors cursor-pointer outline-none"
+                      >
+                        {countOptions.map((c) => (
+                          <option key={c} value={c}>{c} Titles</option>
+                        ))}
+                      </select>
                     </div>
-                  </button>
+
+                    <button
+                      onClick={handleGenerate}
+                      disabled={isLoading || !topic.trim()}
+                      className={`flex items-center justify-center gap-2 h-10 px-5 rounded-2xl font-semibold text-sm transition-all duration-200 ${
+                        isLoading || !topic.trim()
+                          ? 'bg-white/10 text-white/30 cursor-not-allowed'
+                          : 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-[0_0_20px_rgba(255,45,135,0.3)] hover:shadow-[0_0_28px_rgba(255,45,135,0.4)] hover:scale-[1.02] active:scale-[0.98]'
+                      }`}
+                    >
+                      {isLoading ? (
+                        <RefreshCw className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Sparkles className="w-4 h-4" />
+                      )}
+                      {isLoading ? 'Generating...' : 'Generate Titles'}
+                      <span className="flex items-center gap-0.5 bg-black/15 px-1.5 py-0.5 rounded-lg text-xs font-mono">
+                        <Sparkle className="w-3 h-3 fill-current" />
+                        {isFree ? 'FREE' : TITLE_GENERATION_COST}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
+
+              {/* Suggestion chips */}
+              {!isLoading && !hasResults && (
+                <div className="mt-5 px-1">
+                  <span className="text-xs text-gray-600 font-medium mb-2.5 block">Try one of these:</span>
+                  <div className="flex flex-col gap-1.5">
+                    {['How I built a $10k/month business from scratch', 'The truth about waking up at 5am', 'I tried every productivity app for 30 days', 'Why most YouTube channels fail in year one'].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setTopic(s)}
+                        className="inline-flex w-fit items-center gap-2 px-3 py-2 rounded-lg bg-transparent hover:bg-white/[0.03] text-xs text-gray-500 hover:text-gray-300 transition-all duration-200 cursor-pointer text-left group"
+                      >
+                        <span className="text-gray-600 group-hover:text-gray-400">→</span>
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {/* Subscription / Credit Messages */}
               {showSubscriptionMessage && (
@@ -285,12 +294,12 @@ export default function VideoTitleGeneratorPage() {
               {isLoading && (
                 <div className="mt-10 flex flex-col items-center gap-4">
                   <div className="relative w-14 h-14">
-                    <div className="absolute inset-0 rounded-full border-2 border-purple-500/10" />
-                    <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-purple-500 animate-spin" />
-                    <div className="absolute inset-2 rounded-full border-2 border-transparent border-t-blue-400 animate-spin direction-reverse animation-duration-[1.5s]" />
-                    <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 text-purple-400" />
+                    <div className="absolute inset-0 rounded-full border-2 border-[#FF2D87]/10" />
+                    <div className="absolute inset-0 rounded-full border-2 border-transparent border-t-[#FF2D87] animate-spin" />
+                    <div className="absolute inset-2 rounded-full border-2 border-transparent border-t-[#FF4D9E]/60 animate-spin" style={{ animationDuration: '1.5s', animationDirection: 'reverse' }} />
+                    <Sparkles className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 text-[#FF2D87]" />
                   </div>
-                  <p className="text-zinc-500 text-sm animate-pulse">
+                  <p className="text-white/35 text-xs animate-pulse">
                     Analyzing your topic for CTR optimization...
                   </p>
                 </div>
@@ -315,18 +324,18 @@ export default function VideoTitleGeneratorPage() {
                       transition={{ delay: 0.1, duration: 0.5 }}
                       className="relative"
                     >
-                      <div className="relative bg-zinc-900/70 backdrop-blur-2xl border border-white/[0.07] rounded-2xl overflow-hidden">
+                      <div className="relative bg-[#1f1f1f] border border-[#FF2D87]/15 rounded-2xl overflow-hidden">
                         {/* Top accent */}
-                        <div className="h-px bg-linear-to-r from-transparent via-purple-500/40 to-transparent" />
+                        <div className="h-px bg-gradient-to-r from-transparent via-[#FF2D87]/30 to-transparent" />
 
                         <div className="p-6 md:p-8">
                           {/* Header + Copy */}
                           <div className="flex items-center justify-between mb-4">
                             <div className="flex items-center gap-2">
-                              <div className="w-6 h-6 rounded-md bg-linear-to-br from-purple-500 to-blue-600 flex items-center justify-center">
-                                <Crown className="w-3 h-3 text-white" />
+                              <div className="w-6 h-6 rounded-md bg-[#FF2D87]/20 flex items-center justify-center">
+                                <Crown className="w-3 h-3 text-[#FF2D87]" />
                               </div>
-                              <p className="text-[11px] font-semibold uppercase tracking-wider text-purple-400">
+                              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FF2D87]">
                                 Top Pick
                               </p>
                             </div>
@@ -415,7 +424,7 @@ export default function VideoTitleGeneratorPage() {
                               initial={{ opacity: 0, x: -10 }}
                               animate={{ opacity: 1, x: 0 }}
                               transition={{ delay: 0.35 + i * 0.03 }}
-                              className="group flex items-center justify-between gap-3 p-3.5 bg-zinc-900/40 border border-white/[0.04] hover:border-white/[0.08] rounded-xl transition-all duration-200 hover:bg-zinc-900/60"
+                              className="group flex items-center justify-between gap-3 p-3.5 bg-[#181818] border border-white/[0.05] hover:border-white/[0.10] rounded-xl transition-all duration-200 hover:bg-[#1f1f1f]"
                             >
                               <div className="flex items-center gap-3 min-w-0 flex-1">
                                 <span className="shrink-0 w-6 h-6 rounded-md bg-white/[0.04] flex items-center justify-center text-[10px] font-semibold text-zinc-500">
@@ -460,7 +469,7 @@ export default function VideoTitleGeneratorPage() {
                       <button
                         onClick={handleGenerate}
                         disabled={isLoading}
-                        className="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-purple-400 transition-colors px-4 py-2 rounded-xl hover:bg-white/[0.03] cursor-pointer"
+                        className="inline-flex items-center gap-2 text-sm text-white/30 hover:text-[#FF2D87] transition-colors px-4 py-2 rounded-xl hover:bg-white/[0.03] cursor-pointer"
                       >
                         <RefreshCw className="w-4 h-4" />
                         Regenerate

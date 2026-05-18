@@ -49,7 +49,7 @@ export default function Home() {
             Ready to Go <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E]">Viral?</span>
           </h2>
           <p className="text-xl text-gray-400 max-w-2xl mx-auto mb-10">
-            Join 500,000+ creators who use NeamX to get more views, clicks, and subscribers.
+            Join 550,000+ creators who use NeamX to get more views, clicks, and subscribers.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/thumbnail">

@@ -19,7 +19,7 @@ export async function generateCategory({ data }: any) {
     try {
 
         const requestData = {
-            model: "x-ai/grok-4.1-fast",
+            model: "x-ai/grok-4.3",
             messages: [
                 {
                     role: "user",

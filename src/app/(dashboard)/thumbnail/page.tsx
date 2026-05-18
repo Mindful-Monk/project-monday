@@ -122,9 +122,6 @@ const Page = () => {
             <Sidebar>
                 <ParticleBackground />
                 <UpdatePopup2 />
-                {/* Background Ambience */}
-                {/* <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-[#ff4d9d0c] blur-[120px] rounded-full pointer-events-none" /> */}
-
                 <div className='relative mb-20 min-h-screen'>
 
                     {/* ── V4 Announcement Banner ── */}
@@ -146,21 +143,10 @@ const Page = () => {
                             </button>
                         </div>
                     )} */}
-                    {/* Header */}
+
                     <HeaderDashboard />
 
                     <div className='md:mx-6 mx-3 relative'>
-                        {/* Main Title */}
-                        {/* <div className="text-center my-12">
-                            <h1 className='text-3xl mt-5 md:text-3xl font-bold bg-linear-to-r from-gray-900 via-blue-900 to-purple-900 dark:from-white dark:via-blue-100 dark:to-purple-100 bg-clip-text text-transparent mb-4'>
-                                Generate Thumbnail
-                            </h1>
-                            <p className="md:text-lg text-sm text-gray-600 dark:text-gray-400 max-w-2xl mx-auto">
-                                Enter your video title, and let AI design your next viral thumbnail
-                            </p>
-                        </div> */}
-
-
 
                         <div className="text-center mt-16 md:mt-30 mb-10 md:mb-20">
                             <h2 className="text-xl sm:text-2xl md:text-4xl font-bold tracking-tighter mb-4 md:mb-6 text-white px-2">
@@ -169,7 +155,7 @@ const Page = () => {
                         </div>
 
                         {/* Form Container */}
-                        <div className='max-w-5xl mx-auto'>
+                        <div className='max-w-4xl mx-auto'>
                             {/* ── Mode Tabs ── (outside all forms) */}
                             <div className="flex items-end gap-0.5">
                                 {([
@@ -199,7 +185,7 @@ const Page = () => {
                                 ))}
                             </div>
 
-                            {/* ── Card Body — persistent bg so border never flashes during transition ── */}
+                            {/* ── Card Body — */}
                             <div className="bg-[#1f1f1f]  rounded-b-3xl rounded-tr-3xl overflow-hidden">
                                 <AnimatePresence mode="wait">
                                     {activeTab === 'generate' && (
@@ -304,7 +290,7 @@ const Page = () => {
 
                         {/* Suggestion Prompts — Generate tab only */}
                         {activeTab === 'generate' && !isLoading && !generatedCompressedImage && (
-                            <div className="max-w-5xl mx-auto mt-5 px-1">
+                            <div className="max-w-4xl mx-auto mt-5 px-1">
                                 <span className="text-xs text-gray-600 font-medium mb-2.5 block">Try one of these:</span>
                                 <div className="flex flex-col gap-1.5">
                                     {[

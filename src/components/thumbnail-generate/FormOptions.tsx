@@ -10,8 +10,8 @@ import {
 } from "@/components/ui/tooltip";
 
 // ── Shared active chip class ──────────────────────────────────────────────────
-export const activeChipCls = 'bg-[#FF2D87]/15 border-[#FF2D87]/60 text-[#FF4D9E] shadow-[0_0_10px_-4px_rgba(255,45,135,0.5)]';
-export const inactiveChipCls = 'bg-white/[0.03] border-white/10 text-zinc-400 hover:text-white hover:bg-white/[0.06] hover:border-white/20';
+export const activeChipCls = 'bg-[#FF2D87]/10 border-[#FF2D87]/30 text-[#FF4D9E] shadow-[0_0_10px_-4px_rgba(255,45,135,0.5)]';
+export const inactiveChipCls = 'bg-white/[0.03] border-white/10 text-zinc-400  hover:bg-white/[0.09] ';
 
 // ── StyleOption ───────────────────────────────────────────────────────────────
 interface StyleOptionProps {
@@ -74,7 +74,7 @@ export const AspectRatioOption: React.FC<AspectRatioOptionProps> = ({ ratio, lab
         {/* Shape preview */}
         <div className="flex items-center justify-center w-10 h-10">
             {ratio === '16:9' && <div className={`w-10 h-[22px] rounded-sm ${isSelected ? 'bg-[#FF2D87]' : 'bg-zinc-600'}`} />}
-            {ratio === '1:1'  && <div className={`w-[26px] h-[26px] rounded-sm ${isSelected ? 'bg-[#FF2D87]' : 'bg-zinc-600'}`} />}
+            {ratio === '1:1' && <div className={`w-[26px] h-[26px] rounded-sm ${isSelected ? 'bg-[#FF2D87]' : 'bg-zinc-600'}`} />}
             {ratio === '9:16' && <div className={`w-[18px] h-8 rounded-sm ${isSelected ? 'bg-[#FF2D87]' : 'bg-zinc-600'}`} />}
         </div>
         <span className={`text-xs font-medium ${isSelected ? 'text-[#FF4D9E]' : 'text-zinc-400'}`}>{label}</span>
@@ -91,11 +91,11 @@ interface ModelVersionOptionProps {
 export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, isSelected, onClick }) => {
     const getModelInfo = (v: string) => {
         switch (v) {
-            case 'V2':      return { name: 'V2',      description: 'Budget-friendly. Ideal for testing ideas.',              icon: Zap,      badge: null,  accent: 'text-blue-400' };
-            case 'V2_Fast': return { name: 'V2 Fast', description: 'Blazing fast generation with high quality.',             icon: Gauge,    badge: null,  accent: 'text-amber-400' };
-            case 'V3':      return { name: 'V3',      description: 'Balanced quality with clean compositions.',              icon: Sparkles, badge: null,  accent: 'text-[#FF2D87]' };
-            case 'V4':      return { name: 'V4',      description: 'Thinks before creating — web search & precision.',      icon: Sparkles, badge: 'New', accent: 'text-[#FF2D87]' };
-            default:        return { name: 'Unknown', description: '',                                                       icon: Zap,      badge: null,  accent: 'text-zinc-400' };
+            case 'V2': return { name: 'V2', description: 'Budget-friendly. Ideal for testing ideas.', icon: Zap, badge: null, accent: 'text-blue-400' };
+            case 'V2_Fast': return { name: 'V2 Fast', description: 'Blazing fast generation with high quality.', icon: Gauge, badge: null, accent: 'text-amber-400' };
+            case 'V3': return { name: 'V3', description: 'Balanced quality with clean compositions.', icon: Sparkles, badge: null, accent: 'text-[#FF2D87]' };
+            case 'V4': return { name: 'V4', description: 'Thinks before creating — web search & precision.', icon: Sparkles, badge: 'New', accent: 'text-[#FF2D87]' };
+            default: return { name: 'Unknown', description: '', icon: Zap, badge: null, accent: 'text-zinc-400' };
         }
     };
 
@@ -146,11 +146,11 @@ interface InfoTooltipProps {
 
 export const InfoTooltip: React.FC<InfoTooltipProps> = ({ content }) => (
     <TooltipProvider>
-        <Tooltip delayDuration={300}>
+        <Tooltip delayDuration={400}>
             <TooltipTrigger asChild>
                 <Info className="h-3.5 w-3.5 ml-1.5 inline-block cursor-help text-zinc-600 hover:text-zinc-400 transition-colors" strokeWidth={1.75} />
             </TooltipTrigger>
-            <TooltipContent className="bg-[#1A1A1A] text-white border border-white/10 rounded-xl px-3 py-2 max-w-xs shadow-xl">
+            <TooltipContent className="bg-[#1A1A1A] text-zinc-300 border border-white/10 rounded-xl px-3 py-2 max-w-[220px] shadow-xl">
                 <p className="text-xs leading-relaxed">{content}</p>
             </TooltipContent>
         </Tooltip>

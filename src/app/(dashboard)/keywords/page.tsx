@@ -11,6 +11,7 @@ import {
     Loader2
 } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
+import ParticleBackground from '@/components/ParticleBackground';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
@@ -398,109 +399,112 @@ const NeamXKeywordResearch: React.FC = () => {
     };
 
     return (
-        <div className='relative text-sm min-h-screen w-screen'>
+        <div className='relative text-sm min-h-screen w-screen bg-[#1414148e]'>
             <Sidebar>
                 <div className='relative mb-20 min-h-screen'>
+                    <ParticleBackground />
                     {/* Header */}
                     <HeaderDashboard />
 
                     <div className='md:mx-6 mx-3 relative'>
-                        <div className="text-center my-12 mb-16">
-                            <h2 className="text-3xl md:text-4xl font-bold  mb-4 text-white">
-                                YouTube Keyword {" "}
-                                <span className="text-transparent bg-clip-text bg-linear-to-r from-purple-400 via-violet-400 to-blue-500">
-                                    Generator
-                                </span>
+                        <div className="text-center mt-16 md:mt-30 mb-10 md:mb-20">
+                            <h2 className="text-xl sm:text-2xl md:text-4xl font-bold tracking-tighter mb-4 md:mb-6 text-white px-2">
+                                Find keywords for your video.
                             </h2>
-                            {/* <p className="text-zinc-400 max-w-2xl mx-auto">
-                                Generate high-performing keywords to boost your YouTube visibility.
-                            </p> */}
                         </div>
 
-                        {/* Search Form */}
-                        <div className="relative w-full max-w-5xl mx-auto rounded-[24px] backdrop-blur-xl shadow-2xl shadow-purple-900/20 p-6 transition-all duration-300 bg-zinc-900/50 border border-white/10 mb-12">
-                            <div className="space-y-6">
-                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                                    <div className="lg:col-span-2">
-                                        <label htmlFor="topic" className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                                            Enter topic or keyword
-                                        </label>
-                                        <div className="relative">
-                                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-zinc-500 w-5 h-5" />
-                                            <input
-                                                type="text"
-                                                id="topic"
-                                                value={topic}
-                                                onChange={(e) => setTopic(e.target.value)}
-                                                placeholder="e.g. how to make pasta"
-                                                className="w-full pl-10 pr-4 py-3 bg-zinc-800/50 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-colors placeholder-zinc-600"
-                                                required
-                                            />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label htmlFor="count" className="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">
-                                            Keyword Count
-                                        </label>
-                                        <select
-                                            id="count"
-                                            value={count}
-                                            onChange={(e) => setCount(Number(e.target.value))}
-                                            className="w-full px-3 py-3 bg-zinc-800/50 border border-white/10 text-white rounded-xl focus:ring-2 focus:ring-purple-500/50 focus:border-purple-500/50 transition-colors"
-                                        >
-                                            <option value={10}>10 Keywords</option>
-                                            <option value={30}>30 Keywords</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                                    <div className="flex items-center">
+                        {/* Input Card — matches thumbnail page card style */}
+                        <div className='max-w-5xl mx-auto mb-10'>
+                            <div className="bg-[#1f1f1f] rounded-3xl overflow-hidden">
+                                <div className='px-3 py-3 md:px-5 md:py-4'>
+                                    {/* Topic input */}
+                                    <div className="relative mb-3">
+                                        <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-white/20 w-4 h-4 pointer-events-none" />
                                         <input
-                                            type="checkbox"
-                                            id="includeMetrics"
-                                            checked={includeMetrics}
-                                            onChange={(e) => setIncludeMetrics(e.target.checked)}
-                                            className="w-4 h-4 text-purple-600 bg-zinc-800 border-zinc-600 rounded focus:ring-purple-500 focus:ring-offset-zinc-900"
+                                            type="text"
+                                            id="topic"
+                                            value={topic}
+                                            onChange={(e) => setTopic(e.target.value)}
+                                            onKeyDown={(e) => { if (e.key === 'Enter') handleSubmit(); }}
+                                            placeholder="Enter your video topic or niche..."
+                                            className="w-full pl-8 pr-4 py-2 md:py-3 bg-transparent border-none outline-none ring-0 text-sm md:text-base text-white placeholder:text-white/25 focus:ring-0"
                                         />
-                                        <label htmlFor="includeMetrics" className="ml-2 text-sm text-zinc-300">
-                                            Include detailed metrics
-                                        </label>
                                     </div>
 
-                                    <button
-                                        type="submit"
-                                        disabled={loading}
-                                        onClick={handleSubmit}
-                                        className={`
-                                            group relative flex items-center justify-center gap-2 
-                                            px-8 py-3 rounded-xl font-bold text-base
-                                            transition-all duration-300
-                                            ${loading
-                                                ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed'
-                                                : 'bg-[#8B5CF6] text-white hover:to-blue-500 shadow-lg shadow-purple-500/30 hover:shadow-purple-500/50 hover:scale-105'
-                                            }
-                                        `}
-                                    >
-                                        {loading ? (
-                                            <>
-                                                <Loader2 className="w-4 h-4 animate-spin" />
-                                                <span>Analyzing...</span>
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Wand2 className="w-4 h-4" />
-                                                <span>Generate</span>
-                                            </>
-                                        )}
-                                        <div className={`flex items-center gap-0.5 px-2 py-0.5 rounded-lg text-sm font-mono tracking-tight ${loading ? 'bg-black/5' : 'bg-black/10 text-white'}`}>
-                                            <Sparkle className="w-3.5 h-3.5 fill-current" />{isFree ? "FREE" : KEYWORD_GENERATION_COST}
+                                    {/* Options bar */}
+                                    <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-3'>
+                                        <div className='flex flex-wrap gap-2'>
+                                            {/* Count picker */}
+                                            <select
+                                                id="count"
+                                                value={count}
+                                                onChange={(e) => setCount(Number(e.target.value))}
+                                                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/[0.06] border border-white/[0.08] text-xs text-white/70 hover:bg-white/[0.09] transition-colors cursor-pointer outline-none"
+                                            >
+                                                <option value={10}>10 Keywords</option>
+                                                <option value={30}>30 Keywords</option>
+                                            </select>
+
+                                            {/* Metrics toggle */}
+                                            <button
+                                                type="button"
+                                                onClick={() => setIncludeMetrics(v => !v)}
+                                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition-colors ${
+                                                    includeMetrics
+                                                        ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30 text-[#FF2D87]'
+                                                        : 'bg-white/[0.06] border-white/[0.08] text-white/50 hover:bg-white/[0.09]'
+                                                }`}
+                                            >
+                                                <BarChart3 className="w-3.5 h-3.5" />
+                                                Detailed metrics
+                                            </button>
                                         </div>
 
-                                    </button>
+                                        {/* Submit */}
+                                        <button
+                                            type="button"
+                                            disabled={loading}
+                                            onClick={handleSubmit}
+                                            className={`flex items-center justify-center gap-2 h-10 px-5 rounded-2xl font-semibold text-sm transition-all duration-200 ${
+                                                loading
+                                                    ? 'bg-white/10 text-white/30 cursor-not-allowed'
+                                                    : 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-[0_0_20px_rgba(255,45,135,0.3)] hover:shadow-[0_0_28px_rgba(255,45,135,0.4)] hover:scale-[1.02] active:scale-[0.98]'
+                                            }`}
+                                        >
+                                            {loading ? (
+                                                <Loader2 className="w-4 h-4 animate-spin" />
+                                            ) : (
+                                                <Wand2 className="w-4 h-4" />
+                                            )}
+                                            {loading ? 'Analyzing...' : 'Find Keywords'}
+                                            <span className="flex items-center gap-0.5 bg-black/15 px-1.5 py-0.5 rounded-lg text-xs font-mono">
+                                                <Sparkle className="w-3 h-3 fill-current" />
+                                                {isFree ? 'FREE' : KEYWORD_GENERATION_COST}
+                                            </span>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
+
+                            {/* Suggestion chips */}
+                            {!loading && !results && (
+                                <div className="mt-5 px-1">
+                                    <span className="text-xs text-gray-600 font-medium mb-2.5 block">Try one of these:</span>
+                                    <div className="flex flex-col gap-1.5">
+                                        {['Personal finance tips for beginners', 'How to grow on YouTube', 'Best gaming monitors 2025', 'Easy dinner recipes'].map((s) => (
+                                            <button
+                                                key={s}
+                                                type="button"
+                                                onClick={() => setTopic(s)}
+                                                className="inline-flex w-fit items-center gap-2 px-3 py-2 rounded-lg bg-transparent hover:bg-white/[0.03] text-xs text-gray-500 hover:text-gray-300 transition-all duration-200 cursor-pointer text-left group"
+                                            >
+                                                <span className="text-gray-600 group-hover:text-gray-400">→</span>
+                                                {s}
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
 
                         {/* Error Messages */}
@@ -536,99 +540,46 @@ const NeamXKeywordResearch: React.FC = () => {
                         )}
 
                         {loading && (
-                            <div className="max-w-3xl mx-auto text-center space-y-4 mb-12">
-                                <Progress value={progress} className="h-2 bg-zinc-800" />
-                                <p className="text-zinc-400 animate-pulse">{progressText}</p>
+                            <div className="max-w-5xl mx-auto text-center space-y-3 mb-12 px-1">
+                                <div className="w-full h-1 bg-white/[0.06] rounded-full overflow-hidden">
+                                    <div
+                                        className="h-full bg-[#FF2D87] rounded-full transition-all duration-300"
+                                        style={{ width: `${progress}%` }}
+                                    />
+                                </div>
+                                <p className="text-white/35 text-xs animate-pulse">{progressText}</p>
                             </div>
                         )}
 
                         {/* Results */}
                         {results && (
-                            <div className="max-w-6xl mx-auto space-y-8 pb-20">
+                            <div className="max-w-5xl mx-auto space-y-6 pb-20">
                                 {/* Summary Cards */}
                                 {results.data.summary && (
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                                        <div className="bg-zinc-900/50 rounded-xl p-6 border border-white/5 backdrop-blur-sm">
-                                            <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-green-500/10 rounded-lg">
-                                                    <Target className="w-6 h-6 text-green-400" />
+                                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                                        {[
+                                            { icon: Target,     color: 'text-[#FF2D87]', bg: 'bg-[#FF2D87]/10', value: results.data.summary.highOpportunityKeywords,                    label: 'High Opportunity', tip: 'Easy to rank + high interest = great keyword potential.' },
+                                            { icon: TrendingUp, color: 'text-emerald-400', bg: 'bg-emerald-500/10', value: results.data.summary.risingTrends,                            label: 'Rising Trends',     tip: 'These keywords are trending up on YouTube.' },
+                                            { icon: Eye,        color: 'text-blue-400',   bg: 'bg-blue-500/10',   value: results.data.summary.averageSearchVolume.toLocaleString(),    label: 'Avg. Volume',       tip: 'How many people search these keywords monthly.' },
+                                            { icon: BarChart3,  color: 'text-amber-400',  bg: 'bg-amber-500/10',  value: `${results.data.summary.averageDifficulty}%`,                  label: 'Avg. Difficulty',   tip: 'How hard it is to rank for these keywords.' },
+                                        ].map(({ icon: Icon, color, bg, value, label, tip }) => (
+                                            <div key={label} className="bg-[#1f1f1f] border border-white/[0.06] rounded-2xl p-4 hover:border-white/[0.10] transition-colors">
+                                                <div className={`w-8 h-8 ${bg} rounded-xl flex items-center justify-center mb-3`}>
+                                                    <Icon className={`w-4 h-4 ${color}`} />
                                                 </div>
-                                                <div>
-                                                    <p className="text-2xl font-bold text-white">
-                                                        {results.data.summary.highOpportunityKeywords}
-                                                    </p>
-                                                    <div className="flex items-center gap-1 text-sm text-zinc-400">
-                                                        High Opportunity
-                                                        <Tooltip content="Easy to rank + high interest = great keyword potential.">
-                                                            <Info className="w-3 z-50 h-3" />
-                                                        </Tooltip>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="bg-zinc-900/50 rounded-xl p-6 border border-white/5 backdrop-blur-sm">
-                                            <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-blue-500/10 rounded-lg">
-                                                    <TrendingUp className="w-6 h-6 text-blue-400" />
-                                                </div>
-                                                <div>
-                                                    <p className="text-2xl font-bold text-white">
-                                                        {results.data.summary.risingTrends}
-                                                    </p>
-                                                    <div className="flex items-center gap-1 text-sm text-zinc-400">
-                                                        Rising Trends
-                                                        <Tooltip content="These keywords are trending up on YouTube.">
-                                                            <Info className="w-3 h-3" />
-                                                        </Tooltip>
-                                                    </div>
+                                                <p className="text-xl font-bold text-white mb-0.5">{value}</p>
+                                                <div className="flex items-center gap-1 text-xs text-white/40">
+                                                    {label}
+                                                    <Tooltip content={tip}><Info className="w-3 h-3" /></Tooltip>
                                                 </div>
                                             </div>
-                                        </div>
-
-                                        <div className="bg-zinc-900/50 rounded-xl p-6 border border-white/5 backdrop-blur-sm">
-                                            <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-purple-500/10 rounded-lg">
-                                                    <Eye className="w-6 h-6 text-purple-400" />
-                                                </div>
-                                                <div>
-                                                    <p className="text-2xl font-bold text-white">
-                                                        {results.data.summary.averageSearchVolume.toLocaleString()}
-                                                    </p>
-                                                    <div className="flex items-center gap-1 text-sm text-zinc-400">
-                                                        Avg. Volume
-                                                        <Tooltip content="How many people search these keywords monthly.">
-                                                            <Info className="w-3 h-3" />
-                                                        </Tooltip>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-                                        <div className="bg-zinc-900/50 rounded-xl p-6 border border-white/5 backdrop-blur-sm">
-                                            <div className="flex items-center gap-3">
-                                                <div className="p-2 bg-orange-500/10 rounded-lg">
-                                                    <BarChart3 className="w-6 h-6 text-orange-400" />
-                                                </div>
-                                                <div>
-                                                    <p className="text-2xl font-bold text-white">
-                                                        {results.data.summary.averageDifficulty}%
-                                                    </p>
-                                                    <div className="flex items-center gap-1 text-sm text-zinc-400">
-                                                        Avg. Difficulty
-                                                        <Tooltip content="How hard it is to rank for these keywords.">
-                                                            <Info className="w-3 h-3" />
-                                                        </Tooltip>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+                                        ))}
                                     </div>
                                 )}
 
                                 {/* Keywords Table */}
-                                <div className="bg-zinc-900/50 rounded-2xl border border-white/5 overflow-hidden backdrop-blur-sm">
-                                    <div className="px-6 py-4 border-b border-white/5">
+                                <div className="bg-[#1f1f1f] rounded-2xl border border-white/[0.06] overflow-hidden">
+                                    <div className="px-5 py-4 border-b border-white/[0.06]">
                                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                             <div>
                                                 <h2 className="text-xl font-bold text-white">
@@ -666,7 +617,7 @@ const NeamXKeywordResearch: React.FC = () => {
 
                                     <div className="overflow-x-auto">
                                         <table className="w-full">
-                                            <thead className="bg-zinc-900/80">
+                                            <thead className="bg-black/20">
                                                 <tr>
                                                     <th className="px-6 py-4 text-left">
                                                         <div className="flex items-center gap-3">
@@ -851,25 +802,17 @@ const NeamXKeywordResearch: React.FC = () => {
                                     </div>
                                 </div>
 
-                                {/* Additional Insights */}
-                                <div className="bg-linear-to-r from-blue-900/20 to-purple-900/20 rounded-xl p-6 border border-blue-500/20">
-                                    <h3 className="text-lg font-bold text-white mb-3 flex items-center gap-2">
-                                        <Sparkles className="w-4 h-4 text-yellow-400" />
+                                {/* Quick Insights */}
+                                <div className="bg-[#1f1f1f] rounded-2xl border border-[#FF2D87]/15 p-5">
+                                    <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
+                                        <Sparkles className="w-4 h-4 text-[#FF2D87]" />
                                         Quick Insights
                                     </h3>
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-zinc-300">
-                                        <div>
-                                            <strong className="text-white">Best Opportunities:</strong> Focus on keywords with high opportunity scores and low competition for quick wins.
-                                        </div>
-                                        <div>
-                                            <strong className="text-white">Rising Trends:</strong> Prioritize keywords with "Rising" trend indicators to catch momentum early.
-                                        </div>
-                                        <div>
-                                            <strong className="text-white">Volume vs Difficulty:</strong> Balance high search volume with manageable difficulty scores for optimal results.
-                                        </div>
-                                        <div>
-                                            <strong className="text-white">Long-tail Strategy:</strong> Consider longer, more specific keywords for better targeting and conversion.
-                                        </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm text-white/50">
+                                        <div><span className="text-white/80 font-medium">Best Opportunities: </span>Focus on high opportunity scores with low competition for quick wins.</div>
+                                        <div><span className="text-white/80 font-medium">Rising Trends: </span>Prioritize "Rising" keywords to catch momentum early.</div>
+                                        <div><span className="text-white/80 font-medium">Volume vs Difficulty: </span>Balance high search volume with manageable difficulty for optimal results.</div>
+                                        <div><span className="text-white/80 font-medium">Long-tail Strategy: </span>Longer, specific keywords often have better targeting and conversion.</div>
                                     </div>
                                 </div>
                             </div>

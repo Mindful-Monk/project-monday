@@ -1,5 +1,6 @@
 import React from 'react';
-import { Palette, LayoutTemplate, Settings2, Zap } from 'lucide-react';
+import { Palette, LayoutTemplate, Zap, Settings2, Lock, ChevronDown } from 'lucide-react';
+import Image from 'next/image';
 import { UseFormReturn } from 'react-hook-form';
 import {
     Popover,
@@ -14,88 +15,182 @@ import {
 } from "@/components/ui/form";
 import { Textarea } from '@/components/ui/textarea';
 import { FormData } from '@/lib/api/thumbnailGenerateApi';
-import { StyleOption, AspectRatioOption, ModelVersionOption, InfoTooltip, activeChipCls, inactiveChipCls } from './FormOptions';
+import { StyleOption, AspectRatioOption, ModelVersionOption, InfoTooltip } from './FormOptions';
 import { UpgradePopup } from '@/components/UpgradePopup';
-import LockBadge from '@/app/customElements/LockBadge';
 
-// ── Shared trigger button class ───────────────────────────────────────────────
-const triggerCls = (isActive: boolean) =>
-    `inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold tracking-wide transition-all duration-200 border ${isActive ? activeChipCls : inactiveChipCls}`;
+// ─── Shared primitives ─────────────────────────────────────────────────────────
 
-// ── Shared popover content class ──────────────────────────────────────────────
-const popoverContentCls = 'p-0 bg-[#111111] border border-white/[0.08] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] z-[60]';
+/** Chip trigger button — shows current value and a dot when non-default */
+const Chip = ({
+    icon: Icon,
+    label,
+    active,
+    title,
+    ...props
+}: {
+    icon: React.FC<{ className?: string; strokeWidth?: number }>
+    label: string
+    active: boolean
+    title?: string
+} & React.ButtonHTMLAttributes<HTMLButtonElement>) => (
+    <button
+        type="button"
+        title={title}
+        className={`
+      inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl
+      text-xs font-medium border transition-all duration-200
+      data-[state=open]:bg-[#FF2D87]/10
+      data-[state=open]:border-[#FF2D87]/30
+      data-[state=open]:text-[#FF2D87]
+      ${active
+                ? 'bg-[#FF2D87]/10 border-[#FF2D87]/25 text-[#FF2D87]'
+                : 'bg-white/[0.04] border-white/[0.08] text-white/50 hover:bg-white/[0.07] hover:text-white/70'
+            }
+    `}
+        {...props}
+    >
+        <Icon className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
+        <span>{label}</span>
+        {active && <span className="w-1.5 h-1.5 rounded-full bg-[#FF2D87] flex-shrink-0" />}
+    </button>
+);
 
-// ── Shared popover header ─────────────────────────────────────────────────────
-const PopoverHeader = ({ label, tooltip }: { label: React.ReactNode; tooltip?: string }) => (
-    <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-        <span className="text-xs font-semibold text-zinc-400">{label}</span>
+/** Popover header with optional tooltip */
+const PopoverHeader = ({
+    label,
+    tooltip,
+    locked,
+    plan,
+}: {
+    label: string
+    tooltip?: string
+    locked?: boolean
+    plan?: string
+}) => (
+    <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.05]">
+        <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-white/70">{label}</span>
+            {locked && (
+                <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20">
+                    <Lock className="w-2.5 h-2.5 text-[#FF2D87]" />
+                    <span className="text-[10px] text-[#FF2D87] font-medium">{plan ?? 'Pro'}</span>
+                </div>
+            )}
+        </div>
         {tooltip && <InfoTooltip content={tooltip} />}
     </div>
 );
 
-// ── Section divider ───────────────────────────────────────────────────────────
-const Divider = () => <div className="my-3 h-px w-full bg-white/[0.05]" />;
-
 // =============================================================================
 // 1. STYLE SECTION
 // =============================================================================
+
+const STYLES: [string, string, string][] = [
+    ['auto', 'Auto', '/style/auto.webp'],
+    ['mrbeast', 'MrBeast', '/style/mrbeast.webp'],
+    ['3DPop-Out', '3D Pop', '/style/3DPop-Out.webp'],
+    ['reactionFace', 'Reaction', '/style/reactionFace.webp'],
+    ['neonGlow', 'Neon', '/style/neonGlow.webp'],
+    ['minimalistClean', 'Minimal', '/style/minimalistClean.webp'],
+    ['textFocused', 'Text heavy', '/style/textFocused.webp'],
+    ['animatedConcept', 'Anime', '/style/animatedConcept.webp'],
+    ['darkContrast', 'Dark', '/style/darkContrast.webp'],
+];
+
 interface StyleFieldSectionProps {
     form: UseFormReturn<FormData>;
     userPlan?: string | null;
 }
 
-export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form, userPlan }) => {
+export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({
+    form,
+    userPlan,
+}) => {
     const [showUpgrade, setShowUpgrade] = React.useState(false);
-    const isActive = form.watch('style') !== 'auto';
+    const currentStyle = form.watch('style');
+    const isActive = currentStyle !== 'auto';
     const isLocked = userPlan === 'Basic';
 
-    const styles = [
-        ['auto',             'Auto',      '/style/auto.webp'],
-        ['mrbeast',          'MrBeast',   '/style/mrbeast.webp'],
-        ['3DPop-Out',        '3D Pop',    '/style/3DPop-Out.webp'],
-        ['reactionFace',     'Reaction',  '/style/reactionFace.webp'],
-        ['neonGlow',         'Neon glow', '/style/neonGlow.webp'],
-        ['minimalistClean',  'Minimal',   '/style/minimalistClean.webp'],
-        ['textFocused',      'Text-heavy','/style/textFocused.webp'],
-        ['animatedConcept',  'Anime',     '/style/animatedConcept.webp'],
-        ['darkContrast',     'Dark',      '/style/darkContrast.webp'],
-    ];
+    const styleLabel = STYLES.find(([v]) => v === currentStyle)?.[1] ?? 'Style';
+    const chipLabel = isActive ? styleLabel : 'Style';
 
     return (
         <>
             <Popover>
                 <PopoverTrigger asChild>
-                    <button type="button" title="Visual style — choose an aesthetic preset" className={triggerCls(isActive)}>
-                        <Palette className="w-3.5 h-3.5" strokeWidth={2} />
-                        <span>Style</span>
-                    </button>
+                    <Chip
+                        icon={Palette}
+                        label={chipLabel}
+                        active={isActive}
+                        title="Visual style — choose an aesthetic preset for your thumbnail"
+                    />
                 </PopoverTrigger>
 
                 <PopoverContent
-                    className={`${popoverContentCls} w-[90vw] md:w-[520px]`}
+                    className="w-[90vw] md:w-[500px] p-0 bg-[#111] border border-white/[0.08] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] z-[60]"
                     align="start"
-                    sideOffset={10}
-                    arrowPadding={8}
+                    sideOffset={8}
                 >
-                    <PopoverHeader label={<>Visual style <LockBadge /></>} tooltip="Select a predefined aesthetic for your thumbnail." />
-                    <div className="p-3 max-h-[60vh] overflow-y-auto">
+                    <PopoverHeader
+                        label="Visual style"
+                        tooltip="Choose a predefined aesthetic. Auto lets the AI decide based on your title."
+                        locked={isLocked}
+                        plan="Pro"
+                    />
+                    <div className="p-3 max-h-[56vh] overflow-y-auto">
                         <FormField
                             control={form.control}
                             name="style"
                             render={({ field }) => (
                                 <FormItem>
                                     <div className="grid grid-cols-3 gap-2">
-                                        {styles.map(([value, label, img]) => (
-                                            <StyleOption
+                                        {STYLES.map(([value, label, img]) => (
+                                            <button
                                                 key={value}
-                                                label={label}
-                                                img={img}
-                                                isSelected={field.value === value}
+                                                type="button"
                                                 onClick={() => {
-                                                    if (isLocked) { setShowUpgrade(true); return; }
+                                                    if (isLocked && value !== 'auto') {
+                                                        setShowUpgrade(true);
+                                                        return;
+                                                    }
                                                     field.onChange(value);
                                                 }}
-                                            />
+                                                className={`
+                          relative rounded-xl overflow-hidden border transition-all duration-150 text-left
+                          ${field.value === value
+                                                        ? 'border-[#FF2D87]/50 ring-1 ring-[#FF2D87]/30'
+                                                        : 'border-white/[0.07] hover:border-white/[0.16]'
+                                                    }
+                          ${isLocked && value !== 'auto' ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}
+                        `}
+                                            >
+                                                {/* Style thumbnail */}
+                                                <div className="relative aspect-video w-full bg-white/[0.03]">
+                                                    <Image
+                                                        src={img}
+                                                        alt={label}
+                                                        fill
+                                                        className="object-cover"
+                                                    />
+                                                    {/* Selected overlay */}
+                                                    {field.value === value && (
+                                                        <div className="absolute inset-0 bg-[#FF2D87]/10" />
+                                                    )}
+                                                    {/* Lock overlay */}
+                                                    {isLocked && value !== 'auto' && (
+                                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                                            <Lock className="w-3.5 h-3.5 text-white/50" />
+                                                        </div>
+                                                    )}
+                                                </div>
+                                                {/* Label */}
+                                                <div className={`
+                          px-2 py-1.5 text-[11px] font-medium text-center
+                          ${field.value === value ? 'text-[#FF2D87]' : 'text-zinc-400'}
+                        `}>
+                                                    {label}
+                                                </div>
+                                            </button>
                                         ))}
                                     </div>
                                     <FormMessage />
@@ -109,8 +204,14 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form, user
             <UpgradePopup
                 isOpen={showUpgrade}
                 onClose={() => setShowUpgrade(false)}
-                title="Unlock premium styles"
-                description={<>Get access to exclusive styles like <span className="text-[#FF4D9E]">MrBeast</span>, <span className="text-[#FF4D9E]">3D Pop</span>, and more with Pro.</>}
+                title="Unlock all styles"
+                description={
+                    <>
+                        Get access to <span className="text-[#FF2D87] font-medium">MrBeast</span>,{' '}
+                        <span className="text-[#FF2D87] font-medium">3D Pop</span>, and 6 more styles
+                        with a Pro plan.
+                    </>
+                }
             />
         </>
     );
@@ -119,54 +220,98 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form, user
 // =============================================================================
 // 2. ASPECT RATIO SECTION
 // =============================================================================
+
+const RATIOS: [string, string, string][] = [
+    ['16:9', 'Landscape', 'YouTube'],
+    ['1:1', 'Square', 'Posts'],
+    ['9:16', 'Portrait', 'Shorts'],
+];
+
 interface AspectRatioFieldSectionProps {
     form: UseFormReturn<FormData>;
     userPlan?: string | null;
 }
 
-export const AspectRatioFieldSection: React.FC<AspectRatioFieldSectionProps> = ({ form, userPlan }) => {
+export const AspectRatioFieldSection: React.FC<AspectRatioFieldSectionProps> = ({
+    form,
+    userPlan,
+}) => {
     const [showUpgrade, setShowUpgrade] = React.useState(false);
     const current = form.watch('aspectRatio');
     const isActive = current !== '16:9';
     const isLocked = userPlan === 'Basic';
 
-    const ratios = [
-        ['16:9', 'Landscape'],
-        ['1:1',  'Square'],
-        ['9:16', 'Shorts'],
-    ];
-
     return (
         <>
             <Popover>
                 <PopoverTrigger asChild>
-                    <button type="button" title="Aspect ratio — 16:9 for YouTube, 1:1 for posts, 9:16 for Shorts" className={triggerCls(isActive)}>
-                        <LayoutTemplate className="w-3.5 h-3.5" strokeWidth={2} />
-                        <span>{current || '16:9'}</span>
-                    </button>
+                    <Chip
+                        icon={LayoutTemplate}
+                        label={current ?? '16:9'}
+                        active={isActive}
+                        title="Aspect ratio — 16:9 for YouTube, 1:1 for posts, 9:16 for Shorts"
+                    />
                 </PopoverTrigger>
 
                 <PopoverContent
-                    className={`${popoverContentCls} w-72`}
+                    className="w-64 p-0 bg-[#111] border border-white/[0.08] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] z-[60]"
                     align="start"
-                    sideOffset={10}
+                    sideOffset={8}
                 >
-                    <PopoverHeader label={<>Dimensions <LockBadge /></>} tooltip="16:9 for YouTube, 1:1 for posts, 9:16 for Shorts." />
+                    <PopoverHeader
+                        label="Aspect ratio"
+                        tooltip="16:9 for YouTube thumbnails. 1:1 for posts. 9:16 for Shorts."
+                        locked={isLocked}
+                        plan="Pro"
+                    />
                     <div className="p-3">
                         <FormField
                             control={form.control}
                             name="aspectRatio"
                             render={({ field }) => (
                                 <FormItem>
-                                    <div className="grid grid-cols-3 gap-2">
-                                        {ratios.map(([ratio, label]) => (
-                                            <div key={ratio} onClick={() => {
-                                                if (isLocked) { setShowUpgrade(true); return; }
-                                                field.onChange(ratio);
-                                            }}>
-                                                <AspectRatioOption ratio={ratio} label={label} isSelected={field.value === ratio} />
-                                            </div>
-                                        ))}
+                                    <div className="space-y-1.5">
+                                        {RATIOS.map(([ratio, label, platform]) => {
+                                            const selected = field.value === ratio;
+                                            const locked = isLocked && ratio !== '16:9';
+                                            return (
+                                                <button
+                                                    key={ratio}
+                                                    type="button"
+                                                    onClick={() => {
+                                                        if (locked) { setShowUpgrade(true); return; }
+                                                        field.onChange(ratio);
+                                                    }}
+                                                    className={`
+                            w-full flex items-center justify-between px-3 py-2.5 rounded-xl
+                            border transition-all duration-150 text-left
+                            ${selected
+                                                            ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30 text-[#FF2D87]'
+                                                            : 'bg-white/[0.03] border-white/[0.07] text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-200 hover:border-white/[0.12]'
+                                                        }
+                            ${locked ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+                          `}
+                                                >
+                                                    <div className="flex items-center gap-2.5">
+                                                        {/* Visual ratio indicator */}
+                                                        <div className="flex items-center justify-center w-8">
+                                                            <div className={`
+                                border-2 rounded-sm flex-shrink-0
+                                ${selected ? 'border-[#FF2D87]' : 'border-current opacity-50'}
+                                ${ratio === '16:9' ? 'w-7 h-4' : ratio === '1:1' ? 'w-5 h-5' : 'w-3 h-5'}
+                              `} />
+                                                        </div>
+                                                        <div>
+                                                            <p className="text-xs font-semibold">{ratio}</p>
+                                                            <p className={`text-[10px] ${selected ? 'text-[#FF2D87]/60' : 'text-zinc-600'}`}>
+                                                                {platform}
+                                                            </p>
+                                                        </div>
+                                                    </div>
+                                                    {locked && <Lock className="w-3 h-3 text-zinc-600" />}
+                                                </button>
+                                            );
+                                        })}
                                     </div>
                                     <FormMessage />
                                 </FormItem>
@@ -179,8 +324,8 @@ export const AspectRatioFieldSection: React.FC<AspectRatioFieldSectionProps> = (
             <UpgradePopup
                 isOpen={showUpgrade}
                 onClose={() => setShowUpgrade(false)}
-                title="Unlock aspect ratios"
-                description="Create content for Shorts, Instagram, and more with custom aspect ratios."
+                title="Unlock all aspect ratios"
+                description="Create thumbnails for Shorts, Instagram, and more with Square and Portrait formats."
             />
         </>
     );
@@ -189,19 +334,36 @@ export const AspectRatioFieldSection: React.FC<AspectRatioFieldSectionProps> = (
 // =============================================================================
 // 3. MODEL VERSION SECTION
 // =============================================================================
+
+const CURRENT_MODELS = [
+    {
+        value: 'V4',
+        label: 'V4',
+        badge: 'Recommended',
+        desc: 'Fastest generation, best quality, face support',
+    },
+] as const;
+
+const LEGACY_MODELS = ['V3', 'V2', 'V2_Fast'] as const;
+
 interface ModelVersionFieldSectionProps {
     form: UseFormReturn<FormData>;
     onModelVersionChange?: (version: string) => void;
     userPlan?: string | null;
 }
 
-export const ModelVersionFieldSection: React.FC<ModelVersionFieldSectionProps> = ({ form, onModelVersionChange, userPlan }) => {
+export const ModelVersionFieldSection: React.FC<ModelVersionFieldSectionProps> = ({
+    form,
+    onModelVersionChange,
+    userPlan,
+}) => {
     const [showUpgrade, setShowUpgrade] = React.useState(false);
     const [showLegacy, setShowLegacy] = React.useState(false);
     const currentModel = form.watch('modelVersion');
-    const label = currentModel === 'V2_Fast' ? 'V2 Fast' : currentModel;
     const isActive = currentModel !== 'V4';
     const isLocked = userPlan === 'Basic';
+
+    const chipLabel = currentModel === 'V2_Fast' ? 'V2 Fast' : (currentModel ?? 'V4');
 
     const handleSelect = (field: any, value: string) => {
         if (isLocked) { setShowUpgrade(true); return; }
@@ -213,50 +375,107 @@ export const ModelVersionFieldSection: React.FC<ModelVersionFieldSectionProps> =
         <>
             <Popover>
                 <PopoverTrigger asChild>
-                    <button type="button" title="AI model — V4 is the latest and most capable" className={triggerCls(isActive)}>
-                        <Zap className="w-3.5 h-3.5" strokeWidth={2} />
-                        <span>{label}</span>
-                    </button>
+                    <Chip
+                        icon={Zap}
+                        label={chipLabel}
+                        active={isActive}
+                        title="AI model — V4 is the latest and most capable"
+                    />
                 </PopoverTrigger>
 
                 <PopoverContent
-                    className={`${popoverContentCls} w-80`}
+                    className="w-72 p-0 bg-[#111] border border-white/[0.08] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] z-[60]"
                     align="start"
-                    sideOffset={10}
+                    sideOffset={8}
                 >
-                    <PopoverHeader label={<>AI model <LockBadge /></>} />
-                    <div className="p-2">
+                    <PopoverHeader
+                        label="AI model"
+                        tooltip="V4 is the latest model. Older versions are available for compatibility."
+                        locked={isLocked}
+                        plan="Pro"
+                    />
+                    <div className="p-3 space-y-1.5">
                         <FormField
                             control={form.control}
                             name="modelVersion"
                             render={({ field }) => (
-                                <FormItem>
-                                    <div className="space-y-1">
-                                        <div onClick={() => handleSelect(field, 'V4')}>
-                                            <ModelVersionOption value="V4" isSelected={field.value === 'V4'} onClick={() => {}} />
-                                        </div>
+                                <FormItem className="space-y-1.5">
 
+                                    {/* V4 — primary */}
+                                    {CURRENT_MODELS.map(({ value, label, badge, desc }) => (
                                         <button
+                                            key={value}
                                             type="button"
-                                            onClick={() => setShowLegacy(v => !v)}
-                                            className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] text-white/25 hover:text-white/45 transition-colors"
+                                            onClick={() => handleSelect(field, value)}
+                                            className={`
+                        w-full flex items-start justify-between px-3 py-3 rounded-xl
+                        border transition-all duration-150 text-left cursor-pointer
+                        ${field.value === value
+                                                    ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30'
+                                                    : 'bg-white/[0.03] border-white/[0.07] hover:bg-white/[0.06] hover:border-white/[0.12]'
+                                                }
+                      `}
                                         >
-                                            <span>{showLegacy ? 'Hide older models' : 'Show older models'}</span>
-                                            <svg className={`w-3 h-3 transition-transform duration-200 ${showLegacy ? 'rotate-180' : ''}`} viewBox="0 0 12 12" fill="none">
-                                                <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                                            </svg>
-                                        </button>
-
-                                        {showLegacy && (
-                                            <div className="space-y-1 pt-1 border-t border-white/[0.05]">
-                                                {(['V3', 'V2', 'V2_Fast'] as const).map((v) => (
-                                                    <div key={v} onClick={() => handleSelect(field, v)}>
-                                                        <ModelVersionOption value={v} isSelected={field.value === v} onClick={() => {}} />
-                                                    </div>
-                                                ))}
+                                            <div>
+                                                <div className="flex items-center gap-2 mb-0.5">
+                                                    <span className={`text-sm font-bold ${field.value === value ? 'text-[#FF2D87]' : 'text-white'}`}>
+                                                        {label}
+                                                    </span>
+                                                    <span className={`
+                            text-[10px] px-1.5 py-0.5 rounded-full font-medium
+                            ${field.value === value
+                                                            ? 'bg-[#FF2D87]/15 text-[#FF2D87] border border-[#FF2D87]/25'
+                                                            : 'bg-green-500/10 text-green-400 border border-green-500/20'
+                                                        }
+                          `}>
+                                                        {badge}
+                                                    </span>
+                                                </div>
+                                                <p className="text-[11px] text-zinc-500 leading-relaxed">{desc}</p>
                                             </div>
-                                        )}
-                                    </div>
+                                        </button>
+                                    ))}
+
+                                    {/* Toggle legacy models */}
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowLegacy((v) => !v)}
+                                        className="w-full flex items-center justify-center gap-1.5 py-2 text-[11px] text-white/25 hover:text-white/50 transition-colors"
+                                    >
+                                        <span>{showLegacy ? 'Hide older models' : 'Show older models'}</span>
+                                        <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${showLegacy ? 'rotate-180' : ''}`} />
+                                    </button>
+
+                                    {/* Legacy models */}
+                                    {showLegacy && (
+                                        <div className="space-y-1 pt-1 border-t border-white/[0.05]">
+                                            {LEGACY_MODELS.map((v) => {
+                                                const selected = field.value === v;
+                                                const displayLabel = v === 'V2_Fast' ? 'V2 Fast' : v;
+                                                return (
+                                                    <button
+                                                        key={v}
+                                                        type="button"
+                                                        onClick={() => handleSelect(field, v)}
+                                                        className={`
+                              w-full flex items-center justify-between px-3 py-2.5 rounded-xl
+                              border transition-all duration-150 text-left cursor-pointer
+                              ${selected
+                                                                ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30 text-[#FF2D87]'
+                                                                : 'bg-white/[0.02] border-white/[0.06] text-zinc-500 hover:bg-white/[0.05] hover:text-zinc-300'
+                                                            }
+                            `}
+                                                    >
+                                                        <span className="text-xs font-medium">{displayLabel}</span>
+                                                        <span className={`text-[10px] ${selected ? 'text-[#FF2D87]/60' : 'text-zinc-700'}`}>
+                                                            Legacy
+                                                        </span>
+                                                    </button>
+                                                );
+                                            })}
+                                        </div>
+                                    )}
+
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -268,8 +487,8 @@ export const ModelVersionFieldSection: React.FC<ModelVersionFieldSectionProps> =
             <UpgradePopup
                 isOpen={showUpgrade}
                 onClose={() => setShowUpgrade(false)}
-                title="Unlock advanced models"
-                description="Get access to our latest and fastest AI models for superior generation quality."
+                title="Unlock all models"
+                description="Access our latest and legacy AI models for more control over generation quality."
             />
         </>
     );
@@ -278,39 +497,52 @@ export const ModelVersionFieldSection: React.FC<ModelVersionFieldSectionProps> =
 // =============================================================================
 // 4. CUSTOM INSTRUCTIONS SECTION
 // =============================================================================
+
 interface CustomInstructionsFieldSectionProps {
     form: UseFormReturn<FormData>;
     userPlan?: string | null;
 }
 
-export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSectionProps> = ({ form, userPlan }) => {
+export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSectionProps> = ({
+    form,
+    userPlan,
+}) => {
     const [showUpgrade, setShowUpgrade] = React.useState(false);
-    const isActive = form.watch('customInstructions') !== '';
+    const instructions = form.watch('customInstructions');
+    const isActive = !!instructions?.trim();
     const isLocked = userPlan === 'Basic' || userPlan === 'Plus';
 
-    const onOpenChange = (open: boolean) => {
-        if (!open) setTimeout(() => setShowUpgrade(false), 200);
-    };
+    // Chip label — show truncated instructions when filled
+    const chipLabel = isActive && instructions?.trim()
+        ? instructions.trim().length > 14
+            ? `${instructions.trim().slice(0, 14)}…`
+            : instructions.trim()
+        : 'Instructions';
 
     return (
         <>
-            <Popover onOpenChange={onOpenChange}>
+            <Popover onOpenChange={(open) => { if (!open) setTimeout(() => setShowUpgrade(false), 200); }}>
                 <PopoverTrigger asChild>
-                    <button type="button" title="Advanced instructions — add specific details like background color or effects (Pro)" className={triggerCls(isActive)}>
-                        <Settings2 className="w-3.5 h-3.5" strokeWidth={2} />
-                    </button>
+                    <Chip
+                        icon={Settings2}
+                        label={chipLabel}
+                        active={isActive}
+                        title="Custom instructions — add specific direction for the AI (Pro)"
+                    />
                 </PopoverTrigger>
 
                 <PopoverContent
-                    className={`${popoverContentCls} w-[90vw] md:w-96`}
+                    className="w-[90vw] md:w-96 p-0 bg-[#111] border border-white/[0.08] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] z-[60]"
                     align="end"
-                    sideOffset={10}
+                    sideOffset={8}
                 >
                     <PopoverHeader
-                        label={<>Advanced instructions <LockBadge /></>}
-                        tooltip="Specific details like 'make background green' or 'add glowing effects'."
+                        label="Custom instructions"
+                        tooltip="Tell the AI exactly what you want — specific colors, effects, or visual elements."
+                        locked={isLocked}
+                        plan="Pro"
                     />
-                    <div className="p-4">
+                    <div className="p-3">
                         <FormField
                             control={form.control}
                             name="customInstructions"
@@ -321,18 +553,42 @@ export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSec
                                             onClick={() => { if (isLocked) setShowUpgrade(true); }}
                                         >
                                             <Textarea
-                                                className="
-                                                    min-h-[110px] resize-none rounded-xl
-                                                    bg-white/[0.03] border-white/[0.08] text-white placeholder:text-zinc-700
-                                                    focus-visible:ring-1 focus-visible:ring-[#FF2D87]/50 focus-visible:border-[#FF2D87]/40
-                                                    text-sm p-3 leading-relaxed
-                                                "
-                                                placeholder="E.g. 'Make the background neon green and add glowing text effects...'"
+                                                placeholder={
+                                                    isLocked
+                                                        ? 'Upgrade to Pro to add custom instructions…'
+                                                        : "e.g. 'Make the background neon green with glowing text effects'"
+                                                }
                                                 {...field}
                                                 readOnly={isLocked}
+                                                className={`
+                          min-h-[100px] resize-none rounded-xl text-sm p-3 leading-relaxed
+                          text-white placeholder:text-zinc-700
+                          transition-all duration-150
+                          ${isLocked
+                                                        ? 'bg-white/[0.02] border-white/[0.05] opacity-50 cursor-not-allowed'
+                                                        : 'bg-white/[0.03] border-white/[0.08] hover:border-white/[0.14] focus-visible:ring-1 focus-visible:ring-[#FF2D87]/50 focus-visible:border-[#FF2D87]/40'
+                                                    }
+                        `}
                                             />
                                         </div>
                                     </FormControl>
+
+                                    {!isLocked && (
+                                        <p className="text-[10px] text-zinc-600 mt-1.5 leading-relaxed px-0.5">
+                                            Specific details override the AI's default choices. Keep it short and visual — "red background", "add fire effects", "no text".
+                                        </p>
+                                    )}
+
+                                    {isLocked && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowUpgrade(true)}
+                                            className="text-[10px] text-[#FF2D87]/70 hover:text-[#FF2D87] mt-1.5 transition-colors cursor-pointer"
+                                        >
+                                            Upgrade to Pro to unlock →
+                                        </button>
+                                    )}
+
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -345,9 +601,10 @@ export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSec
                 isOpen={showUpgrade}
                 onClose={() => setShowUpgrade(false)}
                 title="Unlock custom instructions"
-                description={userPlan === 'Basic'
-                    ? 'Detailed prompt engineering is available on Plus and Pro plans.'
-                    : 'Detailed prompt engineering is exclusive to the Pro plan.'
+                description={
+                    userPlan === 'Basic'
+                        ? 'Custom instructions are available on Plus and Pro plans.'
+                        : 'Custom instructions are exclusive to the Pro plan.'
                 }
             />
         </>

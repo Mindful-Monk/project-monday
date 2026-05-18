@@ -110,9 +110,9 @@ const MyMedia: React.FC = () => {
     return (
         <div className='flex mx-4 my-4'>
 
-            <div className="container mx-auto px-4 py-6">
+            <div className="container mx-auto px-4 ">
                 <h1 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">
-                    My Creations
+                    My Thumbnails
                 </h1>
 
                 <MasonryGrid>
