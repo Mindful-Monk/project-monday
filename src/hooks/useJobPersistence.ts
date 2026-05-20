@@ -14,7 +14,7 @@ interface UseJobPersistenceProps {
     status: string;
     onJobResumed: (jobId: string, aspectRatio?: string) => void;
     onJobCompleted: (imageUrl: string, compressedUrl: string) => void;
-    onJobFailed: () => void;
+    onJobFailed: (errorMessage?: string) => void;
     updateSession: () => Promise<any>;
     showSuccessToast: (message: string) => void;
 }
@@ -62,6 +62,10 @@ export const useJobPersistence = ({
                     }
                     localStorage.removeItem(STORAGE_KEY);
                     await updateSession();
+                } else if (statusRes.data.status === "failed") {
+                    // Job failed while user was away
+                    localStorage.removeItem(STORAGE_KEY);
+                    onJobFailed(statusRes.data.error || statusRes.data.message || "Image generation failed.");
                 } else if (statusRes.data.status === "processing") {
                     // Job still processing - resume polling
                     onJobResumed(jobId, aspectRatio);

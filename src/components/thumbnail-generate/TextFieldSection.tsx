@@ -163,10 +163,9 @@ export const TextFieldSection: React.FC<TextFieldSectionProps> = ({
                             <FormItem className="space-y-0 p-3 pt-3">
 
                                 {/* Label row */}
-                                <div className="flex items-center justify-between mb-2">
-                                    <span className="text-xs font-semibold text-white/60">
-                                        Custom text
-                                    </span>
+                                <div className="flex items-center gap-2 mb-2">
+                                    <span className="text-xs font-semibold text-white/60"></span>
+                                    Custom text
                                     {isLocked && (
                                         <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20">
                                             <Lock className="w-2.5 h-2.5 text-[#FF2D87]" />
@@ -175,6 +174,7 @@ export const TextFieldSection: React.FC<TextFieldSectionProps> = ({
                                             </span>
                                         </div>
                                     )}
+
                                 </div>
 
                                 <FormControl>

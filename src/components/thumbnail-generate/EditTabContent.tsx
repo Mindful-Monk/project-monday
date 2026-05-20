@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/form"
 import Image from 'next/image'
 import { X, Plus, Loader2, UploadCloud, Sparkle } from 'lucide-react'
-import axios from 'axios'
 import { useSession } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import { useToast } from '@/context/ToastContext'
@@ -22,6 +21,10 @@ import { GeneratedImageDisplay } from '@/components/thumbnail-generate/Generated
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
 import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage'
+import { GenerationErrorDisplay } from '@/components/thumbnail-generate/GenerationErrorDisplay'
+import { useEditJob } from '@/hooks/useEditJob'
+import { FreeUserWelcomeMessage } from '@/components/FreeUserWelcomeMessage'
+import { imageUrlToBase64 } from '@/lib/imageUtils'
 
 const formSchema = z.object({
   textPrompt: z.string().min(3, "Prompt is required").max(1300, "Prompt is too long"),
@@ -35,16 +38,15 @@ const formSchema = z.object({
 export const EditTabContent = () => {
   const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
   const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
-  const [generatedImageData, setGeneratedImageData] = useState<any>()
-  const [progress, setProgress] = useState(0)
+  const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
   const [isDragOver, setIsDragOver] = useState(false)
   const [isEditDragOver, setIsEditDragOver] = useState(false)
   const [IMAGE_GENERATION_COST] = useState("1")
   const [images, setImages] = useState<string[]>([])
-  const { data: session, status, update } = useSession()
+  const { data: session, status } = useSession()
   const [showCreditMessage, setShowCreditMessage] = useState(false)
   const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false)
+  const [showWelcomeModal, setShowWelcomeModal] = useState(false)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const contextInputRef = useRef<HTMLInputElement>(null)
@@ -52,11 +54,20 @@ export const EditTabContent = () => {
   const searchParams = useSearchParams()
   const toast = useToast()
 
+  // Shared edit hook — handles API call, polling, progress, errors
+  const { isLoading, progress, errorInfo, resetError, submitEdit } = useEditJob({
+    onSuccess: (imageUrl, _promptText) => {
+      setGeneratedOriginalImage(imageUrl)
+      setGeneratedCompressedImage(imageUrl)
+      toast.showSuccess("Image edited successfully!")
+    },
+  })
+
   useEffect(() => {
     const imgUrl = searchParams.get("img")
     if (imgUrl) {
       imageUrlToBase64(imgUrl).then((base64) => {
-        setImages([base64])
+        if (base64) setImages([base64])
       })
     }
   }, [searchParams])
@@ -71,102 +82,8 @@ export const EditTabContent = () => {
   })
 
   useEffect(() => {
-    if (images.length > 0) {
-      form.setValue("images", images, { shouldValidate: true })
-    } else {
-      form.setValue("images", images, { shouldValidate: false })
-    }
+    form.setValue("images", images, { shouldValidate: images.length > 0 })
   }, [images, form])
-
-  // Check for ongoing job on mount
-  useEffect(() => {
-    const checkOngoingJob = async () => {
-      const savedJob = localStorage.getItem('ongoingImageEditing')
-      if (!savedJob || status !== "authenticated") return
-
-      try {
-        const { jobId, timestamp, aspectRatio } = JSON.parse(savedJob)
-        const jobAge = Date.now() - timestamp
-        if (jobAge > 3 * 60 * 1000) {
-          localStorage.removeItem('ongoingImageEditing')
-          return
-        }
-
-        const statusRes = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/imageStatus/${jobId}`
-        )
-
-        if (statusRes.data.status === "completed") {
-          if (statusRes.data.image) {
-            setGeneratedImageData({ aspectRatio } as any)
-            setGeneratedOriginalImage(statusRes.data.image.url)
-            setGeneratedCompressedImage(statusRes.data.image.compressedUrl || statusRes.data.image.url)
-            toast.showSuccess("Your image editing completed!")
-          }
-          localStorage.removeItem('ongoingImageEditing')
-          await update()
-        } else if (statusRes.data.status === "processing") {
-          setIsLoading(true)
-          setProgress(47)
-          setGeneratedImageData({ aspectRatio } as any)
-
-          const progressInterval = setInterval(() => {
-            setProgress((prev) => {
-              const newProgress = prev + 1
-              if (newProgress >= 100) { clearInterval(progressInterval); return 100 }
-              return newProgress
-            })
-          }, 1000)
-
-          const pollInterval = setInterval(async () => {
-            try {
-              const pollingRes = await axios.get(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/imageStatus/${jobId}`
-              )
-              if (pollingRes.data.status === "completed") {
-                clearInterval(pollInterval)
-                clearInterval(progressInterval)
-                await update()
-                if (pollingRes.data.image) {
-                  setGeneratedOriginalImage(pollingRes.data.image.url)
-                  setGeneratedCompressedImage(pollingRes.data.image.compressedUrl || pollingRes.data.image.url)
-                  toast.showSuccess("Image edited successfully!")
-                }
-                setIsLoading(false)
-                setProgress(100)
-                localStorage.removeItem('ongoingImageEditing')
-              } else if (pollingRes.data.status === "failed") {
-                clearInterval(pollInterval)
-                clearInterval(progressInterval)
-                setIsLoading(false)
-                localStorage.removeItem('ongoingImageEditing')
-                toast.showError("Image editing failed")
-              }
-            } catch (pollError) {
-              clearInterval(pollInterval)
-              clearInterval(progressInterval)
-              setIsLoading(false)
-              localStorage.removeItem('ongoingImageEditing')
-            }
-          }, 2000)
-        }
-      } catch (error) {
-        localStorage.removeItem('ongoingImageEditing')
-      }
-    }
-    checkOngoingJob()
-  }, [status])
-
-  async function imageUrlToBase64(imgUrl: string) {
-    const response = await fetch(imgUrl)
-    const blob = await response.blob()
-    return new Promise<string>((resolve, reject) => {
-      const reader = new FileReader()
-      reader.onloadend = () => resolve(reader.result as string)
-      reader.onerror = reject
-      reader.readAsDataURL(blob)
-    })
-  }
 
   const handleImageUpload = (file: File) => {
     const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
@@ -221,74 +138,21 @@ export const EditTabContent = () => {
     }
     const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0)
     if (totalCredits < parseInt(IMAGE_GENERATION_COST)) {
-      setShowCreditMessage(true)
+      const userPlan = session?.user.subscriptionPlan || 'Free'
+      if (userPlan === 'Free') {
+        setShowWelcomeModal(true)
+      } else {
+        setShowCreditMessage(true)
+      }
       return
     }
     setShowCreditMessage(false)
-    setProgress(0)
-    setIsLoading(true)
+    // Clear previous results
+    setGeneratedOriginalImage("")
+    setGeneratedCompressedImage("")
+    setGeneratedImageData(data)
 
-    const interval = setInterval(() => {
-      setProgress((prev) => {
-        let newProgress = prev + 1
-        if (newProgress >= 100) { clearInterval(interval); return 100 }
-        return newProgress
-      })
-    }, 600)
-
-    try {
-      const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/editingImage`, { data })
-
-      if (res.data.jobId) {
-        const jobId = res.data.jobId
-        localStorage.setItem('ongoingImageEditing', JSON.stringify({
-          jobId, timestamp: Date.now(), aspectRatio: data.aspectRatio
-        }))
-
-        const pollInterval = setInterval(async () => {
-          try {
-            const statusRes = await axios.get(
-              `${process.env.NEXT_PUBLIC_API_URL}/api/imageStatus/${jobId}`
-            )
-            if (statusRes.data.status === "completed") {
-              clearInterval(pollInterval)
-              clearInterval(interval)
-              await update()
-              if (statusRes.data.image) {
-                setGeneratedImageData(data)
-                setGeneratedOriginalImage(statusRes.data.image.url)
-                setGeneratedCompressedImage(statusRes.data.image.compressedUrl || statusRes.data.image.url)
-                toast.showSuccess("Image edited successfully!")
-              }
-              setIsLoading(false)
-              setProgress(100)
-              localStorage.removeItem('ongoingImageEditing')
-            } else if (statusRes.data.status === "failed") {
-              clearInterval(pollInterval)
-              clearInterval(interval)
-              setIsLoading(false)
-              localStorage.removeItem('ongoingImageEditing')
-              toast.showError("Image editing failed")
-            }
-          } catch (pollError) {
-            clearInterval(pollInterval)
-            clearInterval(interval)
-            setIsLoading(false)
-            localStorage.removeItem('ongoingImageEditing')
-            toast.showError("Error checking job status")
-          }
-        }, 2000)
-        return
-      }
-      throw new Error("No job ID returned from server")
-    } catch (error: any) {
-      clearInterval(interval)
-      const message = axios.isAxiosError(error)
-        ? error.response?.data?.message || error.message
-        : 'Internal server error. Please try again.'
-      toast.showError(message)
-      setIsLoading(false)
-    }
+    await submitEdit(data.textPrompt, data.images, undefined, data.aspectRatio)
   }
 
   const mainImage = images[0]
@@ -297,52 +161,101 @@ export const EditTabContent = () => {
   return (
     <div>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-          {/* Main Image Upload / Preview */}
-          <div className={`relative w-full rounded-2xl p-1.5 transition-all duration-300 group
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 ">
+          <div className='bg-[#1f1f1f] space-y-6 rounded-b-2xl p-4'>
+            {/* Main Image Upload / Preview */}
+            <div
+              className={`relative w-full rounded-2xl transition-all duration-300 group
               ${!mainImage
-              ? 'border-2 border-dashed border-white/[0.08] bg-[#1f1f1f] hover:bg-[#242424] hover:border-[#FF2D87]/30'
-              : 'bg-[#181818] border border-white/[0.06]'}`}
-            onDragOver={handleDragOver}
-            onDragLeave={handleDragLeave}
-            onDrop={handleDrop}
-          >
-            {!mainImage ? (
-              <div className="flex flex-col items-center justify-center py-16 cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                <div className={`mb-4 p-4 rounded-full bg-zinc-800/50 border border-white/5 transition-transform duration-500 ${isDragOver ? 'scale-110 bg-[#FF2D87]/10 border-[#FF2D87]/30' : 'group-hover:scale-105'}`}>
-                  <UploadCloud className={`w-8 h-8 ${isDragOver ? 'text-[#FF2D87]' : 'text-slate-400'}`} />
-                </div>
-                <h3 className="text-base font-bold text-white mb-1">Upload Thumbnail</h3>
-                <p className="text-slate-500 text-xs">Drag & drop or click to browse</p>
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/jpg,image/png,image/webp"
-                  className="hidden"
-                  onChange={(e) => {
-                    const files = Array.from(e.target.files || [])
-                    files.forEach(file => handleImageUpload(file))
-                  }}
-                />
-              </div>
-            ) : (
-              <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
-                <Image src={mainImage} alt="Main preview" fill className="object-contain" />
-                <div className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-black/60 border border-white/10 backdrop-blur-md text-xs font-bold text-white">1</div>
-                <button
-                  type="button"
-                  onClick={(e) => { e.preventDefault(); removeImage(0) }}
-                  className="absolute top-3 right-3 bg-black/60 hover:bg-red-500/80 text-white p-1.5 rounded-full backdrop-blur-md transition-all opacity-0 group-hover:opacity-100 border border-white/10"
-                >
-                  <X size={14} />
-                </button>
-              </div>
-            )}
-          </div>
+                  ? 'p-1.5 border-2 border-dashed bg-[#1f1f1f] hover:bg-[#242424]'
+                  : 'p-1.5 bg-[#181818] border border-white/[0.06]'}
+              ${isDragOver
+                  ? 'border-[#FF2D87]/60 bg-[#FF2D87]/5'
+                  : !mainImage ? 'border-white/[0.08] hover:border-white/20' : ''}
+            `}
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+            >
+              {/* Full-area drag overlay — visible whenever dragging, even over the image */}
+              <AnimatePresence>
+                {isDragOver && (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.15 }}
+                    className="absolute inset-0 z-30 rounded-xl flex flex-col items-center justify-center bg-[#0d0d0d]/90 backdrop-blur-sm border-2 border-dashed border-[#FF2D87]/50"
+                  >
+                    <motion.div
+                      initial={{ scale: 0.8, y: 6 }}
+                      animate={{ scale: 1, y: 0 }}
+                      transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                      className="flex flex-col items-center gap-3"
+                    >
+                      <div className="p-4 rounded-2xl bg-[#FF2D87]/15 border border-[#FF2D87]/30">
+                        <UploadCloud className="w-8 h-8 text-[#FF2D87]" />
+                      </div>
+                      <div className="text-center">
+                        <p className="text-sm font-semibold text-white">Drop to upload</p>
+                        <p className="text-xs text-white/40 mt-0.5">JPG, PNG, WEBP up to 10MB</p>
+                      </div>
+                    </motion.div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-          {/* Edit Prompt Bar (appears after image upload) */}
-          <AnimatePresence>
-            {mainImage && (
+              {!mainImage ? (
+                <motion.div
+                  className="flex flex-col items-center justify-center py-14 cursor-pointer select-none"
+                  onClick={() => fileInputRef.current?.click()}
+                  whileHover={{ scale: 1.005 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <motion.div
+                    animate={isDragOver ? { scale: 1.15, rotate: -3 } : { scale: 1, rotate: 0 }}
+                    transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                    className={`mb-4 p-4 rounded-2xl border transition-colors duration-300
+                    ${isDragOver
+                        ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30'
+                        : 'bg-zinc-800/50 border-white/5 group-hover:bg-zinc-800 group-hover:border-white/10'}`}
+                  >
+                    <UploadCloud className={`w-7 h-7 transition-colors duration-300 ${isDragOver ? 'text-[#FF2D87]' : 'text-slate-400 group-hover:text-slate-300'}`} />
+                  </motion.div>
+                  <h3 className="text-sm font-semibold text-white mb-1">Upload your thumbnail to edit</h3>
+                  <p className="text-slate-500 text-xs">
+                    Drag & drop or{' '}
+                    <span >browse files</span>
+                  </p>
+                  <p className="text-slate-600 text-[10px] mt-1.5">JPG, PNG, WEBP · Max 10MB</p>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/jpeg,image/jpg,image/png,image/webp"
+                    className="hidden"
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files || [])
+                      files.forEach(file => handleImageUpload(file))
+                    }}
+                  />
+                </motion.div>
+              ) : (
+                <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
+                  <Image src={mainImage} alt="Main preview" fill className="object-contain" />
+                  <div className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-black/70 border border-white/10 backdrop-blur-md text-[10px] font-bold text-white/70">Main</div>
+                  <button
+                    type="button"
+                    onClick={(e) => { e.preventDefault(); removeImage(0) }}
+                    className="absolute top-3 right-3 bg-black/60 hover:bg-red-500/80 text-white p-1.5 rounded-full backdrop-blur-md transition-all opacity-0 group-hover:opacity-100 border border-white/10"
+                  >
+                    <X size={14} />
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {/* Edit Prompt Bar (appears after image upload) */}
+            <AnimatePresence>
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -448,22 +361,18 @@ export const EditTabContent = () => {
                     <button
                       type="submit"
                       disabled={isLoading || !form.watch("textPrompt")}
-                      className={`flex items-center gap-1.5 px-4 py-1.5 rounded-xl font-bold text-xs transition-all ${
-                        isLoading || !form.watch("textPrompt")
-                          ? 'bg-zinc-800 text-gray-600 cursor-not-allowed'
-                          : 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-lg shadow-[#FF2D87]/20'
-                      }`}
+                      className={`flex items-center gap-1.5 px-4 py-1.5 rounded-xl font-bold text-xs transition-all ${isLoading || !form.watch("textPrompt")
+                        ? 'bg-[#FF4D9E] text-white cursor-not-allowed'
+                        : 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-lg shadow-[#FF2D87]/20'
+                        }`}
                     >
                       {isLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : 'Edit'}
-                      <div className="flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-black/15">
-                        <Sparkle className="w-2.5 h-2.5 fill-current" /> {IMAGE_GENERATION_COST}
-                      </div>
                     </button>
                   </div>
                 </div>
               </motion.div>
-            )}
-          </AnimatePresence>
+            </AnimatePresence>
+          </div>
         </form>
       </Form>
 
@@ -476,14 +385,31 @@ export const EditTabContent = () => {
         </div>
       )}
 
-      {showSubscriptionMessage && <SubscriptionExpiredMessage />}
-      {showCreditMessage && <InsufficientCreditsMessage />}
+      {/* Error Display */}
+      {!isLoading && errorInfo && (
+        <AnimatePresence>
+          <GenerationErrorDisplay
+            message={errorInfo.message}
+            isRetrying={false}
+            variant={errorInfo.variant || 'error'}
+            onRetry={errorInfo.canRetry ? () => {
+              resetError()
+              form.handleSubmit(onSubmit)()
+            } : undefined}
+            onDismiss={() => resetError()}
+          />
+        </AnimatePresence>
+      )}
+
+      <SubscriptionExpiredMessage isOpen={showSubscriptionMessage} onClose={() => setShowSubscriptionMessage(false)} />
+      <InsufficientCreditsMessage isOpen={showCreditMessage} onClose={() => setShowCreditMessage(false)} />
+      <FreeUserWelcomeMessage isOpen={showWelcomeModal} onClose={() => setShowWelcomeModal(false)} />
 
       <GeneratedImageDisplay
         isLoading={isLoading}
         generatedCompressedImage={generatedCompressedImage}
         generatedOriginalImage={generatedOriginalImage}
-        generatedImageData={generatedImageData}
+        generatedImageData={generatedImageData as any}
       />
     </div>
   )

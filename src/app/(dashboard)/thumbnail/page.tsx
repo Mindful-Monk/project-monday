@@ -1,27 +1,20 @@
 "use client"
-import React, { useState } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Wand2, Pencil, Sparkle as SparkleIcon, ImagePlus, Wand } from 'lucide-react'
+import React, { useState, Suspense } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { Wand2, Pencil, ImagePlus } from 'lucide-react'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import Image from 'next/image'
-import { Sparkles, Zap, ArrowRight, Plus, Slash, CreditCard, Sparkle, X } from 'lucide-react'
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
-import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb"
 import { useSession } from 'next-auth/react'
-import ExploreImages from '@/components/ExploreImages'
-import Link from 'next/link'
 import { useToast } from '@/context/ToastContext'
 import Sidebar from '@/components/Sidebar'
 import { formSchema, FormData } from '@/lib/api/thumbnailGenerateApi'
 import { useCreditCalculation } from '@/hooks/useCreditCalculation'
-import { useJobPersistence } from '@/hooks/useJobPersistence'
 import { useImageGeneration } from '@/hooks/useImageGeneration'
 import { TextFieldSection } from '@/components/thumbnail-generate/TextFieldSection'
 import { FaceFieldSection } from '@/components/thumbnail-generate/FaceFieldSection'
-import { StyleFieldSection, AspectRatioFieldSection, ModelVersionFieldSection, CustomInstructionsFieldSection } from '@/components/thumbnail-generate/OtherFieldSections'
+import { StyleFieldSection, CustomInstructionsFieldSection, SettingsPanel } from '@/components/thumbnail-generate/OtherFieldSections'
 import { GenerateButton } from '@/components/thumbnail-generate/GenerateButton'
 import { GeneratedImageDisplay } from '@/components/thumbnail-generate/GeneratedImageDisplay'
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
@@ -32,14 +25,17 @@ import HeaderDashboard from '@/components/HeaderDashboard'
 import UpdatePopup2 from '@/components/UpdatePopup2'
 import { EditTabContent } from '@/components/thumbnail-generate/EditTabContent'
 import { EnhanceTabContent } from '@/components/thumbnail-generate/EnhanceTabContent'
+import { GenerationErrorDisplay } from '@/components/thumbnail-generate/GenerationErrorDisplay'
 import ParticleBackground from '@/components/ParticleBackground'
 
 const Page = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
     const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
     const [generatedImageData, setGeneratedImageData] = useState<FormData>()
+    const [lastFormData, setLastFormData] = useState<FormData | null>(null)
     const [showCreditMessage, setShowCreditMessage] = useState(false)
     const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false)
+    const [showWelcomeModal, setShowWelcomeModal] = useState(false)
     const [modelVersion, setModelVersion] = useState("V4")
     const [showV4Banner, setShowV4Banner] = useState(true)
     const [activeTab, setActiveTab] = useState<'generate' | 'edit' | 'enhance'>('generate')
@@ -63,26 +59,8 @@ const Page = () => {
 
     // Use custom hooks
     const creditCost = useCreditCalculation({ form })
-    const { saveJob, clearJob } = useJobPersistence({
-        status,
-        onJobResumed: (jobId, aspectRatio) => {
-            if (aspectRatio) {
-                setGeneratedImageData({ aspectRatio } as FormData);
-            }
-            resumeJobPolling(jobId, aspectRatio)
-        },
-        onJobCompleted: (imageUrl, compressedUrl) => {
-            setGeneratedOriginalImage(imageUrl)
-            setGeneratedCompressedImage(compressedUrl)
-        },
-        onJobFailed: () => {
-            toast.showError("Image generation failed")
-        },
-        updateSession: update,
-        showSuccessToast: toast.showSuccess,
-    })
 
-    const { isLoading, progress, submitGeneration, resumeJobPolling } = useImageGeneration({
+    const { isLoading, progress, errorInfo, resetError, submitGeneration } = useImageGeneration({
         onSuccess: (formData, originalUrl, compressedUrl) => {
             setGeneratedImageData(formData)
             setGeneratedOriginalImage(originalUrl)
@@ -92,8 +70,6 @@ const Page = () => {
             toast.showError(message)
         },
         updateSession: update,
-        saveJob,
-        clearJob,
         showSuccessToast: toast.showSuccess,
     })
 
@@ -108,11 +84,21 @@ const Page = () => {
         }
         const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
         if (totalCredits < parseInt(creditCost)) {
-            setShowCreditMessage(true)
+            const userPlan = session?.user.subscriptionPlan || 'Free'
+            if (userPlan === 'Free') {
+                setShowWelcomeModal(true)
+            } else {
+                setShowCreditMessage(true)
+            }
             return
         }
 
         setShowCreditMessage(false)
+        setLastFormData(data)
+        resetError()
+        // Clear previous results before starting new generation
+        setGeneratedOriginalImage("")
+        setGeneratedCompressedImage("")
         await submitGeneration(data)
     }
 
@@ -185,106 +171,108 @@ const Page = () => {
                                 ))}
                             </div>
 
-                            {/* ── Card Body — */}
-                            <div className="bg-[#1f1f1f]  rounded-b-3xl rounded-tr-3xl overflow-hidden">
-                                <AnimatePresence mode="wait">
-                                    {activeTab === 'generate' && (
-                                        <motion.div
-                                            key="generate"
-                                            initial={{ opacity: 0, y: 8 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, y: -8 }}
-                                            transition={{ duration: 0.2, ease: 'easeInOut' }}
-                                        >
-                                            <Form {...form}>
-                                                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-0">
-                                                    <div className='px-3 py-3 md:px-5 md:py-4'>
-                                                        {/* Video Title Input */}
-                                                        <FormField
-                                                            control={form.control}
-                                                            name="videoTitle"
-                                                            render={({ field }) => (
-                                                                <FormItem className="mb-0">
-                                                                    <FormControl>
-                                                                        <div className="relative">
-                                                                            <textarea
-                                                                                rows={2}
-                                                                                placeholder={typewriterPlaceholder || " "}
-                                                                                {...field}
-                                                                                className="
-                                                                                w-full resize-none
-                                                                                text-sm md:text-base text-white
-                                                                                bg-transparent
-                                                                                border-none outline-none ring-0 shadow-none
-                                                                                focus:ring-0 focus:border-none focus:shadow-none focus:outline-none
-                                                                                px-1 md:px-2 py-2 md:py-3
-                                                                                placeholder:text-white/25
-                                                                                leading-relaxed
-                                                                            "
-                                                                            />
-                                                                        </div>
-                                                                    </FormControl>
-                                                                    <FormMessage />
-                                                                </FormItem>
-                                                            )}
-                                                        />
+                            {/* Tab card body — all 3 tabs always mounted, height animated */}
+                            <div className=" rounded-b-3xl rounded-tr-3xl overflow-hidden">
 
-                                                        {/* Options Bar */}
-                                                        <div className='flex flex-col md:flex-row md:justify-between md:items-center gap-3'>
-                                                            <div className='flex flex-wrap gap-1.5 md:gap-2'>
-                                                                <TextFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
-                                                                <FaceFieldSection form={form} />
-                                                                <StyleFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
-                                                                <AspectRatioFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
-                                                                <ModelVersionFieldSection
-                                                                    form={form}
-                                                                    onModelVersionChange={setModelVersion}
-                                                                    userPlan={session?.user.subscriptionPlan}
-                                                                />
-                                                                <CustomInstructionsFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
-                                                            </div>
-                                                            <div className="w-full md:w-auto">
-                                                                <GenerateButton
-                                                                    isLoading={isLoading}
-                                                                    isDisabled={false}
-                                                                    creditCost={creditCost}
-                                                                />
-                                                            </div>
-                                                        </div>
+                                {/* Generate tab */}
+                                <motion.div
+                                    initial={{ height: 'auto', opacity: 1 }}
+                                    animate={activeTab === 'generate'
+                                        ? { height: 'auto', opacity: 1 }
+                                        : { height: 0, opacity: 0 }
+                                    }
+                                    transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+                                    style={{ overflow: 'hidden' }}
+                                >
+                                    <Form {...form}>
+                                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-0 bg-[#1f1f1f]">
+                                            <div className='px-3 py-3 md:px-5 md:py-4'>
+                                                {/* Video Title Input */}
+                                                <FormField
+                                                    control={form.control}
+                                                    name="videoTitle"
+                                                    render={({ field }) => (
+                                                        <FormItem className="mb-0">
+                                                            <FormControl>
+                                                                <div className="relative">
+                                                                    <textarea
+                                                                        rows={2}
+                                                                        placeholder={typewriterPlaceholder || " "}
+                                                                        {...field}
+                                                                        className="
+                                                                        w-full resize-none
+                                                                        text-sm md:text-base text-white
+                                                                        bg-transparent
+                                                                        border-none outline-none ring-0 shadow-none
+                                                                        focus:ring-0 focus:border-none focus:shadow-none focus:outline-none
+                                                                        px-1 md:px-2 py-2 md:py-3
+                                                                        placeholder:text-white/25
+                                                                        leading-relaxed
+                                                                    "
+                                                                    />
+                                                                </div>
+                                                            </FormControl>
+                                                            <FormMessage />
+                                                        </FormItem>
+                                                    )}
+                                                />
+
+                                                {/* Options Bar */}
+                                                <div className='flex flex-col md:flex-row md:justify-between md:items-center gap-3'>
+                                                    <div className='flex flex-wrap gap-1.5 md:gap-2'>
+                                                        <TextFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
+                                                        <FaceFieldSection form={form} />
+                                                        <StyleFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
+                                                        <CustomInstructionsFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
+                                                        <SettingsPanel form={form} userPlan={session?.user.subscriptionPlan} onModelVersionChange={setModelVersion} />
                                                     </div>
-                                                </form>
-                                            </Form>
-                                        </motion.div>
-                                    )}
-
-                                    {activeTab === 'edit' && (
-                                        <motion.div
-                                            key="edit"
-                                            initial={{ opacity: 0, y: 8 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, y: -8 }}
-                                            transition={{ duration: 0.2, ease: 'easeInOut' }}
-                                        >
-                                            <div className='px-3 py-3 md:px-5 md:py-5'>
-                                                <EditTabContent />
+                                                    <div className="w-full md:w-auto">
+                                                        <GenerateButton
+                                                            isLoading={isLoading}
+                                                            isDisabled={false}
+                                                            creditCost={creditCost}
+                                                        />
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </motion.div>
-                                    )}
+                                        </form>
+                                    </Form>
+                                </motion.div>
 
-                                    {activeTab === 'enhance' && (
-                                        <motion.div
-                                            key="enhance"
-                                            initial={{ opacity: 0, y: 8 }}
-                                            animate={{ opacity: 1, y: 0 }}
-                                            exit={{ opacity: 0, y: -8 }}
-                                            transition={{ duration: 0.2, ease: 'easeInOut' }}
-                                        >
-                                            <div className='px-3 py-3 md:px-5 md:py-5'>
-                                                <EnhanceTabContent />
-                                            </div>
-                                        </motion.div>
-                                    )}
-                                </AnimatePresence>
+                                {/* Edit tab */}
+                                <motion.div
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={activeTab === 'edit'
+                                        ? { height: 'auto', opacity: 1 }
+                                        : { height: 0, opacity: 0 }
+                                    }
+                                    transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+                                    style={{ overflow: 'hidden' }}
+                                >
+                                    <div className=''>
+                                        <Suspense fallback={null}>
+                                            <EditTabContent />
+                                        </Suspense>
+                                    </div>
+                                </motion.div>
+
+                                {/* Enhance tab */}
+                                <motion.div
+                                    initial={{ height: 0, opacity: 0 }}
+                                    animate={activeTab === 'enhance'
+                                        ? { height: 'auto', opacity: 1 }
+                                        : { height: 0, opacity: 0 }
+                                    }
+                                    transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
+                                    style={{ overflow: 'hidden' }}
+                                >
+                                    <div >
+                                        <Suspense fallback={null}>
+                                            <EnhanceTabContent />
+                                        </Suspense>
+                                    </div>
+                                </motion.div>
+
                             </div>
                         </div>
 
@@ -316,54 +304,55 @@ const Page = () => {
                         )}
 
                         {/* Loading Animation — Generate tab only */}
-                        {activeTab === 'generate' && isLoading && (
-                            <div className='my-8 md:my-16 flex items-center justify-center px-2'>
-                                <div className='w-full max-w-2xl'>
-                                    <GeneratingImageAnimation
-                                        loading={isLoading}
-                                        aspectRatio={generatedImageData?.aspectRatio || form.watch("aspectRatio")}
-                                        progress={progress}
-                                        modelVersion={modelVersion}
-                                    />
+                        <div className={activeTab !== 'generate' ? 'hidden' : ''}>
+                            {isLoading && (
+                                <div className='my-8 md:my-16 flex items-center justify-center px-2'>
+                                    <div className='w-full max-w-2xl'>
+                                        <GeneratingImageAnimation
+                                            loading={isLoading}
+                                            aspectRatio={generatedImageData?.aspectRatio || form.watch("aspectRatio")}
+                                            progress={progress}
+                                            modelVersion={modelVersion}
+                                        />
+                                    </div>
                                 </div>
-                            </div>
-                        )}
-
-                        {/* Card 1 — Subscription expired */}
-                        {activeTab === 'generate' && showSubscriptionMessage && (
-                            <SubscriptionExpiredMessage />
-                        )}
-
-                        {/* Card 2 — Out of credits */}
-                        {activeTab === 'generate' && showCreditMessage && (
-                            <InsufficientCreditsMessage />
-                        )}
-
-                        {/* Card 3 — New user, no credits, no plan */}
-                        {activeTab === 'generate'
-                            && status === 'authenticated'
-                            && !isLoading
-                            && !generatedCompressedImage
-                            && !showCreditMessage
-                            && !showSubscriptionMessage
-                            && (session?.user.credits || 0) === 0
-                            && (session?.user.subscriptionCredits || 0) === 0 && (
-                                <FreeUserWelcomeMessage />
                             )}
+                        </div>
 
-                        {/* Generated Image — Generate tab only */}
-                        {activeTab === 'generate' && (
+                        {/* Messages — Generate tab only, hidden (not unmounted) when on other tabs */}
+                        <div className={activeTab !== 'generate' ? 'hidden' : ''}>
+                            {!isLoading && errorInfo && (
+                                <AnimatePresence>
+                                    <GenerationErrorDisplay
+                                        message={errorInfo.message}
+                                        isRetrying={false}
+                                        variant={errorInfo.variant || 'error'}
+                                        onRetry={errorInfo.canRetry && lastFormData ? () => {
+                                            resetError()
+                                            onSubmit(lastFormData)
+                                        } : undefined}
+                                        onDismiss={resetError}
+                                    />
+                                </AnimatePresence>
+                            )}
+                            <SubscriptionExpiredMessage isOpen={showSubscriptionMessage} onClose={() => setShowSubscriptionMessage(false)} />
+                            <InsufficientCreditsMessage isOpen={showCreditMessage} onClose={() => setShowCreditMessage(false)} />
+                        </div>
+
+                        {/* Generated Image — always mounted, hidden (not unmounted) on other tabs to preserve inline editor state */}
+                        <div className={activeTab !== 'generate' ? 'hidden' : ''}>
                             <GeneratedImageDisplay
                                 isLoading={isLoading}
                                 generatedCompressedImage={generatedCompressedImage}
                                 generatedOriginalImage={generatedOriginalImage}
                                 generatedImageData={generatedImageData}
                             />
-                        )}
+                        </div>
 
 
                     </div>
                 </div>
+                <FreeUserWelcomeMessage isOpen={showWelcomeModal} onClose={() => setShowWelcomeModal(false)} />
             </Sidebar>
         </div>
     )

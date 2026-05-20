@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useCallback } from 'react';
-import { X } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { X, Download, Calendar, User, Tag, Layers, Crop, Wand2, FileText, ChevronDown } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { ImageData } from '@/types';
 import SuperUserControls from './SuperUserControls';
@@ -11,11 +11,22 @@ interface ImageModalProps {
     onClose: () => void;
 }
 
+const metaFieldIcons: Record<string, React.ReactNode> = {
+    'Text on Thumbnail': <Tag size={13} />,
+    'Include Person': <User size={13} />,
+    'Style': <Wand2 size={13} />,
+    'Model Version': <Layers size={13} />,
+    'Aspect Ratio': <Crop size={13} />,
+    'Custom Instructions': <FileText size={13} />,
+    'Date Created': <Calendar size={13} />,
+};
+
 const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const { data: session } = useSession();
     const isSuperUser = session?.user.isSuperUser;
-     const { handleDownload } = useDownload();
+    const { handleDownload } = useDownload();
+    const [showAllDetails, setShowAllDetails] = useState(false);
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
@@ -44,7 +55,6 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
             document.addEventListener('keydown', handleEscape);
             document.addEventListener('keydown', handleTab);
             document.body.style.overflow = 'hidden';
-
             const closeButton = modalRef.current?.querySelector('button');
             closeButton?.focus();
         }
@@ -66,84 +76,150 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
 
     if (!isOpen) return null;
 
+    const technicalDetails = [
+        ['Text on Thumbnail', image?.textOnThumbnail],
+        ['Include Person', image?.includePerson],
+        ['Style', image?.style],
+        ['Model Version', image?.modelVersion === 'V2_Fast' ? 'V2 Fast' : image?.modelVersion],
+        ['Aspect Ratio', image?.aspectRatio],
+        ['Custom Instructions', image?.customInstruction],
+        ['Date Created', formatTimestamp(image.createdAt)],
+    ].filter(([_, v]) => v !== undefined && v !== null && v !== '');
+
     return (
+        /* ── Backdrop ── */
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-md"
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            style={{
+                background: 'rgba(0,0,0,0.85)',
+                backdropFilter: 'blur(20px)',
+                WebkitBackdropFilter: 'blur(20px)',
+            }}
             onClick={onClose}
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
         >
+            {/*
+             * Modal Card
+             * Desktop: Split Row Layout, 80% screen height, fixed sidebar
+             * Mobile: Scrollable column layout that adjusts automatically to content height
+             */}
             <div
                 ref={modalRef}
-                className="relative bg-white dark:bg-zinc-900 rounded-xl shadow-2xl w-fit h-fit max-h-[85vh] max-w-[85vw] mx-4 p-0 flex flex-col md:flex-row overflow-hidden"
+                className="relative flex flex-col sm:flex-row w-full max-w-[1100px] h-auto max-h-[90vh] sm:h-[80vh] rounded-2xl border border-white/[0.08] overflow-y-auto sm:overflow-hidden"
+                style={{
+                    background: 'rgba(10,10,15,0.98)',
+                    boxShadow: '0 40px 120px rgba(0,0,0,0.9), 0 0 60px rgba(139,92,246,0.15)',
+                }}
                 onClick={(e) => e.stopPropagation()}
             >
+                {/* ── Close Button ── */}
                 <button
                     onClick={onClose}
-                    className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/50 text-white hover:bg-black/70 transition-colors"
                     aria-label="Close modal"
+                    className="absolute top-4 right-4 z-20 w-9 h-9 flex items-center justify-center rounded-full border border-white/[0.12] text-white/80 cursor-pointer transition-all duration-200 hover:bg-red-500/20 hover:text-red-400 bg-black/60 backdrop-blur-md"
                 >
-                    <X size={20} />
+                    <X size={16} />
                 </button>
 
-                <div className="flex-1 flex items-center justify-center p-4 min-h-0">
-                    <div className="relative w-full h-full flex items-center justify-center">
-                        <img
-                            src={image.compressedUrl}
-                            alt={image.videoTitle}
-                            className="max-w-full max-h-full object-contain rounded-lg"
-                            style={{
-                                maxHeight: '80vh',
-                                maxWidth: '100%',
-                                height: 'auto',
-                                width: 'auto'
-                            }}
-                        />
-                    </div>
+                {/* ── Left Side: Image Pane ── */}
+                <div className="w-full sm:flex-1 bg-black/40 flex items-center justify-center p-4 sm:p-6 sm:h-full sm:min-h-0 relative">
+                    <img
+                        src={image.compressedUrl}
+                        alt={image.videoTitle}
+                        className="w-full h-auto sm:h-full sm:w-auto object-contain rounded-xl"
+                        style={{
+                            boxShadow: '0 24px 80px rgba(0,0,0,0.7)',
+                            display: 'block',
+                        }}
+                    />
                 </div>
 
-                <div className="w-full md:w-80 p-6 overflow-y-auto space-y-4 bg-gray-50 dark:bg-zinc-800 md:max-h-full">
-                    <h2 id="modal-title" className="text-xl font-semibold text-gray-900 dark:text-white">
-                        Details
-                    </h2>
+                {/* ── Right Side: Sidebar/Details Pane ── */}
+                <div className="w-full sm:w-[320px] flex-shrink-0 border-t sm:border-t-0 sm:border-l border-white/[0.06] flex flex-col bg-[#0d0d12]/95 sm:h-full sm:overflow-y-auto">
+                    
+                    {/* Header info (Title & Creator) */}
+                    <div className="p-5 sm:p-6 space-y-4">
+                        <div>
+                            <h3 id="modal-title" className="text-base sm:text-lg font-bold text-white leading-snug mb-2 pr-8">
+                                {image.videoTitle}
+                            </h3>
+                            <div className="flex items-center gap-1.5 text-zinc-400 text-xs sm:text-sm">
+                                <User size={13} className="text-purple-400" />
+                                <span>By <span className="text-white font-medium">{image.author.name}</span></span>
+                            </div>
+                        </div>
 
-                    <div className="space-y-3">
-                        {[
-                            ["Video Title", image.videoTitle],
-                            ["Author", image?.author?.name],
-                            ["Text on Thumbnail", image?.textOnThumbnail],
-                            ["Include Person", image?.includePerson],
-                            ["Style", image?.style],
-                            ["Model Version", image?.modelVersion === "V2_Fast"? "V2 Fast": image?.modelVersion],
-                            ["Aspect Ratio", image?.aspectRatio],
-                            ["Custom Instructions", image?.customInstruction],
-                        ]
-                            //filter out empty/undefined/null values
-                            .filter(([_, value]) => value !== undefined && value !== null && value !== "")
-                            .map(([label, value], index) => (
-                                <div key={index}>
-                                    <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">{label}</h3>
-                                    <p className="text-gray-900 dark:text-white">{String(value)}</p>
+                        <hr className="border-white/[0.06]" />
+
+                        {/* Mobile technical details toggle */}
+                        <div className="block sm:hidden">
+                            <button
+                                onClick={() => setShowAllDetails(!showAllDetails)}
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-400 hover:text-purple-300 transition-colors uppercase tracking-wider bg-transparent p-0 border-none cursor-pointer"
+                            >
+                                <span>{showAllDetails ? 'Hide details' : 'More details'}</span>
+                                <ChevronDown
+                                    size={12}
+                                    className={`transform transition-transform duration-200 ${showAllDetails ? 'rotate-180' : ''}`}
+                                />
+                            </button>
+                        </div>
+
+                        {/* Details rows: Always shown on desktop, toggleable on mobile */}
+                        <div className={`${showAllDetails ? 'flex' : 'hidden'} sm:flex flex-col gap-4`}>
+                            {technicalDetails.map(([label, value], i) => (
+                                <div key={i} className="space-y-1">
+                                    <div
+                                        className="flex items-center gap-1.5 text-zinc-500"
+                                        style={{
+                                            fontSize: '0.68rem',
+                                            fontWeight: 600,
+                                            letterSpacing: '0.05em',
+                                            textTransform: 'uppercase',
+                                        }}
+                                    >
+                                        {metaFieldIcons[label as string]}
+                                        {label}
+                                    </div>
+                                    <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed word-break break-word">
+                                        {String(value)}
+                                    </p>
                                 </div>
                             ))}
 
-                        {/* Always show Date Created */}
-                        <div>
-                            <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Date Created</h3>
-                            <p className="text-gray-900 dark:text-white">{formatTimestamp(image.createdAt)}</p>
+                            {isSuperUser && (
+                                <div className="pt-2">
+                                    <SuperUserControls image={image} />
+                                </div>
+                            )}
                         </div>
-
-                        {/* Show SuperUser controls if allowed */}
-                        {isSuperUser && <SuperUserControls image={image} />}
                     </div>
 
-                    <button
-                        onClick={() => handleDownload(image.url, image.videoTitle)}
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                    >
-                        Download
-                    </button>
+                    {/* Action pane at bottom (Desktop: push to bottom, Mobile: flows naturally) */}
+                    <div className="mt-auto p-5 sm:p-6 border-t border-white/[0.06] bg-[#0d0d12]/98 flex-shrink-0">
+                        <button
+                            onClick={() => handleDownload(image.url, image.videoTitle)}
+                            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm text-white cursor-pointer transition-all duration-200"
+                            style={{
+                                background: 'linear-gradient(135deg, #7c3aed, #5b21b6)',
+                                border: '1px solid rgba(139,92,246,0.3)',
+                                boxShadow: '0 8px 24px rgba(109,40,217,0.35)',
+                            }}
+                            onMouseEnter={e => {
+                                (e.currentTarget as HTMLButtonElement).style.opacity = '0.9';
+                                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 32px rgba(109,40,217,0.5)';
+                            }}
+                            onMouseLeave={e => {
+                                (e.currentTarget as HTMLButtonElement).style.opacity = '1';
+                                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 24px rgba(109,40,217,0.35)';
+                            }}
+                        >
+                            <Download size={15} />
+                            Download
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>

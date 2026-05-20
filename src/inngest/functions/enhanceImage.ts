@@ -2,8 +2,10 @@ import { inngest } from "../client";
 import generateGeminiEnhance from "@/lib/(imageEnhance)/generateGeminiEnhance";
 import uploadImgToS3 from "@/lib/uploadImgToS3";
 import User from "@/models/user.model";
+import Job from "@/models/job.model";
 import GeneratedImage from "@/models/generatedImage.model";
 import mongoose from "mongoose";
+import { humanizeError } from "@/lib/humanizeError";
 
 export const enhanceImage = inngest.createFunction(
     {
@@ -11,9 +13,27 @@ export const enhanceImage = inngest.createFunction(
         name: "Enhance Image",
         retries: 2,
         triggers: [{ event: "image.enhance" }],
+        onFailure: async ({ error, event }) => {
+            try {
+                const jobId = (event.data as any).event?.data?.jobId;
+                if (jobId) {
+                    await Job.findByIdAndUpdate(jobId, {
+                        status: "failed",
+                        error: humanizeError(error?.message || "Image enhancement failed after all retries."),
+                        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+                    });
+                }
+            } catch (e) {
+                console.error("CRITICAL: onFailure handler failed:", e);
+            }
+        },
     },
     async ({ event, step }) => {
-        const { userId, data, cost } = event.data;
+        const { userId, jobId, data, cost } = event.data;
+
+        await step.run("mark-processing", async () => {
+            await Job.findByIdAndUpdate(jobId, { status: "processing" });
+        });
 
         try {
             // Step 1: Generate and Upload
@@ -38,23 +58,20 @@ export const enhanceImage = inngest.createFunction(
                 return await uploadImgToS3({ generatedImg: bufferImg });
             });
 
-            // Step 3: Save to database
+            // Step 2: Save to database
             await step.run("save-to-database", async () => {
-                const newImageData = {
+                await new GeneratedImage({
                     userId: new mongoose.Types.ObjectId(userId),
                     url: uploadedUrls.originalImageUrl,
                     compressedUrl: uploadedUrls.compressedImageUrl || undefined,
-                    modelVersion: "V1", // Consistent with saveImgToDB logic for thumbnail-enhance
+                    modelVersion: "V1",
                     isPrivate: true,
                     showInExplore: false,
-                };
-
-                const newImage = new GeneratedImage(newImageData);
-                await newImage.save();
+                }).save();
             });
 
-            // Step 4: Update user credits and release lock
-            await step.run("update-user", async () => {
+            // Step 3: Deduct credits
+            await step.run("deduct-credits", async () => {
                 const user = await User.findById(userId);
                 if (!user) throw new Error("User not found during credit deduction");
 
@@ -74,25 +91,30 @@ export const enhanceImage = inngest.createFunction(
                 await User.findByIdAndUpdate(userId, {
                     subscriptionCredits: subCredits,
                     credits: credits,
-                    isProcessing: false,
-                    processingStartedAt: null,
                 });
             });
 
-            return {
-                success: true,
-                result: {
-                    originalImageUrl: uploadedUrls.originalImageUrl,
-                    compressedImageUrl: uploadedUrls.compressedImageUrl,
-                },
-            };
+            // Step 4: Mark completed
+            await step.run("mark-completed", async () => {
+                await Job.findByIdAndUpdate(jobId, {
+                    status: "completed",
+                    result: {
+                        imageUrl: uploadedUrls.originalImageUrl,
+                        compressedUrl: uploadedUrls.compressedImageUrl,
+                    },
+                    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+                });
+            });
 
-        } catch (error) {
-            // Release lock on error
-            await step.run("release-lock-on-error", async () => {
-                await User.findByIdAndUpdate(userId, {
-                    isProcessing: false,
-                    processingStartedAt: null,
+            return { success: true };
+
+        } catch (error: any) {
+            await step.run("mark-failed", async () => {
+                const errorMessage = humanizeError(error?.message || "Image enhancement failed. Please try again.");
+                await Job.findByIdAndUpdate(jobId, {
+                    status: "failed",
+                    error: errorMessage,
+                    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
                 });
             });
 

@@ -2,13 +2,12 @@
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Zap, ImageIcon, Plus, X, Loader2, UploadCloud, Sparkle } from 'lucide-react';
+import { Plus, X, Loader2, UploadCloud, Sparkle } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { useToast } from '@/context/ToastContext';
 import {
@@ -19,6 +18,9 @@ import {
     FormMessage,
 } from "@/components/ui/form";
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage';
+import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage';
+import { useEditJob } from '@/hooks/useEditJob';
+import GeneratingImageAnimation from '@/components/GeneratingImageAnimation';
 
 
 // --- Schema ---
@@ -32,21 +34,19 @@ const formSchema = z.object({
 // --- Props Interface ---
 interface EditThumbnailProps {
     initialImage: string;
-    onSuccess: (newImage: string, promptText: string) => void; // Callback to update the Timeline
+    onSuccess: (newImage: string, promptText: string) => void;
 }
 
 export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) => {
-    // State
-    const [isLoading, setIsLoading] = useState(false);
+    // UI state
     const [uploadedImages, setUploadedImages] = useState<string[]>([]);
     const [isDragging, setIsDragging] = useState(false);
-    const [progress, setProgress] = useState(0);
     const [showCreditMessage, setShowCreditMessage] = useState(false);
     const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false)
 
     // Refs & Hooks
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const { data: session, status, update } = useSession();
+    const { data: session, status } = useSession();
     const toast = useToast();
 
     // Config
@@ -60,39 +60,18 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
         },
     });
 
-    // --- Helpers ---
-    async function imageUrlToBase64(imgUrl: string) {
-        try {
-            const response = await fetch(imgUrl);
-            const blob = await response.blob();
-            return new Promise<string>((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onloadend = () => resolve(reader.result as string);
-                reader.onerror = reject;
-                reader.readAsDataURL(blob);
-            });
-        } catch (error) {
-            console.error("Error converting image to base64:", error);
-            return "";
-        }
-    }
-
-    // --- Initialization: Ensure we have the base image ---
-    useEffect(() => {
-        // Only load the initial image into state IF the user hasn't uploaded anything else yet
-        // This ensures the AI has *at least* the original image to work with contextually
-        const init = async () => {
-            if (initialImage && uploadedImages.length === 0) {
-                // Optional: If you want to VISUALLY show the previous image as an "uploaded" thumbnail, 
-                // uncomment the lines below. Otherwise, we send it silently in the backend logic.
-
-                /* const base64 = initialImage.startsWith('data:') ? initialImage : await imageUrlToBase64(initialImage);
-                if(base64) setUploadedImages([base64]);
-                */
-            }
-        }
-        init();
-    }, [initialImage]);
+    // Shared edit hook — handles API call, polling, progress, errors
+    const { isLoading, progress, submitEdit } = useEditJob({
+        onSuccess: (imageUrl, promptText) => {
+            onSuccess(imageUrl, promptText);
+            toast.showSuccess("Image edited successfully!");
+            form.reset();
+            setUploadedImages([]);
+        },
+        onError: (message) => {
+            toast.showError(message);
+        },
+    });
 
     // Sync state with React Hook Form
     useEffect(() => {
@@ -173,94 +152,10 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
             return
         }
 
-
         setShowCreditMessage(false);
 
-        setIsLoading(true);
-        setProgress(0);
-
-        // Progress Simulation
-        const interval = setInterval(() => {
-            setProgress((prev) => (prev >= 90 ? 90 : prev + 2));
-        }, 150);
-
-        try {
-            // Prepare payload: Combine uploaded images + original image if needed
-            // Logic: If user uploaded nothing, we MUST send initialImage. 
-            // If they uploaded reference images, we typically still want initialImage as the target.
-
-            // NOTE: You might need to adjust this logic depending on your exact API requirements.
-            // Usually, "Edit" APIs require an `init_image` and a `mask` or `prompt`.
-            // Here assuming your API takes an array of images.
-
-            let finalImages = [...uploadedImages];
-            if (finalImages.length === 0 && initialImage) {
-                // Convert initial image URL to base64 if your API requires base64
-                const base64Initial = await imageUrlToBase64(initialImage);
-                if (base64Initial) finalImages = [base64Initial];
-            } else if (finalImages.length > 0 && initialImage) {
-                // If using uploaded images as style ref, you might still want the initial image first
-                const base64Initial = await imageUrlToBase64(initialImage);
-                if (base64Initial) finalImages = [base64Initial, ...finalImages];
-            }
-
-            const payloadData = { ...data, images: finalImages };
-
-            // 1. Generate API (Triggers Inngest)
-            const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/editingImage`, { data: payloadData });
-
-            if (res.data.jobId) {
-                const jobId = res.data.jobId;
-
-                // Poll for status
-                const pollInterval = setInterval(async () => {
-                    try {
-                        const statusRes = await axios.get(
-                            `${process.env.NEXT_PUBLIC_API_URL}/api/imageStatus/${jobId}`
-                        );
-
-                        if (statusRes.data.status === "completed") {
-                            clearInterval(pollInterval);
-                            clearInterval(interval);
-
-                            await update(); // Refresh credits
-
-                            if (statusRes.data.image) {
-                                onSuccess(statusRes.data.image.url, data.textPrompt);
-                                toast.showSuccess("Image edited successfully!");
-                            } else {
-                                toast.showSuccess("Image edited! Check your library.");
-                            }
-
-                            // Reset form
-                            form.reset();
-                            setUploadedImages([]);
-                            setProgress(100);
-                            setIsLoading(false);
-                        } else if (statusRes.data.status === "failed") {
-                            clearInterval(pollInterval);
-                            clearInterval(interval);
-                            setIsLoading(false);
-                            toast.showError("Image editing failed");
-                        }
-                    } catch (pollError) {
-                        console.error("Polling error:", pollError);
-                        // Don't stop polling on transient errors, but maybe limit retries in a real app
-                    }
-                }, 2000);
-            } else {
-                throw new Error("No job ID returned");
-            }
-
-        } catch (error: any) {
-            console.error(error);
-            clearInterval(interval);
-            const message = axios.isAxiosError(error)
-                ? error.response?.data?.message || error.message
-                : 'Editing failed. Please try again.';
-            toast.showError(message);
-            setIsLoading(false);
-        }
+        // Use the shared hook — it handles progress, polling, errors
+        await submitEdit(data.textPrompt, uploadedImages, initialImage);
     }
 
     return (
@@ -364,11 +259,6 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
 
                                     {/* Left: Attachments */}
                                     <div className="flex items-center gap-2">
-                                        {/* <div className="flex items-center gap-1.5 px-2 py-1 bg-white/5 border border-white/5 rounded-lg text-[10px] text-gray-400 select-none">
-                                            <ImageIcon className="w-3 h-3 text-purple-400" />
-                                            <span>Image Context</span>
-                                        </div> */}
-                                        {/* <div className="h-4 w-px bg-white/10 mx-1" /> */}
                                         <input
                                             type="file"
                                             ref={fileInputRef}
@@ -415,11 +305,25 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
                     </div>
                 </div>
             </form>
-            {showCreditMessage && (
-                <div className="mt-4">
-                    <InsufficientCreditsMessage />
-                </div>
-            )}
+            <InsufficientCreditsMessage isOpen={showCreditMessage} onClose={() => setShowCreditMessage(false)} />
+            <SubscriptionExpiredMessage isOpen={showSubscriptionMessage} onClose={() => setShowSubscriptionMessage(false)} />
+            {/* Generation animation — matches EditTabContent */}
+            <AnimatePresence>
+                {isLoading && (
+                    <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="overflow-hidden mt-4"
+                    >
+                        <GeneratingImageAnimation
+                            loading={isLoading}
+                            aspectRatio="16:9"
+                            progress={progress}
+                        />
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </Form>
     );
 };

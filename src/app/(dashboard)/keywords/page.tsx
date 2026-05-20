@@ -508,17 +508,8 @@ const NeamXKeywordResearch: React.FC = () => {
                         </div>
 
                         {/* Error Messages */}
-                        {showSubscriptionMessage && (
-                            <div className="max-w-3xl mx-auto mb-8">
-                                <SubscriptionExpiredMessage />
-                            </div>
-                        )}
-
-                        {showCreditMessage && (
-                            <div className="max-w-3xl mx-auto mb-8">
-                                <InsufficientCreditsMessage />
-                            </div>
-                        )}
+                        <SubscriptionExpiredMessage isOpen={showSubscriptionMessage} onClose={() => setShowSubscriptionMessage(false)} />
+                        <InsufficientCreditsMessage isOpen={showCreditMessage} onClose={() => setShowCreditMessage(false)} />
 
                         {error && (
                             <div className="max-w-3xl mx-auto mb-8 bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex items-center gap-3">

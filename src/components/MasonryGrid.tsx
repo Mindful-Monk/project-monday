@@ -1,43 +1,64 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 interface MasonryGridProps {
     children: React.ReactNode;
+    columns?: number;
 }
 
+/**
+ * JS-distributed masonry grid that fills left-to-right across columns
+ * (row-major order), so the most recent image appears top-left, then
+ * top-middle, then top-right — not all stacked in column 1.
+ *
+ * We use a flex layout of column containers, distributing items
+ * in round-robin (item 0 → col 0, item 1 → col 1, item 2 → col 2,
+ * item 3 → col 0 …). This gives a natural left-to-right reading order.
+ */
 const MasonryGrid: React.FC<MasonryGridProps> = ({ children }) => {
-    const [columns, setColumns] = useState(3);
+    // Determine column count via CSS custom property fallback; we use
+    // a simple responsive approach via inline style + media queries in globals.css
+    const [columns, setColumns] = React.useState(3);
 
-    useEffect(() => {
-        const updateColumns = () => {
-            const width = window.innerWidth;
-            let newColumns;
-            if (width < 768) newColumns = 1;
-            else if (width < 1024) newColumns = 2;
-            else newColumns = 3;
-
-            setColumns(newColumns);
+    React.useLayoutEffect(() => {
+        const update = () => {
+            const w = window.innerWidth;
+            if (w < 640) setColumns(1);
+            else setColumns(2);
         };
-
-        updateColumns();
-        window.addEventListener('resize', updateColumns);
-        return () => window.removeEventListener('resize', updateColumns);
+        update();
+        window.addEventListener('resize', update);
+        return () => window.removeEventListener('resize', update);
     }, []);
 
-    // Simple row-first distribution: fill left-to-right, then next row
     const childArray = React.Children.toArray(children);
-    const columnArrays = Array.from({ length: columns }, () => [] as React.ReactNode[]);
 
-    // Distribute items row by row (left to right, then next row)
-    childArray.forEach((child, index) => {
-        const columnIndex = index % columns;
-        columnArrays[columnIndex].push(child);
+    // Distribute round-robin: item i goes to column (i % columns)
+    // This keeps left-to-right, top-to-bottom reading order.
+    const cols: React.ReactNode[][] = Array.from({ length: columns }, () => []);
+    childArray.forEach((child, i) => {
+        cols[i % columns].push(child);
     });
 
     return (
-        <div className="flex gap-4 items-start">
-            {columnArrays.map((column, columnIndex) => (
-                <div key={columnIndex} className="flex-1 flex flex-col gap-4">
-                    {column}
+        <div
+            style={{
+                display: 'flex',
+                gap: '1rem',
+                alignItems: 'flex-start',
+            }}
+        >
+            {cols.map((col, ci) => (
+                <div
+                    key={ci}
+                    style={{
+                        flex: '1 1 0',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '1rem',
+                        minWidth: 0,
+                    }}
+                >
+                    {col}
                 </div>
             ))}
         </div>

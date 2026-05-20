@@ -261,17 +261,8 @@ export default function VideoTitleGeneratorPage() {
               )}
 
               {/* Subscription / Credit Messages */}
-              {showSubscriptionMessage && (
-                <div className="mt-4">
-                  <SubscriptionExpiredMessage />
-                </div>
-              )}
-
-              {showCreditMessage && (
-                <div className="mt-4">
-                  <InsufficientCreditsMessage />
-                </div>
-              )}
+              <SubscriptionExpiredMessage isOpen={showSubscriptionMessage} onClose={() => setShowSubscriptionMessage(false)} />
+              <InsufficientCreditsMessage isOpen={showCreditMessage} onClose={() => setShowCreditMessage(false)} />
 
               {/* Error */}
               {error && (

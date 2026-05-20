@@ -49,16 +49,6 @@ const userSchema = new mongoose.Schema({
         default: false
     },
 
-    isProcessing: {
-        type: Boolean,
-        default: false
-    },
-
-    processingStartedAt: {
-        type: Date,
-        default: null
-    },
-
     customerId: {
         type: String,
     },

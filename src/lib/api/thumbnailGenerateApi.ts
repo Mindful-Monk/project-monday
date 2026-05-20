@@ -12,7 +12,7 @@ export const formSchema = z.object({
     faceImages: z.array(z.string()).max(7, "You can upload up to 7 images").optional(),
     style: z.string(),
     aspectRatio: z.string(),
-    customInstructions: z.string().max(1000, "Video title must not be more than 170 characters.").optional(),
+    customInstructions: z.string().max(1000, "Custom instructions must not be more than 1000 characters.").optional(),
     modelVersion: z.string(),
 });
 
@@ -28,11 +28,16 @@ export interface GenerateImageResponse {
 }
 
 export interface JobStatusResponse {
-    status: 'processing' | 'completed' | 'failed';
+    success: boolean;
+    status: 'queued' | 'processing' | 'completed' | 'failed';
+    type?: string;
     image?: {
         url: string;
         compressedUrl?: string;
+        category?: string[];
     };
+    error?: string;
+    createdAt?: string;
 }
 
 export interface SaveImageResponse {
@@ -46,27 +51,14 @@ export const generateImage = async (data: FormData): Promise<GenerateImageRespon
     const apiUrl = process.env.NEXT_PUBLIC_API_URL;
     const res = await axios.post(`${apiUrl}/api/generateThumbnail`, { data });
     return res.data;
-
-    // if (data.modelVersion === "V2_Fast") {
-    //     const res = await axios.post(`${apiUrl}/api/generateImageV2_Fast`, { data });
-    //     return res.data;
-    // } else if (data.modelVersion === "V2") {
-    //     const res = await axios.post(`${apiUrl}/api/generateImageV2`, { data });
-    //     return res.data;
-    // } else if (data.modelVersion === "V1") {
-    //     const res = await axios.post(`${apiUrl}/api/generateImage`, { data });
-    //     return res.data;
-    // }
-
-    // throw new Error('Invalid model version');
 };
 
 /**
- * Check job status for async image generation
+ * Check job status via the new /api/jobs endpoint
  */
 export const checkJobStatus = async (jobId: string): Promise<JobStatusResponse> => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-    const res = await axios.get(`${apiUrl}/api/imageStatus/${jobId}`);
+    const res = await axios.get(`${apiUrl}/api/jobs/${jobId}`);
     return res.data;
 };
 

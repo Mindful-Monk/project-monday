@@ -209,7 +209,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                       <div className="ml-4 pl-0 space-y-0.5">
                         {[
                           { name: 'Keywords', icon: Search, href: '/keywords' },
-                          { name: 'Video Title', label: 'New', icon: Type, href: '/title' },
+                          { name: 'Video Title', icon: Type, href: '/title' },
                         ].map((item) => (
                           <MenuItem key={item.name} item={item} collapsed={collapsed} isActive={isMenuItemActive(item.href)} onItemClick={handleItemClick} />
                         ))}
@@ -262,7 +262,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
 
           <div className="pt-2 border-t border-white/[0.06] space-y-0.5">
-            <MenuItem item={{ name: 'Changelog', icon: Clock, href: '/changelog', label: 'New' }} collapsed={collapsed} isActive={isMenuItemActive('/changelog')} onItemClick={handleItemClick} />
+            <MenuItem item={{ name: 'Changelog', icon: Clock, href: '/changelog' }} collapsed={collapsed} isActive={isMenuItemActive('/changelog')} onItemClick={handleItemClick} />
             <MenuItem item={{ name: 'Feedback', icon: MessageSquare, href: '/settings/feedback' }} collapsed={collapsed} isActive={isMenuItemActive('/settings/feedback')} onItemClick={handleItemClick} />
           </div>
 

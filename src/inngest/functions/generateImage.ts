@@ -4,6 +4,7 @@ import faceSwap from "@/lib/(imageGen)/faceSwap";
 import reframeSeg from "@/lib/reframeSeg";
 import uploadImgToS3 from "@/lib/uploadImgToS3";
 import User from "@/models/user.model";
+import Job from "@/models/job.model";
 import GeneratedImage from "@/models/generatedImage.model";
 import mongoose from "mongoose";
 import { generatePrompt } from "@/lib/(imageGen)/generatePrompt";
@@ -19,6 +20,7 @@ import { generateOpenRouterImage, generateOpenRouterImageWithFaces } from "@/lib
 import { createPromptForGemini } from "@/lib/(imageGenV3)/createPromptForGemini";
 import axios from "axios";
 import { generateCategory } from "@/lib/(imageGenV3)/generateCategory";
+import { humanizeError } from "@/lib/humanizeError";
 import { generatePromptV4 } from "@/lib/(imageGenV4)/generatePromptV4";
 import sendGptFaceV4 from "@/lib/(imageGenV4)/sendGptFaceV4";
 import sendGptV4 from "@/lib/(imageGenV4)/sendGptV4";
@@ -28,39 +30,45 @@ export const generateThumbnail = inngest.createFunction(
     {
         id: "generate-thumbnail",
         name: "Generate Thumbnail",
-        retries: 2,
+        retries: 0,
         triggers: [{ event: "thumbnail.generate" }],
+        onFailure: async ({ error, event }) => {
+            // Guaranteed to run after all retries are exhausted
+            // event.data.event is the original event payload
+            try {
+                const jobId = (event.data as any).event?.data?.jobId;
+                if (jobId) {
+                    await Job.findByIdAndUpdate(jobId, {
+                        status: "failed",
+                        error: humanizeError(error?.message || "Image generation failed after all retries."),
+                        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+                    });
+                }
+            } catch (e) {
+                console.error("CRITICAL: onFailure handler failed:", e);
+            }
+        },
     },
     async ({ event, step }) => {
-        const { userId, data } = event.data;
+        const { userId, jobId, data, cost } = event.data;
         const hasFaceImages = !!(data.data.faceImages && data.data.faceImages.length > 0);
-        const modelVersion = data.data.modelVersion
-        let cost: number
-        if (modelVersion === 'V1') {
-            cost = 1;
-        } else if (modelVersion === 'V2') {
-            cost = hasFaceImages ? 3 : 2;
-            if (hasFaceImages && data.data.faceImages.length > 1) {
-                throw new Error("V2 model supports maximum 1 face image");
-            }
-        } else if (modelVersion === 'V2_Fast') {
-            cost = hasFaceImages ? 2 : 1;
-            if (hasFaceImages && data.data.faceImages.length > 2) {
-                throw new Error("V2_Fast model supports maximum 2 face images");
-            }
-        } else if (modelVersion === 'V3') {
-            cost = hasFaceImages ? 4 : 3;
-            if (hasFaceImages && data.data.faceImages.length > 7) {
-                throw new Error("V3 model supports maximum 7 face images");
-            }
-        } else if (modelVersion === 'V4') {
-            cost = hasFaceImages ? 5 : 4;
-            if (hasFaceImages && data.data.faceImages.length > 7) {
-                throw new Error("V4 model supports maximum 7 face images");
-            }
-        } else {
-            cost = 2;
+        const modelVersion = data.data.modelVersion;
+
+        // Validate face image limits per model (cost comes from the API route — single source of truth)
+        if (modelVersion === 'V2' && hasFaceImages && data.data.faceImages.length > 1) {
+            throw new Error("V2 model supports maximum 1 face image");
         }
+        if (modelVersion === 'V2_Fast' && hasFaceImages && data.data.faceImages.length > 2) {
+            throw new Error("V2_Fast model supports maximum 2 face images");
+        }
+        if ((modelVersion === 'V3' || modelVersion === 'V4') && hasFaceImages && data.data.faceImages.length > 7) {
+            throw new Error(`${modelVersion} model supports maximum 7 face images`);
+        }
+
+        // Mark job as processing
+        await step.run("mark-processing", async () => {
+            await Job.findByIdAndUpdate(jobId, { status: "processing" });
+        });
 
         try {
             // Step 1: Generate prompt
@@ -88,25 +96,16 @@ export const generateThumbnail = inngest.createFunction(
                 }
             });
 
-            // console.log("Prompt generated: ", promptResult.prompt);
-            // console.log("Category generated: ", promptResult.category);
             // Step 2: Generate, process, and upload thumbnail
             const uploadedUrls = await step.run("generate-and-upload-thumbnail", async () => {
                 // Generate image
                 let bufferImg;
                 if (hasFaceImages) {
-                    // Use the first face image from the array
                     const faceImage = data.data.faceImages[0];
-                    // console.log('This is faceImage (first from array)----', faceImage)
                     let res;
                     if (modelVersion === "V2") {
-                        // console.log('V2 with face: calling sendSegFaceImgV2...');
                         res = await sendGptFaceV2(data, promptResult.prompt);
-                        // console.log('sendSegFaceImgV2 result:', res ? `Buffer size: ${res.length}` : 'undefined');
-
-                        // console.log('Calling faceSwap with faceImage:', faceImage?.substring(0, 50) + '...');
                         bufferImg = await faceSwap({ bufferImage: res, faceImage });
-                        // console.log('faceSwap result:', bufferImg ? `Buffer size: ${bufferImg.length}` : 'undefined');
                     } else if (modelVersion === "V2_Fast") {
                         bufferImg = await sendSegFaceImgV2_Fast(data, promptResult.prompt);
                     } else if (modelVersion === "V3") {
@@ -153,7 +152,6 @@ export const generateThumbnail = inngest.createFunction(
                             }
                             try {
                                 const prompt = await createPromptForGemini(data);
-                                // console.log("Prompt generated: ", promptResult.prompt);
                                 const imageUrls = await generateOpenRouterImage(prompt);
                                 if (imageUrls && imageUrls.length > 0) {
                                     const imageUrl = imageUrls[0];
@@ -194,8 +192,6 @@ export const generateThumbnail = inngest.createFunction(
                         try {
                             generatedImg = await reframeSeg({ bufferImg, aspectRatio, quality });
                         } catch (reframeError) {
-                            // console.error("Reframe failed, using original image:", reframeError);
-                            // Use original image if reframe fails
                             generatedImg = bufferImg;
                         }
                     }
@@ -236,8 +232,8 @@ export const generateThumbnail = inngest.createFunction(
                 await newImage.save();
             });
 
-            // Step 4: Update user credits and release lock
-            await step.run("update-user", async () => {
+            // Step 4: Deduct credits
+            await step.run("deduct-credits", async () => {
                 const user = await User.findById(userId);
                 if (!user) throw new Error("User not found during credit deduction");
 
@@ -257,25 +253,31 @@ export const generateThumbnail = inngest.createFunction(
                 await User.findByIdAndUpdate(userId, {
                     subscriptionCredits: subCredits,
                     credits: credits,
-                    isProcessing: false,
-                    processingStartedAt: null,
                 });
             });
 
-            return {
-                success: true,
-                result: {
-                    originalImageUrl: uploadedUrls.originalImageUrl,
-                    compressedImageUrl: uploadedUrls.compressedImageUrl,
-                    category: promptResult.category,
-                },
-            };
-        } catch (error) {
-            // Release lock on error
-            await step.run("release-lock-on-error", async () => {
-                await User.findByIdAndUpdate(userId, {
-                    isProcessing: false,
-                    processingStartedAt: null,
+            // Step 5: Mark job as completed with result
+            await step.run("mark-completed", async () => {
+                await Job.findByIdAndUpdate(jobId, {
+                    status: "completed",
+                    result: {
+                        imageUrl: uploadedUrls.originalImageUrl,
+                        compressedUrl: uploadedUrls.compressedImageUrl,
+                        category: promptResult.category,
+                    },
+                    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+                });
+            });
+
+            return { success: true };
+        } catch (error: any) {
+            // Mark job as failed with error reason
+            await step.run("mark-failed", async () => {
+                const errorMessage = humanizeError(error?.message || "Image generation failed. Please try again.");
+                await Job.findByIdAndUpdate(jobId, {
+                    status: "failed",
+                    error: errorMessage,
+                    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
                 });
             });
 

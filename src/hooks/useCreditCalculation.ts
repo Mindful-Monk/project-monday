@@ -16,9 +16,7 @@ export const useCreditCalculation = ({ form }: UseCreditCalculationProps) => {
         const faceImgVal = form.watch("faceImages");
         const hasFace = !!faceImgVal && faceImgVal.length > 0;
 
-        if (currentModelVersion === 'V1') {
-            setCreditCost("1");
-        } else if (currentModelVersion === 'V2') {
+        if (currentModelVersion === 'V2') {
             setCreditCost(hasFace ? "3" : "2");
         } else if (currentModelVersion === 'V2_Fast') {
             setCreditCost(hasFace ? "2" : "1");

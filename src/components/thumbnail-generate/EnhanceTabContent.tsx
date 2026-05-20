@@ -12,8 +12,6 @@ import {
 } from "@/components/ui/form"
 import Image from 'next/image'
 import { X, Loader2, UploadCloud, Sparkle, Wand2 } from 'lucide-react'
-import axios from 'axios'
-import { checkJobStatus } from '@/lib/api/thumbnailGenerateApi'
 import { useSession } from 'next-auth/react'
 import { useSearchParams } from 'next/navigation'
 import { useToast } from '@/context/ToastContext'
@@ -22,6 +20,10 @@ import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
 import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage'
 import { UpgradePopup } from '@/components/UpgradePopup'
+import { GenerationErrorDisplay } from '@/components/thumbnail-generate/GenerationErrorDisplay'
+import { useEnhanceJob } from '@/hooks/useEnhanceJob'
+import { FreeUserWelcomeMessage } from '@/components/FreeUserWelcomeMessage'
+import { imageUrlToBase64 } from '@/lib/imageUtils'
 
 const formSchema = z.object({
     faceImage: z.string().min(3, "Please upload a thumbnail first"),
@@ -30,20 +32,28 @@ const formSchema = z.object({
 export const EnhanceTabContent = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
     const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
-    const [isLoading, setIsLoading] = useState(false)
-    const [generatedImageData, setGeneratedImageData] = useState<any>()
-    const [progress, setProgress] = useState(0)
+    const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
     const [isDragOver, setIsDragOver] = useState(false)
     const [IMAGE_GENERATION_COST] = useState(2)
     const [showCreditMessage, setShowCreditMessage] = useState(false)
     const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false)
     const [showUpgrade, setShowUpgrade] = useState(false)
+    const [showWelcomeModal, setShowWelcomeModal] = useState(false)
 
     const fileInputRef = useRef<HTMLInputElement>(null)
 
-    const { data: session, status, update } = useSession()
+    const { data: session, status } = useSession()
     const searchParams = useSearchParams()
     const toast = useToast()
+
+    // Shared enhance hook — handles API call, polling, progress, errors
+    const { isLoading, progress, errorInfo, resetError, submitEnhance } = useEnhanceJob({
+        onSuccess: (imageUrl) => {
+            setGeneratedOriginalImage(imageUrl)
+            setGeneratedCompressedImage(imageUrl)
+            toast.showSuccess("Image enhanced successfully!")
+        },
+    })
 
     const form = useForm<z.infer<typeof formSchema>>({
         resolver: zodResolver(formSchema),
@@ -56,21 +66,10 @@ export const EnhanceTabContent = () => {
         const imgUrl = searchParams.get("img")
         if (imgUrl) {
             imageUrlToBase64(imgUrl).then((base64) => {
-                form.setValue("faceImage", base64)
+                if (base64) form.setValue("faceImage", base64)
             })
         }
     }, [searchParams, form])
-
-    async function imageUrlToBase64(imgUrl: string) {
-        const response = await fetch(imgUrl)
-        const blob = await response.blob()
-        return new Promise<string>((resolve, reject) => {
-            const reader = new FileReader()
-            reader.onloadend = () => resolve(reader.result as string)
-            reader.onerror = reject
-            reader.readAsDataURL(blob)
-        })
-    }
 
     const handleImageUpload = (file: File) => {
         const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp']
@@ -113,75 +112,22 @@ export const EnhanceTabContent = () => {
         }
         const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0)
         if (totalCredits < IMAGE_GENERATION_COST) {
-            setShowCreditMessage(true)
+            if (userPlan === 'Free') {
+                setShowWelcomeModal(true)
+            } else {
+                setShowCreditMessage(true)
+            }
             return
         }
 
         setShowCreditMessage(false)
-        setProgress(0)
-        setIsLoading(true)
+        // Clear previous results
+        setGeneratedOriginalImage("")
+        setGeneratedCompressedImage("")
+        setGeneratedImageData(data)
 
-        const interval = setInterval(() => {
-            setProgress((prev) => {
-                let newProgress = prev + 1
-                if (newProgress >= 100) { clearInterval(interval); return 100 }
-                return newProgress
-            })
-        }, 600)
-
-        try {
-            const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/enhanceImage`, { data })
-
-            if (res.data.jobId) {
-                const jobId = res.data.jobId
-                const pollInterval = setInterval(async () => {
-                    try {
-                        const statusRes = await checkJobStatus(jobId)
-                        if (statusRes.status === "completed") {
-                            clearInterval(pollInterval)
-                            clearInterval(interval)
-                            await update()
-                            if (statusRes.image) {
-                                setGeneratedImageData(data)
-                                setGeneratedOriginalImage(statusRes.image.url)
-                                setGeneratedCompressedImage(statusRes.image.compressedUrl || statusRes.image.url)
-                            }
-                            setProgress(100)
-                            setIsLoading(false)
-                        } else if (statusRes.status === "failed") {
-                            clearInterval(pollInterval)
-                            clearInterval(interval)
-                            setIsLoading(false)
-                            toast.showError("Image enhancement failed")
-                        }
-                    } catch (err) {
-                        clearInterval(pollInterval)
-                        clearInterval(interval)
-                        setIsLoading(false)
-                        toast.showError("Failed to check status")
-                    }
-                }, 2000)
-                return
-            }
-
-            // Fallback sync
-            const uploadedImgUrl = res.data.res
-            const { originalImageUrl, compressedImageUrl } = uploadedImgUrl
-            await update()
-            setGeneratedImageData(data)
-            setGeneratedOriginalImage(originalImageUrl)
-            setGeneratedCompressedImage(compressedImageUrl)
-            clearInterval(interval)
-            setProgress(100)
-            setIsLoading(false)
-        } catch (error: any) {
-            const message = axios.isAxiosError(error)
-                ? error.response?.data?.message || error.message
-                : 'Internal server error. Please try again.'
-            toast.showError(message)
-            clearInterval(interval)
-            setIsLoading(false)
-        }
+        // The image is already base64 from the form
+        await submitEnhance(data.faceImage)
     }
 
     const faceImage = form.watch("faceImage")
@@ -190,50 +136,100 @@ export const EnhanceTabContent = () => {
         <div>
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    {/* Image Upload / Preview */}
-                    <div className={`relative w-full rounded-2xl p-1.5 transition-all duration-300 group
-                        ${!faceImage
-                        ? 'border-2 border-dashed border-white/[0.08] bg-[#1f1f1f] hover:bg-[#242424] hover:border-[#FF2D87]/30'
-                        : 'bg-[#181818] border border-white/[0.06]'}`}
-                        onDragOver={handleDragOver}
-                        onDragLeave={handleDragLeave}
-                        onDrop={handleDrop}
-                    >
-                        {!faceImage ? (
-                            <div className="flex flex-col items-center justify-center py-16 cursor-pointer" onClick={() => fileInputRef.current?.click()}>
-                                <div className={`mb-4 p-4 rounded-full bg-zinc-800/50 border border-white/5 transition-transform duration-500 ${isDragOver ? 'scale-110 bg-[#FF2D87]/10 border-[#FF2D87]/30' : 'group-hover:scale-105'}`}>
-                                    <UploadCloud className={`w-8 h-8 ${isDragOver ? 'text-[#FF2D87]' : 'text-slate-400'}`} />
-                                </div>
-                                <h3 className="text-base font-bold text-white mb-1">Upload Thumbnail</h3>
-                                <p className="text-slate-500 text-xs">Drag & drop or click to browse</p>
-                                <input
-                                    ref={fileInputRef}
-                                    type="file"
-                                    accept="image/jpeg,image/jpg,image/png,image/webp"
-                                    className="hidden"
-                                    onChange={(e) => {
-                                        const file = e.target.files?.[0]
-                                        if (file) handleImageUpload(file)
-                                    }}
-                                />
-                            </div>
-                        ) : (
-                            <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
-                                <Image src={faceImage} alt="Main preview" fill className="object-contain" />
-                                <button
-                                    type="button"
-                                    onClick={(e) => { e.preventDefault(); form.setValue("faceImage", "") }}
-                                    className="absolute top-3 right-3 bg-black/60 hover:bg-red-500/80 text-white p-1.5 rounded-full backdrop-blur-md transition-all opacity-0 group-hover:opacity-100 border border-white/10"
-                                >
-                                    <X size={14} />
-                                </button>
-                            </div>
-                        )}
-                    </div>
+                    <div className='bg-[#1f1f1f] space-y-6 rounded-b-2xl p-4'>
+                        {/* Image Upload / Preview */}
+                        <div
+                            className={`relative w-full rounded-2xl transition-all duration-300 group
+                            ${!faceImage
+                                    ? 'p-1.5 border-2 border-dashed bg-[#1f1f1f] hover:bg-[#242424]'
+                                    : 'p-1.5 bg-[#181818] border border-white/[0.06]'}
+                            ${isDragOver
+                                    ? 'border-[#FF2D87]/60 bg-[#FF2D87]/5'
+                                    : !faceImage ? 'border-white/[0.08] hover:border-white/20' : ''}
+                        `}
+                            onDragOver={handleDragOver}
+                            onDragLeave={handleDragLeave}
+                            onDrop={handleDrop}
+                        >
+                            {/* Full-area drag overlay */}
+                            <AnimatePresence>
+                                {isDragOver && (
+                                    <motion.div
+                                        initial={{ opacity: 0 }}
+                                        animate={{ opacity: 1 }}
+                                        exit={{ opacity: 0 }}
+                                        transition={{ duration: 0.15 }}
+                                        className="absolute inset-0 z-30 rounded-xl flex flex-col items-center justify-center bg-[#0d0d0d]/90 backdrop-blur-sm border-2 border-dashed border-[#FF2D87]/50"
+                                    >
+                                        <motion.div
+                                            initial={{ scale: 0.8, y: 6 }}
+                                            animate={{ scale: 1, y: 0 }}
+                                            transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+                                            className="flex flex-col items-center gap-3"
+                                        >
+                                            <div className="p-4 rounded-2xl bg-[#FF2D87]/15 border border-[#FF2D87]/30">
+                                                <UploadCloud className="w-8 h-8 text-[#FF2D87]" />
+                                            </div>
+                                            <div className="text-center">
+                                                <p className="text-sm font-semibold text-white">Drop to upload</p>
+                                                <p className="text-xs text-white/40 mt-0.5">JPG, PNG, WEBP up to 10MB</p>
+                                            </div>
+                                        </motion.div>
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
 
-                    {/* Enhance Button */}
-                    <AnimatePresence>
-                        {faceImage && (
+                            {!faceImage ? (
+                                <motion.div
+                                    className="flex flex-col items-center justify-center py-14 cursor-pointer select-none"
+                                    onClick={() => fileInputRef.current?.click()}
+                                    whileHover={{ scale: 1.005 }}
+                                    transition={{ duration: 0.2 }}
+                                >
+                                    <motion.div
+                                        animate={isDragOver ? { scale: 1.15, rotate: -3 } : { scale: 1, rotate: 0 }}
+                                        transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                                        className={`mb-4 p-4 rounded-2xl border transition-colors duration-300
+                                        ${isDragOver
+                                                ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30'
+                                                : 'bg-zinc-800/50 border-white/5 group-hover:bg-zinc-800 group-hover:border-white/10'}`}
+                                    >
+                                        <UploadCloud className={`w-7 h-7 transition-colors duration-300 ${isDragOver ? 'text-[#FF2D87]' : 'text-slate-400 group-hover:text-slate-300'}`} />
+                                    </motion.div>
+                                    <h3 className="text-sm font-semibold text-white mb-1">Upload your thumbnail</h3>
+                                    <p className="text-slate-500 text-xs">
+                                        Drag & drop or{' '}
+                                        <span >browse files</span>
+                                    </p>
+                                    <p className="text-slate-600 text-[10px] mt-1.5">JPG, PNG, WEBP · Max 10MB</p>
+                                    <input
+                                        ref={fileInputRef}
+                                        type="file"
+                                        accept="image/jpeg,image/jpg,image/png,image/webp"
+                                        className="hidden"
+                                        onChange={(e) => {
+                                            const file = e.target.files?.[0]
+                                            if (file) handleImageUpload(file)
+                                        }}
+                                    />
+                                </motion.div>
+                            ) : (
+                                <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
+                                    <Image src={faceImage} alt="Main preview" fill className="object-contain" />
+                                    <button
+                                        type="button"
+                                        onClick={(e) => { e.preventDefault(); form.setValue("faceImage", "") }}
+                                        className="absolute top-3 right-3 bg-black/60 hover:bg-red-500/80 text-white p-1.5 rounded-full backdrop-blur-md transition-all opacity-0 group-hover:opacity-100 border border-white/10"
+                                    >
+                                        <X size={14} />
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+
+
+                        {/* Enhance Button */}
+                        <AnimatePresence>
                             <motion.div
                                 initial={{ opacity: 0, y: 12 }}
                                 animate={{ opacity: 1, y: 0 }}
@@ -243,11 +239,10 @@ export const EnhanceTabContent = () => {
                                 <button
                                     type="submit"
                                     disabled={isLoading}
-                                    className={`flex items-center justify-center gap-2.5 px-8 py-3 rounded-2xl font-bold text-sm transition-all duration-300 ${
-                                        isLoading
-                                            ? 'bg-zinc-800 text-gray-500 cursor-not-allowed'
-                                            : 'bg-[#FF2D87] text-white shadow-lg shadow-[#FF2D87]/30 hover:shadow-[#FF2D87]/50 hover:scale-105 active:scale-95'
-                                    }`}
+                                    className={`flex items-center justify-center gap-2.5 px-8 py-3 rounded-2xl font-bold text-sm transition-all duration-300 ${isLoading
+                                        ? 'bg-zinc-800 text-gray-500 cursor-not-allowed'
+                                        : 'bg-[#FF2D87] text-white shadow-lg shadow-[#FF2D87]/30 hover:shadow-[#FF2D87]/50 hover:scale-105 active:scale-95'
+                                        }`}
                                 >
                                     {isLoading ? (
                                         <><Loader2 className="w-4 h-4 animate-spin" /><span>Enhancing…</span></>
@@ -259,8 +254,8 @@ export const EnhanceTabContent = () => {
                                     </div>
                                 </button>
                             </motion.div>
-                        )}
-                    </AnimatePresence>
+                        </AnimatePresence>
+                    </div>
                 </form>
             </Form>
 
@@ -273,8 +268,25 @@ export const EnhanceTabContent = () => {
                 </div>
             )}
 
-            {showSubscriptionMessage && <SubscriptionExpiredMessage />}
-            {showCreditMessage && <InsufficientCreditsMessage />}
+            {/* Error Display */}
+            {!isLoading && errorInfo && (
+                <AnimatePresence>
+                    <GenerationErrorDisplay
+                        message={errorInfo.message}
+                        isRetrying={false}
+                        variant={errorInfo.variant || 'error'}
+                        onRetry={errorInfo.canRetry ? () => {
+                            resetError()
+                            form.handleSubmit(onSubmit)()
+                        } : undefined}
+                        onDismiss={() => resetError()}
+                    />
+                </AnimatePresence>
+            )}
+
+            <SubscriptionExpiredMessage isOpen={showSubscriptionMessage} onClose={() => setShowSubscriptionMessage(false)} />
+            <InsufficientCreditsMessage isOpen={showCreditMessage} onClose={() => setShowCreditMessage(false)} />
+            <FreeUserWelcomeMessage isOpen={showWelcomeModal} onClose={() => setShowWelcomeModal(false)} />
 
             <UpgradePopup
                 isOpen={showUpgrade}
@@ -287,7 +299,7 @@ export const EnhanceTabContent = () => {
                 isLoading={isLoading}
                 generatedCompressedImage={generatedCompressedImage}
                 generatedOriginalImage={generatedOriginalImage}
-                generatedImageData={generatedImageData}
+                generatedImageData={generatedImageData as any}
             />
         </div>
     )

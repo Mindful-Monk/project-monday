@@ -20,7 +20,6 @@ export async function GET(
         const { jobId } = await params;
         const userId = session.user.id;
 
-        // Check if user is still processing
         const user = await User.findById(userId);
         if (!user) {
             return NextResponse.json(
@@ -29,39 +28,59 @@ export async function GET(
             );
         }
 
-        // If user is not processing, the job is complete or failed
-        if (!user.isProcessing) {
-            // Fetch the latest generated image for this user
-            const latestImage = await GeneratedImage.findOne({ userId })
-                .sort({ createdAt: -1 })
-                .limit(1);
-
-            if (latestImage) {
-                return NextResponse.json({
-                    success: true,
-                    status: "completed",
-                    message: "Job completed successfully",
-                    image: {
-                        url: latestImage.url,
-                        compressedUrl: latestImage.compressedUrl,
-                        category: latestImage.category,
-                    },
-                });
-            }
-
-            // No image found - might have failed
+        // Case 1: Job is still processing
+        if (user.isProcessing) {
             return NextResponse.json({
                 success: true,
-                status: "completed",
-                message: "Job completed. Check your images.",
+                status: "processing",
+                message: "Image generation in progress...",
             });
         }
 
-        // Job is still processing
+        // Case 2: Job is done (isProcessing = false)
+        // Check if there's a stored error for this job
+        if (user.lastJobError && user.lastJobId === jobId) {
+            return NextResponse.json({
+                success: true,
+                status: "failed",
+                message: user.lastJobError,
+                error: user.lastJobError,
+            });
+        }
+
+        // Case 3: Job completed — look for an image created after the job started
+        // Use lastJobCompletedAt to verify the image is from this job session
+        const imageQuery: any = { userId };
+        if (user.lastJobCompletedAt) {
+            // Only look for images created very recently around the completion time
+            const searchWindow = new Date(user.lastJobCompletedAt.getTime() - 10000); // 10s buffer
+            imageQuery.createdAt = { $gte: searchWindow };
+        }
+
+        const latestImage = await GeneratedImage.findOne(imageQuery)
+            .sort({ createdAt: -1 })
+            .limit(1);
+
+        if (latestImage) {
+            return NextResponse.json({
+                success: true,
+                status: "completed",
+                message: "Job completed successfully",
+                image: {
+                    url: latestImage.url,
+                    compressedUrl: latestImage.compressedUrl,
+                    category: latestImage.category,
+                },
+            });
+        }
+
+        // Case 4: Not processing, no error, no image — ambiguous failure
+        // This happens if the Inngest function crashed without storing an error
         return NextResponse.json({
             success: true,
-            status: "processing",
-            message: "Image generation in progress...",
+            status: "failed",
+            message: "Image generation failed unexpectedly. Please try again.",
+            error: "Image generation failed unexpectedly. Please try again.",
         });
     } catch (error) {
         console.error("Error checking job status:", error);

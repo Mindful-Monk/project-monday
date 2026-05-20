@@ -1,3 +1,5 @@
+'use client'
+
 import React from 'react';
 import { Sparkles, ArrowRight, X } from 'lucide-react';
 import Link from 'next/link';
@@ -13,85 +15,124 @@ interface UpgradePopupProps {
 export const UpgradePopup: React.FC<UpgradePopupProps> = ({
     isOpen,
     onClose,
-    title = "Unlock Premium Features",
-    description
+    title = 'Unlock this feature',
+    description,
 }) => {
+    // Close on Escape
+    React.useEffect(() => {
+        if (!isOpen) return;
+        const handler = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') onClose();
+        };
+        window.addEventListener('keydown', handler);
+        return () => window.removeEventListener('keydown', handler);
+    }, [isOpen, onClose]);
+
     return (
         <AnimatePresence>
             {isOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                <div
+                    className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-labelledby="upgrade-popup-title"
+                >
                     {/* Backdrop */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
-                        className="absolute inset-0 bg-black/60 backdrop-blur-[2px]"
+                        transition={{ duration: 0.18 }}
+                        className="absolute inset-0 bg-black/70 backdrop-blur-sm"
                         onClick={onClose}
+                        aria-hidden="true"
                     />
 
                     {/* Modal */}
                     <motion.div
-                        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+                        initial={{ opacity: 0, scale: 0.96, y: 8 }}
                         animate={{ opacity: 1, scale: 1, y: 0 }}
-                        exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                        transition={{ type: "spring", duration: 0.5, bounce: 0.3 }}
-                        className="relative w-full max-w-sm"
+                        exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                        transition={{ type: 'spring', duration: 0.35, bounce: 0.2 }}
+                        className="relative w-full max-w-[360px]"
                     >
-                        <div className="relative overflow-hidden rounded-2xl bg-[#0F0F16] border border-white/10 shadow-2xl">
+                        <div className="relative overflow-hidden rounded-2xl bg-[#111] border border-white/[0.08] shadow-[0_24px_80px_rgba(0,0,0,0.7)]">
 
-                            {/* Animated Border Gradient */}
-                            <div className="absolute inset-0 bg-linear-to-r from-purple-500 via-pink-500 to-purple-500 opacity-60 blur-sm pointer-events-none" />
+                            {/* Magenta glow — top center */}
+                            <div
+                                className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-32 bg-[#FF2D87]/15 blur-[50px] rounded-full pointer-events-none"
+                                aria-hidden="true"
+                            />
 
-                            {/* Main Card Content Overlay to ensure background is dark */}
-                            <div className="absolute inset-[1px] bg-[#0F0F16] rounded-2xl" />
+                            {/* Subtle magenta top border accent */}
+                            <div
+                                className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#FF2D87]/40 to-transparent"
+                                aria-hidden="true"
+                            />
 
-                            {/* Close Button */}
+                            {/* Close button */}
                             <button
                                 type="button"
                                 onClick={onClose}
-                                className="absolute top-3 right-3 z-20 p-2 rounded-full text-white/40 hover:text-white hover:bg-white/10 transition-colors"
+                                aria-label="Close"
+                                className="absolute top-3 right-3 z-20 p-1.5 rounded-lg text-white/30 hover:text-white hover:bg-white/[0.07] transition-all duration-150"
                             >
-                                <X className="w-4 h-4" />
+                                <X className="w-3.5 h-3.5" />
                             </button>
 
                             {/* Content */}
-                            <div className="relative p-6 text-center space-y-6 z-10">
-
-                                {/* Decorative Background */}
-                                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-purple-500/20 blur-[60px] rounded-full pointer-events-none" />
+                            <div className="relative z-10 px-6 pt-8 pb-6 flex flex-col items-center text-center gap-5">
 
                                 {/* Icon */}
-                                <div className="relative mx-auto w-16 h-16 rounded-2xl bg-linear-to-br from-zinc-800 to-zinc-900 border border-white/10 flex items-center justify-center shadow-lg group">
-                                    <div className="absolute inset-0 bg-purple-500/20 rounded-2xl blur-md opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    <Sparkles className="w-8 h-8 text-purple-400 relative z-10" />
+                                <div className="relative">
+                                    <div className="absolute inset-0 bg-[#FF2D87]/20 blur-xl rounded-full" />
+                                    <div className="relative w-14 h-14 rounded-2xl bg-[#FF2D87]/10 border border-[#FF2D87]/20 flex items-center justify-center">
+                                        <Sparkles className="w-6 h-6 text-[#FF2D87]" />
+                                    </div>
                                 </div>
 
                                 {/* Text */}
                                 <div className="space-y-2">
-                                    <h3 className="text-xl font-bold text-white tracking-tight">
+                                    <h3
+                                        id="upgrade-popup-title"
+                                        className="text-lg font-bold text-white tracking-tight leading-snug"
+                                    >
                                         {title}
                                     </h3>
-                                    <p className="text-gray-400 text-sm leading-relaxed max-w-[260px] mx-auto">
-                                        {description || (
+                                    <p className="text-sm text-zinc-400 leading-relaxed max-w-[260px] mx-auto">
+                                        {description ?? (
                                             <>
-                                                Upgrade to <span className="text-purple-300 font-medium">Plus</span> or <span className="text-purple-300 font-medium">Pro</span> to unlock this feature and more.
+                                                Upgrade to{' '}
+                                                <span className="text-[#FF2D87] font-medium">Pro</span>{' '}
+                                                to unlock this feature and generate better thumbnails.
                                             </>
                                         )}
                                     </p>
                                 </div>
 
-                                {/* Button */}
-                                <Link href="/pricing" className="block w-full">
-                                    <motion.button
+                                {/* CTA */}
+                                <div className="w-full space-y-2.5">
+                                    <Link href="/pricing" className="block w-full" onClick={onClose}>
+                                        <motion.button
+                                            type="button"
+                                            whileHover={{ scale: 1.015 }}
+                                            whileTap={{ scale: 0.985 }}
+                                            className="w-full py-3 bg-[#FF2D87] hover:bg-[#FF4D9E] text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-2 transition-colors shadow-[0_0_24px_rgba(255,45,135,0.25)]"
+                                        >
+                                            See Plans
+                                            <ArrowRight className="w-3.5 h-3.5" />
+                                        </motion.button>
+                                    </Link>
+
+                                    <button
                                         type="button"
-                                        whileHover={{ scale: 1.02 }}
-                                        whileTap={{ scale: 0.98 }}
-                                        className="w-full py-3.5 bg-white text-black font-bold rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-purple-900/10 hover:bg-gray-50 transition-colors"
+                                        onClick={onClose}
+                                        className="w-full py-2.5 text-xs text-zinc-600 hover:text-zinc-400 transition-colors"
                                     >
-                                        <span>Upgrade Plan</span>
-                                        <ArrowRight className="w-4 h-4" />
-                                    </motion.button>
-                                </Link>
+                                        Maybe later
+                                    </button>
+                                </div>
+
                             </div>
                         </div>
                     </motion.div>

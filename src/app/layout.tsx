@@ -8,6 +8,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import FeaturebaseSupport from "@/components/FeaturebaseSupport";
 import FeaturebaseAuth from "@/components/FeaturebaseAuth";
 import FeaturebaseSurvey from "@/components/FeaturebaseSurvey";
+import ActiveJobIndicator from "@/components/ActiveJobIndicator";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
 
@@ -130,6 +131,7 @@ export default async function RootLayout({
               </Script>
               <FeaturebaseAuth />
               <FeaturebaseSurvey />
+              <ActiveJobIndicator />
 
               <Script
                 id="structured-data"

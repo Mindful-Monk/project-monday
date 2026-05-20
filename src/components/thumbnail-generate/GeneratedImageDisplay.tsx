@@ -7,11 +7,10 @@ import ImagePopupGeneratedImage from '@/components/ImagePopupGeneratedImage';
 import GeneratedImgBtns from '@/components/GeneratedImgBtns';
 import { EditThumbnail } from '../EditThumbnail';
 import { FormData } from '@/lib/api/thumbnailGenerateApi';
-import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { useToast } from '@/context/ToastContext';
-
 import { UpgradePopup } from '../UpgradePopup';
+import { useEnhanceJob } from '@/hooks/useEnhanceJob';
 
 interface GeneratedImageDisplayProps {
     isLoading: boolean;
@@ -39,11 +38,24 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
 }) => {
     const [timeline, setTimeline] = useState<TimelineNode[]>([]);
     const [openEditIds, setOpenEditIds] = useState<number[]>([]);
-    const [enhancingIds, setEnhancingIds] = useState<number[]>([]);
     const [showUpgrade, setShowUpgrade] = useState(false);
     const bottomRef = useRef<HTMLDivElement>(null);
-    const { data: session, update } = useSession();
+    const { data: session } = useSession();
     const toast = useToast();
+
+    // Shared enhance hook — uses contextId to track which node is being enhanced
+    const { isEnhancing, submitEnhance } = useEnhanceJob({
+        onSuccess: (imageUrl, contextId) => {
+            if (contextId) {
+                const nodeId = parseInt(contextId, 10);
+                handleNewGeneration(imageUrl, nodeId, "Enhanced Version", 'enhance');
+            }
+            toast.showSuccess("Image enhanced successfully!");
+        },
+        onError: (message) => {
+            toast.showError(message);
+        },
+    });
 
     // ...
 
@@ -74,98 +86,15 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
         setOpenEditIds(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
     };
 
-    async function imageUrlToBase64(imgUrl: string) {
-        try {
-            const response = await fetch(imgUrl);
-            const blob = await response.blob();
-            return new Promise<string>((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onloadend = () => resolve(reader.result as string);
-                reader.onerror = reject;
-                reader.readAsDataURL(blob);
-            });
-        } catch (error) {
-            console.error("Error converting image to base64:", error);
-            return "";
-        }
-    }
-
-    const handleEnhance = async (nodeId: number, imageUrl: string) => {
+    const handleEnhance = (nodeId: number, imageUrl: string) => {
         const userPlan = session?.user?.subscriptionPlan || 'Basic';
         if (userPlan === 'Basic') {
             setShowUpgrade(true);
             return;
         }
-
-        if (enhancingIds.includes(nodeId)) return;
-
-        setEnhancingIds(prev => [...prev, nodeId]);
-
-        try {
-            const base64 = await imageUrlToBase64(imageUrl);
-            if (!base64) throw new Error("Failed to process image");
-
-            // 1. Start enhance job (returns jobId)
-            const res = await axios.post('/api/enhanceImage', {
-                data: { faceImage: base64 }
-            });
-
-            if (!res.data.success) throw new Error(res.data.message || "Enhancement failed");
-
-            const jobId = res.data.jobId;
-            if (!jobId) throw new Error("No job ID returned from enhance API");
-
-            // 2. Poll for job completion
-            let attempts = 0;
-            const maxAttempts = 60; // ~2 minutes at 2s intervals
-            let imageData: any = null;
-
-            while (attempts < maxAttempts) {
-                await new Promise(resolve => setTimeout(resolve, 2000));
-                attempts++;
-
-                try {
-                    const statusRes = await axios.get(`/api/imageStatus/${jobId}`);
-                    const data = statusRes.data;
-
-                    if (data.status === 'completed') {
-                        imageData = data.image;
-                        break;
-                    }
-                    // "processing" means still running, keep polling
-                } catch (pollError: any) {
-                    if (pollError.response?.status === 404) {
-                        continue;
-                    }
-                    throw pollError;
-                }
-            }
-
-            if (!imageData || !imageData.url) {
-                throw new Error("Enhancement timed out. Please try again.");
-            }
-
-            // 3. Extract image URL from result
-            const originalImageUrl = imageData.url;
-
-            await update(); // Refresh credits
-
-            // 4. Update Timeline
-            handleNewGeneration(originalImageUrl, nodeId, "Enhanced Version", 'enhance');
-
-            toast.showSuccess("Image enhanced successfully!");
-
-        } catch (error: any) {
-            console.error(error);
-            const message = axios.isAxiosError(error)
-                ? error.response?.data?.message || error.message
-                : error.message || 'Enhancement failed. Please try again.';
-            toast.showError(message);
-        } finally {
-            setEnhancingIds(prev => prev.filter(id => id !== nodeId));
-        }
+        // Use the shared hook — contextId is the stringified nodeId
+        submitEnhance(imageUrl, String(nodeId));
     };
-
     // --- LOGIC FIX: TRACK PARENTAGE ---
     const handleNewGeneration = (newImageUrl: string, parentId: number, promptText: string, type: 'edit' | 'enhance' = 'edit') => {
         const newId = Date.now();
@@ -285,7 +214,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                         <motion.div
                             initial={{ opacity: 0, y: 20, scale: 0.95 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            className="relative w-full aspect-[16/9] max-w-3xl mx-auto rounded-[24px] p-1.5 z-10 bg-linear-to-b from-zinc-800/80 to-zinc-900/80 border border-white/10 backdrop-blur-xl shadow-2xl"
+                            className="relative w-full aspect-[16/9] max-w-4xl mx-auto rounded-[24px] p-1.5 z-10 bg-linear-to-b from-zinc-800/80 to-zinc-900/80 border border-white/10 backdrop-blur-xl shadow-2xl"
                         >
                             <div className="relative w-full h-full rounded-[20px] overflow-hidden bg-black shadow-inner">
                                 <ImagePopupGeneratedImage
@@ -305,7 +234,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                                     generatedOriginalImage={node.image}
                                     onEdit={() => toggleEdit(node.id)}
                                     onEnhance={() => handleEnhance(node.id, node.image)}
-                                    isEnhancing={enhancingIds.includes(node.id)}
+                                    isEnhancing={isEnhancing(String(node.id))}
                                 />
                             </div>
 

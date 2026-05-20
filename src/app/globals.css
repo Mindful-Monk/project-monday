@@ -146,3 +146,24 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* ── Utility: hide scrollbar ── */
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Keyframes for inline spin animation ── */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* ── Explore hero: ambient pulse ── */
+@keyframes ambientPulse {
+  0%, 100% { opacity: 0.6; }
+  50%       { opacity: 1; }
+}
