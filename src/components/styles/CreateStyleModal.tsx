@@ -18,6 +18,9 @@ const PLAN_STYLE_LIMITS: Record<string, number> = {
     Pro: 6,
 }
 
+/** Credits deducted per style creation — must match server */
+const STYLE_CREDIT_COST = 5;
+
 // ─── Constants ──────────────────────────────────────────────────────────────────
 
 const VALID_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -126,6 +129,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
     const [analyzeError, setAnalyzeError] = useState('')
     const [saving, setSaving] = useState(false)
     const [saveError, setSaveError] = useState('')
+    const [insufficientCredits, setInsufficientCredits] = useState(false)
     const [confirmed, setConfirmed] = useState(false)
     const [suggestedName, setSuggestedName] = useState('')
 
@@ -145,6 +149,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
             setIsPublic(false)
             setAnalyzeError('')
             setSaveError('')
+            setInsufficientCredits(false)
             setConfirmed(false)
             setSuggestedName('')
         }
@@ -208,6 +213,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
     const handleAnalyze = async () => {
         if (images.length < MIN_IMAGES) return
         setAnalyzeError('')
+        setInsufficientCredits(false)
         setAnalyzing(true)
         try {
             const res = await fetch('/api/styles/analyze', {
@@ -216,7 +222,12 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                 body: JSON.stringify({ images: images.slice(0, 3) }),
             })
             const json = await res.json()
-            if (!json.success) throw new Error(json.message)
+            if (!json.success) {
+                if (json.insufficientCredits) {
+                    setInsufficientCredits(true)
+                }
+                throw new Error(json.message)
+            }
             if (json.name) { setName(json.name); setSuggestedName(json.name) }
             setDescription(json.description ?? '')
             setTags(json.tags ?? [])
@@ -240,6 +251,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
     const handleSave = async () => {
         if (!name.trim() || !description.trim()) return
         setSaveError('')
+        setInsufficientCredits(false)
         setSaving(true)
         try {
             const res = await fetch('/api/styles', {
@@ -248,7 +260,12 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                 body: JSON.stringify({ name, description, images, isPublic, tags, category }),
             })
             const json = await res.json()
-            if (!json.success) throw new Error(json.message)
+            if (!json.success) {
+                if (json.insufficientCredits) {
+                    setInsufficientCredits(true)
+                }
+                throw new Error(json.message)
+            }
             onCreated()
             onClose()
         } catch (e: any) {
@@ -294,7 +311,13 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                         <Palette className="w-4 h-4 text-[#FF2D87]" />
                                     </div>
                                     <div>
-                                        <h2 className="text-sm font-bold text-white">Create Style</h2>
+                                        <div className="flex items-center gap-2">
+                                            <h2 className="text-sm font-bold text-white">Create Style</h2>
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-bold text-amber-400">
+                                                <Zap className="w-2.5 h-2.5" />
+                                                {STYLE_CREDIT_COST} credits
+                                            </span>
+                                        </div>
                                         <p className="text-[10px] text-zinc-600 mt-0.5">Upload your best thumbnails — AI learns your exact look</p>
                                     </div>
                                 </div>
@@ -459,8 +482,26 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                 </span>
                                             </label>
 
+                                            {/* Insufficient credits error (step 1) */}
+                                            {insufficientCredits && (
+                                                <div className="flex items-start gap-3 px-4 py-3 bg-amber-500/[0.07] border border-amber-500/[0.2] rounded-xl">
+                                                    <Zap className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-[11px] text-amber-300 font-semibold mb-0.5">Not enough credits</p>
+                                                        <p className="text-[11px] text-amber-400/70">Creating a style costs {STYLE_CREDIT_COST} credits.</p>
+                                                    </div>
+                                                    <Link
+                                                        href="/pricing#credit-packs"
+                                                        onClick={onClose}
+                                                        className="flex-shrink-0 text-[10px] font-bold text-amber-400 hover:text-amber-300 underline transition-colors"
+                                                    >
+                                                        Buy Credits
+                                                    </Link>
+                                                </div>
+                                            )}
+
                                             {/* Analyze error */}
-                                            {analyzeError && (
+                                            {analyzeError && !insufficientCredits && (
                                                 <div className="flex items-start gap-2 px-3 py-2.5 bg-red-500/[0.07] border border-red-500/[0.15] rounded-xl">
                                                     <AlertCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0 mt-0.5" />
                                                     <p className="text-[11px] text-red-400">{analyzeError}</p>
@@ -594,8 +635,26 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                 </div>
                                             </div>
 
+                                            {/* Insufficient credits error */}
+                                            {insufficientCredits && (
+                                                <div className="flex items-start gap-3 px-4 py-3 bg-amber-500/[0.07] border border-amber-500/[0.2] rounded-xl">
+                                                    <Zap className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-[11px] text-amber-300 font-semibold mb-0.5">Not enough credits</p>
+                                                        <p className="text-[11px] text-amber-400/70">Creating a style costs {STYLE_CREDIT_COST} credits.</p>
+                                                    </div>
+                                                    <Link
+                                                        href="/pricing#credit-packs"
+                                                        onClick={onClose}
+                                                        className="flex-shrink-0 text-[10px] font-bold text-amber-400 hover:text-amber-300 underline transition-colors"
+                                                    >
+                                                        Buy Credits
+                                                    </Link>
+                                                </div>
+                                            )}
+
                                             {/* Save error */}
-                                            {saveError && (
+                                            {saveError && !insufficientCredits && (
                                                 <div className="flex items-start gap-2 px-3 py-2.5 bg-red-500/[0.07] border border-red-500/[0.15] rounded-xl">
                                                     <AlertCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0 mt-0.5" />
                                                     <p className="text-[11px] text-red-400">{saveError}</p>

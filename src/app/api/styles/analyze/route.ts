@@ -15,6 +15,9 @@ const PLAN_STYLE_LIMITS: Record<string, number> = {
     Pro: 6,
 };
 
+/** Credits required to create a style — must match /api/styles/route.ts */
+const STYLE_CREDIT_COST = 5;
+
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -105,6 +108,17 @@ export async function POST(request: Request) {
                 limit,
                 plan,
             }, { status: 403 });
+        }
+
+        // ── Credit check (5 credits required) ──────────────────────────────
+        if ((user.credits ?? 0) < STYLE_CREDIT_COST) {
+            return NextResponse.json({
+                success: false,
+                message: `Creating a style costs ${STYLE_CREDIT_COST} credits. You currently have ${user.credits ?? 0} credits. Please purchase more credits to continue.`,
+                insufficientCredits: true,
+                required: STYLE_CREDIT_COST,
+                available: user.credits ?? 0,
+            }, { status: 402 });
         }
 
 

@@ -97,12 +97,15 @@ export async function GET(request: Request) {
     }
 }
 
+/** Cost in purchased credits per style creation */
+const STYLE_CREDIT_COST = 5;
+
 /**
  * POST /api/styles
  * Body: { name, description, images (base64 data URIs, 3-6), isPublic, tags, category }
  *
  * Free/Basic: max 1 style · Plus: max 3 · Pro: max 6
- * No credits deducted — style creation is free.
+ * Costs 5 purchased credits — checked before upload, deducted after save.
  */
 export async function POST(request: Request) {
     try {
@@ -155,6 +158,17 @@ export async function POST(request: Request) {
             }, { status: 403 });
         }
 
+        // ── Credit check (5 credits required) ──────────────────────────────
+        if ((user.credits ?? 0) < STYLE_CREDIT_COST) {
+            return NextResponse.json({
+                success: false,
+                message: `Creating a style costs ${STYLE_CREDIT_COST} credits. You currently have ${user.credits ?? 0} credits. Please purchase more credits to continue.`,
+                insufficientCredits: true,
+                required: STYLE_CREDIT_COST,
+                available: user.credits ?? 0,
+            }, { status: 402 });
+        }
+
         // Upload all images to S3 in parallel
         const uploadResults = await Promise.all(
             images.map(async (dataUri) => {
@@ -179,6 +193,9 @@ export async function POST(request: Request) {
         });
 
         await newStyle.save();
+
+        // ── Deduct 5 credits after successful save ────────────────────────
+        await User.findByIdAndUpdate(userId, { $inc: { credits: -STYLE_CREDIT_COST } });
 
         return NextResponse.json({ success: true, data: newStyle }, { status: 201 });
     } catch (error: any) {
