@@ -441,4 +441,12 @@ const Page = () => {
     )
 }
 
-export default Page
+function ThumbnailPage() {
+    return (
+        <Suspense>
+            <Page />
+        </Suspense>
+    )
+}
+
+export default ThumbnailPage

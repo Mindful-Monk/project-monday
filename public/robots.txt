@@ -1,10 +1,10 @@
+# *
 User-agent: *
 Allow: /
+
+# *
+User-agent: *
 Disallow: /admin/
-Disallow: /admin_explore
-Disallow: /settings/
-Disallow: /library
-Disallow: /login
 
 # Host
 Host: https://neamx.com
