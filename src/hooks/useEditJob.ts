@@ -59,8 +59,8 @@ export function useEditJob({ onSuccess, onError }: UseEditJobOptions) {
         cleanupProgress();
         const interval = setInterval(() => {
             setProgress((prev) => {
-                // Cap at 90% — only reach 100% when job actually completes
-                if (prev >= 90) { clearInterval(interval); return 90; }
+                // Cap at 99% — only reach 100% when job actually completes
+                if (prev >= 99) { clearInterval(interval); return 99; }
                 return prev + increment;
             });
         }, intervalMs);
@@ -127,9 +127,14 @@ export function useEditJob({ onSuccess, onError }: UseEditJobOptions) {
                 ? error.response?.data?.message || error.message
                 : error.message || 'Editing failed. Please try again.';
 
+            // console.log("this is error message:--------- ", message)
+
             const httpStatus = axios.isAxiosError(error) ? error.response?.status : undefined;
             const isConcurrentLimit = httpStatus === 429;
             const friendlyMessage = humanizeError(message);
+
+            // console.log("this is friendly error message:--------- ", friendlyMessage)
+
 
             setErrorInfo({
                 message: friendlyMessage,

@@ -5,7 +5,7 @@ import User from "@/models/user.model";
 import Job from "@/models/job.model";
 import GeneratedImage from "@/models/generatedImage.model";
 import mongoose from "mongoose";
-import { humanizeError } from "@/lib/humanizeError";
+import { humanizeErrorAsync } from "@/lib/humanizeError";
 
 export const enhanceImage = inngest.createFunction(
     {
@@ -19,7 +19,7 @@ export const enhanceImage = inngest.createFunction(
                 if (jobId) {
                     await Job.findByIdAndUpdate(jobId, {
                         status: "failed",
-                        error: humanizeError(error?.message || "Image enhancement failed after all retries."),
+                        error: await humanizeErrorAsync(error?.message || "Image enhancement failed after all retries."),
                         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
                     });
                 }
@@ -110,7 +110,7 @@ export const enhanceImage = inngest.createFunction(
 
         } catch (error: any) {
             await step.run("mark-failed", async () => {
-                const errorMessage = humanizeError(error?.message || "Image enhancement failed. Please try again.");
+                const errorMessage = await humanizeErrorAsync(error?.message || "Image enhancement failed. Please try again.");
                 await Job.findByIdAndUpdate(jobId, {
                     status: "failed",
                     error: errorMessage,

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
-import { User, UploadCloud, X, Sparkles, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { User, UploadCloud, X, Sparkles, AlertCircle, CheckCircle2, Zap } from 'lucide-react';
 import { UseFormReturn } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -14,6 +14,8 @@ import {
 } from "@/components/ui/form";
 import { FormData } from '@/lib/api/thumbnailGenerateApi';
 import { InfoTooltip } from './FormOptions';
+import { useSession } from 'next-auth/react';
+import Link from 'next/link';
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
@@ -32,6 +34,14 @@ const PERSON_OPTIONS = [
 const VALID_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_FILE_SIZE_MB = 10;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
+
+/** Face upload limit per plan — must match server */
+const PLAN_FACE_LIMITS: Record<string, number> = {
+    Free: 1,
+    Basic: 1,
+    Plus: 3,
+    Pro: 5,
+};
 
 /**
  * Quality score based on photo count.
@@ -54,6 +64,10 @@ function getQualityConfig(count: number): {
 // ─── Component ─────────────────────────────────────────────────────────────────
 
 export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
+    const { data: session } = useSession();
+    const plan = session?.user?.subscriptionPlan || 'Free';
+    const maxImages = PLAN_FACE_LIMITS[plan] ?? 1;
+
     const [faceImages, setFaceImages] = useState<string[]>([]);
     const [isDragOver, setIsDragOver] = useState(false);
     const [isPopoverDragOver, setIsPopoverDragOver] = useState(false);
@@ -63,10 +77,11 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
     const modelVersion = form.watch('modelVersion');
     const includePerson = form.watch('includePerson');
     const isV1 = modelVersion === 'V1';
-    const maxImages = modelVersion === 'V2' ? 1 : modelVersion === 'V2_Fast' ? 2 : 7;
     const canUploadMore = faceImages.length < maxImages;
     const isActive = includePerson !== 'auto' || faceImages.length > 0;
     const quality = getQualityConfig(faceImages.length);
+    const atLimit = faceImages.length >= maxImages;
+    const isLimitedPlan = plan === 'Free' || plan === 'Basic';
 
     // Sync with form
     useEffect(() => {
@@ -250,13 +265,30 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
                 {/* ── Upload area ───────────────────────────────────────────────── */}
                 <div className="p-3 ">
 
+                    {/* Plan quota row */}
+                    <div className="mb-3 flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07]">
+                        <div className="flex items-center gap-1.5">
+                            <Zap className="w-3 h-3 text-[#FF2D87]" />
+                            <span className="text-[10px] text-zinc-400 font-medium">
+                                {plan} plan · <span className="text-white font-semibold">{maxImages} face{maxImages === 1 ? '' : 's'}</span> allowed
+                            </span>
+                        </div>
+                        {isLimitedPlan && (
+                            <Link
+                                href="/pricing"
+                                className="text-[10px] font-semibold text-[#FF2D87] hover:text-[#FF4D9E] transition-colors"
+                            >
+                                Upgrade →
+                            </Link>
+                        )}
+                    </div>
 
                     <div className="pb-3 px-1">
                         <div className="flex items-center justify-between mb-1.5">
                             <span className="text-xs font-semibold text-white/70">
                                 Upload face
                             </span> <p className="text-[10px] text-zinc-600 mt-1">
-                                {faceImages.length}/{maxImages} Images
+                                {faceImages.length}/{maxImages} {maxImages === 1 ? 'Image' : 'Images'}
                             </p>
 
                         </div>
@@ -276,6 +308,7 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
                                             src={img}
                                             alt={`Reference photo ${i + 1}`}
                                             fill
+                                            sizes="96px"
                                             className="object-cover"
                                         />
                                         {/* Number badge */}
@@ -304,6 +337,7 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
                                             multiple
                                             accept="image/jpeg,image/png,image/webp"
                                             className="absolute inset-0 opacity-0 cursor-pointer"
+                                            onDrop={(e) => e.preventDefault()}
                                             onChange={(e) => e.target.files && processFiles(Array.from(e.target.files))}
                                         />
                                         <span className="text-lg text-zinc-600 group-hover/add:text-[#FF2D87] transition-colors leading-none">+</span>
@@ -319,23 +353,27 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
                                 onDragLeave={() => setIsDragOver(false)}
                                 onDrop={(e) => {
                                     e.preventDefault();
+                                    e.stopPropagation();
                                     setIsDragOver(false);
+                                    setIsPopoverDragOver(false);
+                                    dragCounter.current = 0;
                                     processFiles(Array.from(e.dataTransfer.files));
                                 }}
                                 className={`
-                    relative border border-dashed rounded-xl p-6 text-center
-                    transition-all duration-200 cursor-pointer group
-                    ${isDragOver
+                            relative border border-dashed rounded-xl p-6 text-center
+                            transition-all duration-200 cursor-pointer group
+                            ${isDragOver
                                         ? 'border-[#FF2D87]/40 bg-[#FF2D87]/[0.06]'
                                         : 'border-white/[0.08] bg-white/[0.02] hover:border-white/[0.16] hover:bg-white/[0.04]'
                                     }
-                  `}
+                          `}
                             >
                                 <input
                                     type="file"
                                     multiple
                                     accept="image/jpeg,image/png,image/webp"
                                     className="absolute inset-0 opacity-0 cursor-pointer z-10"
+                                    onDrop={(e) => e.preventDefault()}
                                     onChange={(e) => e.target.files && processFiles(Array.from(e.target.files))}
                                 />
                                 <div className="flex flex-col items-center gap-2.5 pointer-events-none">

@@ -1,7 +1,7 @@
 // Reusable option components for the thumbnail generation form
 
 import React from 'react';
-import { Sparkles, Info, CheckCircle2, Circle, Zap, Gauge } from 'lucide-react';
+import { Sparkles, Info, CheckCircle2, Circle } from 'lucide-react';
 import {
     Tooltip,
     TooltipContent,
@@ -91,11 +91,9 @@ interface ModelVersionOptionProps {
 export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, isSelected, onClick }) => {
     const getModelInfo = (v: string) => {
         switch (v) {
-            case 'V2': return { name: 'V2', description: 'Budget-friendly. Ideal for testing ideas.', icon: Zap, badge: null, accent: 'text-blue-400' };
-            case 'V2_Fast': return { name: 'V2 Fast', description: 'Blazing fast generation with high quality.', icon: Gauge, badge: null, accent: 'text-amber-400' };
             case 'V3': return { name: 'V3', description: 'Balanced quality with clean compositions.', icon: Sparkles, badge: null, accent: 'text-[#FF2D87]' };
             case 'V4': return { name: 'V4', description: 'Thinks before creating — web search & precision.', icon: Sparkles, badge: 'New', accent: 'text-[#FF2D87]' };
-            default: return { name: 'Unknown', description: '', icon: Zap, badge: null, accent: 'text-zinc-400' };
+            default: return { name: 'Unknown', description: '', icon: Sparkles, badge: null, accent: 'text-zinc-400' };
         }
     };
 

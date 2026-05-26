@@ -1,7 +1,9 @@
-import React from 'react';
-import { Palette, Settings2, Lock, ChevronDown, LayoutTemplate, MessageSquare } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { Palette, Settings2, Lock, ChevronDown, LayoutTemplate, MessageSquare, Users, ExternalLink, Loader2, Globe, Search, X as XIcon, Heart } from 'lucide-react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { UseFormReturn } from 'react-hook-form';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
     Popover,
     PopoverContent,
@@ -85,100 +87,283 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
     </p>
 );
 
+// ─── Style card for the popover ───────────────────────────────────────────────
+
+interface StyleDoc {
+    _id: string;
+    name: string;
+    description: string;
+    allImages: string[];   // all uploaded images; first 3 = AI refs
+    previewUrl: string;
+    isPublic: boolean;
+    likeCount: number;
+    isFavorited: boolean;
+}
+
+const StylePickerCard = ({
+    style,
+    selected,
+    onSelect,
+}: {
+    style: StyleDoc;
+    selected: boolean;
+    onSelect: () => void;
+}) => (
+    <button
+        type="button"
+        onClick={onSelect}
+        className={`
+            relative rounded-xl overflow-hidden border transition-all duration-150 text-left cursor-pointer w-full
+            ${selected
+                ? 'border-[#FF2D87]/50 ring-1 ring-[#FF2D87]/30'
+                : 'border-white/[0.07] hover:border-white/[0.16]'
+            }
+        `}
+    >
+        <div className="relative aspect-video w-full bg-white/[0.03]">
+            <Image src={style.previewUrl} alt={style.name} fill sizes="(max-width: 768px) 30vw, 120px" className="object-cover" />
+            {selected && <div className="absolute inset-0 bg-[#FF2D87]/10" />}
+            {/* Favorited indicator */}
+            {style.isFavorited && (
+                <div className="absolute top-1 right-1">
+                    <Heart className="w-3 h-3 fill-[#FF2D87] text-[#FF2D87] drop-shadow-[0_0_4px_rgba(255,45,135,0.8)]" />
+                </div>
+            )}
+        </div>
+        <div className={`px-2 py-1.5 text-[11px] font-medium text-center truncate ${selected ? 'text-[#FF2D87]' : 'text-zinc-400'
+            }`}>
+            {style.name}
+        </div>
+    </button>
+);
+
 // =============================================================================
 // 1. STYLE SECTION
 // =============================================================================
 
-const STYLES: [string, string, string][] = [
-    ['auto', 'Auto', '/style/auto.webp'],
-    ['mrbeast', 'MrBeast', '/style/mrbeast.webp'],
-    ['3DPop-Out', '3D Pop', '/style/3DPop-Out.webp'],
-    ['reactionFace', 'Reaction', '/style/reactionFace.webp'],
-    ['neonGlow', 'Neon', '/style/neonGlow.webp'],
-    ['minimalistClean', 'Minimal', '/style/minimalistClean.webp'],
-    ['textFocused', 'Text heavy', '/style/textFocused.webp'],
-    ['animatedConcept', 'Anime', '/style/animatedConcept.webp'],
-    ['darkContrast', 'Dark', '/style/darkContrast.webp'],
-];
+type StyleTab = 'mine' | 'community';
 
 interface StyleFieldSectionProps {
     form: UseFormReturn<FormData>;
     userPlan?: string | null;
 }
 
-export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form, userPlan }) => {
-    const [showUpgrade, setShowUpgrade] = React.useState(false);
+export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) => {
+    const [activeTab, setActiveTab] = useState<StyleTab>('mine');
+    const [styles, setStyles] = useState<StyleDoc[]>([]);
+    const [loading, setLoading] = useState(false);
+    const [open, setOpen] = useState(false);
+    const [searchQuery, setSearchQuery] = useState('');
+
     const currentStyle = form.watch('style');
-    const isActive = currentStyle !== 'auto';
-    const isLocked = userPlan === 'Basic';
-    const chipLabel = isActive
-        ? (STYLES.find(([v]) => v === currentStyle)?.[1] ?? 'Style')
-        : 'Style';
+    const preselectedName = form.watch('styleName');
+    const selectedStyleName = styles.find(s => s._id === currentStyle)?.name ?? (currentStyle ? preselectedName : undefined);
+    const isActive = !!selectedStyleName;
+    const chipLabel = isActive ? selectedStyleName! : 'Style';
+
+    // Prevent repeated auto-switch; only fires once per popover session
+    const checkedEmpty = React.useRef(false);
+
+    const fetchStyles = useCallback(async (tab: StyleTab) => {
+        setLoading(true);
+        setStyles([]);
+        try {
+            const res = await fetch(`/api/styles?tab=${tab}&page=1`);
+            const json = await res.json();
+            if (json.success) {
+                setStyles(json.data);
+                // Auto-switch to community if user has no own styles (first check only)
+                if (tab === 'mine' && !checkedEmpty.current && json.data.length === 0) {
+                    checkedEmpty.current = true;
+                    setActiveTab('community');
+                }
+            }
+        } catch (e) {
+            console.error('Failed to fetch styles', e);
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    // Fetch on open or tab change; reset the empty-check flag each time popover closes
+    useEffect(() => {
+        if (open) {
+            fetchStyles(activeTab);
+        } else {
+            checkedEmpty.current = false; // reset so next open can auto-switch again if still empty
+        }
+    }, [open, activeTab, fetchStyles]);
+
+    const handleTabChange = (tab: StyleTab) => {
+        if (tab === activeTab) return;
+        setActiveTab(tab);
+        setSearchQuery(''); // reset search on tab switch
+    };
+
+    const handleSelect = (style: StyleDoc, onChange: (val: string) => void) => {
+        onChange(style._id);
+        form.setValue('styleName', style.name);
+        // First 3 of allImages = AI reference examples
+        const aiRefs = style.allImages?.slice(0, 3) ?? [];
+        form.setValue('styleImages', aiRefs);
+        form.setValue('styleDescription', style.description);
+    };
 
     return (
         <>
-            <Popover>
+            <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Chip
                         icon={Palette}
                         label={chipLabel}
                         active={isActive}
-                        title="Visual style — choose an aesthetic preset for your thumbnail"
+                        title="Visual style — pick from your saved styles or the community"
                     />
                 </PopoverTrigger>
 
                 <PopoverContent
-                    className="w-[90vw] md:w-[500px] p-0 bg-[#111] border border-white/[0.08] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] z-[60]"
+                    className="w-[92vw] md:w-[520px] p-0 bg-[#111] border border-white/[0.08] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] z-[60] overflow-hidden"
                     align="start"
                     sideOffset={8}
                 >
-                    <PopoverHeader
-                        label="Visual style"
-                        tooltip="Choose a predefined aesthetic. Auto lets the AI decide based on your title."
-                        locked={isLocked}
-                        plan="Pro"
-                    />
-                    <div className="p-3 max-h-[56vh] overflow-y-auto">
+                    {/* ── Top bar: tabs + Manage Styles ── */}
+                    <div className="flex items-center justify-between px-3 pt-2.5 pb-0 border-b border-white/[0.05]">
+                        {/* Tabs */}
+                        <div className="flex items-center gap-0.5">
+                            {([
+                                { key: 'mine' as StyleTab, label: 'My Styles', icon: Palette },
+                                { key: 'community' as StyleTab, label: 'Community', icon: Users },
+                            ]).map(({ key, label, icon: Icon }) => (
+                                <button
+                                    key={key}
+                                    type="button"
+                                    onClick={() => handleTabChange(key)}
+                                    className={`relative flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold transition-colors ${activeTab === key
+                                        ? 'text-white'
+                                        : 'text-zinc-600 hover:text-zinc-400'
+                                        }`}
+                                >
+                                    <Icon className="w-3 h-3" />
+                                    {label}
+                                    {activeTab === key && (
+                                        <span className="absolute bottom-0 left-0 right-0 h-px bg-[#FF2D87] rounded-full" />
+                                    )}
+                                </button>
+                            ))}
+                        </div>
+
+                        {/* Manage Styles link */}
+                        <Link
+                            href="/styles"
+                            onClick={() => setOpen(false)}
+                            className="flex items-center gap-1 px-2.5 py-1.5 mb-1 rounded-lg text-[10px] font-semibold text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.05] transition-all"
+                        >
+                            <ExternalLink className="w-3 h-3" />
+                            Manage Styles
+                        </Link>
+                    </div>
+
+                    {/* ── Search bar ── */}
+                    <div className="px-3 pt-2.5 pb-0">
+                        <div className="relative flex items-center">
+                            <Search className="absolute left-2.5 w-3.5 h-3.5 text-zinc-500 pointer-events-none" />
+                            <input
+                                type="text"
+                                value={searchQuery}
+                                onChange={e => setSearchQuery(e.target.value)}
+                                placeholder="Search styles…"
+                                className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg pl-8 pr-8 py-1.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF2D87]/40 focus:bg-white/[0.06] transition-all"
+                            />
+                            {searchQuery && (
+                                <button
+                                    type="button"
+                                    onClick={() => setSearchQuery('')}
+                                    className="absolute right-2.5 text-zinc-500 hover:text-zinc-300 transition-colors"
+                                >
+                                    <XIcon className="w-3.5 h-3.5" />
+                                </button>
+                            )}
+                        </div>
+                    </div>
+                    <div className="p-3 min-h-[200px] max-h-[52vh] overflow-y-auto">
                         <FormField
                             control={form.control}
                             name="style"
                             render={({ field }) => (
                                 <FormItem>
-                                    <div className="grid grid-cols-3 gap-2">
-                                        {STYLES.map(([value, label, img]) => (
-                                            <button
-                                                key={value}
-                                                type="button"
-                                                onClick={() => {
-                                                    if (isLocked && value !== 'auto') { setShowUpgrade(true); return; }
-                                                    field.onChange(value);
-                                                }}
-                                                className={`
-                          relative rounded-xl overflow-hidden border transition-all duration-150 text-left
-                          ${field.value === value
-                                                        ? 'border-[#FF2D87]/50 ring-1 ring-[#FF2D87]/30'
-                                                        : 'border-white/[0.07] hover:border-white/[0.16]'
-                                                    }
-                          ${isLocked && value !== 'auto' ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer'}
-                        `}
-                                            >
-                                                <div className="relative aspect-video w-full bg-white/[0.03]">
-                                                    <Image src={img} alt={label} fill className="object-cover" />
-                                                    {field.value === value && (
-                                                        <div className="absolute inset-0 bg-[#FF2D87]/10" />
-                                                    )}
-                                                    {isLocked && value !== 'auto' && (
-                                                        <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                                                            <Lock className="w-3.5 h-3.5 text-white/50" />
-                                                        </div>
-                                                    )}
+                                    {/* Loading — skeleton cards */}
+                                    {loading && (
+                                        <div className="grid grid-cols-3 gap-2 p-1">
+                                            {Array.from({ length: 6 }).map((_, i) => (
+                                                <div key={i} className="rounded-xl overflow-hidden border border-white/[0.05] bg-white/[0.02]">
+                                                    <Skeleton className="aspect-video w-full bg-white/[0.07] rounded-none" />
+                                                    <div className="p-2 space-y-1.5">
+                                                        <Skeleton className="h-2.5 w-3/4 bg-white/[0.06]" />
+                                                        <Skeleton className="h-2 w-1/2 bg-white/[0.04]" />
+                                                    </div>
                                                 </div>
-                                                <div className={`px-2 py-1.5 text-[11px] font-medium text-center ${field.value === value ? 'text-[#FF2D87]' : 'text-zinc-400'}`}>
-                                                    {label}
-                                                </div>
-                                            </button>
-                                        ))}
-                                    </div>
+                                            ))}
+                                        </div>
+                                    )}
+
+                                    {/* Empty state */}
+                                    {!loading && styles.length === 0 && (
+                                        <div className="flex flex-col items-center justify-center py-14 gap-3 text-center px-4">
+                                            {activeTab === 'mine' ? (
+                                                <>
+                                                    <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+                                                        <Palette className="w-5 h-5 text-zinc-600" />
+                                                    </div>
+                                                    <p className="text-xs font-semibold text-zinc-400">No styles yet</p>
+                                                    <p className="text-[11px] text-zinc-600 max-w-[220px]">
+                                                        Create your own styles on the Styles page.
+                                                    </p>
+                                                    <Link
+                                                        href="/styles"
+                                                        onClick={() => setOpen(false)}
+                                                        className="mt-1 text-[11px] text-[#FF2D87] hover:underline font-semibold"
+                                                    >
+                                                        Go to Styles →
+                                                    </Link>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
+                                                        <Users className="w-5 h-5 text-zinc-600" />
+                                                    </div>
+                                                    <p className="text-xs font-semibold text-zinc-400">No community styles yet</p>
+                                                    <p className="text-[11px] text-zinc-600 max-w-[220px]">
+                                                        Be the first to publish a style.
+                                                    </p>
+                                                </>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {/* Style grid */}
+                                    {!loading && styles.length > 0 && (() => {
+                                        const filtered = styles.filter(s =>
+                                            s.name.toLowerCase().includes(searchQuery.toLowerCase().trim())
+                                        );
+                                        return filtered.length > 0 ? (
+                                            <div className="grid grid-cols-3 gap-2">
+                                                {filtered.map(style => (
+                                                    <StylePickerCard
+                                                        key={style._id}
+                                                        style={style}
+                                                        selected={field.value === style._id}
+                                                        onSelect={() => handleSelect(style, field.onChange)}
+                                                    />
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="flex flex-col items-center justify-center py-12 gap-2 text-center">
+                                                <Search className="w-4 h-4 text-zinc-600" />
+                                                <p className="text-xs font-semibold text-zinc-400">No styles match</p>
+                                                <p className="text-[11px] text-zinc-600">Try a different search term.</p>
+                                            </div>
+                                        );
+                                    })()}
                                     <FormMessage />
                                 </FormItem>
                             )}
@@ -188,10 +373,10 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form, user
             </Popover>
 
             <UpgradePopup
-                isOpen={showUpgrade}
-                onClose={() => setShowUpgrade(false)}
+                isOpen={false}
+                onClose={() => { }}
                 title="Unlock all styles"
-                description={<>Get access to <span className="text-[#FF2D87] font-medium">MrBeast</span>, <span className="text-[#FF2D87] font-medium">3D Pop</span>, and 6 more styles with a Pro plan.</>}
+                description={<>Get access to <span className="text-[#FF2D87] font-medium">custom styles</span> with a Pro plan.</>}
             />
         </>
     );
@@ -207,7 +392,7 @@ const RATIOS: [string, string, string][] = [
     ['9:16', '9:16', 'Shorts'],
 ];
 
-const LEGACY_MODELS = ['V3', 'V2', 'V2_Fast'] as const;
+const LEGACY_MODELS = ['V3'] as const;
 
 interface SettingsPanelProps {
     form: UseFormReturn<FormData>;
@@ -235,7 +420,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
     const parts: string[] = [];
     if (ratioChanged) parts.push(currentRatio);
-    if (modelChanged) parts.push(currentModel === 'V2_Fast' ? 'V2 Fast' : currentModel);
+    if (modelChanged) parts.push(currentModel);
     const chipLabel = parts.length > 0 ? parts.join(' · ') : '';
 
     const handleRatio = (field: any, ratio: string) => {
@@ -394,7 +579,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                                             <div className="space-y-1 pt-1 border-t border-white/[0.04]">
                                                 {LEGACY_MODELS.map((v) => {
                                                     const selected = field.value === v;
-                                                    const display = v === 'V2_Fast' ? 'V2 Fast' : v;
+                                                    const display = v;
                                                     return (
                                                         <button
                                                             key={v}
@@ -454,12 +639,9 @@ interface CustomInstructionsFieldSectionProps {
 
 export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSectionProps> = ({
     form,
-    userPlan,
 }) => {
-    const [showUpgrade, setShowUpgrade] = React.useState(false);
     const instructions = form.watch('customInstructions');
     const isActive = !!instructions?.trim();
-    const isLocked = userPlan === 'Basic' || userPlan === 'Plus';
 
     const chipLabel = isActive && instructions?.trim()
         ? instructions.trim().length > 14
@@ -469,13 +651,13 @@ export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSec
 
     return (
         <>
-            <Popover onOpenChange={(open) => { if (!open) setTimeout(() => setShowUpgrade(false), 200); }}>
+            <Popover>
                 <PopoverTrigger asChild>
                     <Chip
                         icon={MessageSquare}
                         label={chipLabel}
                         active={isActive}
-                        title="Custom instructions — add specific direction for the AI (Pro)"
+                        title="Custom instructions — add specific direction for the AI"
                     />
                 </PopoverTrigger>
 
@@ -487,8 +669,6 @@ export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSec
                     <PopoverHeader
                         label="Custom instructions"
                         tooltip="Tell the AI exactly what you want — specific colors, effects, or visual elements."
-                        locked={isLocked}
-                        plan="Pro"
                     />
                     <div className="p-3">
                         <FormField
@@ -497,41 +677,16 @@ export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSec
                             render={({ field }) => (
                                 <FormItem>
                                     <FormControl>
-                                        <div onClick={() => { if (isLocked) setShowUpgrade(true); }}>
-                                            <Textarea
-                                                placeholder={
-                                                    isLocked
-                                                        ? 'Upgrade to Pro to add custom instructions…'
-                                                        : "e.g. 'Red background, bold white text, cinematic lighting'"
-                                                }
-                                                {...field}
-                                                readOnly={isLocked}
-                                                className={`
-                          min-h-[100px] resize-none rounded-xl text-sm p-3 leading-relaxed
-                          text-white placeholder:text-zinc-700 transition-all duration-150
-                          ${isLocked
-                                                        ? 'bg-white/[0.02] border-white/[0.05] opacity-50 cursor-not-allowed'
-                                                        : 'bg-white/[0.03] border-white/[0.08] hover:border-white/[0.14] focus-visible:ring-1 focus-visible:ring-[#FF2D87]/50 focus-visible:border-[#FF2D87]/40'
-                                                    }
-                        `}
-                                            />
-                                        </div>
+                                        <Textarea
+                                            placeholder="e.g. 'Red background, bold white text, cinematic lighting'"
+                                            {...field}
+                                            className="min-h-[100px] resize-none rounded-xl text-sm p-3 leading-relaxed text-white placeholder:text-zinc-700 transition-all duration-150 bg-white/[0.03] border-white/[0.08] hover:border-white/[0.14] focus-visible:ring-1 focus-visible:ring-[#FF2D87]/50 focus-visible:border-[#FF2D87]/40"
+                                        />
                                     </FormControl>
 
-                                    {!isLocked && (
-                                        <p className="text-[10px] text-zinc-600 mt-1.5 leading-relaxed px-0.5">
-                                            Keep it short and visual — "red background", "add fire effects", "no text overlay".
-                                        </p>
-                                    )}
-                                    {isLocked && (
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowUpgrade(true)}
-                                            className="text-[10px] text-[#FF2D87]/70 hover:text-[#FF2D87] mt-1.5 transition-colors cursor-pointer"
-                                        >
-                                            Upgrade to Pro to unlock →
-                                        </button>
-                                    )}
+                                    <p className="text-[10px] text-zinc-600 mt-1.5 leading-relaxed px-0.5">
+                                        Keep it short and visual — "red background", "add fire effects", "no text overlay".
+                                    </p>
 
                                     <FormMessage />
                                 </FormItem>
@@ -540,17 +695,6 @@ export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSec
                     </div>
                 </PopoverContent>
             </Popover>
-
-            <UpgradePopup
-                isOpen={showUpgrade}
-                onClose={() => setShowUpgrade(false)}
-                title="Unlock custom instructions"
-                description={
-                    userPlan === 'Basic'
-                        ? 'Custom instructions are available on Plus and Pro plans.'
-                        : 'Custom instructions are exclusive to the Pro plan.'
-                }
-            />
         </>
     );
 };

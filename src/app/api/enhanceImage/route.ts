@@ -28,15 +28,6 @@ export async function POST(request: NextRequest) {
     // Validate user first for plan check
     const user = await validateUserForJob(userId, cost);
 
-    // Feature access control — Basic plan cannot enhance
-    const userPlan = user.subscriptionPlan || 'Free';
-    if (userPlan === 'Basic') {
-      return NextResponse.json({
-        success: false,
-        message: "Plan Upgrade Required. Enhance Thumbnail feature is not available on the Basic plan.",
-      }, { status: 403 });
-    }
-
     // Create job (validates concurrent limits)
     const { job } = await createJob(userId, 'enhance', cost);
 

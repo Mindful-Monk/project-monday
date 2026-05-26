@@ -1,33 +1,27 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 
-
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
 type IncludeFlag = "yes" | "no";
 
 type StyleKey =
-    | "auto"
-    | "textFocused"
-    | "reactionFace"
-    | "redArrows"
-    | "beforeAfter"
-    | "neonGlow"
-    | "darkContrast"
-    | "numberedList"
-    | "3DPop-Out"
-    | "minimalistClean"
-    | "animatedConcept"
-    | "mrbeast";
+    | "auto" | "textFocused" | "reactionFace" | "redArrows"
+    | "beforeAfter" | "neonGlow" | "darkContrast" | "numberedList"
+    | "3DPop-Out" | "minimalistClean" | "animatedConcept" | "mrbeast";
 
 export interface GeneratePromptInput {
     videoTitle: string;
-    style: StyleKey;
+    style: StyleKey | string;          // preset key OR MongoDB ObjectId
+    styleDescription?: string;         // description from DB-backed style
     includeText: IncludeFlag;
     includePerson: IncludeFlag;
     textOnThumbnail?: string;
     faceImages?: string[];
+    styleImages?: string[];      // creator's existing thumbnails — channel identity
+    referenceImages?: string[];  // specific reference thumbnails — composition/layout
     customInstructions?: string;
+    referenceSimilarity?: number; // 1–5
 }
 
 export interface GeneratePromptOutput {
@@ -40,31 +34,15 @@ export interface GeneratePromptOutput {
 const MODEL_CLAUDE = "claude-sonnet-4-6";
 const MODEL_WEB_SEARCH = "gpt-4.1-mini";
 
-
 const ALLOWED_CATEGORIES = [
-    "gaming",
-    "vlogs",
-    "comedy",
-    "fitness",
-    "education",
-    "travel",
-    "sports",
-    "science",
-    "tutorials",
-    "business",
-    "finance",
-    "documentary",
+    "gaming", "vlogs", "comedy", "fitness", "education",
+    "travel", "sports", "science", "tutorials", "business",
+    "finance", "documentary",
 ] as const;
 
 const WEB_CONTEXT_WORD_LIMIT = 60;
 const WEB_CONTEXT_MIN_LENGTH = 20;
 
-/**
- * Style hints — kept short and directional.
- *
- * The image model knows what these styles look like. We just point it
- * in the right direction and let it make the execution decisions.
- */
 const STYLE_MAP: Record<StyleKey, string> = {
     auto: "eye-catching with relevant visuals, popular thumbnail design",
     textFocused: "bold dominant text design with strong contrast",
@@ -77,45 +55,52 @@ const STYLE_MAP: Record<StyleKey, string> = {
     "3DPop-Out": "3D elements breaking the frame",
     minimalistClean: "clean minimal composition, lots of negative space",
     animatedConcept: "implied motion, dynamic energy",
-    mrbeast: "MrBeast style thumbnail — bold, high energy, expressive",
+    mrbeast: "MrBeast style — bold, high energy, expressive",
 };
 
-// ─── System Prompts ────────────────────────────────────────────────────────────
+export const REFERENCE_LEVEL_PROMPTS: Record<number, string> = {
+    1: "Take very loose inspiration only — same energy and mood. Layout and colors are completely up to you.",
+    2: "Use the reference for color palette and visual style. Layout can differ significantly.",
+    3: "Mirror the general composition and color scheme. Should feel like the same channel.",
+    4: "Closely follow the layout, color palette, text placement, and composition. New content, same structure.",
 
-const SYSTEM_PROMPT = `You are an expert thumbnail designer. You are writing a brief for an image generation model that will create a YouTube thumbnail.
+    // ── Level 5 — exact clone, face swap only ─────────────────────────────────
+    5:
+        "Recreate this thumbnail with pixel-perfect accuracy — identical layout, " +
+        "colors, text style, composition, background, and all visual elements. " +
+        "PERSON: If a face reference is provided, replace the person's facial identity " +
+        "with the provided face while keeping their exact pose, body position, " +
+        "clothing, and facial expression unchanged. The body and clothes are from " +
+        "the reference; only the face identity changes. " +
+        "TEXT: If new text is specified by the user, replace the text with that. " +
+        "Otherwise reproduce the exact text from the reference thumbnail word for word, " +
+        "same font style, same size, same placement, same color.",
+};
 
-Write a single short paragraph (40-80 words) describing the thumbnail. Focus on:
+// ─── System prompt ─────────────────────────────────────────────────────────────
+
+const SYSTEM_PROMPT = `You are an expert YouTube thumbnail designer writing a brief for an image generation model.
+
+Write a single short paragraph (40–80 words) describing what the thumbnail should look like. Focus on:
 - WHAT is in the image (subject, key objects, expression, action)
-- The MOOD or feeling (dramatic, exciting, mysterious, joyful, etc.)
-- The general visual direction (style cue)
+- The MOOD or feeling (dramatic, exciting, mysterious, joyful)
+- The general visual direction
 
-Do NOT specify:
-- Exact fonts, font weights, or text rendering details
-- Specific camera/lens settings unless genuinely needed
-- Lighting setups beyond a general mood
-- Exact colors beyond a general palette direction
+Do NOT specify exact fonts, camera settings, or precise lighting setups.
+The image model knows how to make professional thumbnails — tell it WHAT to make, not HOW.
 
-The image model already knows how to make professional thumbnails. Your job is to tell it WHAT to make, not HOW to make it. Trust the model's design instincts.
+When face images are provided: describe the person's appearance accurately.
+When style images are provided: reflect the visual patterns you observe.
+When reference images are provided: draw from that composition approach.
 
-Write naturally. Describe the scene as if telling someone what they will see when they look at the thumbnail. Then return 1-3 categories from this list: ${JSON.stringify(
-    ALLOWED_CATEGORIES
-)}.
+IMPORTANT: Return ONLY a JSON object. No markdown, no explanation.
+Schema: { "prompt": "thumbnail description here", "category": ["category1"] }
+Allowed categories: ${JSON.stringify(ALLOWED_CATEGORIES)}`;
 
-IMPORTANT: You MUST return ONLY a JSON object. No markdown, no explanation.
-Schema:
-{
-  "prompt": "your thumbnail description here",
-  "category": ["category1", "category2"]
-}`;
+// ─── Clients ───────────────────────────────────────────────────────────────────
 
-// ─── Anthropic Client ──────────────────────────────────────────────────────────
-
-const client = new Anthropic({
-    apiKey: process.env.ANTHROPIC_API_KEY,
-});
-
+const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 const openai = new OpenAI();
-
 
 // ─── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -123,11 +108,9 @@ function stripMarkdown(text: string): string {
     return text
         .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
         .replace(/https?:\/\/\S+/g, "")
-        .replace(/\*\*/g, "")
-        .replace(/\*/g, "")
+        .replace(/\*\*/g, "").replace(/\*/g, "")
         .replace(/^-\s+/gm, "")
-        .replace(/\n{2,}/g, " ")
-        .replace(/\s{2,}/g, " ")
+        .replace(/\n{2,}/g, " ").replace(/\s{2,}/g, " ")
         .trim();
 }
 
@@ -136,9 +119,7 @@ function sanitizeCategories(raw: unknown): string[] {
     return raw
         .filter((c): c is string => typeof c === "string")
         .map((c) => c.toLowerCase().trim())
-        .filter((c) =>
-            ALLOWED_CATEGORIES.includes(c as typeof ALLOWED_CATEGORIES[number])
-        );
+        .filter((c) => ALLOWED_CATEGORIES.includes(c as typeof ALLOWED_CATEGORIES[number]));
 }
 
 function repairJson(raw: string): string {
@@ -146,196 +127,228 @@ function repairJson(raw: string): string {
         .replace(/"(\s*)>/g, '"$1:')
         .replace(/[\u201C\u201D]/g, '"')
         .replace(/[\u2018\u2019]/g, "'")
-        .replace(/,(\s*[}\]])/g, '$1');
+        .replace(/,(\s*[}\]])/g, "$1");
 }
 
-/**
- * Fetch an image URL and convert it to base64 for Anthropic.
- */
-async function fetchImageAsBase64(url: string): Promise<{ base64: string; mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif" } | null> {
+async function resolveImageForAnthropic(
+    url: string
+): Promise<{ base64: string; mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif" } | null> {
     try {
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`Failed to fetch image: ${response.statusText}`);
-
-        const arrayBuffer = await response.arrayBuffer();
-        const base64 = Buffer.from(arrayBuffer).toString("base64");
-
-        const contentType = response.headers.get("content-type") || "image/jpeg";
+        if (url.startsWith("data:")) {
+            const [header, data] = url.split(",");
+            const raw = header.replace("data:", "").replace(";base64", "");
+            const mediaType = (["image/jpeg", "image/png", "image/webp", "image/gif"].includes(raw)
+                ? raw : "image/jpeg") as "image/jpeg" | "image/png" | "image/webp" | "image/gif";
+            return { base64: data, mediaType };
+        }
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        const base64 = Buffer.from(buf).toString("base64");
+        const ct = res.headers.get("content-type") ?? "image/jpeg";
         let mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif" = "image/jpeg";
-        if (contentType.includes("png")) mediaType = "image/png";
-        else if (contentType.includes("webp")) mediaType = "image/webp";
-        else if (contentType.includes("gif")) mediaType = "image/gif";
-
+        if (ct.includes("png")) mediaType = "image/png";
+        else if (ct.includes("webp")) mediaType = "image/webp";
+        else if (ct.includes("gif")) mediaType = "image/gif";
         return { base64, mediaType };
-    } catch (error) {
-        console.warn(`Could not load image ${url} for Anthropic:`, error);
+    } catch (err) {
+        console.warn(`Could not load image for Anthropic: ${url}`, err);
         return null;
     }
 }
 
-/**
- * Fetch quick visual/contextual signals about the topic using Claude's knowledge.
- */
 async function fetchWebContext(videoTitle: string): Promise<string> {
     try {
-        const response = await openai.responses.create({
+        const res = await openai.responses.create({
             model: MODEL_WEB_SEARCH,
             tools: [{ type: "web_search_preview", search_context_size: "low" }],
-            input: `Search for: "${videoTitle}".
-
-Return a single short sentence (under ${WEB_CONTEXT_WORD_LIMIT} words, no markdown, no links) with the key real-world details that would make a thumbnail feel relevant and timely — specific people, places, objects, or recent events associated with this topic right now.`,
+            input: `Search: "${videoTitle}". Return one short sentence (under ${WEB_CONTEXT_WORD_LIMIT} words, no markdown, no links) with key real-world details — specific people, places, objects, or events associated with this topic right now.`,
         });
-
-        const cleaned = stripMarkdown(response.output_text?.trim() ?? "");
+        const cleaned = stripMarkdown(res.output_text?.trim() ?? "");
         return cleaned.length >= WEB_CONTEXT_MIN_LENGTH ? cleaned : "";
     } catch (err) {
-        console.warn("Web search context failed (non-fatal):", err);
+        console.warn("Web search failed (non-fatal):", err);
         return "";
     }
 }
 
+// ─── Brief builder (for Claude) ───────────────────────────────────────────────
 
-/**
- * Build the brief for the rewriter.
- */
 function buildBrief(input: GeneratePromptInput, webContext: string): string {
-    const styleHint = STYLE_MAP[input.style];
-
-    const personLine =
-        input.includePerson === "no"
-            ? "No people in the thumbnail."
-            : "Include a person if it fits the topic.";
+    const similarityLevel = Math.min(5, Math.max(1, Math.round(input.referenceSimilarity ?? 3)));
+    const hasFace = (input.faceImages?.length ?? 0) > 0;
+    const hasStyle = (input.styleImages?.length ?? 0) > 0;
+    const hasReference = (input.referenceImages?.length ?? 0) > 0;
 
     const textOnThumb = input.textOnThumbnail?.trim();
     const textLine =
-        input.includeText === "no"
-            ? "No text in the thumbnail."
-            : textOnThumb
-                ? `Include this exact text: "${textOnThumb}"`
-                : "Include brief catchy text if relevant.";
+        input.includeText === "no" ? "No text in the thumbnail." :
+            textOnThumb ? `Include this exact text: "${textOnThumb}"` :
+                "Include brief catchy text if relevant.";
 
-    const hasFaceImages = (input.faceImages?.length ?? 0) > 0;
-    const faceLine = hasFaceImages
-        ? "The provided reference face should be the subject. Place them naturally in the scene."
-        : "";
+    const personLine =
+        input.includePerson === "no" ? "No people in the thumbnail." :
+            "Include a person if it fits the topic.";
 
-    const customLine = input.customInstructions?.trim() ?? "";
-    const contextLine = webContext ? `\nContext about the topic: ${webContext}` : "";
+    const lines: string[] = [
+        `Video title: "${input.videoTitle}"`,
+        // ── Style direction — visual elements ONLY, text excluded ──────────────
+        `Visual style direction (describe scene elements only — ignore any text you see in the style description): ${input.styleDescription?.trim()
+            ? input.styleDescription.trim()
+            : (STYLE_MAP[input.style as StyleKey] ?? "creator's custom style — follow the style images provided")
+        }`,
+        personLine,
+        textLine,
+    ];
 
-    return `Video title: "${input.videoTitle}"
-Style direction: ${styleHint}
-${personLine}
-${textLine}${faceLine ? `\n${faceLine}` : ""}${customLine ? `\nExtra direction: ${customLine}` : ""
-        }${contextLine}
+    if (hasFace)
+        lines.push("Face images provided — describe the person accurately and place them as the main subject.");
+    if (hasStyle)
+        lines.push("Channel style images provided — reflect their color palette, typography, and layout patterns.");
+    if (hasReference)
+        lines.push(`Reference thumbnail provided — ${REFERENCE_LEVEL_PROMPTS[similarityLevel]} Do not copy faces from it.`);
+    if (input.customInstructions?.trim())
+        lines.push(`Extra direction: ${input.customInstructions.trim()}`);
+    if (webContext)
+        lines.push(`Topic context: ${webContext}`);
 
-Write the thumbnail brief.`;
+    lines.push("\nWrite the thumbnail brief.");
+    return lines.join("\n");
 }
 
-// ─── Generation paths ──────────────────────────────────────────────────────────
+// ─── Response parser ───────────────────────────────────────────────────────────
 
-async function parseAnthropicJsonResponse(message: Anthropic.Messages.Message): Promise<GeneratePromptOutput> {
-    const textContent = message.content.find((c) => c.type === "text");
-    if (!textContent || textContent.type !== "text") {
-        throw new Error("No text response from AI");
-    }
-
+function parseAnthropicResponse(message: Anthropic.Messages.Message): GeneratePromptOutput {
+    const textBlock = message.content.find((c) => c.type === "text");
+    if (!textBlock || textBlock.type !== "text") throw new Error("No text response from Claude");
     try {
-        const responseText = textContent.text.trim();
-        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
-        if (!jsonMatch) throw new Error("No JSON object found in response");
-
-        const repaired = repairJson(jsonMatch[0]);
-        const raw = JSON.parse(repaired);
-
+        const jsonMatch = textBlock.text.trim().match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error("No JSON in response");
+        const raw = JSON.parse(repairJson(jsonMatch[0]));
         return {
             prompt: typeof raw.prompt === "string" ? raw.prompt : "",
             category: sanitizeCategories(raw.category),
         };
-    } catch (parseError) {
-        console.error("Failed to parse AI JSON response:", parseError, textContent.text);
-        throw new Error("AI returned malformed data format.");
+    } catch (err) {
+        console.error("Failed to parse Claude response:", err, textBlock.text);
+        throw new Error("Claude returned malformed data.");
     }
 }
+
+// ─── Vision path (when images are present) ────────────────────────────────────
+
+type ResolvedImage = { base64: string; mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif" };
 
 async function generateWithVision(
     brief: string,
-    faceImages: string[]
+    resolvedFace: (ResolvedImage | null)[],
+    resolvedStyle: (ResolvedImage | null)[],
+    resolvedRef: (ResolvedImage | null)[]
 ): Promise<GeneratePromptOutput> {
-    const imageBlocks: Anthropic.Messages.ImageBlockParam[] = [];
-    for (const url of faceImages) {
-        const imgData = await fetchImageAsBase64(url);
-        if (imgData) {
-            imageBlocks.push({
-                type: "image",
-                source: {
-                    type: "base64",
-                    media_type: imgData.mediaType,
-                    data: imgData.base64
-                }
-            });
+    const blocks: Anthropic.Messages.ContentBlockParam[] = [];
+    blocks.push({ type: "text", text: brief });
+
+    let idx = 1;
+
+    // Face images
+    const validFace = resolvedFace.filter((img): img is ResolvedImage => img !== null);
+    if (validFace.length > 0) {
+        const end = idx + validFace.length - 1;
+        const range = validFace.length === 1 ? `Image ${idx}` : `Images ${idx}–${end}`;
+        blocks.push({ type: "text", text: `FACE REFERENCE (${range}): Photos of the person who should appear in the thumbnail. Describe their appearance and use them as the main subject.` });
+        for (const img of validFace) {
+            blocks.push({ type: "image", source: { type: "base64", media_type: img.mediaType, data: img.base64 } });
         }
+        idx += validFace.length;
     }
 
-    const message = await client.messages.create({
+    // Style images
+    const validStyle = resolvedStyle.filter((img): img is ResolvedImage => img !== null);
+    if (validStyle.length > 0) {
+        const end = idx + validStyle.length - 1;
+        const range = validStyle.length === 1 ? `Image ${idx}` : `Images ${idx}–${end}`;
+        blocks.push({ type: "text", text: `CHANNEL STYLE (${range}): This creator's existing thumbnails. Observe their visual identity — colors, typography, layout. You may reference the facial expressions and emotions shown.` });
+        for (const img of validStyle) {
+            blocks.push({ type: "image", source: { type: "base64", media_type: img.mediaType, data: img.base64 } });
+        }
+        idx += validStyle.length;
+    }
+
+    // Reference images
+    const validRef = resolvedRef.filter((img): img is ResolvedImage => img !== null);
+    for (let i = 0; i < validRef.length; i++) {
+        const label = validRef.length === 1
+            ? `REFERENCE THUMBNAIL (Image ${idx})`
+            : `REFERENCE THUMBNAIL ${i + 1}/${validRef.length} (Image ${idx})`;
+        blocks.push({ type: "text", text: `${label}: Use for composition and layout inspiration only. You may draw on the facial expressions and emotional energy shown.` });
+        blocks.push({ type: "image", source: { type: "base64", media_type: validRef[i].mediaType, data: validRef[i].base64 } });
+        idx++;
+    }
+
+    const message = await anthropic.messages.create({
         model: MODEL_CLAUDE,
-        max_tokens: 1024,
+        max_tokens: 512,
         system: SYSTEM_PROMPT,
-        messages: [
-            {
-                role: "user",
-                content: [
-                    { type: "text", text: brief },
-                    ...imageBlocks
-                ]
-            }
-        ]
+        messages: [{ role: "user", content: blocks }],
     });
 
-    return parseAnthropicJsonResponse(message);
+    return parseAnthropicResponse(message);
 }
 
-async function generateWithText(brief: string): Promise<GeneratePromptOutput> {
-    const message = await client.messages.create({
-        model: MODEL_CLAUDE,
-        max_tokens: 1024,
-        system: SYSTEM_PROMPT,
-        messages: [
-            { role: "user", content: brief }
-        ]
-    });
+// ─── Text-only path ────────────────────────────────────────────────────────────
 
-    return parseAnthropicJsonResponse(message);
+async function generateWithText(brief: string): Promise<GeneratePromptOutput> {
+    const message = await anthropic.messages.create({
+        model: MODEL_CLAUDE,
+        max_tokens: 512,
+        system: SYSTEM_PROMPT,
+        messages: [{ role: "user", content: brief }],
+    });
+    return parseAnthropicResponse(message);
 }
 
 // ─── Public API ────────────────────────────────────────────────────────────────
 
-export async function generatePromptV4Cloude(
-    rawInput: any
-): Promise<GeneratePromptOutput> {
+export async function generatePromptV4Cloude(rawInput: any): Promise<GeneratePromptOutput> {
     const input: GeneratePromptInput = rawInput?.data ? rawInput.data : rawInput;
-    if (!input.videoTitle?.trim()) {
-        throw new Error("videoTitle is required");
-    }
-    if (!STYLE_MAP[input.style]) {
-        throw new Error(`Invalid style: ${input.style}`);
-    }
+    if (!input.videoTitle?.trim()) throw new Error("videoTitle is required");
+    // style may be a preset key OR a MongoDB ObjectId. If DB ID, STYLE_MAP won't match — styleImages carry the visual direction.
 
-    // console.log("we are using claude api to generate prompt --------------------------------")
+    const faceImages = input.faceImages ?? [];
+    const styleImages = input.styleImages ?? [];
+    const referenceImages = input.referenceImages ?? [];
+    const hasImages = faceImages.length > 0 || styleImages.length > 0 || referenceImages.length > 0;
 
-    const [webContext] = await Promise.all([
-        fetchWebContext(input.videoTitle), // capped at 4s
-        // image fetching happens inside generateWithVision in parallel too
+    // console.log("[generatePromptV4Cloude] style →", {
+    //     styleId: input.style,
+    //     styleImages: styleImages.length,
+    //     styleDescription: input.styleDescription ? `${input.styleDescription.slice(0, 80)}...` : "(none)",
+    //     faceImages: faceImages.length,
+    //     referenceImages: referenceImages.length,
+    // });
+
+    // Run web context fetch AND image downloads simultaneously — saves 5-9s vs sequential
+    const [webContext, resolvedImages] = await Promise.all([
+        fetchWebContext(input.videoTitle),
+        hasImages
+            ? Promise.all([
+                Promise.all(faceImages.map(resolveImageForAnthropic)),
+                Promise.all(styleImages.map(resolveImageForAnthropic)),
+                Promise.all(referenceImages.map(resolveImageForAnthropic)),
+            ])
+            : Promise.resolve(null),
     ]);
+
     const brief = buildBrief(input, webContext);
 
-    const hasFaceImages = (input.faceImages?.length ?? 0) > 0;
-
     try {
-        return hasFaceImages
-            ? await generateWithVision(brief, input.faceImages!)
-            : await generateWithText(brief);
-    } catch (error) {
-        console.error("generatePromptV4 failed:", error);
-        throw error;
+        if (hasImages && resolvedImages) {
+            const [resolvedFace, resolvedStyle, resolvedRef] = resolvedImages;
+            return await generateWithVision(brief, resolvedFace, resolvedStyle, resolvedRef);
+        }
+        return await generateWithText(brief);
+    } catch (err) {
+        console.error("generatePromptV4Cloude failed:", err);
+        throw err;
     }
 }

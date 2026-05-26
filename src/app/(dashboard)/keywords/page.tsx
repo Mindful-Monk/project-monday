@@ -19,6 +19,7 @@ import { Progress } from '@/components/ui/progress';
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage';
 import HeaderDashboard from '@/components/HeaderDashboard';
 import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage';
+import { Skeleton } from '@/components/ui/skeleton';
 
 // Types
 interface Keyword {
@@ -399,10 +400,9 @@ const NeamXKeywordResearch: React.FC = () => {
     };
 
     return (
-        <div className='relative text-sm min-h-screen w-screen bg-[#1414148e]'>
+        <div className='relative text-sm min-h-screen w-screen bg-[#0d0d0d]'>
             <Sidebar>
                 <div className='relative mb-20 min-h-screen'>
-                    <ParticleBackground />
                     {/* Header */}
                     <HeaderDashboard />
 
@@ -449,11 +449,10 @@ const NeamXKeywordResearch: React.FC = () => {
                                             <button
                                                 type="button"
                                                 onClick={() => setIncludeMetrics(v => !v)}
-                                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition-colors ${
-                                                    includeMetrics
-                                                        ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30 text-[#FF2D87]'
-                                                        : 'bg-white/[0.06] border-white/[0.08] text-white/50 hover:bg-white/[0.09]'
-                                                }`}
+                                                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs transition-colors ${includeMetrics
+                                                    ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30 text-[#FF2D87]'
+                                                    : 'bg-white/[0.06] border-white/[0.08] text-white/50 hover:bg-white/[0.09]'
+                                                    }`}
                                             >
                                                 <BarChart3 className="w-3.5 h-3.5" />
                                                 Detailed metrics
@@ -465,17 +464,14 @@ const NeamXKeywordResearch: React.FC = () => {
                                             type="button"
                                             disabled={loading}
                                             onClick={handleSubmit}
-                                            className={`flex items-center justify-center gap-2 h-10 px-5 rounded-2xl font-semibold text-sm transition-all duration-200 ${
-                                                loading
-                                                    ? 'bg-white/10 text-white/30 cursor-not-allowed'
-                                                    : 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-[0_0_20px_rgba(255,45,135,0.3)] hover:shadow-[0_0_28px_rgba(255,45,135,0.4)] hover:scale-[1.02] active:scale-[0.98]'
-                                            }`}
+                                            className={`flex items-center justify-center gap-2 h-10 px-5 rounded-2xl font-semibold text-sm transition-all duration-200 ${loading
+                                                ? 'bg-white/10 text-white/30 cursor-not-allowed'
+                                                : 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-[0_0_20px_rgba(255,45,135,0.3)] hover:shadow-[0_0_28px_rgba(255,45,135,0.4)] hover:scale-[1.02] active:scale-[0.98]'
+                                                }`}
                                         >
-                                            {loading ? (
+                                            {loading ?
                                                 <Loader2 className="w-4 h-4 animate-spin" />
-                                            ) : (
-                                                <Wand2 className="w-4 h-4" />
-                                            )}
+                                                : ''}
                                             {loading ? 'Analyzing...' : 'Find Keywords'}
                                             <span className="flex items-center gap-0.5 bg-black/15 px-1.5 py-0.5 rounded-lg text-xs font-mono">
                                                 <Sparkle className="w-3 h-3 fill-current" />
@@ -491,7 +487,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                 <div className="mt-5 px-1">
                                     <span className="text-xs text-gray-600 font-medium mb-2.5 block">Try one of these:</span>
                                     <div className="flex flex-col gap-1.5">
-                                        {['Personal finance tips for beginners', 'How to grow on YouTube', 'Best gaming monitors 2025', 'Easy dinner recipes'].map((s) => (
+                                        {['Personal finance tips for beginners', 'How to grow on YouTube', 'Best gaming monitors 2026', 'Easy dinner recipes'].map((s) => (
                                             <button
                                                 key={s}
                                                 type="button"
@@ -531,14 +527,40 @@ const NeamXKeywordResearch: React.FC = () => {
                         )}
 
                         {loading && (
-                            <div className="max-w-5xl mx-auto text-center space-y-3 mb-12 px-1">
-                                <div className="w-full h-1 bg-white/[0.06] rounded-full overflow-hidden">
-                                    <div
-                                        className="h-full bg-[#FF2D87] rounded-full transition-all duration-300"
-                                        style={{ width: `${progress}%` }}
-                                    />
+                            <div className="max-w-5xl mx-auto space-y-4 mb-12 px-1">
+                                {/* Progress bar */}
+                                <div className="space-y-2">
+                                    <div className="w-full h-1 bg-white/[0.06] rounded-full overflow-hidden">
+                                        <div
+                                            className="h-full bg-[#FF2D87] rounded-full transition-all duration-300"
+                                            style={{ width: `${progress}%` }}
+                                        />
+                                    </div>
+                                    <p className="text-white/35 text-xs text-center animate-pulse">{progressText}</p>
                                 </div>
-                                <p className="text-white/35 text-xs animate-pulse">{progressText}</p>
+
+                                {/* Skeleton table preview */}
+                                <div className="bg-[#1f1f1f] rounded-2xl border border-white/[0.06] overflow-hidden">
+                                    <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between">
+                                        <div className="space-y-2">
+                                            <Skeleton className="h-5 w-40 bg-white/[0.07]" />
+                                            <Skeleton className="h-3 w-64 bg-white/[0.04]" />
+                                        </div>
+                                        <Skeleton className="h-8 w-28 bg-white/[0.05]" />
+                                    </div>
+                                    <div className="divide-y divide-white/5">
+                                        {Array.from({ length: count }).map((_, i) => (
+                                            <div key={i} className="flex items-center gap-4 px-5 py-3.5">
+                                                <Skeleton className="h-3 flex-1 bg-white/[0.06]" style={{ maxWidth: `${60 + (i % 3) * 15}%` }} />
+                                                <Skeleton className="h-3 w-14 bg-white/[0.04]" />
+                                                <Skeleton className="h-3 w-16 bg-white/[0.04]" />
+                                                <Skeleton className="h-5 w-14 rounded-full bg-white/[0.05]" />
+                                                <Skeleton className="h-3 w-10 bg-white/[0.04]" />
+                                                <Skeleton className="h-3 w-12 bg-white/[0.04]" />
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
                             </div>
                         )}
 
@@ -549,10 +571,10 @@ const NeamXKeywordResearch: React.FC = () => {
                                 {results.data.summary && (
                                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
                                         {[
-                                            { icon: Target,     color: 'text-[#FF2D87]', bg: 'bg-[#FF2D87]/10', value: results.data.summary.highOpportunityKeywords,                    label: 'High Opportunity', tip: 'Easy to rank + high interest = great keyword potential.' },
-                                            { icon: TrendingUp, color: 'text-emerald-400', bg: 'bg-emerald-500/10', value: results.data.summary.risingTrends,                            label: 'Rising Trends',     tip: 'These keywords are trending up on YouTube.' },
-                                            { icon: Eye,        color: 'text-blue-400',   bg: 'bg-blue-500/10',   value: results.data.summary.averageSearchVolume.toLocaleString(),    label: 'Avg. Volume',       tip: 'How many people search these keywords monthly.' },
-                                            { icon: BarChart3,  color: 'text-amber-400',  bg: 'bg-amber-500/10',  value: `${results.data.summary.averageDifficulty}%`,                  label: 'Avg. Difficulty',   tip: 'How hard it is to rank for these keywords.' },
+                                            { icon: Target, color: 'text-[#FF2D87]', bg: 'bg-[#FF2D87]/10', value: results.data.summary.highOpportunityKeywords, label: 'High Opportunity', tip: 'Easy to rank + high interest = great keyword potential.' },
+                                            { icon: TrendingUp, color: 'text-emerald-400', bg: 'bg-emerald-500/10', value: results.data.summary.risingTrends, label: 'Rising Trends', tip: 'These keywords are trending up on YouTube.' },
+                                            { icon: Eye, color: 'text-blue-400', bg: 'bg-blue-500/10', value: results.data.summary.averageSearchVolume.toLocaleString(), label: 'Avg. Volume', tip: 'How many people search these keywords monthly.' },
+                                            { icon: BarChart3, color: 'text-amber-400', bg: 'bg-amber-500/10', value: `${results.data.summary.averageDifficulty}%`, label: 'Avg. Difficulty', tip: 'How hard it is to rank for these keywords.' },
                                         ].map(({ icon: Icon, color, bg, value, label, tip }) => (
                                             <div key={label} className="bg-[#1f1f1f] border border-white/[0.06] rounded-2xl p-4 hover:border-white/[0.10] transition-colors">
                                                 <div className={`w-8 h-8 ${bg} rounded-xl flex items-center justify-center mb-3`}>

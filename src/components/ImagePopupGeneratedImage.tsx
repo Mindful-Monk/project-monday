@@ -203,8 +203,8 @@ const ImagePopupGeneratedImage = ({
                 </div>
             </div>
 
-            {/* Modal Portal */}
-            {isMounted &&
+            {/* Modal Portal — only mounted when open */}
+            {isMounted && isOpen &&
                 createPortal(
                     <ImageModal
                         isOpen={isOpen}

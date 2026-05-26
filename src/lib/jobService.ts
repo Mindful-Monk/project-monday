@@ -12,8 +12,8 @@ import dbConnect from "@/dbConnect/dbConnect";
 const CONCURRENT_LIMITS: Record<string, number> = {
   Free: 1,
   Basic: 1,
-  Plus: 2,
-  Pro: 3,
+  Plus: 3,
+  Pro: 6,
 };
 
 // Stale job timeout — jobs older than this are auto-failed

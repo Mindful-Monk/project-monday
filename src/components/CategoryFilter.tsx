@@ -61,9 +61,9 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
                             whiteSpace: 'nowrap',
                         }}
                     >
-                        <span style={{ marginRight: '5px', fontSize: '0.75rem' }}>
+                        {/* <span style={{ marginRight: '5px', fontSize: '0.75rem' }}>
                             {categoryEmojis[category] ?? '•'}
-                        </span>
+                        </span> */}
                         {category.charAt(0).toUpperCase() + category.slice(1)}
                     </button>
                 );

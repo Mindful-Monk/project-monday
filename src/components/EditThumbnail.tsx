@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, X, Loader2, UploadCloud, Sparkle } from 'lucide-react';
+import { Plus, X, Loader2, UploadCloud, Sparkle, AlertCircle } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import Image from 'next/image';
 import { z } from "zod";
@@ -61,7 +61,7 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
     });
 
     // Shared edit hook — handles API call, polling, progress, errors
-    const { isLoading, progress, submitEdit } = useEditJob({
+    const { isLoading, progress, errorInfo, resetError, submitEdit } = useEditJob({
         onSuccess: (imageUrl, promptText) => {
             onSuccess(imageUrl, promptText);
             toast.showSuccess("Image edited successfully!");
@@ -98,9 +98,9 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
                 return;
             }
 
-            const reader = new FileReader();
-            reader.onload = (e) => setUploadedImages(prev => [...prev, e.target?.result as string]);
-            reader.readAsDataURL(file);
+            // Use Object URL instead of base64 — avoids multi-MB strings in React state
+            const objectUrl = URL.createObjectURL(file);
+            setUploadedImages(prev => [...prev, objectUrl]);
         });
     }, [uploadedImages, toast]);
 
@@ -132,7 +132,33 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
     };
 
     const removeImage = (index: number) => {
-        setUploadedImages(prev => prev.filter((_, i) => i !== index));
+        setUploadedImages(prev => {
+            const url = prev[index];
+            if (url.startsWith('blob:')) URL.revokeObjectURL(url);
+            return prev.filter((_, i) => i !== index);
+        });
+    };
+
+    // Revoke all Object URLs on unmount to prevent memory leaks
+    useEffect(() => {
+        return () => {
+            // eslint-disable-next-line react-hooks/exhaustive-deps
+            uploadedImages.forEach(url => {
+                if (url.startsWith('blob:')) URL.revokeObjectURL(url);
+            });
+        };
+    }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+    // Helper: convert blob URL to base64 for API submission
+    const blobUrlToBase64 = async (url: string): Promise<string> => {
+        if (!url.startsWith('blob:')) return url;
+        const response = await fetch(url);
+        const blob = await response.blob();
+        return new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result as string);
+            reader.readAsDataURL(blob);
+        });
     };
 
     // --- Submit Handling ---
@@ -154,8 +180,9 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
 
         setShowCreditMessage(false);
 
-        // Use the shared hook — it handles progress, polling, errors
-        await submitEdit(data.textPrompt, uploadedImages, initialImage);
+        // Convert blob URLs to base64 only at submission time
+        const base64Images = await Promise.all(uploadedImages.map(blobUrlToBase64));
+        await submitEdit(data.textPrompt, base64Images, initialImage);
     }
 
     return (
@@ -209,7 +236,7 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
                                         <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
                                             {uploadedImages.map((img, idx) => (
                                                 <div key={idx} className="relative w-12 h-12 flex-shrink-0 rounded-lg overflow-hidden border border-white/10 group/img">
-                                                    <Image src={img} alt="Upload" fill className="object-cover" />
+                                                    <Image src={img} alt="Upload" fill sizes="48px" className="object-cover" />
                                                     <button
                                                         type="button"
                                                         onClick={() => removeImage(idx)}
@@ -321,6 +348,43 @@ export const EditThumbnail = ({ initialImage, onSuccess }: EditThumbnailProps) =
                             aspectRatio="16:9"
                             progress={progress}
                         />
+                    </motion.div>
+                )}
+            </AnimatePresence>
+            {/* Error display — shown inline so the user doesn't miss it */}
+            <AnimatePresence>
+                {!isLoading && errorInfo && (
+                    <motion.div
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={{ opacity: 0, height: 0 }}
+                        className="overflow-hidden mt-3"
+                    >
+                        <div className="flex items-center gap-3 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm">
+                            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                            <p className="text-red-300 flex-1">{errorInfo.message}</p>
+                            <div className="flex items-center gap-2 shrink-0">
+                                {errorInfo.canRetry && (
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            resetError();
+                                            form.handleSubmit(onSubmit)();
+                                        }}
+                                        className="text-xs font-medium text-red-300 hover:text-white px-2 py-1 rounded-lg hover:bg-white/10 transition-colors"
+                                    >
+                                        Retry
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={resetError}
+                                    className="text-red-400/60 hover:text-red-300 transition-colors"
+                                >
+                                    <X className="w-3.5 h-3.5" />
+                                </button>
+                            </div>
+                        </div>
                     </motion.div>
                 )}
             </AnimatePresence>

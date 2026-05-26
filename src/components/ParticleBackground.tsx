@@ -23,12 +23,13 @@ export default function DotGridBackground() {
             '(prefers-reduced-motion: reduce)'
         ).matches
 
-        const SPACING = 14       // tighter grid to match reference
-        const DOT_SIZE = 2.1    // square side length
+        const SPACING = 24       // sparser grid for performance
+        const DOT_SIZE = 3.0    // larger dots to stay visible at sparser spacing
         const dpr = window.devicePixelRatio || 1
 
         let dots: Dot[] = []
         let animationId: number
+        let frameCount = 0
 
         const initDots = () => {
             const w = window.innerWidth
@@ -62,6 +63,11 @@ export default function DotGridBackground() {
         }
 
         const draw = () => {
+            animationId = requestAnimationFrame(draw)
+            // Skip every other frame → effectively 30fps
+            frameCount++
+            if (frameCount % 2 !== 0) return
+
             const w = window.innerWidth
             const h = window.innerHeight
             ctx.clearRect(0, 0, w, h)
@@ -80,8 +86,6 @@ export default function DotGridBackground() {
 
                 if (!prefersReducedMotion) d.phase += d.speed
             }
-
-            animationId = requestAnimationFrame(draw)
         }
 
         resize()

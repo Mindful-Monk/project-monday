@@ -99,10 +99,11 @@ export const EditTabContent = () => {
       toast.showError("Maximum 7 images allowed")
       return
     }
+    // Convert to base64 immediately so the data is always available on retry
     const reader = new FileReader()
-    reader.onload = (event) => {
-      const result = event.target?.result as string
-      setImages((prev) => [...prev, result])
+    reader.onloadend = () => {
+      const base64 = reader.result as string
+      if (base64) setImages((prev) => [...prev, base64])
     }
     reader.readAsDataURL(file)
   }
@@ -110,6 +111,7 @@ export const EditTabContent = () => {
   const removeImage = (index: number) => {
     setImages((prev) => prev.filter((_, i) => i !== index))
   }
+
 
   const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); setIsDragOver(true) }
   const handleDragLeave = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); setIsDragOver(false) }
@@ -127,6 +129,18 @@ export const EditTabContent = () => {
   const handleEditDrop = (e: React.DragEvent) => {
     e.preventDefault(); e.stopPropagation(); setIsEditDragOver(false)
     Array.from(e.dataTransfer.files).forEach(file => handleImageUpload(file))
+  }
+
+  // Helper: convert blob URL to base64 for API submission
+  const blobUrlToBase64 = async (url: string): Promise<string> => {
+    if (!url.startsWith('blob:')) return url // already base64
+    const response = await fetch(url)
+    const blob = await response.blob()
+    return new Promise<string>((resolve) => {
+      const reader = new FileReader()
+      reader.onloadend = () => resolve(reader.result as string)
+      reader.readAsDataURL(blob)
+    })
   }
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
@@ -152,6 +166,7 @@ export const EditTabContent = () => {
     setGeneratedCompressedImage("")
     setGeneratedImageData(data)
 
+    // Images are already base64 — submit directly
     await submitEdit(data.textPrompt, data.images, undefined, data.aspectRatio)
   }
 
@@ -241,7 +256,7 @@ export const EditTabContent = () => {
                 </motion.div>
               ) : (
                 <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
-                  <Image src={mainImage} alt="Main preview" fill className="object-contain" />
+                  <Image src={mainImage} alt="Main preview" fill sizes="(max-width: 896px) 100vw, 896px" className="object-contain" />
                   <div className="absolute top-3 left-3 px-2 py-0.5 rounded-full bg-black/70 border border-white/10 backdrop-blur-md text-[10px] font-bold text-white/70">Main</div>
                   <button
                     type="button"
@@ -295,7 +310,7 @@ export const EditTabContent = () => {
                         <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-1">
                           {contextImages.map((img, idx) => (
                             <div key={idx} className="relative w-10 h-10 flex-shrink-0 rounded-lg overflow-hidden border border-white/10 group/img">
-                              <Image src={img} alt="Context" fill className="object-cover" />
+                              <Image src={img} alt="Context" fill sizes="40px" className="object-cover" />
                               <div className="absolute top-0.5 left-0.5 px-1 py-0 rounded-full bg-black/60 text-[9px] font-bold text-white">{idx + 2}</div>
                               <button
                                 type="button"

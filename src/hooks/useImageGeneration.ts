@@ -67,11 +67,12 @@ export const useImageGeneration = ({
         },
     });
 
-    const getProgressInterval = (modelVersion: string, hasFaceImage: boolean): number => {
+    const getProgressInterval = (modelVersion: string, hasFaceImage: boolean, hasStyleImage: boolean, hasReferenceImages: boolean): number => {
         if (modelVersion === "V1") return hasFaceImage ? 1400 : 600;
         if (modelVersion === "V2_Fast") return hasFaceImage ? 700 : 300;
         if (modelVersion === "V2") return hasFaceImage ? 1000 : 700;
         if (modelVersion === "V3") return hasFaceImage ? 800 : 700;
+        if (modelVersion === "V4") return (hasFaceImage || hasStyleImage || hasReferenceImages) ? 1000 : 800;
         return 700;
     };
 
@@ -79,10 +80,10 @@ export const useImageGeneration = ({
         cleanupProgress();
         const interval = setInterval(() => {
             setProgress((prev) => {
-                // Cap at 90% — only reach 100% when job actually completes
-                if (prev >= 90) {
+                // Cap at 99% — only reach 100% when job actually completes
+                if (prev >= 99) {
                     clearInterval(interval);
-                    return 90;
+                    return 99;
                 }
                 return prev + 1;
             });
@@ -97,7 +98,9 @@ export const useImageGeneration = ({
         currentAspectRatioRef.current = data.aspectRatio;
 
         const hasFaceImage = !!(data.faceImages && data.faceImages.length > 0);
-        const intervalMs = getProgressInterval(data.modelVersion, hasFaceImage);
+        const hasStyleImage = !!(data.styleImages && data.styleImages.length > 0);
+        const hasReferenceImages = !!(data.referenceImages);
+        const intervalMs = getProgressInterval(data.modelVersion, hasFaceImage, hasStyleImage, hasReferenceImages);
         startProgressAnimation(intervalMs);
 
         try {

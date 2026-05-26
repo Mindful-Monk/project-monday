@@ -1,5 +1,4 @@
 import { inngest } from "../client";
-import { generatePromptV2 } from "@/lib/(imageGenV2)/generatePromptV2";
 import faceSwap from "@/lib/(imageGen)/faceSwap";
 import reframeSeg from "@/lib/reframeSeg";
 import uploadImgToS3 from "@/lib/uploadImgToS3";
@@ -8,19 +7,14 @@ import Job from "@/models/job.model";
 import GeneratedImage from "@/models/generatedImage.model";
 import mongoose from "mongoose";
 import { generatePrompt } from "@/lib/(imageGen)/generatePrompt";
-import { generatePromptV2_Fast } from "@/lib/(imageGenV2_Fast)/generatePromptV2_Fast";
 import sendSeg from "@/lib/(imageGen)/sendSeg";
-import sendSegV2_Fast from "@/lib/(imageGenV2_Fast)/sendSegV2_Fast";
-import sendSegFaceImgV2_Fast from "@/lib/(imageGenV2_Fast)/sendSegFaceImgV2_Fast";
-import sendGptV2 from "@/lib/(imageGenV2)/sendGptV2";
-import sendGptFaceV2 from "@/lib/(imageGenV2)/sendGptFaceV2";
 import sendGemini from "@/lib/(imageGenV3)/sendGemini";
 import sendGeminiFace from "@/lib/(imageGenV3)/sendGeminiFace";
 import { generateOpenRouterImage, generateOpenRouterImageWithFaces } from "@/lib/(imageGenV3)/sendOpenRouter";
 import { createPromptForGemini } from "@/lib/(imageGenV3)/createPromptForGemini";
 import axios from "axios";
 import { generateCategory } from "@/lib/(imageGenV3)/generateCategory";
-import { humanizeError } from "@/lib/humanizeError";
+import { humanizeErrorAsync } from "@/lib/humanizeError";
 import { generatePromptV4 } from "@/lib/(imageGenV4)/generatePromptV4";
 import sendGptFaceV4 from "@/lib/(imageGenV4)/sendGptFaceV4";
 import sendGptV4 from "@/lib/(imageGenV4)/sendGptV4";
@@ -40,7 +34,7 @@ export const generateThumbnail = inngest.createFunction(
                 if (jobId) {
                     await Job.findByIdAndUpdate(jobId, {
                         status: "failed",
-                        error: humanizeError(error?.message || "Image generation failed after all retries."),
+                        error: await humanizeErrorAsync(error?.message || "Image generation failed after all retries."),
                         expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
                     });
                 }
@@ -52,15 +46,10 @@ export const generateThumbnail = inngest.createFunction(
     async ({ event, step }) => {
         const { userId, jobId, data, cost } = event.data;
         const hasFaceImages = !!(data.data.faceImages && data.data.faceImages.length > 0);
+        const hasReferenceImages = !!(data.data.referenceImages && data.data.referenceImages.length > 0);
         const modelVersion = data.data.modelVersion;
 
-        // Validate face image limits per model (cost comes from the API route — single source of truth)
-        if (modelVersion === 'V2' && hasFaceImages && data.data.faceImages.length > 1) {
-            throw new Error("V2 model supports maximum 1 face image");
-        }
-        if (modelVersion === 'V2_Fast' && hasFaceImages && data.data.faceImages.length > 2) {
-            throw new Error("V2_Fast model supports maximum 2 face images");
-        }
+        // Validate face image limits per model
         if ((modelVersion === 'V3' || modelVersion === 'V4') && hasFaceImages && data.data.faceImages.length > 7) {
             throw new Error(`${modelVersion} model supports maximum 7 face images`);
         }
@@ -74,13 +63,7 @@ export const generateThumbnail = inngest.createFunction(
             // Step 1: Generate prompt
             const promptResult = await step.run(`generate-prompt-${modelVersion}`, async () => {
                 let res;
-                if (modelVersion === "V1") {
-                    res = await generatePrompt(data);
-                } else if (modelVersion === "V2") {
-                    res = await generatePromptV2(data);
-                } else if (modelVersion === "V2_Fast") {
-                    res = await generatePromptV2_Fast(data);
-                } else if (modelVersion === "V3") {
+                if (modelVersion === "V3") {
                     return {
                         prompt: "",
                         category: await generateCategory(data),
@@ -100,15 +83,10 @@ export const generateThumbnail = inngest.createFunction(
             const uploadedUrls = await step.run("generate-and-upload-thumbnail", async () => {
                 // Generate image
                 let bufferImg;
-                if (hasFaceImages) {
-                    const faceImage = data.data.faceImages[0];
-                    let res;
-                    if (modelVersion === "V2") {
-                        res = await sendGptFaceV2(data, promptResult.prompt);
-                        bufferImg = await faceSwap({ bufferImage: res, faceImage });
-                    } else if (modelVersion === "V2_Fast") {
-                        bufferImg = await sendSegFaceImgV2_Fast(data, promptResult.prompt);
-                    } else if (modelVersion === "V3") {
+                if (modelVersion === "V4") {
+                    bufferImg = await sendGptFaceV4(data, promptResult.prompt);
+                } else if (hasFaceImages && modelVersion != "V4") {
+                    if (modelVersion === "V3") {
                         try {
                             bufferImg = await sendGeminiFace(data);
                         } catch (error: any) {
@@ -130,19 +108,11 @@ export const generateThumbnail = inngest.createFunction(
                                 throw new Error(`Vertex AI failed: ${error.message} || Fallback failed: ${fallbackError.message}`);
                             }
                         }
-                    } else if (modelVersion === "V4") {
-                        bufferImg = await sendGptFaceV4(data, promptResult.prompt);
                     } else {
                         throw new Error(`Invalid model version: ${modelVersion}`);
                     }
                 } else {
-                    if (modelVersion === "V1") {
-                        bufferImg = await sendSeg(data, promptResult.prompt);
-                    } else if (modelVersion === "V2") {
-                        bufferImg = await sendGptV2(data, promptResult.prompt);
-                    } else if (modelVersion === "V2_Fast") {
-                        bufferImg = await sendSegV2_Fast(data, promptResult.prompt);
-                    } else if (modelVersion === "V3") {
+                    if (modelVersion === "V3") {
                         try {
                             bufferImg = await sendGemini(data);
                         } catch (error: any) {
@@ -182,20 +152,7 @@ export const generateThumbnail = inngest.createFunction(
                     throw new Error(`Image generation failed: received invalid buffer (${typeof bufferImg})`);
                 }
 
-                let generatedImg = bufferImg;
-
-                // Reframe if needed (optional - skip if fails)
-                if (modelVersion === "V2") {
-                    const aspectRatio = data.data.aspectRatio;
-                    const quality = "standard";
-                    if (aspectRatio === "16:9") {
-                        try {
-                            generatedImg = await reframeSeg({ bufferImg, aspectRatio, quality });
-                        } catch (reframeError) {
-                            generatedImg = bufferImg;
-                        }
-                    }
-                }
+                const generatedImg = bufferImg;
 
                 // Upload to S3
                 return await uploadImgToS3({ generatedImg });
@@ -215,7 +172,7 @@ export const generateThumbnail = inngest.createFunction(
                     style: imageData.style || undefined,
                     aspectRatio: imageData.aspectRatio || undefined,
                     customInstruction: imageData.customInstructions || undefined,
-                    modelVersion: imageData.modelVersion || "V2",
+                    modelVersion: imageData.modelVersion || "V4",
                     isPrivate: imageData.isPrivate || false,
                     showInExplore: false,
                     category: ["all", ...(promptResult.category ?? [])],
@@ -273,7 +230,7 @@ export const generateThumbnail = inngest.createFunction(
         } catch (error: any) {
             // Mark job as failed with error reason
             await step.run("mark-failed", async () => {
-                const errorMessage = humanizeError(error?.message || "Image generation failed. Please try again.");
+                const errorMessage = await humanizeErrorAsync(error?.message || "Image generation failed. Please try again.");
                 await Job.findByIdAndUpdate(jobId, {
                     status: "failed",
                     error: errorMessage,

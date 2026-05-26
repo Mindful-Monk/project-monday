@@ -23,6 +23,7 @@ import {
   PanelLeftOpen,
   ChevronDown,
   Wrench,
+  Palette,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -185,8 +186,9 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
             <div className="space-y-0.5">
               {[
                 { name: 'Generate', icon: ImagePlus, href: '/thumbnail' },
+                { name: 'Styles', icon: Palette, label: 'New', href: '/styles' },
                 { name: 'My Thumbnails', icon: FolderOpen, href: '/library' },
-                { name: 'Explore', icon: Compass, href: '/explore' },
+                { name: 'Community', icon: Compass, href: '/explore' },
               ].map((item) => (
                 <MenuItem key={item.name} item={item} collapsed={collapsed} isActive={isMenuItemActive(item.href)} onItemClick={handleItemClick} />
               ))}

@@ -81,12 +81,12 @@ export const EnhanceTabContent = () => {
             toast.showError(`${file.name}: Too large (>10MB)`)
             return
         }
-        const reader = new FileReader()
-        reader.onload = (event) => {
-            const result = event.target?.result as string
-            form.setValue("faceImage", result)
-        }
-        reader.readAsDataURL(file)
+        // Revoke previous Object URL if any
+        const current = form.getValues('faceImage')
+        if (current && current.startsWith('blob:')) URL.revokeObjectURL(current)
+        // Use Object URL instead of base64 — avoids multi-MB strings in React state
+        const objectUrl = URL.createObjectURL(file)
+        form.setValue("faceImage", objectUrl)
     }
 
     const handleDragOver = (e: React.DragEvent) => { e.preventDefault(); e.stopPropagation(); setIsDragOver(true) }
@@ -95,6 +95,18 @@ export const EnhanceTabContent = () => {
         e.preventDefault(); e.stopPropagation(); setIsDragOver(false)
         const file = e.dataTransfer.files[0]
         if (file) handleImageUpload(file)
+    }
+
+    // Helper: convert blob URL to base64 for API submission
+    const blobUrlToBase64 = async (url: string): Promise<string> => {
+        if (!url.startsWith('blob:')) return url
+        const response = await fetch(url)
+        const blob = await response.blob()
+        return new Promise<string>((resolve) => {
+            const reader = new FileReader()
+            reader.onloadend = () => resolve(reader.result as string)
+            reader.readAsDataURL(blob)
+        })
     }
 
     async function onSubmit(data: z.infer<typeof formSchema>) {
@@ -126,8 +138,9 @@ export const EnhanceTabContent = () => {
         setGeneratedCompressedImage("")
         setGeneratedImageData(data)
 
-        // The image is already base64 from the form
-        await submitEnhance(data.faceImage)
+        // Convert blob URL to base64 only at submission time
+        const base64Image = await blobUrlToBase64(data.faceImage)
+        await submitEnhance(base64Image)
     }
 
     const faceImage = form.watch("faceImage")
@@ -215,7 +228,7 @@ export const EnhanceTabContent = () => {
                                 </motion.div>
                             ) : (
                                 <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black">
-                                    <Image src={faceImage} alt="Main preview" fill className="object-contain" />
+                                    <Image src={faceImage} alt="Main preview" fill sizes="(max-width: 896px) 100vw, 896px" className="object-contain" unoptimized={faceImage.startsWith('blob:')} />
                                     <button
                                         type="button"
                                         onClick={(e) => { e.preventDefault(); form.setValue("faceImage", "") }}

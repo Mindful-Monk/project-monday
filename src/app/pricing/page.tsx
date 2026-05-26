@@ -7,8 +7,42 @@ import { redirect } from 'next/navigation';
 import PaymentMethodsSection from '../customElements/PaymentMethodsSection'
 import { getCountryFromIp } from '@/lib/getCountryFromIp';
 import CreditPlans from '@/components/CreditPlans';
-import FeaturebaseSupport from '@/components/FeaturebaseSupport';
+import type { Metadata } from 'next';
+import FeatureComparisonTable from '@/components/FeatureComparisonTable';
+import { ShieldCheck } from 'lucide-react';
 
+export const metadata: Metadata = {
+  title: 'Pricing — Plans & Credits',
+  description:
+    'Choose the NeamX plan that fits your channel. Generate high-CTR YouTube thumbnails with AI — starting at $7/mo. 14-day money-back guarantee.',
+  keywords:
+    'NeamX pricing, AI thumbnail pricing, YouTube thumbnail plans, thumbnail generator cost, AI thumbnail subscription',
+  alternates: {
+    canonical: 'https://neamx.com/pricing',
+  },
+  openGraph: {
+    title: 'NeamX Pricing — AI Thumbnail Plans',
+    description:
+      'Generate high-CTR thumbnails from $7/mo. Trusted by 550,000+ creators. 14-day money-back guarantee.',
+    url: 'https://neamx.com/pricing',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.webp',
+        width: 1200,
+        height: 630,
+        alt: 'NeamX Pricing Plans',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'NeamX Pricing — AI Thumbnail Plans',
+    description:
+      'Generate high-CTR thumbnails from $7/mo. Trusted by 550,000+ creators.',
+    images: ['/og-image.webp'],
+  },
+};
 
 async function Page() {
 
@@ -57,31 +91,96 @@ async function Page() {
     redirect('/pricing/in');
   }
 
+  /* JSON-LD structured data for pricing */
+  const pricingSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "NeamX Pricing",
+    "description": "Choose the NeamX plan that fits your channel. Generate high-CTR YouTube thumbnails with AI.",
+    "url": "https://neamx.com/pricing",
+    "mainEntity": {
+      "@type": "Product",
+      "name": "NeamX AI Thumbnail Maker",
+      "description": "AI-powered thumbnail generation for YouTube, Instagram & Facebook",
+      "brand": { "@type": "Brand", "name": "NeamX" },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Basic Plan",
+          "price": "7.00",
+          "priceCurrency": "USD",
+          "priceValidUntil": "2027-12-31",
+          "availability": "https://schema.org/InStock",
+          "url": "https://neamx.com/pricing"
+        },
+        {
+          "@type": "Offer",
+          "name": "Plus Plan",
+          "price": "24.00",
+          "priceCurrency": "USD",
+          "priceValidUntil": "2027-12-31",
+          "availability": "https://schema.org/InStock",
+          "url": "https://neamx.com/pricing"
+        },
+        {
+          "@type": "Offer",
+          "name": "Pro Plan",
+          "price": "74.00",
+          "priceCurrency": "USD",
+          "priceValidUntil": "2027-12-31",
+          "availability": "https://schema.org/InStock",
+          "url": "https://neamx.com/pricing"
+        }
+      ]
+    }
+  };
 
   return (
-    <div className="">
-      {/* <FeaturebaseSupport /> */}
+    <div className="relative">
 
-      {/* Background Ambience */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none" />
+      {/* JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingSchema) }}
+      />
 
       <Header />
 
-      <div className="py-20">
-        <PricingPlans />
-      </div>
+      {/* Pricing Plans Section */}
+      <section id="pricing-plans" aria-label="Subscription Plans">
+        <div className="pt-20">
+          <PricingPlans />
+        </div>
+      </section>
 
-      <div >
+      {/* Feature Comparison Table */}
+      <section id="compare-plans" aria-label="Compare Plans">
+        <div className="max-w-7xl mx-auto px-4">
+          <FeatureComparisonTable />
+        </div>
+      </section>
+
+      {/* Extra Credit Packs */}
+      <section id="credit-packs" aria-label="Extra Credit Packs">
         <CreditPlans />
-      </div>
+      </section>
 
-      <div className="max-w-7xl mx-auto px-4 pb-20">
+      {/* Payment Methods */}
+      <section id="payment-methods" aria-label="Payment Methods" className="max-w-7xl py-20 mx-auto px-4 ">
         <PaymentMethodsSection paymentMethods={paymentMethods} />
-      </div>
+        {/* Footer Trust */}
+        <div className="text-center">
+          <div className="inline-flex items-center gap-2 text-zinc-500 text-xs bg-white/[0.03] px-4 rounded-full border border-white/[0.05]">
+            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+            <span>Payments secured by Dodopayments</span>
+          </div>
+        </div>
+      </section>
 
-      <div className="">
+      {/* FAQ */}
+      <section id="faq" aria-label="Frequently Asked Questions">
         <Faq />
-      </div>
+      </section>
 
       <Footer />
     </div>

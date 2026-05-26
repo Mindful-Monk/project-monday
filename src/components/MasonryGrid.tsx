@@ -23,7 +23,8 @@ const MasonryGrid: React.FC<MasonryGridProps> = ({ children }) => {
         const update = () => {
             const w = window.innerWidth;
             if (w < 640) setColumns(1);
-            else setColumns(2);
+            else if (w < 1024) setColumns(2);
+            else setColumns(3);
         };
         update();
         window.addEventListener('resize', update);

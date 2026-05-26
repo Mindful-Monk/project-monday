@@ -83,7 +83,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
     }, [timeline.length]);
 
     const toggleEdit = (id: number) => {
-        setOpenEditIds(prev => prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id]);
+        setOpenEditIds(prev => prev.includes(id) ? [] : [id]);
     };
 
     const handleEnhance = (nodeId: number, imageUrl: string) => {
@@ -191,7 +191,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                         <div className="mb-4 z-10 flex flex-col items-center gap-2">
                             {/* Version Badge */}
                             <div className={`
-                                flex items-center gap-2 px-3 py-1 rounded-full border backdrop-blur-md text-[10px] uppercase font-bold tracking-widest shadow-xl
+                                flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] uppercase font-bold tracking-widest shadow-xl
                                 ${isOriginal
                                     ? 'bg-blue-500/10 border-blue-500/20 text-blue-400'
                                     : 'bg-zinc-800/80 border-white/10 text-gray-300'
@@ -214,7 +214,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                         <motion.div
                             initial={{ opacity: 0, y: 20, scale: 0.95 }}
                             animate={{ opacity: 1, y: 0, scale: 1 }}
-                            className="relative w-full aspect-[16/9] max-w-4xl mx-auto rounded-[24px] p-1.5 z-10 bg-linear-to-b from-zinc-800/80 to-zinc-900/80 border border-white/10 backdrop-blur-xl shadow-2xl"
+                            className="relative w-full aspect-[16/9] max-w-4xl mx-auto rounded-[24px] p-1.5 z-10 bg-linear-to-b from-zinc-800 to-zinc-900 border border-white/10 shadow-2xl"
                         >
                             <div className="relative w-full h-full rounded-[20px] overflow-hidden bg-black shadow-inner">
                                 <ImagePopupGeneratedImage
@@ -252,7 +252,7 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
 
                         {/* --- EDIT INPUT --- */}
                         <AnimatePresence>
-                            {(isEditing || isLast) && (
+                            {(isEditing || (isLast && openEditIds.length === 0)) && (
                                 <motion.div
                                     initial={{ opacity: 0, height: 0 }}
                                     animate={{ opacity: 1, height: 'auto' }}

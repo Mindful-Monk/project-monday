@@ -75,7 +75,7 @@ const HeaderDashboard = () => {
                 </div>
 
                 {/* Add credits button */}
-                <Link href="/pricing">
+                <Link href="/pricing#credit-packs">
                     <button className="flex items-center gap-1 px-2.5 md:px-3 py-1.5 md:py-2 rounded-full bg-white/[0.04] border border-white/[0.08] hover:border-[#FF2D87]/30 hover:bg-[#FF2D87]/[0.04] text-[#A1A1AA] hover:text-[#FF4D9E] transition-all duration-200 text-[10px] md:text-[11px] font-semibold uppercase tracking-wider">
                         Add
                         <Plus className="w-3 h-3" />

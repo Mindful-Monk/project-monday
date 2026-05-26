@@ -77,20 +77,26 @@ const S3_BUCKET_NAME = process.env.AWS_S3_BUCKET!;
 const CLOUDFRONT_DOMAIN = process.env.CLOUDFRONT_DOMAIN!;
 
 // Health check for S3 connectivity
-let s3HealthCheck: Promise<boolean> | null = null;
+// Only successful checks are cached (with a 5-minute TTL).
+// A failed check is never stored so the next request retries live.
+let s3HealthCheckCache: { result: true; expiresAt: number } | null = null;
+const S3_HEALTH_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+
 const checkS3Connection = async (): Promise<boolean> => {
-  if (!s3HealthCheck) {
-    s3HealthCheck = (async () => {
-      try {
-        await s3.send(new HeadBucketCommand({ Bucket: S3_BUCKET_NAME }));
-        return true;
-      } catch (error) {
-        console.error('S3 Health Check Failed:', error);
-        return false;
-      }
-    })();
+  const now = Date.now();
+  if (s3HealthCheckCache && now < s3HealthCheckCache.expiresAt) {
+    return true; // cached healthy
   }
-  return s3HealthCheck;
+  try {
+    await s3.send(new HeadBucketCommand({ Bucket: S3_BUCKET_NAME }));
+    s3HealthCheckCache = { result: true, expiresAt: now + S3_HEALTH_CACHE_TTL_MS };
+    return true;
+  } catch (error) {
+    // Don't cache failures — next request will retry
+    s3HealthCheckCache = null;
+    console.error('S3 Health Check Failed:', error);
+    return false;
+  }
 };
 
 // Structured logging

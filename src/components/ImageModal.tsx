@@ -147,7 +147,7 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
                             </h3>
                             <div className="flex items-center gap-1.5 text-zinc-400 text-xs sm:text-sm">
                                 <User size={13} className="text-purple-400" />
-                                <span>By <span className="text-white font-medium">{image.author.name}</span></span>
+                                <span>By <span className="text-white font-medium">{image.author?.name ?? 'You'}</span></span>
                             </div>
                         </div>
 

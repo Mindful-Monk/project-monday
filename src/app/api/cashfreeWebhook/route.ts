@@ -43,6 +43,7 @@ export async function POST(req: NextRequest) {
     const paymentTime = data.payment.payment_time;
     const userId = data.customer_details?.customer_id;
     const credits = parseInt(data.order.order_tags?.credits || '0', 10);
+    const planName = data.order.order_tags?.planName || '';
 
     if (paymentStatus !== 'SUCCESS') {
       console.log(`Payment status is ${paymentStatus}, not SUCCESS. Order ID: ${orderId}`);
@@ -78,6 +79,11 @@ export async function POST(req: NextRequest) {
     }
 
     user.credits = (user.credits || 0) + credits;
+
+    user.subscriptionPlan = planName;
+    user.subscriptionStatus = 'active';
+
+
     await user.save();
 
     // console.log(`🎉 Credits added successfully for User ID ${userId}, Order ID ${orderId}.`);

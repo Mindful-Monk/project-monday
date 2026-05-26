@@ -16,11 +16,9 @@ const page = () => {
 
 
   return (
-    <div className='relative bg-[#1414148e]'>
+    <div className='relative bg-[#0d0d0d]'>
       <Sidebar>
         <div className='relative min-h-screen'>
-          <ParticleBackground />
-
           {/* Header */}
           <HeaderDashboard />
 

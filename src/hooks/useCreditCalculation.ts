@@ -14,19 +14,21 @@ export const useCreditCalculation = ({ form }: UseCreditCalculationProps) => {
     useEffect(() => {
         const currentModelVersion = form.watch("modelVersion");
         const faceImgVal = form.watch("faceImages");
-        const hasFace = !!faceImgVal && faceImgVal.length > 0;
+        const referenceImgVal = form.watch("referenceImages");
+        const styleVal = form.watch("style");
 
-        if (currentModelVersion === 'V2') {
-            setCreditCost(hasFace ? "3" : "2");
-        } else if (currentModelVersion === 'V2_Fast') {
-            setCreditCost(hasFace ? "2" : "1");
-        } else if (currentModelVersion === 'V3') {
+        const hasFace = !!faceImgVal && faceImgVal.length > 0;
+        const hasReference = !!referenceImgVal && referenceImgVal.length > 0;
+        const hasStyle = !!styleVal && styleVal.trim() !== '';
+
+        if (currentModelVersion === 'V3') {
             setCreditCost(hasFace ? "4" : "3");
+        } else if (currentModelVersion === 'V4') {
+            setCreditCost((hasFace || hasReference || hasStyle) ? "5" : "4");
+        } else {
+            setCreditCost("4");
         }
-        else if (currentModelVersion === 'V4') {
-            setCreditCost(hasFace ? "5" : "4");
-        }
-    }, [form.watch("modelVersion"), form.watch("faceImages")]);
+    }, [form.watch("modelVersion"), form.watch("faceImages"), form.watch("referenceImages"), form.watch("style")]);
 
     return creditCost;
 };

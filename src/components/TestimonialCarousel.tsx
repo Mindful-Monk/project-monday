@@ -92,7 +92,7 @@ const TestimonialCard = ({ data, index }: { data: any, index: number }) => (
     {/* Header: User Info */}
     <div className="flex items-center gap-4 mb-4 relative z-10">
       <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/10">
-        <Image src={data.image} alt={data.name} fill className="object-cover" />
+        <Image src={data.image} alt={data.name} fill sizes="64px" className="object-cover" />
       </div>
       <div>
         <div className="flex items-center gap-1">

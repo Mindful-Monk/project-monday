@@ -25,18 +25,14 @@ export async function POST(request: NextRequest) {
 
     // Calculate cost
     const hasFaceImages = !!(data.data.faceImages && data.data.faceImages.length > 0);
+    const hasReferenceImages = !!(data.data.referenceImages && data.data.referenceImages.length > 0);
+    const hasStyle = !!(data.data.style && data.data.style.trim() !== '');
     const modelVersion = data.data.modelVersion;
     let cost: number;
-    if (modelVersion === 'V1') {
-      cost = 2;
-    } else if (modelVersion === 'V2') {
-      cost = hasFaceImages ? 3 : 2;
-    } else if (modelVersion === 'V2_Fast') {
-      cost = hasFaceImages ? 2 : 1;
-    } else if (modelVersion === 'V3') {
+    if (modelVersion === 'V3') {
       cost = hasFaceImages ? 4 : 3;
     } else if (modelVersion === 'V4') {
-      cost = hasFaceImages ? 5 : 4;
+      cost = (hasFaceImages || hasReferenceImages || hasStyle) ? 5 : 4;
     } else {
       cost = 4;
     }
@@ -52,19 +48,12 @@ export async function POST(request: NextRequest) {
       if (payload.textOnThumbnail && payload.textOnThumbnail.trim() !== '') {
         restrictedFeatures.push('Custom Text');
       }
-      if (payload.style && payload.style !== 'auto') {
-        restrictedFeatures.push('Premium Styles');
-      }
+
       if (payload.aspectRatio && payload.aspectRatio !== '16:9') {
         restrictedFeatures.push('Custom Aspect Ratio');
       }
     }
 
-    if (userPlan === 'Basic' || userPlan === 'Plus') {
-      if (payload.customInstructions && payload.customInstructions.trim() !== '') {
-        restrictedFeatures.push('Custom Instructions');
-      }
-    }
 
     if (restrictedFeatures.length > 0) {
       return NextResponse.json({

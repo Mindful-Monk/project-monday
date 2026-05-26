@@ -23,6 +23,7 @@ export async function middleware(request: NextRequest) {
   if (
     !token &&
     (url.pathname.startsWith("/thumbnail") ||
+      url.pathname.startsWith("/styles") ||
       url.pathname.startsWith("/keywords") ||
       url.pathname.startsWith("/title") ||
       url.pathname.startsWith("/library") ||
@@ -40,6 +41,7 @@ export const config = {
     "/",
     "/login",
     "/thumbnail/:path*",
+    "/styles/:path*",
     "/keywords/:path*",
     "/title/:path*",
     "/library/:path*",

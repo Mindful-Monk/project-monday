@@ -13,21 +13,25 @@ export async function POST(req: NextRequest) {
 
     let credits
     let order_amount
+    let planName
 
     switch (productId) {
       case "prod_Ft4WKaxpswNuKvib0qApC":
         credits = 18;
         order_amount = 299;
+        planName = 'Basic';
         break;
 
       case "prod_5WNtnHvbBJfYDPc1UqcdFg":
         credits = 46;
         order_amount = 699;
+        planName = 'Plus';
         break;
 
       case "prod_2dMAyU00glhtpHLDwlAmzZ":
         credits = 100;
         order_amount = 1499;
+        planName = 'Pro';
         break;
 
       default:
@@ -43,7 +47,7 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'application/json'
       },
 
-      body: `{"order_currency":"INR","order_amount":"${order_amount}","customer_details":{"customer_id":"${customer_id}","customer_phone":"${customer_phone}"},"order_tags":{"credits":"${credits}"}}`
+      body: `{"order_currency":"INR","order_amount":"${order_amount}","customer_details":{"customer_id":"${customer_id}","customer_phone":"${customer_phone}"},"order_tags":{"credits":"${credits}","planName":"${planName}"}}`
     };
 
     const cashfreeResponse = await fetch('https://api.cashfree.com/pg/orders', options);

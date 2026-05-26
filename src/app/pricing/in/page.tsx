@@ -1,16 +1,48 @@
 import PaymentMethodsSection from '@/app/customElements/PaymentMethodsSection'
-import AnnouncementBar from '@/components/AnnouncementBar'
-import CountdownTimer from '@/components/CountdownTimer'
 import CreditPlansIndia from '@/components/CreditsPlansIndia'
-import Faq from '@/components/Faq'
-import FeaturebaseSupport from '@/components/FeaturebaseSupport'
+import FeatureComparisonTableIndia from '@/components/FeatureComparisonTableIndia'
+import FaqIndia from '@/components/FaqIndia'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
-import { ArrowUpRight } from 'lucide-react'
-import Link from 'next/link'
 import React from 'react'
+import type { Metadata } from 'next';
+import { ShieldCheck } from 'lucide-react'
+import FeatureComparisonTable from '@/components/FeatureComparisonTable'
 
-const page = () => {
+export const metadata: Metadata = {
+  title: 'Pricing India — AI Thumbnail Credits',
+  description:
+    'Buy NeamX AI thumbnail credits with UPI, cards & more. Pay-as-you-go pricing starting at ₹299. No subscriptions. Used by 550,000+ creators.',
+  keywords:
+    'NeamX pricing India, AI thumbnail India, YouTube thumbnail credits India, thumbnail generator India, NeamX INR pricing',
+  alternates: {
+    canonical: 'https://neamx.com/pricing/in',
+  },
+  openGraph: {
+    title: 'NeamX India Pricing — AI Thumbnail Credits',
+    description:
+      'Buy AI thumbnail credits starting at ₹299. Pay with UPI, cards & more. No subscriptions.',
+    url: 'https://neamx.com/pricing/in',
+    type: 'website',
+    images: [
+      {
+        url: '/og-image.webp',
+        width: 1200,
+        height: 630,
+        alt: 'NeamX India Pricing',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'NeamX India Pricing — AI Thumbnail Credits',
+    description:
+      'Buy AI thumbnail credits starting at ₹299. Trusted by 550,000+ creators.',
+    images: ['/og-image.webp'],
+  },
+};
+
+const Page = () => {
 
   const paymentMethods = [
     {
@@ -51,48 +83,93 @@ const page = () => {
     }
   ];
 
+  /* JSON-LD structured data for India pricing */
+  const pricingSchema = {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "NeamX India Pricing",
+    "description": "Buy NeamX AI thumbnail credits with UPI, cards & more. Pay-as-you-go pricing in INR.",
+    "url": "https://neamx.com/pricing/in",
+    "mainEntity": {
+      "@type": "Product",
+      "name": "NeamX AI Thumbnail Maker",
+      "description": "AI-powered thumbnail generation for YouTube, Instagram & Facebook",
+      "brand": { "@type": "Brand", "name": "NeamX" },
+      "offers": [
+        {
+          "@type": "Offer",
+          "name": "Basic Credits",
+          "price": "299",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock",
+          "url": "https://neamx.com/pricing/in"
+        },
+        {
+          "@type": "Offer",
+          "name": "Plus Credits",
+          "price": "699",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock",
+          "url": "https://neamx.com/pricing/in"
+        },
+        {
+          "@type": "Offer",
+          "name": "Pro Credits",
+          "price": "1499",
+          "priceCurrency": "INR",
+          "availability": "https://schema.org/InStock",
+          "url": "https://neamx.com/pricing/in"
+        }
+      ]
+    }
+  };
 
   return (
     <div className="relative">
-      {/* <FeaturebaseSupport /> */}
 
-      {/* <AnnouncementBar/> */}
-
-      {/* Background Ambience */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[500px] bg-purple-900/20 blur-[120px] rounded-full pointer-events-none" />
-
+      {/* JSON-LD Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(pricingSchema) }}
+      />
 
       <Header />
 
-      {/* <div className=" md:w-full my-40 mb-20 md:max-w-3xl  mx-7 md:mx-auto text-xl font-semibold text-white ">
-        <CountdownTimer />
-      </div> */}
+      {/* Credit Plans */}
+      <section id="credit-plans-india" aria-label="Credit Plans">
+        <div className="pt-20">
+          <CreditPlansIndia />
+        </div>
+      </section>
 
+      {/* Feature Comparison Table */}
+      <section id="compare-plans" aria-label="Compare Plans">
+        <div className="max-w-7xl mx-auto px-4 py-16">
+          <FeatureComparisonTableIndia />
+        </div>
+      </section>
 
-      <div className="pt-20">
-        <CreditPlansIndia />
-      </div>
+      {/* Payment Methods */}
+      <section id="payment-methods" aria-label="Payment Methods" className="max-w-7xl mx-auto px-4">
+        <PaymentMethodsSection paymentMethods={paymentMethods} />
+        {/* Footer Trust */}
+        <div className="text-center">
+          <div className="inline-flex items-center gap-2 text-zinc-500 text-xs bg-white/[0.03] px-4 rounded-full border border-white/[0.05]">
+            <ShieldCheck className="w-4 h-4 text-emerald-500" />
+            <span>Payments secured by Cashfree</span>
+          </div>
+        </div>
 
+      </section>
 
-      {/* <p className="text-center text-sm text-slate-500 my-20">
-        Have any query or need help? <Link href="/contact" className="text-blue-400 hover:underline">Contact us</Link>
-      </p> */}
-
-      <PaymentMethodsSection paymentMethods={paymentMethods} />
-
-
-
-
-
-
-
-      <div className="items-center flex flex-col w-full md:my-20 my-14" >
-        <Faq />
-      </div>
+      {/* FAQ */}
+      <section id="faq" aria-label="Frequently Asked Questions">
+        <FaqIndia />
+      </section>
 
       <Footer />
     </div>
   )
 }
 
-export default page
+export default Page

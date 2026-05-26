@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
     const stylePrompt = styleInstructions[style] || styleInstructions.viral;
 
     const message = await client.messages.create({
-      model: "claude-sonnet-4-6",
+      model: "claude-haiku-4-5",
       max_tokens: 2048,
       messages: [
         {

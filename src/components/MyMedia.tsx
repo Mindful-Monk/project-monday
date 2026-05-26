@@ -133,7 +133,7 @@ const MyMedia: React.FC = () => {
                 {loading ?
                     <div className="flex justify-center items-center py-8">
                         <Loader2 className="animate-spin mr-2" size={24} />
-                        <span>Loading more images...</span>
+                        <span>Loading thumbnails...</span>
                     </div> : images.length == 0 ? <div className="flex justify-center items-center py-8">
                         <span className='text-gray-500/30 font-bold text-4xl'>Your generated thumbnails will show here...</span>
                     </div> : ""

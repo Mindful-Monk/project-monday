@@ -1,7 +1,7 @@
 "use client"
-import React, { useState, Suspense } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
-import { Wand2, Pencil, ImagePlus } from 'lucide-react'
+import React, { useState, useEffect, Suspense } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Wand2, Pencil, ImagePlus, Sparkles, X } from 'lucide-react'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
@@ -14,6 +14,7 @@ import { useCreditCalculation } from '@/hooks/useCreditCalculation'
 import { useImageGeneration } from '@/hooks/useImageGeneration'
 import { TextFieldSection } from '@/components/thumbnail-generate/TextFieldSection'
 import { FaceFieldSection } from '@/components/thumbnail-generate/FaceFieldSection'
+import { ReferenceImageFieldSection } from '@/components/thumbnail-generate/ReferenceImageFieldSection'
 import { StyleFieldSection, CustomInstructionsFieldSection, SettingsPanel } from '@/components/thumbnail-generate/OtherFieldSections'
 import { GenerateButton } from '@/components/thumbnail-generate/GenerateButton'
 import { GeneratedImageDisplay } from '@/components/thumbnail-generate/GeneratedImageDisplay'
@@ -27,6 +28,7 @@ import { EditTabContent } from '@/components/thumbnail-generate/EditTabContent'
 import { EnhanceTabContent } from '@/components/thumbnail-generate/EnhanceTabContent'
 import { GenerationErrorDisplay } from '@/components/thumbnail-generate/GenerationErrorDisplay'
 import ParticleBackground from '@/components/ParticleBackground'
+import { useSearchParams, useRouter } from 'next/navigation'
 
 const Page = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
@@ -38,6 +40,7 @@ const Page = () => {
     const [showWelcomeModal, setShowWelcomeModal] = useState(false)
     const [modelVersion, setModelVersion] = useState("V4")
     const [showV4Banner, setShowV4Banner] = useState(true)
+    const [showStylesPromo, setShowStylesPromo] = useState(true)
     const [activeTab, setActiveTab] = useState<'generate' | 'edit' | 'enhance'>('generate')
     const typewriterPlaceholder = useTypewriterPlaceholder()
     const { data: session, status, update } = useSession()
@@ -50,12 +53,36 @@ const Page = () => {
             includeText: "auto",
             textOnThumbnail: "",
             includePerson: "auto",
-            style: "auto",
+            style: "",
             aspectRatio: "16:9",
             customInstructions: "",
             modelVersion: "V4",
         },
     })
+
+    // Pre-fill style from URL params (navigated from /styles "Use Style")
+    const searchParams = useSearchParams()
+    const router = useRouter()
+    useEffect(() => {
+        const styleId = searchParams.get('styleId')
+        const styleName = searchParams.get('styleName')
+        const styleImages = searchParams.get('styleImages')
+        const styleDescription = searchParams.get('styleDescription')
+        if (styleId) {
+            form.setValue('style', styleId)
+            if (styleName) form.setValue('styleName', styleName)
+            if (styleImages) form.setValue('styleImages', styleImages.split(',').filter(Boolean))
+            if (styleDescription) form.setValue('styleDescription', styleDescription)
+            // Clean up URL without reloading
+            const clean = new URL(window.location.href)
+            clean.searchParams.delete('styleId')
+            clean.searchParams.delete('styleName')
+            clean.searchParams.delete('styleImages')
+            clean.searchParams.delete('styleDescription')
+            router.replace(clean.pathname + (clean.search || ''), { scroll: false })
+        }
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [])
 
     // Use custom hooks
     const creditCost = useCreditCalculation({ form })
@@ -103,10 +130,9 @@ const Page = () => {
     }
 
     return (
-        <div className='relative text-sm w-screen bg-[#1414148e]  min-h-screen'>
+        <div className='relative text-sm w-screen bg-[#0d0d0d]  min-h-screen'>
 
             <Sidebar>
-                <ParticleBackground />
                 <UpdatePopup2 />
                 <div className='relative mb-20 min-h-screen'>
 
@@ -171,18 +197,15 @@ const Page = () => {
                                 ))}
                             </div>
 
-                            {/* Tab card body — all 3 tabs always mounted, height animated */}
-                            <div className=" rounded-b-3xl rounded-tr-3xl overflow-hidden">
+                            {/* Tab card body — all 3 tabs always mounted, rendering deferred via content-visibility */}
+                            <div className="rounded-b-3xl rounded-tr-3xl overflow-hidden">
 
                                 {/* Generate tab */}
-                                <motion.div
-                                    initial={{ height: 'auto', opacity: 1 }}
-                                    animate={activeTab === 'generate'
-                                        ? { height: 'auto', opacity: 1 }
-                                        : { height: 0, opacity: 0 }
+                                <div
+                                    style={activeTab === 'generate'
+                                        ? { contentVisibility: 'visible' as const }
+                                        : { contentVisibility: 'hidden' as const, height: 0, overflow: 'hidden' as const }
                                     }
-                                    transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-                                    style={{ overflow: 'hidden' }}
                                 >
                                     <Form {...form}>
                                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-0 bg-[#1f1f1f]">
@@ -222,7 +245,13 @@ const Page = () => {
                                                     <div className='flex flex-wrap gap-1.5 md:gap-2'>
                                                         <TextFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
                                                         <FaceFieldSection form={form} />
-                                                        <StyleFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
+                                                        {/* Style + Reference — disabled on V3 */}
+                                                        <div className={`relative flex flex-wrap gap-1.5 md:gap-2 items-center transition-all duration-200 ${modelVersion === 'V3' ? 'opacity-35 pointer-events-none' : ''}`}>
+                                                            <StyleFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
+                                                            <ReferenceImageFieldSection form={form} />
+
+                                                        </div>
+
                                                         <CustomInstructionsFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
                                                         <SettingsPanel form={form} userPlan={session?.user.subscriptionPlan} onModelVersionChange={setModelVersion} />
                                                     </div>
@@ -237,41 +266,31 @@ const Page = () => {
                                             </div>
                                         </form>
                                     </Form>
-                                </motion.div>
+                                </div>
 
                                 {/* Edit tab */}
-                                <motion.div
-                                    initial={{ height: 0, opacity: 0 }}
-                                    animate={activeTab === 'edit'
-                                        ? { height: 'auto', opacity: 1 }
-                                        : { height: 0, opacity: 0 }
+                                <div
+                                    style={activeTab === 'edit'
+                                        ? { contentVisibility: 'visible' as const }
+                                        : { contentVisibility: 'hidden' as const, height: 0, overflow: 'hidden' as const }
                                     }
-                                    transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-                                    style={{ overflow: 'hidden' }}
                                 >
-                                    <div className=''>
-                                        <Suspense fallback={null}>
-                                            <EditTabContent />
-                                        </Suspense>
-                                    </div>
-                                </motion.div>
+                                    <Suspense fallback={null}>
+                                        <EditTabContent />
+                                    </Suspense>
+                                </div>
 
                                 {/* Enhance tab */}
-                                <motion.div
-                                    initial={{ height: 0, opacity: 0 }}
-                                    animate={activeTab === 'enhance'
-                                        ? { height: 'auto', opacity: 1 }
-                                        : { height: 0, opacity: 0 }
+                                <div
+                                    style={activeTab === 'enhance'
+                                        ? { contentVisibility: 'visible' as const }
+                                        : { contentVisibility: 'hidden' as const, height: 0, overflow: 'hidden' as const }
                                     }
-                                    transition={{ duration: 0.35, ease: [0.25, 0.46, 0.45, 0.94] }}
-                                    style={{ overflow: 'hidden' }}
                                 >
-                                    <div >
-                                        <Suspense fallback={null}>
-                                            <EnhanceTabContent />
-                                        </Suspense>
-                                    </div>
-                                </motion.div>
+                                    <Suspense fallback={null}>
+                                        <EnhanceTabContent />
+                                    </Suspense>
+                                </div>
 
                             </div>
                         </div>
@@ -303,8 +322,74 @@ const Page = () => {
                             </div>
                         )}
 
+                        {/* Styles Promo Video — Generate tab only, hidden while loading */}
+                        <AnimatePresence>
+                            {activeTab === 'generate' && showStylesPromo && !isLoading && (
+                                <motion.div
+                                    initial={{ opacity: 0, y: 15 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    exit={{ opacity: 0, y: -15 }}
+                                    transition={{ duration: 0.35, ease: "easeOut" }}
+                                    className="relative max-w-2xl mx-auto flex flex-col items-center mt-20 mb-6 px-4"
+                                >
+                                    {/* Abstract background glow */}
+                                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[250px] bg-gradient-to-tr from-[#FF2D87]/10 via-[#FF8FBE]/5 to-indigo-500/10 blur-[80px] rounded-full pointer-events-none -z-10" />
+
+                                    {/* Badge */}
+                                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#FF2D87]/10 to-[#FF8FBE]/10 border border-[#FF2D87]/20 text-[11px] font-semibold text-[#FF8FBE] uppercase tracking-wider mb-3 select-none">
+                                        <Sparkles className="w-3.5 h-3.5 text-[#FF8FBE] animate-pulse" />
+                                        <span>New Feature</span>
+                                    </div>
+
+                                    {/* Heading */}
+                                    <h2 className="text-2xl md:text-3xl font-extrabold text-white text-center tracking-tight leading-tight mb-2">
+                                        Introducing Styles <span className="bg-gradient-to-r from-[#FF2D87] to-[#FF8FBE] bg-clip-text text-transparent">in NeamX</span>
+                                    </h2>
+
+                                    {/* Description */}
+                                    <p className="text-xs md:text-sm text-gray-400 text-center max-w-lg mb-6 leading-relaxed">
+                                        Now create your own style or choose from the community to make thumbnails with consistent design.
+                                    </p>
+
+                                    {/* Video frame mockup */}
+                                    <div className="relative w-full rounded-2xl border border-white/[0.08] bg-[#111]/85 backdrop-blur-md shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden group hover:border-white/15 transition-all duration-300">
+                                        {/* Mockup header (macOS Window style) */}
+                                        <div className="flex items-center justify-between px-4 py-3 bg-[#0d0d0d]/80 border-b border-white/[0.06]">
+                                            <div className="flex gap-1.5 items-center">
+                                                <span className="w-2 h-2 rounded-full bg-red-500/40 border border-red-500/20" />
+                                                <span className="w-2 h-2 rounded-full bg-yellow-500/40 border border-yellow-500/20" />
+                                                <span className="w-2 h-2 rounded-full bg-green-500/40 border border-green-500/20" />
+                                            </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowStylesPromo(false)}
+                                                className="text-white/40 hover:text-white hover:bg-white/10 p-1 rounded-md transition-colors cursor-pointer"
+                                                title="Dismiss"
+                                            >
+                                                <X size={14} />
+                                            </button>
+                                        </div>
+
+                                        {/* Video area */}
+                                        <div className="relative w-full aspect-video bg-black">
+                                            <video
+                                                className="w-full h-full object-cover"
+                                                src="/demoVdo/new-styles-in-neamx-promo-video.mp4"
+                                                autoPlay
+                                                muted
+                                                loop
+                                                playsInline
+                                            />
+
+                                        </div>
+                                    </div>
+                                </motion.div>
+                            )}
+                        </AnimatePresence>
+
+
                         {/* Loading Animation — Generate tab only */}
-                        <div className={activeTab !== 'generate' ? 'hidden' : ''}>
+                        <div style={activeTab !== 'generate' ? { contentVisibility: 'hidden' as const } : undefined}>
                             {isLoading && (
                                 <div className='my-8 md:my-16 flex items-center justify-center px-2'>
                                     <div className='w-full max-w-2xl'>
@@ -319,8 +404,8 @@ const Page = () => {
                             )}
                         </div>
 
-                        {/* Messages — Generate tab only, hidden (not unmounted) when on other tabs */}
-                        <div className={activeTab !== 'generate' ? 'hidden' : ''}>
+                        {/* Messages — Generate tab only, rendering deferred when on other tabs */}
+                        <div style={activeTab !== 'generate' ? { contentVisibility: 'hidden' as const } : undefined}>
                             {!isLoading && errorInfo && (
                                 <AnimatePresence>
                                     <GenerationErrorDisplay
@@ -339,8 +424,8 @@ const Page = () => {
                             <InsufficientCreditsMessage isOpen={showCreditMessage} onClose={() => setShowCreditMessage(false)} />
                         </div>
 
-                        {/* Generated Image — always mounted, hidden (not unmounted) on other tabs to preserve inline editor state */}
-                        <div className={activeTab !== 'generate' ? 'hidden' : ''}>
+                        {/* Generated Image — always mounted, rendering deferred on other tabs to preserve inline editor state */}
+                        <div style={activeTab !== 'generate' ? { contentVisibility: 'hidden' as const } : undefined}>
                             <GeneratedImageDisplay
                                 isLoading={isLoading}
                                 generatedCompressedImage={generatedCompressedImage}

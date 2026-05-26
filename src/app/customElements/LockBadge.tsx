@@ -9,7 +9,7 @@ interface LockBadgeProps {
 
 export default function LockBadge({ showOnlyFor = 'Basic' }: LockBadgeProps) {
     const { data: session } = useSession();
-    const userPlan = (session?.user as any)?.subscriptionPlan;
+    const userPlan = session?.user?.subscriptionPlan;
 
     // Only show if user is on the specified plan
     if (userPlan !== showOnlyFor) {
