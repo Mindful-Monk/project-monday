@@ -371,16 +371,14 @@ const Page = () => {
                                         </div>
 
                                         {/* Video area */}
-                                        <div className="relative w-full aspect-video bg-black">
-                                            <video
-                                                className="w-full h-full object-cover"
-                                                src="/demoVdo/new-styles-in-neamx-promo-video.mp4"
-                                                autoPlay
-                                                muted
-                                                loop
-                                                playsInline
+                                        <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
+                                            <iframe
+                                                className="absolute inset-0 w-full h-full"
+                                                src="https://www.youtube.com/embed/TFYMBG1ULgs?autoplay=1&mute=1&loop=1&controls=1&modestbranding=1&rel=0" title="Styles in NeamX"
+                                                allow="autoplay; encrypted-media; fullscreen"
+                                                // allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                allowFullScreen
                                             />
-
                                         </div>
                                     </div>
                                 </motion.div>

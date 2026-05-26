@@ -88,7 +88,7 @@ const PromoBanner = () => {
                 <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
                   <iframe
                     className="absolute inset-0 w-full h-full"
-                    src="https://www.youtube.com/embed/TFYMBG1ULgs?autoplay=1&mute=0&loop=1&playlist=TFYMBG1ULgs&controls=1&modestbranding=1&rel=0" title="Styles in NeamX"
+                    src="https://www.youtube.com/embed/TFYMBG1ULgs?autoplay=1&mute=0&loop=1&controls=1&modestbranding=1&rel=0" title="Styles in NeamX"
                     allow="autoplay; encrypted-media; fullscreen"
                     // allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                     allowFullScreen
