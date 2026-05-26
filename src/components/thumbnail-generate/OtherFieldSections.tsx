@@ -201,6 +201,14 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) =>
     };
 
     const handleSelect = (style: StyleDoc, onChange: (val: string) => void) => {
+        // Toggle: deselect if already selected
+        if (form.getValues('style') === style._id) {
+            onChange('');
+            form.setValue('styleName', undefined);
+            form.setValue('styleImages', undefined);
+            form.setValue('styleDescription', undefined);
+            return;
+        }
         onChange(style._id);
         form.setValue('styleName', style.name);
         // First 3 of allImages = AI reference examples

@@ -103,7 +103,7 @@ const SectionLabel = ({ label, collapsed }: { label: string; collapsed: boolean 
 const Sidebar = ({ children }: { children: React.ReactNode }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(true);
   const pathname = usePathname();
   const { data: session } = useSession()
   const user = session?.user
@@ -203,7 +203,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                     >
                       <Wrench size={14} strokeWidth={1.75} className="shrink-0 text-white/50 transition-colors duration-200" />
                       <div className="flex justify-between w-full items-center">
-                        <span className="text-[0.8rem] font-medium tracking-wide">Tools</span>
+                        <span className="text-[0.8rem] font-medium tracking-wide">Free Tools</span>
                         <ChevronDown size={14} className={`text-[#A1A1AA]/50 transition-transform duration-200 ${toolsOpen ? 'rotate-180' : ''}`} />
                       </div>
                     </button>
