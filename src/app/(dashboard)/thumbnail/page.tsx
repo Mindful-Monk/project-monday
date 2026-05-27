@@ -1,7 +1,7 @@
 "use client"
 import React, { useState, useEffect, Suspense } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Wand2, Pencil, ImagePlus, Sparkles, X } from 'lucide-react'
+import { Wand2, Pencil, ImagePlus, Sparkles, X, Loader2 } from 'lucide-react'
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
@@ -29,6 +29,7 @@ import { EnhanceTabContent } from '@/components/thumbnail-generate/EnhanceTabCon
 import { GenerationErrorDisplay } from '@/components/thumbnail-generate/GenerationErrorDisplay'
 import ParticleBackground from '@/components/ParticleBackground'
 import { useSearchParams, useRouter } from 'next/navigation'
+import { InputModeSelector, InputMode } from '@/components/thumbnail-generate/InputModeSelector'
 
 const Page = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
@@ -41,6 +42,8 @@ const Page = () => {
     const [modelVersion, setModelVersion] = useState("V4")
     const [showV4Banner, setShowV4Banner] = useState(true)
     const [showStylesPromo, setShowStylesPromo] = useState(true)
+    const [inputMode, setInputMode] = useState<InputMode>('videoTitle')
+    const [linkLoading, setLinkLoading] = useState(false)
     const [activeTab, setActiveTab] = useState<'generate' | 'edit' | 'enhance'>('generate')
     const typewriterPlaceholder = useTypewriterPlaceholder()
     const { data: session, status, update } = useSession()
@@ -50,6 +53,7 @@ const Page = () => {
         resolver: zodResolver(formSchema),
         defaultValues: {
             videoTitle: "",
+            inputMode: "videoTitle",
             includeText: "auto",
             textOnThumbnail: "",
             includePerson: "auto",
@@ -87,6 +91,21 @@ const Page = () => {
     // Use custom hooks
     const creditCost = useCreditCalculation({ form })
 
+    // When model version changes to V3, force inputMode back to videoTitle
+    useEffect(() => {
+        if (modelVersion === 'V3' && inputMode !== 'videoTitle') {
+            setInputMode('videoTitle')
+            form.setValue('inputMode', 'videoTitle')
+        }
+    }, [modelVersion])
+
+    // Sync inputMode to form
+    const handleInputModeChange = (mode: InputMode) => {
+        setInputMode(mode)
+        form.setValue('inputMode', mode)
+        form.setValue('videoTitle', '') // Clear content when switching modes
+    }
+
     const { isLoading, progress, errorInfo, resetError, submitGeneration } = useImageGeneration({
         onSuccess: (formData, originalUrl, compressedUrl) => {
             setGeneratedImageData(formData)
@@ -109,6 +128,45 @@ const Page = () => {
             setShowSubscriptionMessage(true)
             return
         }
+
+        // For videoLink mode, fetch YouTube title + thumbnail first
+        if (data.inputMode === 'videoLink') {
+            const url = data.videoTitle?.trim()
+            if (!url) {
+                toast.showError('Please paste a YouTube link')
+                return
+            }
+            setLinkLoading(true)
+            try {
+                const res = await fetch('/api/fetchYoutubeTitle', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url }),
+                })
+                const json = await res.json()
+                if (!json.success) {
+                    toast.showError(json.message || 'Failed to fetch video info')
+                    setLinkLoading(false)
+                    return
+                }
+                // Set fetched title as videoTitle
+                data.videoTitle = json.title
+                // Add YouTube thumbnail as a reference image with context
+                const existingRefs = data.referenceImages || []
+                data.referenceImages = [...existingRefs, json.thumbnailUrl]
+                // Add custom instruction about the current thumbnail
+                const existingInstructions = data.customInstructions || ''
+                data.customInstructions = existingInstructions
+                    ? `${existingInstructions}\nThe last reference image is the video's current YouTube thumbnail — create a better, more eye-catching alternative.`
+                    : `The last reference image is the video's current YouTube thumbnail — create a better, more eye-catching alternative.`
+            } catch {
+                toast.showError('Failed to fetch video info')
+                setLinkLoading(false)
+                return
+            }
+            setLinkLoading(false)
+        }
+
         const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
         if (totalCredits < parseInt(creditCost)) {
             const userPlan = session?.user.subscriptionPlan || 'Free'
@@ -133,7 +191,7 @@ const Page = () => {
         <div className='relative text-sm w-screen bg-[#0d0d0d]  min-h-screen'>
 
             <Sidebar>
-                <UpdatePopup2 />
+                {/* <UpdatePopup2 /> */}
                 <div className='relative mb-20 min-h-screen'>
 
                     {/* ── V4 Announcement Banner ── */}
@@ -210,7 +268,7 @@ const Page = () => {
                                     <Form {...form}>
                                         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-0 bg-[#1f1f1f]">
                                             <div className='px-3 py-3 md:px-5 md:py-4'>
-                                                {/* Video Title Input */}
+                                                {/* Main Input — changes based on inputMode */}
                                                 <FormField
                                                     control={form.control}
                                                     name="videoTitle"
@@ -218,21 +276,47 @@ const Page = () => {
                                                         <FormItem className="mb-0">
                                                             <FormControl>
                                                                 <div className="relative">
-                                                                    <textarea
-                                                                        rows={2}
-                                                                        placeholder={typewriterPlaceholder || " "}
-                                                                        {...field}
-                                                                        className="
-                                                                        w-full resize-none
-                                                                        text-sm md:text-base text-white
-                                                                        bg-transparent
-                                                                        border-none outline-none ring-0 shadow-none
-                                                                        focus:ring-0 focus:border-none focus:shadow-none focus:outline-none
-                                                                        px-1 md:px-2 py-2 md:py-3
-                                                                        placeholder:text-white/25
-                                                                        leading-relaxed
-                                                                    "
-                                                                    />
+                                                                    {inputMode === 'videoLink' ? (
+                                                                        <div className="flex items-center gap-2">
+                                                                            <input
+                                                                                type="url"
+                                                                                placeholder="https://youtube.com/watch?v=..."
+                                                                                {...field}
+                                                                                className="
+                                                                                    w-full
+                                                                                    text-sm md:text-base text-white
+                                                                                    bg-transparent
+                                                                                    border-none outline-none ring-0 shadow-none
+                                                                                    focus:ring-0 focus:border-none focus:shadow-none focus:outline-none
+                                                                                    px-1 md:px-2 py-2 md:py-3
+                                                                                    placeholder:text-white/25
+                                                                                "
+                                                                            />
+                                                                            {linkLoading && <Loader2 className="w-4 h-4 text-white/40 animate-spin shrink-0 mr-2" />}
+                                                                        </div>
+                                                                    ) : (
+                                                                        <textarea
+                                                                            rows={inputMode === 'script' ? 5 : inputMode === 'prompt' ? 3 : 2}
+                                                                            placeholder={
+                                                                                inputMode === 'prompt'
+                                                                                    ? 'Describe exactly what you want your thumbnail to look like...'
+                                                                                    : inputMode === 'script'
+                                                                                        ? 'Paste your video script here...'
+                                                                                        : (typewriterPlaceholder || ' ')
+                                                                            }
+                                                                            {...field}
+                                                                            className="
+                                                                                w-full resize-none
+                                                                                text-sm md:text-base text-white
+                                                                                bg-transparent
+                                                                                border-none outline-none ring-0 shadow-none
+                                                                                focus:ring-0 focus:border-none focus:shadow-none focus:outline-none
+                                                                                px-1 md:px-2 py-2 md:py-3
+                                                                                placeholder:text-white/25
+                                                                                leading-relaxed
+                                                                            "
+                                                                        />
+                                                                    )}
                                                                 </div>
                                                             </FormControl>
                                                             <FormMessage />
@@ -245,19 +329,20 @@ const Page = () => {
                                                     <div className='flex flex-wrap gap-1.5 md:gap-2'>
                                                         <TextFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
                                                         <FaceFieldSection form={form} />
-                                                        {/* Style + Reference — disabled on V3 */}
-                                                        <div className={`relative flex flex-wrap gap-1.5 md:gap-2 items-center transition-all duration-200 ${modelVersion === 'V3' ? 'opacity-35 pointer-events-none' : ''}`}>
-                                                            <StyleFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
-                                                            <ReferenceImageFieldSection form={form} />
-
-                                                        </div>
+                                                        <StyleFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
+                                                        <ReferenceImageFieldSection form={form} />
 
                                                         <CustomInstructionsFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
                                                         <SettingsPanel form={form} userPlan={session?.user.subscriptionPlan} onModelVersionChange={setModelVersion} />
                                                     </div>
-                                                    <div className="w-full md:w-auto">
+                                                    <div className="flex items-center gap-2 w-full md:w-auto">
+                                                        <InputModeSelector
+                                                            value={inputMode}
+                                                            onChange={handleInputModeChange}
+                                                            disabled={modelVersion === 'V3'}
+                                                        />
                                                         <GenerateButton
-                                                            isLoading={isLoading}
+                                                            isLoading={isLoading || linkLoading}
                                                             isDisabled={false}
                                                             creditCost={creditCost}
                                                         />

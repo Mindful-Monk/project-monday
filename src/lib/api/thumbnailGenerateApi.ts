@@ -5,7 +5,8 @@ import { z } from 'zod';
 
 // Form schema type (should match the one in the component)
 export const formSchema = z.object({
-    videoTitle: z.string().min(3, "Video title must be at least 3 characters.").max(170, "Video title must not be more than 170 characters."),
+    videoTitle: z.string().min(1, "This field is required.").max(5000, "Content is too long."),
+    inputMode: z.enum(['videoTitle', 'prompt', 'script', 'videoLink']).optional(),
     includeText: z.string().optional(),
     textOnThumbnail: z.string().max(70, "Text must not be more than 70 characters.").optional(),
     includePerson: z.string().optional(),

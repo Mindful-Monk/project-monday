@@ -1,7 +1,7 @@
 import React from 'react';
 import { ArrowUp, Loader2, Sparkles } from 'lucide-react';
 
-interface GenerateButtonProps {
+export interface GenerateButtonProps {
     isLoading: boolean;
     isDisabled: boolean;
     creditCost: string;

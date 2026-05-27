@@ -67,25 +67,49 @@ export async function POST(request: NextRequest) {
     // Create job (validates concurrent limits)
     const { job } = await createJob(userId, 'generate', cost);
 
-    // Upload face images to S3 to avoid payload size limits
-    let faceImageUrls: string[] = [];
-    if (data.data.faceImages && data.data.faceImages.length > 0) {
-      try {
-        for (const faceImage of data.data.faceImages) {
-          const base64Data = faceImage.replace(/^data:image\/\w+;base64,/, '');
-          const bufferImg = Buffer.from(base64Data, 'base64');
-          const faceImageUrl = await convertBufferToPublicUrl({ bufferImg });
-          faceImageUrls.push(faceImageUrl);
+    // Upload all images to S3 to avoid Inngest payload size limits (256KB max)
+    const uploadImagesToS3 = async (images: string[]): Promise<string[]> => {
+      const urls: string[] = [];
+      for (const img of images) {
+        // Skip if already a URL (not base64)
+        if (img.startsWith('http://') || img.startsWith('https://')) {
+          urls.push(img);
+          continue;
         }
-      } catch (uploadError) {
-        console.error('Error uploading face images:', uploadError);
+        const base64Data = img.replace(/^data:image\/\w+;base64,/, '');
+        const bufferImg = Buffer.from(base64Data, 'base64');
+        const imageUrl = await convertBufferToPublicUrl({ bufferImg });
+        urls.push(imageUrl);
       }
+      return urls;
+    };
+
+    let faceImageUrls: string[] = [];
+    let styleImageUrls: string[] = [];
+    let referenceImageUrls: string[] = [];
+
+    try {
+      const [faces, styles, refs] = await Promise.all([
+        data.data.faceImages?.length ? uploadImagesToS3(data.data.faceImages) : Promise.resolve([]),
+        data.data.styleImages?.length ? uploadImagesToS3(data.data.styleImages) : Promise.resolve([]),
+        data.data.referenceImages?.length ? uploadImagesToS3(data.data.referenceImages) : Promise.resolve([]),
+      ]);
+      faceImageUrls = faces;
+      styleImageUrls = styles;
+      referenceImageUrls = refs;
+    } catch (uploadError) {
+      console.error('Error uploading images to S3:', uploadError);
     }
 
-    // Prepare data for Inngest
+    // Prepare data for Inngest — all images are now URLs, not base64
     const inngestData = {
       ...data,
-      data: { ...data.data, faceImages: faceImageUrls }
+      data: {
+        ...data.data,
+        faceImages: faceImageUrls,
+        styleImages: styleImageUrls,
+        referenceImages: referenceImageUrls,
+      }
     };
 
     // Send event to Inngest

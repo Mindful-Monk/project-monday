@@ -24,6 +24,8 @@ import {
   ChevronDown,
   Wrench,
   Palette,
+  Download,
+  Brain,
 } from 'lucide-react';
 import {
   DropdownMenu,
@@ -78,8 +80,12 @@ const MenuItem = ({ item, collapsed, isActive, onItemClick }: {
               {item.name}
             </span>
             {item.label && (
-              <span className="ml-1 px-1.5 py-0.5 rounded-md bg-[#ff8fbe2d] text-[9px] font-bold text-[#FF8FBE]  tracking-widest ">New</span>
-
+              <span className="ml-1 relative flex items-center justify-center shrink-0">
+                <span className="absolute inline-flex h-full w-full rounded-md bg-[#FF8FBE]/10 animate-pulse" />
+                <span className="relative z-10 px-1.5 py-0.5 rounded-md border border-[#FF8FBE]/30 bg-[#FF8FBE]/10 text-[8px] font-black uppercase text-[#FF8FBE] tracking-widest shadow-[0_0_8px_rgba(255,143,190,0.15)] leading-none select-none">
+                  New
+                </span>
+              </span>
             )}
           </div>
         )}
@@ -212,6 +218,8 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                         {[
                           { name: 'Keywords', icon: Search, href: '/keywords' },
                           { name: 'Video Title', icon: Type, href: '/title' },
+                          { name: 'Thumbnail DL', icon: Download, label: '', href: '/thumbnail-downloader' },
+                          // { name: 'Virality Score', icon: Brain, href: '/thumbnail-virality' },
                         ].map((item) => (
                           <MenuItem key={item.name} item={item} collapsed={collapsed} isActive={isMenuItemActive(item.href)} onItemClick={handleItemClick} />
                         ))}
@@ -239,11 +247,23 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                       {[
                         { name: 'Keywords', icon: Search, href: '/keywords' },
                         { name: 'Video Title', icon: Type, href: '/title' },
+                        { name: 'Thumbnail DL', icon: Download, label: "", href: '/thumbnail-downloader' },
+                        // { name: 'Virality Score', icon: Brain, href: '/thumbnail-virality' },
                       ].map((item) => (
                         <Link key={item.name} href={item.href}>
-                          <DropdownMenuItem className="cursor-pointer flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-white/[0.06] focus:bg-white/[0.06] transition-colors text-[13px]">
-                            <item.icon size={14} strokeWidth={1.75} className="text-white/40" />
-                            <span className="font-medium">{item.name}</span>
+                          <DropdownMenuItem className="cursor-pointer flex items-center justify-between px-2.5 py-2 rounded-lg text-[#A1A1AA] hover:text-white hover:bg-white/[0.06] focus:bg-white/[0.06] transition-colors text-[13px]">
+                            <div className="flex items-center gap-2.5">
+                              <item.icon size={14} strokeWidth={1.75} className="text-white/40" />
+                              <span className="font-medium">{item.name}</span>
+                            </div>
+                            {item.label && (
+                              <span className="relative flex items-center justify-center shrink-0">
+                                <span className="absolute inline-flex h-full w-full rounded-md bg-[#FF8FBE]/10 animate-pulse" />
+                                <span className="relative z-10 px-1 py-0.5 rounded-md border border-[#FF8FBE]/30 bg-[#FF8FBE]/10 text-[7px] font-black uppercase text-[#FF8FBE] tracking-wider leading-none select-none scale-90">
+                                  {item.label}
+                                </span>
+                              </span>
+                            )}
                           </DropdownMenuItem>
                         </Link>
                       ))}

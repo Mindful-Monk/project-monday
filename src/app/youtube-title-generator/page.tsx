@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   creator: "NeamX",
   publisher: "NeamX",
   alternates: {
-    canonical: "https://neamx.com/title-generator",
+    canonical: "https://neamx.com/youtube-title-generator",
   },
   openGraph: {
     title: "Free YouTube Title Generator (AI Powered) — NeamX",
@@ -126,12 +126,75 @@ const faqJsonLd = {
   ],
 };
 
+// JSON-LD — HowTo Schema
+const howToJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "HowTo",
+  name: "How to Generate Viral YouTube Titles with AI",
+  description:
+    "Use NeamX's free AI Title Generator to create catchy, click-worthy YouTube titles in 3 simple steps.",
+  totalTime: "PT20S",
+  tool: {
+    "@type": "HowToTool",
+    name: "NeamX AI Title Generator",
+  },
+  step: [
+    {
+      "@type": "HowToStep",
+      position: 1,
+      name: "Enter Your Video Topic",
+      text: "Describe what your video is about. A simple sentence or rough topic idea is all it takes.",
+      url: "https://neamx.com/title",
+    },
+    {
+      "@type": "HowToStep",
+      position: 2,
+      name: "AI Optimizes Your Titles",
+      text: "Our AI analyzes thousands of viral videos to generate up to 15 compelling, click-worthy titles with CTR predictions.",
+    },
+    {
+      "@type": "HowToStep",
+      position: 3,
+      name: "Copy & Skyrocket CTR",
+      text: "Pick the best title, copy it with one click, and watch your Click-Through Rate and views explode.",
+    },
+  ],
+};
+
+// JSON-LD — BreadcrumbList
+const breadcrumbJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  itemListElement: [
+    {
+      "@type": "ListItem",
+      position: 1,
+      name: "Home",
+      item: "https://neamx.com",
+    },
+    {
+      "@type": "ListItem",
+      position: 2,
+      name: "AI Title Generator",
+      item: "https://neamx.com/youtube-title-generator",
+    },
+  ],
+};
+
 export default function Page() {
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(howToJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
       <script
         type="application/ld+json"

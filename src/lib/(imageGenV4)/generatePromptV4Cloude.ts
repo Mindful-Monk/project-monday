@@ -12,6 +12,7 @@ type StyleKey =
 
 export interface GeneratePromptInput {
     videoTitle: string;
+    inputMode?: 'videoTitle' | 'prompt' | 'script' | 'videoLink';
     style: StyleKey | string;          // preset key OR MongoDB ObjectId
     styleDescription?: string;         // description from DB-backed style
     includeText: IncludeFlag;
@@ -190,8 +191,31 @@ function buildBrief(input: GeneratePromptInput, webContext: string): string {
         input.includePerson === "no" ? "No people in the thumbnail." :
             "Include a person if it fits the topic.";
 
-    const lines: string[] = [
-        `Video title: "${input.videoTitle}"`,
+    const lines: string[] = [];
+
+    // Mode-specific opening line
+    const mode = input.inputMode || 'videoTitle';
+    switch (mode) {
+        case 'prompt':
+            lines.push(
+                `Direct thumbnail instruction: "${input.videoTitle}"`,
+                `This is a direct creative prompt — follow it precisely as the thumbnail concept.`
+            );
+            break;
+        case 'script':
+            lines.push(
+                `Video script (extract the single most compelling, click-worthy visual concept for a thumbnail):`,
+                `"""${input.videoTitle}"""`
+            );
+            break;
+        case 'videoLink':
+        case 'videoTitle':
+        default:
+            lines.push(`Video title: "${input.videoTitle}"`);
+            break;
+    }
+
+    lines.push(
         // ── Style direction — visual elements ONLY, text excluded ──────────────
         `Visual style direction (describe scene elements only — ignore any text you see in the style description): ${input.styleDescription?.trim()
             ? input.styleDescription.trim()
@@ -199,7 +223,7 @@ function buildBrief(input: GeneratePromptInput, webContext: string): string {
         }`,
         personLine,
         textLine,
-    ];
+    );
 
     if (hasFace)
         lines.push("Face images provided — describe the person accurately and place them as the main subject.");
@@ -311,25 +335,17 @@ async function generateWithText(brief: string): Promise<GeneratePromptOutput> {
 
 export async function generatePromptV4Cloude(rawInput: any): Promise<GeneratePromptOutput> {
     const input: GeneratePromptInput = rawInput?.data ? rawInput.data : rawInput;
-    if (!input.videoTitle?.trim()) throw new Error("videoTitle is required");
-    // style may be a preset key OR a MongoDB ObjectId. If DB ID, STYLE_MAP won't match — styleImages carry the visual direction.
+    if (!input.videoTitle) throw new Error("videoTitle is required");
 
+    const inputMode = input.inputMode || 'videoTitle';
     const faceImages = input.faceImages ?? [];
     const styleImages = input.styleImages ?? [];
     const referenceImages = input.referenceImages ?? [];
     const hasImages = faceImages.length > 0 || styleImages.length > 0 || referenceImages.length > 0;
 
-    // console.log("[generatePromptV4Cloude] style →", {
-    //     styleId: input.style,
-    //     styleImages: styleImages.length,
-    //     styleDescription: input.styleDescription ? `${input.styleDescription.slice(0, 80)}...` : "(none)",
-    //     faceImages: faceImages.length,
-    //     referenceImages: referenceImages.length,
-    // });
-
-    // Run web context fetch AND image downloads simultaneously — saves 5-9s vs sequential
+    // Skip web context for prompt mode (user gave precise instructions)
     const [webContext, resolvedImages] = await Promise.all([
-        fetchWebContext(input.videoTitle),
+        inputMode === 'prompt' ? Promise.resolve('') : fetchWebContext(input.videoTitle),
         hasImages
             ? Promise.all([
                 Promise.all(faceImages.map(resolveImageForAnthropic)),
@@ -340,6 +356,11 @@ export async function generatePromptV4Cloude(rawInput: any): Promise<GeneratePro
     ]);
 
     const brief = buildBrief(input, webContext);
+
+
+    console.log("This is input to prompt ai: ", input)
+    console.log("This is web context sending to prompt ai: ", webContext)
+    console.log("This is prompt sending to image ai: ", brief)
 
     try {
         if (hasImages && resolvedImages) {

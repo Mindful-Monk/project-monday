@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useRef } from 'react';
+import React, { useState, useCallback, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import { ImagePlus, UploadCloud, X, AlertCircle, Lock, Zap, PictureInPicture, PictureInPicture2 } from 'lucide-react';
 import { UseFormReturn } from 'react-hook-form';
@@ -88,10 +88,10 @@ export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProp
     const isActive = refImages.length > 0;
     const currentLevel = SIMILARITY_LEVELS[similarity - 1];
 
-    // Sync images with form
-    const syncForm = useCallback((images: string[]) => {
-        form.setValue('referenceImages', images, { shouldValidate: images.length > 0 });
-    }, [form]);
+    // Sync images with form — via useEffect to avoid setState during render
+    useEffect(() => {
+        form.setValue('referenceImages', refImages, { shouldValidate: refImages.length > 0 });
+    }, [refImages, form]);
 
     // Sync similarity with form
     const handleSimilarityChange = useCallback((val: number) => {
@@ -116,25 +116,17 @@ export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProp
             }
             const reader = new FileReader();
             reader.onload = (e) => {
-                setRefImages((prev) => {
-                    const next = [...prev, e.target?.result as string];
-                    syncForm(next);
-                    return next;
-                });
+                setRefImages((prev) => [...prev, e.target?.result as string]);
             };
             reader.readAsDataURL(file);
         });
 
         if (errors.length) setUploadErrors(errors);
-    }, [refImages.length, syncForm, hasAccess, maxImages]);
+    }, [refImages.length, hasAccess, maxImages]);
 
     const removeImage = useCallback((index: number) => {
-        setRefImages((prev) => {
-            const next = prev.filter((_, i) => i !== index);
-            syncForm(next);
-            return next;
-        });
-    }, [syncForm]);
+        setRefImages((prev) => prev.filter((_, i) => i !== index));
+    }, []);
 
     // ── Chip label ──────────────────────────────────────────────────────────────
     const chipLabel = refImages.length > 0

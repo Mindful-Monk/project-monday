@@ -28,9 +28,29 @@ interface Release {
 /* ── Accurate data from git history ── */
 const releases: Release[] = [
   {
+    version: '4.1.5',
+    date: 'May 27, 2026',
+    isLatest: true,
+    changes: [
+      { type: 'new', text: 'Thumbnail Virality Scanner — Interactive 3D cognitive vision analyzer mapping visual cortex, attention control, curiosity gap, language network, focus drift, and amygdala emotional cues using a fully interactive, responsive 3D brain model' },
+      { type: 'new', text: 'Thumbnail Downloader — Direct downloader tool at /thumbnail-downloader with automatic resolution options (HD MaxRes, HQ, MQ, Standard, Default) for any YouTube video or Shorts link' },
+      { type: 'new', text: 'Custom Brand Styles — Brand new Styles generation feature allows creators to define, save, and apply consistent visual aesthetics across generated thumbnails' },
+      { type: 'new', text: 'Free Credits Reward Page — Added dedicated rewards page enabling creators to earn free credits through simple, engaging actions' },
+      { type: 'improved', text: 'V4 Model upgraded to support up to 3 input reference images simultaneously' },
+      { type: 'improved', text: 'Unified Generation Workflow — Completely redesigned and unified the dashboard workflow for Thumbnail Edit, Generate, and Image Enhance modes' },
+      { type: 'improved', text: 'Explore Community Page — Fully redesigned the public gallery layout for browsing community visual inspiration' },
+      { type: 'improved', text: 'Sidebar default state — The Free Tools section in the navigation is now set to remain open by default' },
+      { type: 'improved', text: 'Pricing & Credit tiers — Overhauled visual pricing card packages and updated credit plan deductions (creating styles set to 5 credits)' },
+      { type: 'improved', text: 'Inngest Event Size pipeline fixed — optimized raw payload structures to resolve 400 event size limit failures' },
+      { type: 'fixed', text: 'React rendering cycle error in ReferenceImageFieldSection resolved' },
+      { type: 'fixed', text: 'SEO canonical URL mismatches corrected for keyword and title generators' },
+      { type: 'fixed', text: 'Fixed client testimonial review avatars failing to render correctly' },
+      { type: 'fixed', text: 'Resolved standard update popup alert rendering glitches' },
+    ],
+  },
+  {
     version: '4.1.0',
     date: 'May 18, 2026',
-    isLatest: true,
     changes: [
       { type: 'new', text: 'Login page fully redesigned — split-screen layout' },
       { type: 'new', text: 'About page redesigned' },

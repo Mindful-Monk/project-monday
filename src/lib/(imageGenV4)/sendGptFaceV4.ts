@@ -343,7 +343,7 @@ export async function sendGptFaceV4(
     const referenceImages = input.referenceImages ?? [];
 
     const finalPrompt = sanitizePrompt(buildFinalPrompt(input, scenePrompt));
-    // console.log("[sendGptFaceV4] prompt:\n", finalPrompt);
+    console.log("[sendGptFaceV4] prompt:\n", finalPrompt);
     // console.log("[sendGptFaceV4] images →", {
     //     face: faceImages.length,
     //     style: styleImages.length,

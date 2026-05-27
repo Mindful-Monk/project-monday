@@ -205,14 +205,25 @@ export default function GeneratingImageAnimation({
           {Math.round(progress)}%
         </motion.div>
 
-        {/* Step label (non-V4) OR Thinking ticker (V4) */}
+        {/* Step label (non-V4) OR Thinking/Generating ticker (V4) */}
         {isV4 ? (
           <div className="w-72 mt-2">
             <div className="flex items-center gap-2 justify-center mb-2">
-              <Brain size={12} className="text-purple-400" />
-              <span className="text-[10px] uppercase tracking-widest text-purple-400/80 font-semibold">
-                Thinking
-              </span>
+              {progress >= 56 ? (
+                <>
+                  <Sparkles size={12} className="text-purple-400" />
+                  <span className="text-[10px] uppercase tracking-widest text-purple-400/80 font-semibold">
+                    Generating
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Brain size={12} className="text-purple-400" />
+                  <span className="text-[10px] uppercase tracking-widest text-purple-400/80 font-semibold">
+                    Thinking
+                  </span>
+                </>
+              )}
               <span className="flex gap-0.5">
                 {[0, 1, 2].map((i) => (
                   <motion.span
@@ -230,16 +241,28 @@ export default function GeneratingImageAnimation({
             </div>
             <div className="h-5 overflow-hidden relative">
               <AnimatePresence mode="wait">
-                <motion.p
-                  key={thought}
-                  initial={{ y: 14, opacity: 0, filter: "blur(2px)" }}
-                  animate={{ y: 0, opacity: 0.6, filter: "blur(0px)" }}
-                  exit={{ y: -14, opacity: 0, filter: "blur(2px)" }}
-                  transition={{ duration: 0.4 }}
-                  className="text-[11px] text-white/50 text-center font-mono absolute w-full"
-                >
-                  {V4_THOUGHTS[thought]}
-                </motion.p>
+                {progress >= 99 ? (
+                  <motion.p
+                    key="hold-tight"
+                    initial={{ y: 14, opacity: 0, filter: "blur(2px)" }}
+                    animate={{ y: 0, opacity: 0.7, filter: "blur(0px)" }}
+                    transition={{ duration: 0.4 }}
+                    className="text-[11px] text-amber-400/70 text-center font-mono absolute w-full"
+                  >
+                    Almost there — hold tight ✨
+                  </motion.p>
+                ) : (
+                  <motion.p
+                    key={thought}
+                    initial={{ y: 14, opacity: 0, filter: "blur(2px)" }}
+                    animate={{ y: 0, opacity: 0.6, filter: "blur(0px)" }}
+                    exit={{ y: -14, opacity: 0, filter: "blur(2px)" }}
+                    transition={{ duration: 0.4 }}
+                    className="text-[11px] text-white/50 text-center font-mono absolute w-full"
+                  >
+                    {V4_THOUGHTS[thought]}
+                  </motion.p>
+                )}
               </AnimatePresence>
             </div>
           </div>
@@ -267,7 +290,14 @@ export default function GeneratingImageAnimation({
         <span>NeamX AI {isV4 && "· V4"}</span>
         <div className="flex items-center gap-2">
           <span className="w-1.5 h-1.5 rounded-full bg-green-500/50 animate-pulse" />
-          {isV4 ? "Reasoning" : "Processing"}
+          {isV4
+            ? progress >= 99
+              ? "Finishing up"
+              : progress >= 56
+                ? "Generating"
+                : "Reasoning"
+            : "Processing"
+          }
         </div>
       </div>
     </div>

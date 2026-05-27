@@ -22,6 +22,7 @@ type StyleKey =
 
 export interface GeneratePromptInput {
     videoTitle: string;
+    inputMode?: 'videoTitle' | 'prompt' | 'script' | 'videoLink';
     style: StyleKey;
     includeText: IncludeFlag;
     includePerson: IncludeFlag;
@@ -198,7 +199,24 @@ function buildBrief(input: GeneratePromptInput, webContext: string): string {
         ? `\nContext about the topic: ${webContext}`
         : "";
 
-    return `Video title: "${input.videoTitle}"
+    // Mode-specific opening line
+    const mode = input.inputMode || 'videoTitle';
+    let titleLine: string;
+    switch (mode) {
+        case 'prompt':
+            titleLine = `Direct thumbnail instruction: "${input.videoTitle}"\nThis is a direct creative prompt — follow it precisely.`;
+            break;
+        case 'script':
+            titleLine = `Video script (extract the most click-worthy visual concept for a thumbnail):\n"""${input.videoTitle}"""`;
+            break;
+        case 'videoLink':
+        case 'videoTitle':
+        default:
+            titleLine = `Video title: "${input.videoTitle}"`;
+            break;
+    }
+
+    return `${titleLine}
 Style direction: ${styleHint}
 ${personLine}
 ${textLine}${faceLine ? `\n${faceLine}` : ""}${customLine ? `\nExtra direction: ${customLine}` : ""
@@ -273,7 +291,7 @@ export async function generatePromptV4(
         throw new Error(`Invalid style: ${input.style}`);
     }
 
-    const webContext = await fetchWebContext(input.videoTitle);
+    const webContext = (input.inputMode === 'prompt') ? '' : await fetchWebContext(input.videoTitle);
     const brief = buildBrief(input, webContext);
 
     const hasFaceImages = (input.faceImages?.length ?? 0) > 0;

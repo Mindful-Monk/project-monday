@@ -400,9 +400,10 @@ const NeamXKeywordResearch: React.FC = () => {
     };
 
     return (
-        <div className='relative text-sm min-h-screen w-screen bg-[#0d0d0d]'>
+        <div className='relative text-sm min-h-screen w-screen bg-[#1414148e]'>
             <Sidebar>
                 <div className='relative mb-20 min-h-screen'>
+                    <ParticleBackground />
                     {/* Header */}
                     <HeaderDashboard />
 
@@ -414,7 +415,7 @@ const NeamXKeywordResearch: React.FC = () => {
                         </div>
 
                         {/* Input Card — matches thumbnail page card style */}
-                        <div className='max-w-5xl mx-auto mb-10'>
+                        <div className='max-w-3xl mx-auto mb-10'>
                             <div className="bg-[#1f1f1f] rounded-3xl overflow-hidden">
                                 <div className='px-3 py-3 md:px-5 md:py-4'>
                                     {/* Topic input */}

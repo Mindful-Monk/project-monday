@@ -558,7 +558,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                                                     V4
                                                 </span>
                                                 <p className="text-[10px] text-zinc-600 mt-0.5 leading-snug">
-                                                    Latest · best quality · face support
+                                                    Latest · thinking · live data
                                                 </p>
                                             </div>
                                             <span className={`

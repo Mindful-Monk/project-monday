@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   creator: "NeamX",
   publisher: "NeamX",
   alternates: {
-    canonical: "https://neamx.com/keyword-generator",
+    canonical: "https://neamx.com/youtube-keyword-generator",
   },
   openGraph: {
     title: "Free AI YouTube Keyword Generator — Find Viral Tags in Seconds | NeamX",
