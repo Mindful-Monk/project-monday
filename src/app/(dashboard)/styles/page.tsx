@@ -523,7 +523,7 @@ const StylesPage = () => {
 
     const hasMore = pagination ? pagination.currentPage < pagination.totalPages : false
 
-    const TAB_CONFIG: { key: Tab; label: string; icon: React.ElementType }[] = [
+    const TAB_CONFIG: { key: Tab; label: string; icon: any }[] = [
         { key: 'mine', label: 'My Styles', icon: Palette },
         { key: 'community', label: 'Community', icon: Users },
     ]
