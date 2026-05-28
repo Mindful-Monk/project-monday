@@ -5,6 +5,8 @@ import { inngest } from '@/inngest/client';
 import convertBufferToPublicUrl from '@/lib/convertBufferToPublicUrl';
 import { createJob, validateUserForJob, JobValidationError } from '@/lib/jobService';
 import dbConnect from '@/dbConnect/dbConnect';
+import { getCountryFromIp } from '@/lib/getCountryFromIp';
+import GeneratedImage from '@/models/generatedImage.model';
 
 export async function POST(request: NextRequest) {
   try {
@@ -33,27 +35,45 @@ export async function POST(request: NextRequest) {
       cost = hasFaceImages ? 4 : 3;
     } else if (modelVersion === 'V4') {
       cost = (hasFaceImages || hasReferenceImages || hasStyle) ? 5 : 4;
+    } else if (modelVersion === 'V4_mini') {
+      cost = (hasFaceImages || hasReferenceImages || hasStyle) ? 3 : 2;
     } else {
       cost = 4;
     }
 
-    // --- FEATURE ACCESS CONTROL ---
-    // Validate user first (credits, subscription) before checking features
-    const user = await validateUserForJob(userId, cost);
-    const userPlan = user.subscriptionPlan || 'Free';
+    // --- LOAD USER & PLAN ---
+    await dbConnect();
+    const User = (await import('@/models/user.model')).default;
+    const user = await User.findById(userId);
+    if (!user) {
+      return NextResponse.json({ success: false, message: 'User not found' }, { status: 404 });
+    }
+
+    const userPlan: string = user.subscriptionPlan || 'Free';
+
+    // Expired subscriptions should only block users on paid plans (downgraded to Free is allowed to generate under free weekly limit)
+    if (userPlan !== 'Free' && user.subscriptionStatus === 'expired') {
+      return NextResponse.json({ success: false, message: 'Subscription expired. Please renew your subscription.' }, { status: 402 });
+    }
+
     const payload = data.data;
+    const totalCredits = (user.credits || 0) + (user.subscriptionCredits || 0);
+    const isFreeGeneration = totalCredits < cost;
+
     const restrictedFeatures: string[] = [];
 
-    if (userPlan === 'Basic') {
-      if (payload.textOnThumbnail && payload.textOnThumbnail.trim() !== '') {
-        restrictedFeatures.push('Custom Text');
-      }
-
+    // --- FEATURE ACCESS CONTROL (Basic & Free) ---
+    if (userPlan === 'Basic' || userPlan === 'Free') {
       if (payload.aspectRatio && payload.aspectRatio !== '16:9') {
         restrictedFeatures.push('Custom Aspect Ratio');
       }
-    }
 
+      // If it's a free generation, they are locked to V4_mini. If they have credits, they are locked to V4.
+      const expectedDefaultModel = isFreeGeneration ? 'V4_mini' : 'V4';
+      if (payload.modelVersion && payload.modelVersion !== expectedDefaultModel) {
+        restrictedFeatures.push('Custom Model Version');
+      }
+    }
 
     if (restrictedFeatures.length > 0) {
       return NextResponse.json({
@@ -62,10 +82,57 @@ export async function POST(request: NextRequest) {
         details: restrictedFeatures
       }, { status: 403 });
     }
-    // ----------------------------
+
+    // --- WEEKLY LIMITS FOR FREE/BASIC PLANS (Only if isFreeGeneration) ---
+    if (isFreeGeneration && (userPlan === 'Free' || userPlan === 'Basic')) {
+      const forwarded = request.headers.get('x-forwarded-for');
+      const ip = forwarded?.split(',')[0] ?? '127.0.0.1';
+      let userCountryCode = await getCountryFromIp(ip);
+
+      // Local development geolocation fallback
+      if (!userCountryCode && (ip === '127.0.0.1' || ip === '::1' || ip.startsWith('192.168.') || ip.startsWith('10.'))) {
+        userCountryCode = process.env.DEV_COUNTRY_CODE || 'IN';
+      }
+
+      const isIndianAudience = userCountryCode === 'IN' || userCountryCode === 'PK' || userCountryCode === 'BD';
+
+      let weeklyLimit = 10;
+      if (userPlan === 'Free') {
+        weeklyLimit = isIndianAudience
+          ? parseInt(process.env.WEEKLY_LIMIT_INDIA || "15", 10)
+          : parseInt(process.env.WEEKLY_LIMIT_GLOBAL || "10", 10);
+      } else {
+        weeklyLimit = isIndianAudience
+          ? parseInt(process.env.WEEKLY_LIMIT_INDIA || "2", 10)
+          : parseInt(process.env.WEEKLY_LIMIT_GLOBAL || "1", 10);
+      }
+
+      const oneWeekAgo = new Date();
+      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
+
+      // Count ONLY free generations (isFreeGeneration: true) towards the weekly free limit
+      const weeklyCount = await GeneratedImage.countDocuments({
+        userId: user._id,
+        isFreeGeneration: true,
+        createdAt: { $gte: oneWeekAgo }
+      });
+
+      if (weeklyCount >= weeklyLimit) {
+        return NextResponse.json({
+          success: false,
+          message: `Weekly limit reached. Upgrade your plan to continue.`
+        }, { status: 429 });
+      }
+    } else if (!isFreeGeneration) {
+      // Standard paid credit validation (for non-Free generation, user must have enough credits)
+      if (totalCredits < cost) {
+        return NextResponse.json({ success: false, message: 'Not enough credits. Please buy credits.' }, { status: 402 });
+      }
+    }
 
     // Create job (validates concurrent limits)
-    const { job } = await createJob(userId, 'generate', cost);
+    const skipCreditCheck = isFreeGeneration;
+    const { job } = await createJob(userId, 'generate', cost, skipCreditCheck);
 
     // Upload all images to S3 to avoid Inngest payload size limits (256KB max)
     const uploadImagesToS3 = async (images: string[]): Promise<string[]> => {
@@ -121,6 +188,7 @@ export async function POST(request: NextRequest) {
         data: inngestData,
         cost,
         modelVersion,
+        isFreeGeneration,
       },
     });
 

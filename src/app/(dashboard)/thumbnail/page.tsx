@@ -88,6 +88,20 @@ const Page = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
+    // Set V4 Mini as default model if user has 0 credits, otherwise V4
+    useEffect(() => {
+        if (status === "authenticated") {
+            const totalCredits = (session?.user?.credits || 0) + (session?.user?.subscriptionCredits || 0);
+            if (totalCredits === 0) {
+                setModelVersion("V4_mini");
+                form.setValue("modelVersion", "V4_mini");
+            } else {
+                setModelVersion("V4");
+                form.setValue("modelVersion", "V4");
+            }
+        }
+    }, [status, session, form]);
+
     // Use custom hooks
     const creditCost = useCreditCalculation({ form })
 
@@ -168,14 +182,17 @@ const Page = () => {
         }
 
         const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
-        if (totalCredits < parseInt(creditCost)) {
-            const userPlan = session?.user.subscriptionPlan || 'Free'
-            if (userPlan === 'Free') {
-                setShowWelcomeModal(true)
-            } else {
-                setShowCreditMessage(true)
-            }
+        const userPlan = session?.user.subscriptionPlan || 'Free';
+        // Free plan users don't spend credits — they have a server-side weekly limit instead.
+        // Only show the credit popup for non-Free plan users who are out of credits.
+        if (userPlan !== 'Free' && totalCredits < parseInt(creditCost)) {
+            setShowCreditMessage(true)
             return
+        }
+        // Free plan users with no credits and no subscription get the welcome/upgrade modal
+        if (userPlan === 'Free' && totalCredits === 0 && (session?.user.subscriptionStatus !== 'active')) {
+            // Let them through — server will enforce the weekly limit.
+            // If they've exhausted their weekly free limit, the server returns an error.
         }
 
         setShowCreditMessage(false)

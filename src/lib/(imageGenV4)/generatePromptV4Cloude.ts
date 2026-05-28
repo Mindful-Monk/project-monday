@@ -248,7 +248,12 @@ function parseAnthropicResponse(message: Anthropic.Messages.Message): GeneratePr
     try {
         const jsonMatch = textBlock.text.trim().match(/\{[\s\S]*\}/);
         if (!jsonMatch) throw new Error("No JSON in response");
-        const raw = JSON.parse(repairJson(jsonMatch[0]));
+        let raw;
+        try {
+            raw = JSON.parse(jsonMatch[0]);
+        } catch (e) {
+            raw = JSON.parse(repairJson(jsonMatch[0]));
+        }
         return {
             prompt: typeof raw.prompt === "string" ? raw.prompt : "",
             category: sanitizeCategories(raw.category),
@@ -358,9 +363,9 @@ export async function generatePromptV4Cloude(rawInput: any): Promise<GeneratePro
     const brief = buildBrief(input, webContext);
 
 
-    console.log("This is input to prompt ai: ", input)
-    console.log("This is web context sending to prompt ai: ", webContext)
-    console.log("This is prompt sending to image ai: ", brief)
+    // console.log("This is input to prompt ai: ", input)
+    // console.log("This is web context sending to prompt ai: ", webContext)
+    // console.log("This is prompt sending to image ai: ", brief)
 
     try {
         if (hasImages && resolvedImages) {

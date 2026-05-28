@@ -46,7 +46,7 @@ export default function GeneratingImageAnimation({
   const [step, setStep] = useState(0);
   const [thought, setThought] = useState(0);
 
-  const isV4 = modelVersion === "V4";
+  const isV4 = modelVersion === "V4" || modelVersion === "V4_mini";
 
   /* ── Standard steps (all models) ── */
   const steps = useMemo(

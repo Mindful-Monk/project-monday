@@ -46,6 +46,7 @@ const FEATURE_DETAILS: Record<string, string> = {
   // Trust and privacy
   "Private Thumbnails": "Your thumbnails stay private and never appear in the community gallery.",
   "Full Commercial License": "You own 100% of the rights to every thumbnail you generate.",
+  "Access to All AI Models": "Get access to all our AI models",
 
   // Pro-only perks
   "Priority Support": "Get faster response times and dedicated help from our support team.",
@@ -69,6 +70,7 @@ const ALL_FEATURES: string[] = [
   "Parallel Generations",
   "Reference Image Support",
   "Social Media Formats",
+  "Access to All AI Models",
   "Priority Support",
   "Early Access Features",
 ];
@@ -216,7 +218,6 @@ const PricingPlans = () => {
         "Generate Thumbnail",
         "Edit Thumbnail",
         "Enhance Thumbnail",
-        "Parallel Generations",
         "Use Your Face",
         "Custom Styles",
         "Custom Text on Thumbnail",
@@ -258,6 +259,7 @@ const PricingPlans = () => {
         "AI Keyword Generator",
         "AI Title Generator",
         "Social Media Formats",
+        "Access to All AI Models",
         "Multi-language Support",
         "Private Thumbnails",
         "Full Commercial License",

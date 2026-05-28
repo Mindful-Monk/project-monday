@@ -419,8 +419,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
     const currentRatio = form.watch('aspectRatio');
     const currentModel = form.watch('modelVersion');
-    const isRatioLocked = userPlan === 'Basic';
-    const isModelLocked = userPlan === 'Basic';
+    const isRatioLocked = userPlan === 'Basic' || userPlan === 'Free' || !userPlan;
+    const isModelLocked = userPlan === 'Basic' || userPlan === 'Free' || !userPlan;
 
     const ratioChanged = currentRatio && currentRatio !== '16:9';
     const modelChanged = currentModel && currentModel !== 'V4';
@@ -569,6 +569,38 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                                                 }
                       `}>
                                                 Recommended
+                                            </span>
+                                        </button>
+
+                                        {/* V4 Mini primary */}
+                                        <button
+                                            type="button"
+                                            onClick={() => handleModel(field, 'V4_mini')}
+                                            className={`
+                        w-full flex items-center justify-between px-3 py-2.5 rounded-xl
+                        border transition-all duration-150 cursor-pointer text-left
+                        ${field.value === 'V4_mini'
+                                                    ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30'
+                                                    : 'bg-white/[0.03] border-white/[0.07] hover:bg-white/[0.06] hover:border-white/[0.12]'
+                                                }
+                      `}
+                                        >
+                                            <div>
+                                                <span className={`text-xs font-bold ${field.value === 'V4_mini' ? 'text-[#FF2D87]' : 'text-white'}`}>
+                                                    V4 Mini
+                                                </span>
+                                                <p className="text-[10px] text-zinc-600 mt-0.5 leading-snug">
+                                                    Faster · thinking · cost-effective
+                                                </p>
+                                            </div>
+                                            <span className={`
+                        text-[9px] px-1.5 py-0.5 rounded-full font-semibold ml-2 flex-shrink-0
+                        ${field.value === 'V4_mini'
+                                                    ? 'bg-[#FF2D87]/15 text-[#FF2D87] border border-[#FF2D87]/25'
+                                                    : 'bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'
+                                                }
+                      `}>
+                                                Fast
                                             </span>
                                         </button>
 

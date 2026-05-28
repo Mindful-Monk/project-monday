@@ -93,6 +93,7 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
         switch (v) {
             case 'V3': return { name: 'V3', description: 'Balanced quality with clean compositions.', icon: Sparkles, badge: null, accent: 'text-[#FF2D87]' };
             case 'V4': return { name: 'V4', description: 'Thinks before creating — web search & precision.', icon: Sparkles, badge: 'New', accent: 'text-[#FF2D87]' };
+            case 'V4_mini': return { name: 'V4 Mini', description: 'Faster thinking with cost-effective generations.', icon: Sparkles, badge: 'Fast', accent: 'text-[#FF2D87]' };
             default: return { name: 'Unknown', description: '', icon: Sparkles, badge: null, accent: 'text-zinc-400' };
         }
     };

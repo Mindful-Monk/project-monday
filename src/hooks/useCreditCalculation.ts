@@ -25,6 +25,8 @@ export const useCreditCalculation = ({ form }: UseCreditCalculationProps) => {
             setCreditCost(hasFace ? "4" : "3");
         } else if (currentModelVersion === 'V4') {
             setCreditCost((hasFace || hasReference || hasStyle) ? "5" : "4");
+        } else if (currentModelVersion === 'V4_mini') {
+            setCreditCost((hasFace || hasReference || hasStyle) ? "3" : "2");
         } else {
             setCreditCost("4");
         }

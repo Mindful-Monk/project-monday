@@ -66,7 +66,8 @@ async function cleanupStaleJobs(userId: string): Promise<void> {
  */
 export async function validateUserForJob(
   userId: string,
-  cost: number
+  cost: number,
+  skipCreditCheck = false
 ): Promise<any> {
   await dbConnect();
   const user = await User.findById(userId);
@@ -81,12 +82,14 @@ export async function validateUserForJob(
     );
   }
 
-  const totalCredits = (user.credits || 0) + (user.subscriptionCredits || 0);
-  if (totalCredits < cost) {
-    throw new JobValidationError(
-      "Not enough credits. Please buy credits",
-      402
-    );
+  if (!skipCreditCheck) {
+    const totalCredits = (user.credits || 0) + (user.subscriptionCredits || 0);
+    if (totalCredits < cost) {
+      throw new JobValidationError(
+        "Not enough credits. Please buy credits",
+        402
+      );
+    }
   }
 
   return user;
@@ -105,12 +108,13 @@ export interface CreateJobResult {
 export async function createJob(
   userId: string,
   type: "generate" | "edit" | "enhance",
-  cost: number
+  cost: number,
+  skipCreditCheck = false
 ): Promise<CreateJobResult> {
   await dbConnect();
 
-  // 1. Validate user
-  const user = await validateUserForJob(userId, cost);
+  // 1. Validate user (skip credit check for Free plan weekly-limit generations)
+  const user = await validateUserForJob(userId, cost, skipCreditCheck);
 
   // 2. Cleanup any stale jobs first
   await cleanupStaleJobs(userId);

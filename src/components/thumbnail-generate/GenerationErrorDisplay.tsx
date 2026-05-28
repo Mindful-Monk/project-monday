@@ -24,6 +24,13 @@ export const GenerationErrorDisplay: React.FC<GenerationErrorDisplayProps> = ({
     const displayMessage = humanizeError(message);
 
     const isWarning = variant === 'warning';
+    const isLimitOrUpgradeError = 
+        message.toLowerCase().includes('limit') || 
+        message.toLowerCase().includes('upgrade') ||
+        message.toLowerCase().includes('credit') ||
+        displayMessage.toLowerCase().includes('limit') ||
+        displayMessage.toLowerCase().includes('upgrade') ||
+        displayMessage.toLowerCase().includes('credit');
 
     // Pick colors based on variant
     const borderColor = isWarning ? 'border-amber-500/20' : 'border-red-500/20';
@@ -36,7 +43,9 @@ export const GenerationErrorDisplay: React.FC<GenerationErrorDisplayProps> = ({
     const glowColor = isWarning ? 'bg-amber-500/5' : 'bg-red-500/5';
     const statusDotColor = isWarning ? 'bg-amber-500/50' : 'bg-red-500/50';
     const statusLabel = isWarning ? 'Warning' : 'Error';
-    const title = isWarning ? 'Generation Busy' : 'Generation Failed';
+    const title = isLimitOrUpgradeError 
+        ? 'Limit Reached' 
+        : (isWarning ? 'Generation Busy' : 'Generation Failed');
     const Icon = isWarning ? Info : AlertTriangle;
 
     return (
@@ -84,7 +93,24 @@ export const GenerationErrorDisplay: React.FC<GenerationErrorDisplayProps> = ({
 
                         {/* Action buttons */}
                         <div className="flex items-center gap-3">
-                            {onRetry && !isRetrying && (
+                            {isLimitOrUpgradeError && (
+                                <a
+                                    href="/pricing"
+                                    className="
+                                        flex items-center gap-2 px-5 py-2.5 rounded-xl
+                                        text-xs font-semibold text-white
+                                        bg-gradient-to-r from-[#FF2D87] to-[#FF8FBE]
+                                        hover:from-[#FF4D9E] hover:to-[#FFAFCE]
+                                        shadow-lg shadow-[#FF2D87]/25
+                                        transition-all duration-200 ease-out
+                                        hover:scale-[1.02] active:scale-[0.98]
+                                        cursor-pointer
+                                    "
+                                >
+                                    Upgrade Now
+                                </a>
+                            )}
+                            {onRetry && !isRetrying && !isLimitOrUpgradeError && (
                                 <button
                                     onClick={onRetry}
                                     className="

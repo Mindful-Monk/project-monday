@@ -226,6 +226,44 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                             </div>
                         </motion.div>
 
+                        {/* Stunning Premium V4 Upgrade Banner */}
+                        {(session?.user?.subscriptionPlan === 'Free' || !session?.user?.subscriptionPlan) && timeline.length > 0 && (
+                            <div className="relative mt-8 mb-6 overflow-hidden rounded-2xl bg-white/[0.02] border border-white/[0.08] backdrop-blur-md p-6 max-w-xl mx-auto z-10 transition-all duration-300 hover:border-[#FF2D87]/30 hover:shadow-[0_0_30px_rgba(255,45,135,0.1)] group">
+                                {/* Glowing gradient aura in background */}
+                                <div className="absolute -right-10 -top-10 w-32 h-32 bg-[#FF2D87]/10 rounded-full blur-3xl pointer-events-none group-hover:bg-[#FF2D87]/20 transition-all duration-500" />
+                                <div className="absolute -left-10 -bottom-10 w-32 h-32 bg-[#FF2D87]/5 rounded-full blur-3xl pointer-events-none" />
+
+                                <div className="flex flex-col md:flex-row items-center gap-4 relative z-10">
+                                    {/* Hexagonal / Circular Icon Badge */}
+                                    <div className="flex-shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br from-[#FF2D87] to-[#FF8FBE] flex items-center justify-center shadow-[0_4px_20px_rgba(255,45,135,0.4)] animate-pulse">
+                                        <Sparkles className="w-5 h-5 text-white" />
+                                    </div>
+
+                                    {/* Content */}
+                                    <div className="flex-1 text-center md:text-left space-y-1">
+                                        <h4 className="text-sm font-bold text-white tracking-wide">
+                                            {/* Get <span className="bg-gradient-to-r from-[#FF2D87] to-[#FF8FBE] bg-clip-text text-transparent">Better </span> */}
+                                            Get Better Thumbnails
+                                        </h4>
+                                        <p className="text-[11px] md:text-xs text-zinc-400 leading-relaxed">
+                                            Use our best model V4 for ultra-realistic faces, web search, richer details, and higher-quality thumbnails.
+                                        </p>
+                                    </div>
+
+                                    {/* Interactive CTA Link */}
+                                    <a
+                                        href="/pricing"
+                                        className="flex-shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/5 border border-white/10 text-[11px] font-bold text-white uppercase tracking-wider transition-all duration-200 hover:bg-[#FF2D87] hover:border-[#FF2D87] hover:shadow-[0_0_15px_rgba(255,45,135,0.4)]"
+                                    >
+                                        <span>Upgrade</span>
+                                    </a>
+                                </div>
+                            </div>
+                        )}
+
+
+
+
                         {/* --- ACTION BAR --- */}
                         <div className="mt-4 mb-2 z-10 flex flex-col items-center gap-4 w-full max-w-3xl">
                             {/* <div className="bg-zinc-900/80 border border-white/10 w-full rounded-xl backdrop-blur-md shadow-lg"> */}
@@ -277,7 +315,6 @@ export const GeneratedImageDisplay: React.FC<GeneratedImageDisplayProps> = ({
                 );
             })}
             <div ref={bottomRef} />
-
             <UpgradePopup
                 isOpen={showUpgrade}
                 onClose={() => setShowUpgrade(false)}

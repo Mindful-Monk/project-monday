@@ -152,12 +152,14 @@ export const editImage = inngest.createFunction(
             });
 
             await step.run("save-to-database", async () => {
+                const user = await User.findById(userId);
+                const isSubscribed = user && user.subscriptionPlan && user.subscriptionPlan !== 'Free';
                 await new GeneratedImage({
                     userId: new mongoose.Types.ObjectId(userId),
                     url: uploadedUrls.originalImageUrl,
                     compressedUrl: uploadedUrls.compressedImageUrl || undefined,
                     modelVersion: "V3",
-                    isPrivate: true,
+                    isPrivate: isSubscribed ? true : false,
                     showInExplore: false,
                 }).save();
             });

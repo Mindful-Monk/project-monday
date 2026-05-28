@@ -26,6 +26,7 @@ export const useImageGeneration = ({
 
     const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
     const currentAspectRatioRef = useRef<string | undefined>(undefined);
+    const currentModelVersionRef = useRef<string | undefined>(undefined);
 
     const cleanupProgress = useCallback(() => {
         if (progressIntervalRef.current) {
@@ -47,7 +48,7 @@ export const useImageGeneration = ({
 
             if (image) {
                 onSuccess(
-                    { aspectRatio: currentAspectRatioRef.current } as FormData,
+                    { aspectRatio: currentAspectRatioRef.current, modelVersion: currentModelVersionRef.current } as FormData,
                     image.url,
                     image.compressedUrl || image.url
                 );
@@ -72,7 +73,7 @@ export const useImageGeneration = ({
         if (modelVersion === "V2_Fast") return hasFaceImage ? 700 : 300;
         if (modelVersion === "V2") return hasFaceImage ? 1000 : 700;
         if (modelVersion === "V3") return hasFaceImage ? 800 : 700;
-        if (modelVersion === "V4") return (hasFaceImage || hasStyleImage || hasReferenceImages) ? 1000 : 800;
+        if (modelVersion === "V4" || modelVersion === "V4_mini") return (hasFaceImage || hasStyleImage || hasReferenceImages) ? 1000 : 800;
         return 700;
     };
 
@@ -96,6 +97,7 @@ export const useImageGeneration = ({
         setIsLoading(true);
         setErrorInfo(null);
         currentAspectRatioRef.current = data.aspectRatio;
+        currentModelVersionRef.current = data.modelVersion;
 
         const hasFaceImage = !!(data.faceImages && data.faceImages.length > 0);
         const hasStyleImage = !!(data.styleImages && data.styleImages.length > 0);
