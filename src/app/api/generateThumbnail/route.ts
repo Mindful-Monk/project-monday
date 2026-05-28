@@ -118,9 +118,27 @@ export async function POST(request: NextRequest) {
       });
 
       if (weeklyCount >= weeklyLimit) {
+        const oldestDoc = await GeneratedImage.findOne({
+          userId: user._id,
+          isFreeGeneration: true,
+          createdAt: { $gte: oneWeekAgo }
+        }).sort({ createdAt: 1 }).select('createdAt').lean() as any;
+
+        const oldestCreatedAt = oldestDoc ? oldestDoc.createdAt : oneWeekAgo;
+        const resetTime = new Date(oldestCreatedAt);
+        resetTime.setDate(resetTime.getDate() + 7);
+
+        const formattedReset = resetTime.toLocaleString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        });
+
         return NextResponse.json({
           success: false,
-          message: `Weekly limit reached. Upgrade your plan to continue.`
+          message: `Weekly limit reached. Limit resets on ${formattedReset}. Upgrade your plan to continue.`
         }, { status: 429 });
       }
     } else if (!isFreeGeneration) {
