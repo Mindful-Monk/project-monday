@@ -6,12 +6,12 @@ import OneTimeGlobalPayment from "@/models/oneTimeGlobalPayment.model";
 
 const PRODUCT_CREDITS_MAP: Record<string, number> = {
   // "pdt_r1aB9QupNsrVLDQIsP75Q": 30,          // ----------- for test (3/3) -----------
-  "pdt_T7aka1lSsnl94HjzUY3bR": 10,
-  "pdt_DFN298osBMM2oMGyXBDXq": 25,
-  "pdt_G4UijxWRs5wgUT0IjucdW": 40,
-  "pdt_zp4eoauiLFpgLvSzHHPSf": 90,
-  "pdt_QOYZeqkult7DNlBjRTKs2": 160,
-  "pdt_E4KnSMHV4IsXic8CEH8pY": 340,
+  "pdt_T7aka1lSsnl94HjzUY3bR": 30,
+  "pdt_DFN298osBMM2oMGyXBDXq": 70,
+  "pdt_G4UijxWRs5wgUT0IjucdW": 110,
+  "pdt_zp4eoauiLFpgLvSzHHPSf": 230,
+  "pdt_QOYZeqkult7DNlBjRTKs2": 390,
+  "pdt_E4KnSMHV4IsXic8CEH8pY": 800,
 
 };
 

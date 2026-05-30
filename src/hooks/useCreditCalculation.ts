@@ -22,15 +22,14 @@ export const useCreditCalculation = ({ form }: UseCreditCalculationProps) => {
         const hasStyle = !!styleVal && styleVal.trim() !== '';
 
         if (currentModelVersion === 'V3') {
-            setCreditCost(hasFace ? "4" : "3");
+            setCreditCost(hasFace ? "3" : "2");
         } else if (currentModelVersion === 'V4') {
-            setCreditCost((hasFace || hasReference || hasStyle) ? "5" : "4");
+            setCreditCost((hasFace || hasReference || hasStyle) ? "4" : "3");
         } else if (currentModelVersion === 'V4_mini') {
-            setCreditCost((hasFace || hasReference || hasStyle) ? "3" : "2");
+            setCreditCost((hasFace || hasReference || hasStyle) ? "2" : "1");
         } else {
             setCreditCost("4");
         }
     }, [form.watch("modelVersion"), form.watch("faceImages"), form.watch("referenceImages"), form.watch("style")]);
-
     return creditCost;
 };

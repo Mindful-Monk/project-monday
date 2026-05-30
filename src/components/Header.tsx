@@ -6,6 +6,7 @@ import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
 import { Menu, X, ArrowRight } from "lucide-react"
+import UrgencyBanner from "./UrgencyBanner"
 
 const PromoBanner = () => {
   const [timeLeft, setTimeLeft] = useState('')
@@ -144,7 +145,7 @@ const Header = () => {
   return (
     <>
       <header className="fixed top-0 left-0 right-0 z-50 flex flex-col items-center font-sans">
-        <PromoBanner />
+        <UrgencyBanner />
 
         {/* ── Nav Pill ── */}
         <div className="w-full flex justify-center px-3 md:px-4 pt-2.5 md:pt-5 pb-1.5 md:pb-2 transition-all duration-300">

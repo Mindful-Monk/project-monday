@@ -428,7 +428,8 @@ export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProp
                     </div>
 
                     {/* Slider thumb style */}
-                    <style dangerouslySetInnerHTML={{ __html: `
+                    <style dangerouslySetInnerHTML={{
+                        __html: `
                         input[type='range']::-webkit-slider-thumb {
                             -webkit-appearance: none;
                             width: 16px; height: 16px;

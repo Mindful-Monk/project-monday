@@ -61,8 +61,8 @@ const CreditPlans = () => {
       id: "pdt_T7aka1lSsnl94HjzUY3bR",
       name: 'Starter',
       price: 5,
-      credits: 10,
-      thumbnails: 3,
+      credits: 30,
+      thumbnails: 30,
       desc: 'Quick top-up',
       perCredit: '$0.50',
     },
@@ -70,8 +70,8 @@ const CreditPlans = () => {
       id: "pdt_DFN298osBMM2oMGyXBDXq",
       name: 'Basic',
       price: 10,
-      credits: 25,
-      thumbnails: 8,
+      credits: 70,
+      thumbnails: 70,
       desc: 'Small boost',
       savings: 'Save 20%',
       perCredit: '$0.40',
@@ -80,8 +80,8 @@ const CreditPlans = () => {
       id: "pdt_G4UijxWRs5wgUT0IjucdW",
       name: 'Plus',
       price: 15,
-      credits: 40,
-      thumbnails: 13,
+      credits: 110,
+      thumbnails: 110,
       desc: 'Best value',
       savings: 'Save 25%',
       perCredit: '$0.38',
@@ -91,8 +91,8 @@ const CreditPlans = () => {
       id: "pdt_zp4eoauiLFpgLvSzHHPSf",
       name: 'Standard',
       price: 30,
-      credits: 90,
-      thumbnails: 30,
+      credits: 230,
+      thumbnails: 230,
       desc: 'Power pack',
       savings: 'Save 33%',
       perCredit: '$0.33',
@@ -101,8 +101,8 @@ const CreditPlans = () => {
       id: "pdt_QOYZeqkult7DNlBjRTKs2",
       name: 'Pro',
       price: 50,
-      credits: 160,
-      thumbnails: 53,
+      credits: 390,
+      thumbnails: 390,
       desc: 'Agency grade',
       savings: 'Save 38%',
       perCredit: '$0.31',
@@ -111,8 +111,8 @@ const CreditPlans = () => {
       id: "pdt_E4KnSMHV4IsXic8CEH8pY",
       name: 'Max',
       price: 100,
-      credits: 340,
-      thumbnails: 113,
+      credits: 800,
+      thumbnails: 800,
       desc: 'Maximum value',
       savings: 'Save 41%',
       perCredit: '$0.29',
@@ -191,12 +191,12 @@ const CreditPlans = () => {
                   {/* Credits */}
                   <div className="py-4 border-y border-white/[0.04] mb-5">
                     <div className="text-2xl font-bold text-white mb-0.5">{plan.credits} Credits</div>
-                    <div className="text-[11px] text-zinc-500 uppercase tracking-wide">
-                      Up to {plan.thumbnails} thumbnails
+                    <div className="text-[11px] text-zinc-500  tracking-wide">
+                      up to {plan.thumbnails} thumbnails
                     </div>
-                    <div className="text-[10px] text-zinc-600 mt-1">
+                    {/* <div className="text-[10px] text-zinc-600 mt-1">
                       {plan.perCredit}/credit
-                    </div>
+                    </div> */}
                   </div>
 
                   {/* Button */}

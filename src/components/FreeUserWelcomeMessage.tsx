@@ -121,12 +121,12 @@ export const FreeUserWelcomeMessage: React.FC<FreeUserWelcomeMessageProps> = ({ 
                                 </h2>
 
                                 <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-                                    Buy a plan or earn free credits.
+                                    Buy a plan to unlock full access.
                                 </p>
                             </div>
 
-                            {/* Tracks Grid (Pricing Plan vs Earn Free Credits) */}
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 relative z-10">
+                            {/* Tracks Grid — Free credits track temporarily hidden */}
+                            <div className="grid grid-cols-1 gap-6 relative z-10 max-w-sm mx-auto w-full">
 
                                 {/* Track 1: Upgrade to Plan (Subscription or India Credits) - Primary Recommended Card */}
                                 <motion.div
@@ -220,7 +220,7 @@ export const FreeUserWelcomeMessage: React.FC<FreeUserWelcomeMessageProps> = ({ 
                                     </Link>
                                 </motion.div>
 
-                                {/* Track 2: Earn Free Credits - Styled Secondary */}
+                                {/* Track 2: Earn Free Credits — temporarily commented out
                                 <motion.div
                                     whileHover={{ scale: 1.01, translateY: -2 }}
                                     className="relative rounded-2xl p-5 bg-zinc-900/40 border border-white/[0.06] hover:border-white/[0.12] transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-lg"
@@ -247,10 +247,8 @@ export const FreeUserWelcomeMessage: React.FC<FreeUserWelcomeMessageProps> = ({ 
                                             </p>
                                         </div>
 
-                                        {/* Divider */}
                                         <div className="h-[1px] bg-white/5 my-4" />
 
-                                        {/* Task List Preview */}
                                         <ul className="space-y-3 mb-6">
                                             {[
                                                 "Tag us on social — up to 50 credits",
@@ -274,6 +272,7 @@ export const FreeUserWelcomeMessage: React.FC<FreeUserWelcomeMessageProps> = ({ 
                                         </button>
                                     </Link>
                                 </motion.div>
+                                */}
 
                             </div>
 

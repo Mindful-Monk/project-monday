@@ -21,6 +21,7 @@ import Link from 'next/link';
 // ──────────────────────────────────────────────────────
 const FEATURE_DETAILS: Record<string, string> = {
   // Core actions
+  "Credits": "Credits are used for all actions — generation, edits, enhancements and more. Each action costs a different number of credits.",
   "Generate Thumbnail": "Create stunning thumbnails from just your video title in under 60 seconds.",
   "Edit Thumbnail": "Modify and refine your thumbnails with simple text instructions.",
   "Enhance Thumbnail": "One-click 4K upscaling and quality enhancement — fixes lighting, text, and visuals automatically.",
@@ -29,7 +30,7 @@ const FEATURE_DETAILS: Record<string, string> = {
   "Parallel Generations": "Generate, edit or enhance multiple thumbnails at the same time.",
 
   // Personalization & creative power
-  "Use Your Face": "Add your own face into any thumbnail for an authentic, personal look.",
+  "Custom Faces": "Add your own face into any thumbnail for an authentic, personal look.",
   "Custom Styles": "Train the AI on your thumbnail aesthetic — every generation matches your brand.",
   "Reference Image Support": "Upload any image, logo, or brand asset to guide your thumbnail generation.",
   "Custom Text on Thumbnail": "Add your own text with precise placement, font, and styling control.",
@@ -53,12 +54,21 @@ const FEATURE_DETAILS: Record<string, string> = {
   "Early Access Features": "Be the first to try new and experimental features before anyone else.",
 };
 
+// Singular forms for features that have countable limits
+const SINGULAR_FORMS: Record<string, string> = {
+  "Custom Faces": "Custom Face",
+  "Custom Styles": "Custom Style",
+  "Parallel Generations": "Parallel Generation",
+  "Reference Image Support": "Reference Image",
+};
+
 // Master ordered feature list — drives display order in every plan card
 const ALL_FEATURES: string[] = [
+  "Credits",
   "Generate Thumbnail",
   "Edit Thumbnail",
   "Enhance Thumbnail",
-  "Use Your Face",
+  "Custom Faces",
   "Custom Styles",
   "Advanced Instructions",
   "Custom Text on Thumbnail",
@@ -70,7 +80,6 @@ const ALL_FEATURES: string[] = [
   "Parallel Generations",
   "Reference Image Support",
   "Social Media Formats",
-  "Access to All AI Models",
   "Priority Support",
   "Early Access Features",
 ];
@@ -211,14 +220,15 @@ const PricingPlans = () => {
     {
       id: "basic",
       name: 'Basic',
-      monthly: { price: 9, id: "pdt_29gaEK10xqxVdT4jPDPJY", credits: 20 },
-      yearly: { price: 7, id: "pdt_d8QqZSJZlqMBI8Yz4s72E", credits: 240 },
-      thumbnails: 6,
+      monthly: { price: 9, id: "pdt_29gaEK10xqxVdT4jPDPJY", credits: 50 },
+      yearly: { price: 7, id: "pdt_d8QqZSJZlqMBI8Yz4s72E", credits: 600 },
+      thumbnails: 50,
       features: [
+        "Credits",
         "Generate Thumbnail",
         "Edit Thumbnail",
         "Enhance Thumbnail",
-        "Use Your Face",
+        "Custom Faces",
         "Custom Styles",
         "Custom Text on Thumbnail",
         "Advanced Instructions",
@@ -228,11 +238,11 @@ const PricingPlans = () => {
         "Private Thumbnails",
         "Full Commercial License",
       ],
-      // limits: {
-      //   "Use Your Face": 1,
-      //   "Custom Styles": 1,
-      //   "Parallel Generations": 1,
-      // } as Record<string, number>,
+      limits: {
+        "Custom Faces": 1,
+        "Custom Styles": 1,
+        "Parallel Generations": 0,
+      } as Record<string, number>,
       desc: 'Start creating AI thumbnails today.',
       gradient: 'from-gray-400 to-gray-400',
       accentColor: 'text-zinc-400',
@@ -243,15 +253,16 @@ const PricingPlans = () => {
       id: "plus",
       name: 'Plus',
       popular: true,
-      monthly: { price: 29, id: "pdt_jC8Dlk43ygEva1ZEy6Rjx", credits: 70 },
-      thumbnails: 23,
-      yearly: { price: 24, id: "pdt_H5JH9GRMVLL7bJJUlT894", credits: 840 },
+      monthly: { price: 29, id: "pdt_jC8Dlk43ygEva1ZEy6Rjx", credits: 170 },
+      thumbnails: 170,
+      yearly: { price: 24, id: "pdt_H5JH9GRMVLL7bJJUlT894", credits: 2040 },
       features: [
+        "Credits",
         "Generate Thumbnail",
         "Edit Thumbnail",
         "Enhance Thumbnail",
         "Parallel Generations",
-        "Use Your Face",
+        "Custom Faces",
         "Custom Styles",
         "Reference Image Support",
         "Custom Text on Thumbnail",
@@ -259,17 +270,17 @@ const PricingPlans = () => {
         "AI Keyword Generator",
         "AI Title Generator",
         "Social Media Formats",
-        "Access to All AI Models",
         "Multi-language Support",
         "Private Thumbnails",
         "Full Commercial License",
       ],
-      // limits: {
-      //   "Use Your Face": 3,
-      //   "Custom Styles": 3,
-      //   "Reference Image Support": 1,
-      //   "Parallel Generations": 3,
-      // } as Record<string, number>,
+      limits: {
+
+        "Custom Faces": 3,
+        "Custom Styles": 3,
+        "Reference Image Support": 1,
+        "Parallel Generations": 3,
+      } as Record<string, number>,
       desc: 'For serious creators scaling their channel.',
       gradient: 'from-pink-500 to-rose-500',
       accentColor: 'text-pink-500',
@@ -280,16 +291,16 @@ const PricingPlans = () => {
       id: "pro",
       name: 'Pro',
       bestValue: true,
-      monthly: { price: 89, id: "pdt_Oeircq7YmGIC1FjGlOjuM", credits: 220 },
-      thumbnails: 73,
-      yearly: { price: 74, id: "pdt_RQFlsEURFBhr8XBqfIydH", credits: 2640 },
+      monthly: { price: 89, id: "pdt_Oeircq7YmGIC1FjGlOjuM", credits: 530 },
+      thumbnails: 530,
+      yearly: { price: 74, id: "pdt_RQFlsEURFBhr8XBqfIydH", credits: 6360 },
       features: ALL_FEATURES, // Pro gets everything
-      // limits: {
-      //   "Use Your Face": 5,
-      //   "Custom Styles": 6,
-      //   "Reference Image Support": 3,
-      //   "Parallel Generations": 6,
-      // } as Record<string, number>,
+      limits: {
+        "Custom Faces": 5,
+        "Custom Styles": 6,
+        "Reference Image Support": 3,
+        "Parallel Generations": 6,
+      } as Record<string, number>,
       desc: 'For agencies and creators at high volume.',
       gradient: 'from-violet-400 to-blue-500',
       accentColor: 'text-violet-400',
@@ -436,7 +447,7 @@ const PricingPlans = () => {
                     </div>
 
                     {/* Pricing Display */}
-                    <div className="mb-6">
+                    <div className="">
                       <span className="text-base text-zinc-600 line-through decoration-pink-500/60 font-semibold">
                         ${originalPrice}/mo
                       </span>
@@ -453,26 +464,26 @@ const PricingPlans = () => {
                         </motion.span>
                         <span className="text-base text-zinc-500 font-medium">/mo</span>
                       </div>
+                      {billingCycle === 'yearly' && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -4 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="mt-1.5 text-[11px] text-zinc-500 font-medium"
+                        >
+                          Billed{' '}
+                          <span className="text-zinc-400 font-semibold">${price * 12}/yr</span>
+                        </motion.div>
+                      )}
+                      <div className="text-sm mt-5  text-white tracking-tight">
+                        Generate up to <span className=' text-pink-500'> {billingCycle === 'yearly' ? plan.thumbnails * 12 : plan.thumbnails} thumbnails </span>
 
-                      <div className="mt-2">
-                        <span className="text-xs font-medium text-zinc-500">
-                          {billingCycle === 'yearly' ? `Billed $${price * 12} yearly` : 'Billed monthly'}
-                        </span>
+                        <div className="text-[11px] text-zinc-500 font-semibold uppercase mt-0.5 tracking-wider">
+                          {billingCycle === 'yearly' ? 'Per Year' : 'Per Month'}
+                        </div>
                       </div>
+
                     </div>
 
-                    {/* Credits Box — clearer thumbnail messaging */}
-                    <div className="mb-6 py-5 bg-white/[0.03] border border-white/[0.06] rounded-2xl text-center">
-                      <div className="text-2xl font-black text-white tracking-tight">
-                        {billingCycle === 'yearly' ? plan.yearly.credits : plan.monthly.credits} Credits
-                      </div>
-                      <div className="text-[11px] text-zinc-500 font-semibold uppercase mt-0.5 tracking-wider">
-                        {billingCycle === 'yearly' ? 'Per Year' : 'Per Month'}
-                      </div>
-                      <div className={`text-xs font-medium mt-2 text-zinc-500`}>
-                        ~ {billingCycle === 'yearly' ? plan.thumbnails * 12 : plan.thumbnails} thumbnails
-                      </div>
-                    </div>
 
                     {/* CTA Button */}
                     <button
@@ -480,7 +491,7 @@ const PricingPlans = () => {
                       disabled={isLoading || isCurrentPlan || isDowngrade}
                       className={`
                          w-full h-12 sm:h-13 rounded-2xl font-bold text-sm transition-all duration-300
-                         flex items-center justify-center gap-2 mb-6
+                         flex items-center justify-center gap-2 my-6
                          ${isCurrentPlan || isDowngrade
                           ? 'bg-zinc-800/50 text-gray-500 cursor-default'
                           : plan.btnStyle}
@@ -512,7 +523,7 @@ const PricingPlans = () => {
                       <TooltipProvider>
                         {ALL_FEATURES.map((feat, i) => {
                           const isIncluded = plan.features.includes(feat);
-                          // const limit = plan.limits?.[feat];
+                          const limit = plan.limits?.[feat];
 
                           return (
                             <div key={i} className={`flex items-start gap-2.5 text-sm group/feature ${isIncluded ? 'text-gray-400' : 'text-gray-600'}`}>
@@ -524,12 +535,13 @@ const PricingPlans = () => {
                                 )}
                               </div>
                               <span className={`${isIncluded ? 'text-zinc-300' : 'line-through text-zinc-700'} flex-1 text-[13px]`}>
-                                {feat}
-                                {/* {isIncluded && limit && (
-                                  <span className={`ml-1.5 text-[11px] font-bold ${isPopular ? 'text-pink-400' : plan.accentColor}`}>
-                                    ({limit})
-                                  </span>
-                                )} */}
+                                {isIncluded && feat === "Credits" && (
+                                  <span className="mr-1">{currentPlanData.credits}</span>
+                                )}
+                                {isIncluded && limit && feat !== "Credits" && (
+                                  <span className="mr-1">{limit}</span>
+                                )}
+                                {limit === 1 ? (SINGULAR_FORMS[feat] ?? feat) : feat}
                               </span>
 
                               <Tooltip>

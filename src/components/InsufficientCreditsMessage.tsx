@@ -72,7 +72,7 @@ export const InsufficientCreditsMessage: React.FC<InsufficientCreditsMessageProp
                                 Insufficient Credits
                             </h3>
                             <p className="text-xs text-zinc-400 leading-relaxed max-w-[280px] mx-auto mb-6">
-                                You do not have enough credits for this action. Add credits, upgrade your plan, or earn free credits.
+                                You do not have enough credits for this action. Add credits or upgrade your plan.
                             </p>
 
                             {/* Actions */}
@@ -84,18 +84,20 @@ export const InsufficientCreditsMessage: React.FC<InsufficientCreditsMessageProp
                                     </button>
                                 </Link>
 
+                                {/* Earn Free Credits — temporarily commented out
                                 <Link href="/free-credits" className="block w-full" onClick={onClose}>
                                     <button className="w-full h-11 flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-white border border-white/10 text-xs font-bold transition-all duration-200 active:scale-[0.98] cursor-pointer">
                                         <Trophy className="w-3.5 h-3.5 text-amber-400" />
                                         Earn Free Credits
                                     </button>
                                 </Link>
+                                */}
                             </div>
 
                             {/* Trust Badge */}
                             <div className="flex items-center justify-center gap-1.5 mt-5 pt-4 border-t border-white/5 text-[9px] text-zinc-500">
                                 <ShieldCheck className="w-3.5 h-3.5 text-zinc-600" />
-                                <span>Credits are permanent & secure.</span>
+                                <span>Credits are non-refundable.</span>
                             </div>
                         </div>
                     </motion.div>

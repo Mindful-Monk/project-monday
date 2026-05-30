@@ -1,13 +1,51 @@
 'use client';
 
 import { useState } from 'react';
-import { Sparkles, ArrowRight, ShieldCheck, CheckIcon, X, Users, CreditCard, Star } from "lucide-react";
+import { Sparkles, ArrowRight, ShieldCheck, CheckIcon, X, Users, CreditCard, Star, Info } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 import { cashfree } from '@/utils';
 import { motion } from 'framer-motion';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { useToast } from '@/context/ToastContext';
+
+// ──────────────────────────────────────────────────────
+// FEATURE COPY — what each feature unlocks
+// ──────────────────────────────────────────────────────
+const FEATURE_DETAILS: Record<string, string> = {
+  "Credits": "Credits are used for all actions — generation, edits, enhancements and more. Each action costs a different number of credits.",
+  "Generate Thumbnail": "Create stunning thumbnails from just your video title in under 60 seconds.",
+  "Edit Thumbnail": "Modify and refine your thumbnails with simple text instructions.",
+  "Enhance Thumbnail": "One-click 4K upscaling and quality enhancement — fixes lighting, text, and visuals automatically.",
+  "Parallel Generations": "Generate, edit or enhance multiple thumbnails at the same time.",
+  "Custom Faces": "Add your own face into any thumbnail for an authentic, personal look.",
+  "Custom Styles": "Train the AI on your thumbnail aesthetic — every generation matches your brand.",
+  "Reference Image Support": "Upload any image, logo, or brand asset to guide your thumbnail generation.",
+  "Custom Text on Thumbnail": "Add your own text with precise placement, font, and styling control.",
+  "Advanced Instructions": "Give detailed, specific instructions to the AI for full creative control.",
+  "AI Keyword Generator": "Get optimized keywords and tags for your video to maximize discoverability.",
+  "AI Title Generator": "Generate high-CTR video title ideas based on your topic and niche.",
+  "Social Media Formats": "Export thumbnails optimized for Instagram, TikTok, YouTube Shorts, and more.",
+  "Multi-language Support": "Generate text and content in any language for global audiences.",
+  "Private Thumbnails": "Your thumbnails stay private and never appear in the community gallery.",
+  "Full Commercial License": "You own 100% of the rights to every thumbnail you generate.",
+  "Priority Support": "Get faster response times and dedicated help from our support team.",
+  "Early Access Features": "Be the first to try new and experimental features before anyone else.",
+};
+
+// Singular forms for features that have countable limits
+const SINGULAR_FORMS: Record<string, string> = {
+  "Custom Faces": "Custom Face",
+  "Custom Styles": "Custom Style",
+  "Parallel Generations": "Parallel Generation",
+  "Reference Image Support": "Reference Image",
+};
 
 const CreditsPlansIndia = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -50,10 +88,11 @@ const CreditsPlansIndia = () => {
 
   // Master ordered feature list — drives display order in every plan card
   const ALL_FEATURES = [
+    "Credits",
     "Generate Thumbnail",
     "Edit Thumbnail",
     "Enhance Thumbnail",
-    "Use Your Face",
+    "Custom Faces",
     "Custom Styles",
     "Advanced Instructions",
     "Custom Text on Thumbnail",
@@ -73,19 +112,20 @@ const CreditsPlansIndia = () => {
     {
       id: "prod_Ft4WKaxpswNuKvib0qApC",
       name: 'Basic',
-      price: 299,
-      credits: 18,
+      price: 999,
+      credits: 100,
       desc: 'Start creating AI thumbnails today.',
-      thumbnails: 6,
+      thumbnails: 100,
       perCredit: '₹16.6',
       accentColor: 'text-zinc-400',
       borderAccent: 'border-zinc-500/40',
       btnStyle: 'bg-white/10 hover:bg-white/20 text-white border border-white/10 hover:border-white/20',
       features: [
+        "Credits",
         "Generate Thumbnail",
         "Edit Thumbnail",
         "Enhance Thumbnail",
-        "Use Your Face",
+        "Custom Faces",
         "Custom Styles",
         "Advanced Instructions",
         "Custom Text on Thumbnail",
@@ -95,50 +135,69 @@ const CreditsPlansIndia = () => {
         "Private Thumbnails",
         "Full Commercial License",
       ],
+      limits: {
+        "Custom Faces": 1,
+        "Custom Styles": 1,
+        "Parallel Generations": 0,
+      } as Record<string, number>,
     },
     {
       id: "prod_5WNtnHvbBJfYDPc1UqcdFg",
       name: 'Plus',
-      price: 699,
-      credits: 46,
+      price: 1999,
+      credits: 200,
       desc: 'For serious creators scaling their channel.',
       popular: true,
-      thumbnails: 15,
+      thumbnails: 200,
       perCredit: '₹15.2',
       accentColor: 'text-pink-500',
       borderAccent: '',
       btnStyle: 'bg-linear-to-r from-pink-600 to-rose-600 text-white hover:brightness-110 shadow-lg shadow-pink-900/30',
       features: [
+        "Credits",
         "Generate Thumbnail",
         "Edit Thumbnail",
         "Enhance Thumbnail",
-        "Use Your Face",
+        "Parallel Generations",
+        "Custom Faces",
         "Custom Styles",
-        "Advanced Instructions",
+        "Reference Image Support",
         "Custom Text on Thumbnail",
+        "Advanced Instructions",
         "AI Keyword Generator",
         "AI Title Generator",
+        "Social Media Formats",
         "Multi-language Support",
         "Private Thumbnails",
         "Full Commercial License",
-        "Parallel Generations",
-        "Reference Image Support",
-        "Social Media Formats",
       ],
+      limits: {
+
+        "Custom Faces": 3,
+        "Custom Styles": 3,
+        "Reference Image Support": 1,
+        "Parallel Generations": 3,
+      } as Record<string, number>,
     },
     {
       id: "prod_2dMAyU00glhtpHLDwlAmzZ",
       name: 'Pro',
-      price: 1499,
-      credits: 100,
+      price: 4999,
+      credits: 500,
       desc: 'For agencies and creators at high volume.',
       bestValue: true,
-      thumbnails: 33,
+      thumbnails: 500,
       perCredit: '₹15.0',
       accentColor: 'text-violet-400',
       borderAccent: 'hover:border-violet-500/30',
       btnStyle: 'bg-gradient-to-r from-violet-600 to-blue-600 text-white hover:brightness-110 shadow-lg shadow-violet-900/30',
       features: ALL_FEATURES, // Pro gets everything
+      limits: {
+        "Custom Faces": 5,
+        "Custom Styles": 6,
+        "Reference Image Support": 3,
+        "Parallel Generations": 6,
+      } as Record<string, number>,
     },
   ];
 
@@ -232,7 +291,7 @@ const CreditsPlansIndia = () => {
                     </div>
 
                     {/* Pricing Display */}
-                    <div className="mb-6">
+                    <div className="">
                       {/* Strikethrough Price */}
                       <span className="text-base text-zinc-600 line-through decoration-pink-500/60 font-semibold">
                         ₹{originalPrice}
@@ -258,16 +317,11 @@ const CreditsPlansIndia = () => {
                       </div>
                     </div>
 
-                    {/* Credits Box */}
-                    <div className="mb-6 py-5 bg-white/[0.03] border border-white/[0.06] rounded-2xl text-center">
-                      <div className="text-2xl font-black text-white tracking-tight">
-                        {plan.credits} Credits
-                      </div>
-                      <div className={`text-xs font-bold mt-2 ${isPopular ? 'text-pink-400' : isBestValue ? 'text-violet-400' : 'text-zinc-400'}`}>
-                        Up to {plan.thumbnails} Thumbnails
-                      </div>
-
+                    <div className="text-sm my-5  text-white tracking-tight">
+                      Generate up to <span className=' text-pink-500'>  {plan.thumbnails} thumbnails </span>
                     </div>
+
+
 
                     {/* CTA Button */}
                     <button
@@ -290,23 +344,48 @@ const CreditsPlansIndia = () => {
                     </button>
 
                     {/* Features */}
-                    <div className="space-y-2.5 flex-1">
+                    <div className="space-y-3 flex-1">
                       <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-3">What's included</p>
-                      {ALL_FEATURES.map((feat, i) => {
-                        const isIncluded = plan.features.includes(feat);
-                        return (
-                          <div key={i} className={`flex items-center gap-2.5 text-sm ${isIncluded ? '' : 'opacity-40'}`}>
-                            <div className="min-w-[16px]">
-                              {isIncluded ? (
-                                <CheckIcon className={`w-4 h-4 ${isPopular ? 'text-pink-500' : isBestValue ? 'text-violet-400' : plan.accentColor}`} />
-                              ) : (
-                                <X className="w-4 h-4 text-zinc-700" />
-                              )}
+                      <TooltipProvider>
+                        {ALL_FEATURES.map((feat, i) => {
+                          const isIncluded = plan.features.includes(feat);
+                          const limit = (plan as any).limits?.[feat];
+                          return (
+                            <div key={i} className={`flex items-start gap-2.5 text-sm group/feature ${isIncluded ? 'text-gray-400' : 'text-gray-600'}`}>
+                              <div className="mt-0.5 min-w-[16px]">
+                                {isIncluded ? (
+                                  <CheckIcon className={`w-4 h-4 ${isPopular ? 'text-pink-500' : isBestValue ? 'text-violet-400' : plan.accentColor}`} />
+                                ) : (
+                                  <X className="w-4 h-4 text-zinc-800" />
+                                )}
+                              </div>
+                              <span className={`${isIncluded ? 'text-zinc-300' : 'line-through text-zinc-700'} flex-1 text-[13px]`}>
+                                {isIncluded && feat === "Credits" && (
+                                  <span className="mr-1">{plan.credits}</span>
+                                )}
+                                {isIncluded && limit && feat !== "Credits" && (
+                                  <span className="mr-1">{limit}</span>
+                                )}
+                                {limit === 1 ? (SINGULAR_FORMS[feat] ?? feat) : feat}
+                              </span>
+
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <div className="cursor-help opacity-30 hover:opacity-80 transition-opacity">
+                                    <Info className="w-3.5 h-3.5 text-zinc-500" />
+                                  </div>
+                                </TooltipTrigger>
+                                <TooltipContent
+                                  side="right"
+                                  className="bg-zinc-900 border-white/10 text-gray-300 text-xs max-w-[220px]"
+                                >
+                                  <p>{FEATURE_DETAILS[feat] || "Feature details unavailable."}</p>
+                                </TooltipContent>
+                              </Tooltip>
                             </div>
-                            <span className={`text-[13px] ${isIncluded ? 'text-zinc-300' : 'line-through text-zinc-600'}`}>{feat}</span>
-                          </div>
-                        );
-                      })}
+                          );
+                        })}
+                      </TooltipProvider>
                     </div>
                   </div>
                 </div>

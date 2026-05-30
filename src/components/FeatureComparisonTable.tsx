@@ -34,17 +34,17 @@ const SECTIONS: Section[] = [
     features: [
       {
         name: 'Generate Thumbnail',
-        subtitle: '3 credits / thumbnail',
+        // subtitle: '3 credits / thumbnail',
         values: { Basic: true, Plus: true, Pro: true },
       },
       {
         name: 'Edit Thumbnail',
-        subtitle: '1 credit / edit',
+        // subtitle: '1 credit / edit',
         values: { Basic: true, Plus: true, Pro: true },
       },
       {
         name: 'Enhance Thumbnail',
-        subtitle: '1 credit / enhance',
+        // subtitle: '1 credit / enhance',
         values: { Basic: true, Plus: true, Pro: true },
       },
       {

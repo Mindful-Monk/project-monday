@@ -419,8 +419,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
 
     const currentRatio = form.watch('aspectRatio');
     const currentModel = form.watch('modelVersion');
-    const isRatioLocked = userPlan === 'Basic' || userPlan === 'Free' || !userPlan;
-    const isModelLocked = userPlan === 'Basic' || userPlan === 'Free' || !userPlan;
+    const isRatioLocked = userPlan === 'Free' || !userPlan;
+    const isModelLocked = userPlan === 'Free' || !userPlan;
 
     const ratioChanged = currentRatio && currentRatio !== '16:9';
     const modelChanged = currentModel && currentModel !== 'V4';

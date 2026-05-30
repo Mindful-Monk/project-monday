@@ -17,20 +17,20 @@ export async function POST(req: NextRequest) {
 
     switch (productId) {
       case "prod_Ft4WKaxpswNuKvib0qApC":
-        credits = 18;
-        order_amount = 299;
+        credits = 100;
+        order_amount = 999;
         planName = 'Basic';
         break;
 
       case "prod_5WNtnHvbBJfYDPc1UqcdFg":
-        credits = 46;
-        order_amount = 699;
+        credits = 200;
+        order_amount = 2999;
         planName = 'Plus';
         break;
 
       case "prod_2dMAyU00glhtpHLDwlAmzZ":
-        credits = 100;
-        order_amount = 1499;
+        credits = 500;
+        order_amount = 4999;
         planName = 'Pro';
         break;
 

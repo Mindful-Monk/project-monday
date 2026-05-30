@@ -34,17 +34,17 @@ const SECTIONS: Section[] = [
     features: [
       {
         name: 'Generate Thumbnail',
-        subtitle: '3 credits / thumbnail',
+        // subtitle: '3 credits / thumbnail',
         values: { Basic: true, Plus: true, Pro: true },
       },
       {
         name: 'Edit Thumbnail',
-        subtitle: '1 credit / edit',
+        // subtitle: '1 credit / edit',
         values: { Basic: true, Plus: true, Pro: true },
       },
       {
         name: 'Enhance Thumbnail',
-        subtitle: '1 credit / enhance',
+        // subtitle: '1 credit / enhance',
         values: { Basic: true, Plus: true, Pro: true },
       },
       {
@@ -149,9 +149,9 @@ interface Plan {
 }
 
 const PLANS: Plan[] = [
-  { name: 'Basic', price: 299, credits: 18 },
-  { name: 'Plus', price: 699, credits: 46, popular: true },
-  { name: 'Pro', price: 1499, credits: 100, bestValue: true },
+  { name: 'Basic', price: 999, credits: 18 },
+  { name: 'Plus', price: 1999, credits: 46, popular: true },
+  { name: 'Pro', price: 4999, credits: 100, bestValue: true },
 ];
 
 // ──────────────────────────────────────────────────────
@@ -270,7 +270,7 @@ const FeatureComparisonTableIndia = ({
                     <span className="text-2xl font-black">₹{plan.price}</span>
                     <span className="text-sm text-zinc-500 ml-1">one-time</span>
                   </div>
-                  <p className="text-xs text-zinc-500 mb-4">{plan.credits} credits included</p>
+                  {/* <p className="text-xs text-zinc-500 mb-4">{plan.credits} credits included</p> */}
 
                   {/* <button
                     onClick={() => onSelectPlan?.(plan.name)}
