@@ -37,7 +37,7 @@ const VARIANTS = {
     badgeClass: 'text-pink-400',
     line1: 'Get 2 months free — from',
     highlight: '$7/mo',
-    line2: 'Switch to yearly.',
+    line2: '',
     glowClass: 'via-pink-500/60',
     glowFaintClass: 'via-pink-500/30',
     shimmerClass: 'via-pink-500/[0.04]',

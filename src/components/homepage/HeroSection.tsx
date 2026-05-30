@@ -402,7 +402,23 @@ const HeroSection: React.FC = () => {
                     </div>
                   )}
 
-                  <button
+                  <Link href='/thumbnail'>
+                    <button
+                      type="submit"
+                      disabled={heroState === 'generating'}
+                      className={`sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2 w-full sm:w-auto px-5 py-3 sm:py-2.5 text-white font-bold text-sm rounded-2xl sm:rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-[#FF2D87]/20 ${heroState === 'generating'
+                        ? 'bg-[#FF2D87]/60 cursor-not-allowed'
+                        : 'bg-[#FF2D87] hover:bg-[#FF4D9E]'
+                        }`}
+                    >
+                      <>
+                        <Sparkles className="w-4 h-4" />
+                        <span>Generate Thumbnail</span>
+                      </>
+                    </button>
+                  </Link>
+
+                  {/* <button
                     type="submit"
                     disabled={heroState === 'generating'}
                     className={`sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2 w-full sm:w-auto px-5 py-3 sm:py-2.5 text-white font-bold text-sm rounded-2xl sm:rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-[#FF2D87]/20 ${heroState === 'generating'
@@ -421,7 +437,7 @@ const HeroSection: React.FC = () => {
                         <span>Generate Thumbnail</span>
                       </>
                     )}
-                  </button>
+                  </button> */}
                 </form>
               </motion.div>
             )}
