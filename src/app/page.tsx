@@ -1,7 +1,8 @@
-'use client'
+import type { Metadata } from "next";
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 
+import FAQSchema from '@/components/FAQSchema';
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import CreatorsScroll from "@/components/CreatorsScroll";
@@ -14,6 +15,12 @@ import BenefitsSection from '@/components/homepage/BenefitsSection';
 import PricingSection from '@/components/homepage/PricingSection';
 import ComparisonSection from '@/components/homepage/ComparisonSection';
 import FaqSection from '@/components/homepage/FaqSection';
+
+export const metadata: Metadata = {
+  title: "NeamX — Free AI Thumbnail Maker for YouTube | Viral Thumbnails in 60 Seconds",
+  description: "Create click-worthy YouTube thumbnails free with AI. Type your video title — NeamX generates viral-ready thumbnails with your face. Free daily generations. Trusted by 550,000+ creators.",
+  alternates: { canonical: "https://neamx.com/" },
+};
 
 export default function Home() {
 
@@ -146,6 +153,41 @@ export default function Home() {
       </div> */}
 
 
+
+      <FAQSchema faqs={[
+        {
+          question: "Is NeamX free?",
+          answer: "Yes. NeamX is free with daily thumbnail generations — no credit card required. You can generate AI thumbnails every day at no cost."
+        },
+        {
+          question: "How does NeamX generate thumbnails?",
+          answer: "Type your YouTube video title or describe your thumbnail. NeamX's AI analyzes the topic, niche, and mood, then generates a click-optimized 1280x720 thumbnail in about 60 seconds."
+        },
+        {
+          question: "Can I add my face to the thumbnails?",
+          answer: "Yes. Upload one photo of yourself and NeamX automatically places your face naturally into every thumbnail it generates."
+        },
+        {
+          question: "What niches does NeamX support?",
+          answer: "NeamX supports Gaming, Vlogs, Fitness, Tech, Finance, Reels, and more. The AI is trained on viral thumbnails from top channels in each niche."
+        },
+        {
+          question: "Does NeamX work for Instagram Reels?",
+          answer: "Yes. NeamX generates thumbnails for YouTube, Instagram Reels, YouTube Shorts, and Facebook videos."
+        },
+        {
+          question: "How is NeamX different from Canva?",
+          answer: "Canva is a manual design tool — you drag and drop elements yourself. NeamX generates a complete, click-optimized thumbnail automatically from just your video title. No design skills needed."
+        },
+        {
+          question: "Can I use NeamX thumbnails commercially?",
+          answer: "Yes. All thumbnails generated on NeamX include full commercial usage rights."
+        },
+        {
+          question: "How many thumbnails can I generate for free?",
+          answer: "NeamX offers free daily generations. You can generate thumbnails every day without paying anything."
+        },
+      ]} />
 
       <Footer />
     </div>

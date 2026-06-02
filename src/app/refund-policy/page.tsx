@@ -1,8 +1,13 @@
-'use client'
+import type { Metadata } from 'next';
 import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import Head from 'next/head';
+
+export const metadata: Metadata = {
+  title: "Refund Policy | NeamX",
+  description: "NeamX refund policy for credit purchases and subscriptions.",
+  alternates: { canonical: "https://neamx.com/refund-policy" },
+};
 
 const RefundPolicy = () => {
   // Structured data for SEO
@@ -26,35 +31,11 @@ const RefundPolicy = () => {
 
   return (
     <>
-      <Head>
-        <title>Cancellation and Refund Policy - NeamX</title>
-        <meta name="description" content="Read NeamX's cancellation and refund policy. Understand eligibility, processes, and conditions for refunds." />
-        <meta name="keywords" content="NeamX refund policy, cancellation policy, refund eligibility, disputes, chargebacks" />
-        <meta name="robots" content="index, follow" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-        {/* Open Graph tags */}
-        <meta property="og:title" content="Cancellation and Refund Policy - NeamX" />
-        <meta property="og:description" content="Read NeamX's cancellation and refund policy. Understand eligibility, processes, and conditions for refunds." />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://neamx.com/refund-policy" />
-        <meta property="og:image" content="https://neamx.com/og-refund.png" />
-
-        {/* Twitter Card tags */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Cancellation and Refund Policy - NeamX" />
-        <meta name="twitter:description" content="Read NeamX's cancellation and refund policy. Understand eligibility, processes, and conditions for refunds." />
-        <meta name="twitter:image" content="https://neamx.com/og-refund.png" />
-
-        {/* Canonical URL */}
-        <link rel="canonical" href="https://neamx.com/refund-policy" />
-
-        {/* Structured Data */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-      </Head>
+      {/* Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
 
       <div className='min-h-screen bg-white dark:bg-black text-gray-900 dark:text-gray-100 font-sans'>
         <Header />

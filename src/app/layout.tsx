@@ -14,10 +14,10 @@ const inter = Inter({ subsets: ["latin"], display: "swap" });
 
 export const metadata: Metadata = {
   title: {
-    default: "NeamX - AI Thumbnail Maker | Viral Thumbnails in Seconds",
+    default: "NeamX — Free AI Thumbnail Maker for YouTube | Viral Thumbnails in 60 Seconds",
     template: "%s | NeamX - AI Thumbnail Maker",
   },
-  description: "AI Thumbnail Maker for YouTube, Instagram & Facebook. NeamX helps you generate high-quality thumbnails fast and boost engagement with AI.",
+  description: "Create click-worthy YouTube thumbnails free with AI. Type your video title — NeamX generates viral-ready thumbnails with your face. Free daily generations. Trusted by 550,000+ creators.",
   keywords: "AI thumbnail maker, AI thumbnail generator tool, AI YouTube thumbnail generator, YouTube thumbnail maker, YouTube thumbnail generator, AI video thumbnail creator, AI thumbnail design tool, Viral thumbnail generator, Social media thumbnail generator, Thumbnail creator with AI",
   authors: [{ name: "NeamX" }],
   creator: "NeamX",
@@ -155,12 +155,6 @@ export default async function RootLayout({
                       category: "SaaS",
                       availability: "https://schema.org/InStock",
                     },
-                    aggregateRating: {
-                      "@type": "AggregateRating",
-                      ratingValue: "4.8",
-                      reviewCount: "150",
-                      ratingCount: "150"
-                    }
                   }),
                 }}
               />

@@ -1,19 +1,75 @@
-// next-sitemap.config.js
 module.exports = {
-    siteUrl: 'https://neamx.com', // your full domain
-    generateRobotsTxt: true,      // generates robots.txt as well
-    changefreq: 'daily',
-    priority: 0.7,
-    sitemapSize: 5000,
-    exclude: ['/library/*', '/dashboard/*,'], // Optional: exclude private routes
-    robotsTxtOptions: {
-      policies: [
-        { userAgent: '*', allow: '/' },
-        { userAgent: '*', disallow: '/admin/' }, // example
-      ],
-      additionalSitemaps: [
-        'https://neamx.com/sitemap.xml',
-      ],
-    },
-  };
-  
+  siteUrl: 'https://neamx.com',
+  generateRobotsTxt: true,
+  changefreq: 'daily',
+  priority: 0.7,
+  sitemapSize: 5000,
+  exclude: [
+    '/admin',
+    '/admin/*',
+    '/admin_explore',
+    '/login',
+    '/signup',
+    '/auth',
+    '/auth/*',
+    '/api',
+    '/api/*',
+    '/library',
+    '/library/*',
+    '/dashboard',
+    '/dashboard/*',
+    '/thumbnail',
+    '/thumbnail-downloader',
+    '/keywords',
+    '/title',
+    '/styles',
+    '/thumbnail-virality',
+    '/settings',
+    '/settings/*',
+    '/billing',
+    '/pricing/in',
+  ],
+  robotsTxtOptions: {
+    additionalSitemaps: [],
+    policies: [
+      {
+        userAgent: '*',
+        allow: '/',
+        disallow: [
+          '/admin/',
+          '/admin_explore',
+          '/login',
+          '/signup',
+          '/auth/',
+          '/api/',
+          '/dashboard/',
+          '/thumbnail',
+          '/thumbnail-downloader',
+          '/keywords',
+          '/title',
+          '/styles',
+          '/library/',
+          '/settings/',
+          '/billing',
+          '/pricing/in',
+        ],
+      },
+    ],
+  },
+  additionalPaths: async (config) => [
+    await config.transform(config, '/'),
+    await config.transform(config, '/pricing'),
+    await config.transform(config, '/about'),
+    await config.transform(config, '/explore/all'),
+    await config.transform(config, '/contact'),
+    await config.transform(config, '/changelog'),
+    await config.transform(config, '/free-credits'),
+    await config.transform(config, '/youtube-thumbnail-downloader'),
+    await config.transform(config, '/youtube-keyword-generator'),
+    await config.transform(config, '/youtube-title-generator'),
+    await config.transform(config, '/thumbnail-ctr-predictor'),
+    await config.transform(config, '/privacy-policy'),
+    await config.transform(config, '/refund-policy'),
+    await config.transform(config, '/terms-and-conditions'),
+  ],
+};

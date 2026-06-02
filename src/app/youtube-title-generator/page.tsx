@@ -2,53 +2,9 @@ import type { Metadata } from "next";
 import TitleGeneratorLanding from "./TitleGeneratorLanding";
 
 export const metadata: Metadata = {
-  title: "Free YouTube Title Generator (AI Powered) | NeamX",
-  description:
-    "Generate catchy, viral YouTube video titles instantly with NeamX's free AI Title Generator. Boost your Click-Through Rate (CTR) and get more views.",
-  keywords:
-    "YouTube title generator, AI video title generator, catchy youtube titles, youtube name generator, youtube title ideas, clickbait title generator, CTR optimizer, free youtube tools, Claude AI title creator",
-  authors: [{ name: "NeamX" }],
-  creator: "NeamX",
-  publisher: "NeamX",
-  alternates: {
-    canonical: "https://neamx.com/youtube-title-generator",
-  },
-  openGraph: {
-    title: "Free YouTube Title Generator (AI Powered) — NeamX",
-    description:
-      "Stuck on naming your video? Generate viral, click-worthy YouTube titles in seconds using powerful AI. Boost your CTR and views today.",
-    url: "https://neamx.com/youtube-title-generator",
-    siteName: "NeamX",
-    images: [
-      {
-        url: "/og-image.webp",
-        width: 1200,
-        height: 630,
-        alt: "NeamX AI YouTube Title Generator — Instantly write viral titles",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Free YouTube Title Generator (AI) — NeamX",
-    description:
-      "Generate viral, click-worthy YouTube titles in seconds using powerful AI. Boost your CTR and views today.",
-    images: ["/og-image.webp"],
-    creator: "@neamxai",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  title: "Free YouTube Title Generator — Click-Worthy Titles with AI | NeamX",
+  description: "Generate viral YouTube video titles with AI in seconds. Optimized for clicks, search ranking, and watch time. Free — no signup needed.",
+  alternates: { canonical: "https://neamx.com/youtube-title-generator" },
 };
 
 // JSON-LD Structured Data
@@ -70,12 +26,6 @@ const jsonLd = {
     "@type": "Organization",
     name: "NeamX",
     url: "https://neamx.com",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    ratingCount: "8540",
-    bestRating: "5",
   },
 };
 

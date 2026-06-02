@@ -10,15 +10,9 @@ import Header from '@/components/Header';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: "About NeamX — AI Thumbnail Generator for YouTube",
-  description: "NeamX is an AI thumbnail generator built specifically for YouTube creators. Generate click-worthy thumbnails in 60 seconds. No design skills needed.",
-  keywords: [
-    "ai thumbnail maker",
-    "youtube thumbnail generator",
-    "ai thumbnail generator",
-    "youtube thumbnail maker",
-    "thumbnail generator for youtube",
-  ],
+  title: "About NeamX — The Free AI Thumbnail Tool Built for YouTube Creators",
+  description: "NeamX was built by creators tired of spending hours in Photoshop. Learn the story behind the AI thumbnail tool trusted by 550,000+ YouTubers to get more clicks.",
+  alternates: { canonical: "https://neamx.com/about" },
 };
 
 const structuredData = {

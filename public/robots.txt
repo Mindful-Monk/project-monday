@@ -1,10 +1,22 @@
 # *
 User-agent: *
 Allow: /
-
-# *
-User-agent: *
 Disallow: /admin/
+Disallow: /admin_explore
+Disallow: /login
+Disallow: /signup
+Disallow: /auth/
+Disallow: /api/
+Disallow: /dashboard/
+Disallow: /thumbnail
+Disallow: /thumbnail-downloader
+Disallow: /keywords
+Disallow: /title
+Disallow: /styles
+Disallow: /library/
+Disallow: /settings/
+Disallow: /billing
+Disallow: /pricing/in
 
 # Host
 Host: https://neamx.com

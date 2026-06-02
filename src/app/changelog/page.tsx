@@ -6,8 +6,9 @@ import Footer from '@/components/Footer';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: 'Changelog | NeamX',
-  description: 'New updates and improvements to NeamX.',
+  title: "NeamX Changelog — Latest Features & Updates",
+  description: "See what's new at NeamX. Latest AI thumbnail features, improvements, and product updates.",
+  alternates: { canonical: "https://neamx.com/changelog" },
 };
 
 /* ── Types ── */

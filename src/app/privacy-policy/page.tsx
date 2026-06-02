@@ -1,8 +1,13 @@
-'use client'
+import type { Metadata } from 'next';
 import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import Head from 'next/head';
+
+export const metadata: Metadata = {
+  title: "Privacy Policy | NeamX",
+  description: "Read how NeamX collects, uses, and protects your personal data.",
+  alternates: { canonical: "https://neamx.com/privacy-policy" },
+};
 
 const PrivacyPolicy = () => {
   // Structured data for SEO
@@ -26,35 +31,11 @@ const PrivacyPolicy = () => {
 
   return (
     <>
-      <Head>
-        <title>Privacy Policy - NeamX | Data Protection & Security</title>
-        <meta name="description" content="Learn how NeamX collects, uses, and protects your personal information. Our comprehensive privacy policy ensures transparency and data security." />
-        <meta name="keywords" content="NeamX privacy policy, data protection, personal information, cookies, data security, user rights" />
-        <meta name="robots" content="index, follow" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-        {/* Open Graph tags */}
-        <meta property="og:title" content="Privacy Policy - NeamX" />
-        <meta property="og:description" content="Learn how NeamX protects your privacy and handles your personal information securely." />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://neamx.com/privacy-policy" />
-        <meta property="og:image" content="https://neamx.com/og-privacy.png" />
-
-        {/* Twitter Card tags */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Privacy Policy - NeamX" />
-        <meta name="twitter:description" content="Learn how NeamX protects your privacy and handles your personal information securely." />
-        <meta name="twitter:image" content="https://neamx.com/og-privacy.png" />
-
-        {/* Canonical URL */}
-        <link rel="canonical" href="https://neamx.com/privacy-policy" />
-
-        {/* Structured Data */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-      </Head>
+      {/* Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
 
       <div className='min-h-screen bg-white dark:bg-black text-gray-900 dark:text-gray-100 font-sans'>
         <Header />

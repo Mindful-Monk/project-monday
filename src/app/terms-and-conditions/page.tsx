@@ -1,8 +1,13 @@
-'use client'
+import type { Metadata } from 'next';
 import React from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import Head from 'next/head';
+
+export const metadata: Metadata = {
+  title: "Terms & Conditions | NeamX",
+  description: "Terms of service for using NeamX and its AI thumbnail generation tools.",
+  alternates: { canonical: "https://neamx.com/terms-and-conditions" },
+};
 
 const TermsAndConditions = () => {
   // Structured data for SEO
@@ -26,35 +31,11 @@ const TermsAndConditions = () => {
 
   return (
     <>
-      <Head>
-        <title>Terms and Conditions - NeamX</title>
-        <meta name="description" content="Read NeamX's terms and conditions. Understand the rules, regulations, and guidelines for using our services." />
-        <meta name="keywords" content="NeamX terms and conditions, terms of service, user agreement, legal, liability, intellectual property" />
-        <meta name="robots" content="index, follow" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-        {/* Open Graph tags */}
-        <meta property="og:title" content="Terms and Conditions - NeamX" />
-        <meta property="og:description" content="Read NeamX's terms and conditions. Understand the rules, regulations, and guidelines for using our services." />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://neamx.com/terms-and-conditions" />
-        <meta property="og:image" content="https://neamx.com/og-terms.png" />
-
-        {/* Twitter Card tags */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="Terms and Conditions - NeamX" />
-        <meta name="twitter:description" content="Read NeamX's terms and conditions. Understand the rules, regulations, and guidelines for using our services." />
-        <meta name="twitter:image" content="https://neamx.com/og-terms.png" />
-
-        {/* Canonical URL */}
-        <link rel="canonical" href="https://neamx.com/terms-and-conditions" />
-
-        {/* Structured Data */}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-        />
-      </Head>
+      {/* Structured Data */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
 
       <div className='min-h-screen bg-white dark:bg-black text-gray-900 dark:text-gray-100 font-sans'>
         <Header />

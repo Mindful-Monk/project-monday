@@ -2,53 +2,9 @@ import type { Metadata } from "next";
 import ThumbnailDownloaderLanding from "./ThumbnailDownloaderLanding";
 
 export const metadata: Metadata = {
-  title: "Free YouTube Thumbnail Downloader — HD Quality | NeamX",
-  description:
-    "Download YouTube video thumbnails in full HD quality. Get thumbnails in 5 sizes (1280x720, 640x480, 480x360, 320x180, 120x90). Free, instant, no signup required.",
-  keywords:
-    "youtube thumbnail downloader, download youtube thumbnail, youtube thumbnail grabber, youtube video thumbnail download, yt thumbnail downloader, youtube thumbnail saver, download thumbnail from youtube, youtube thumbnail download hd, youtube thumbnail extractor, get youtube thumbnail, save youtube thumbnail, youtube thumbnail size, youtube thumbnail resolution",
-  authors: [{ name: "NeamX" }],
-  creator: "NeamX",
-  publisher: "NeamX",
-  alternates: {
-    canonical: "https://neamx.com/youtube-thumbnail-downloader",
-  },
-  openGraph: {
-    title: "Free YouTube Thumbnail Downloader — HD Quality | NeamX",
-    description:
-      "Download any YouTube video thumbnail in full HD. Get 5 sizes instantly — no signup, completely free.",
-    url: "https://neamx.com/youtube-thumbnail-downloader",
-    siteName: "NeamX",
-    images: [
-      {
-        url: "/og-image.webp",
-        width: 1200,
-        height: 630,
-        alt: "NeamX YouTube Thumbnail Downloader — Download HD Thumbnails",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Free YouTube Thumbnail Downloader — HD Quality | NeamX",
-    description:
-      "Download any YouTube thumbnail in 5 sizes. Free, instant, no signup.",
-    images: ["/og-image.webp"],
-    creator: "@neamxai",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  title: "YouTube Thumbnail Downloader — Download Any Video Thumbnail Free | NeamX",
+  description: "Download the thumbnail of any YouTube video in full HD. Paste the video URL and get the thumbnail instantly. Free, no signup required.",
+  alternates: { canonical: "https://neamx.com/youtube-thumbnail-downloader" },
 };
 
 // JSON-LD — SoftwareApplication
@@ -70,12 +26,6 @@ const jsonLd = {
     "@type": "Organization",
     name: "NeamX",
     url: "https://neamx.com",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.9",
-    ratingCount: "15200",
-    bestRating: "5",
   },
 };
 

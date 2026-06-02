@@ -2,53 +2,9 @@ import type { Metadata } from "next";
 import ThumbnailCtrLanding from "./ThumbnailCtrLanding";
 
 export const metadata: Metadata = {
-  title: "Free Thumbnail CTR Predictor — AI Virality Score | NeamX",
-  description:
-    "Predict your YouTube thumbnail's Click-Through Rate before you upload. Get an AI virality score with 3D brain heatmap, 6 sub-scores, and actionable fixes. Free, instant, AI-powered.",
-  keywords:
-    "thumbnail CTR predictor, thumbnail virality score, youtube thumbnail analyzer, thumbnail quality checker, youtube thumbnail tester, AI thumbnail analysis, thumbnail click through rate, thumbnail score, youtube CTR optimizer, thumbnail rating tool, will my thumbnail get clicks, thumbnail performance predictor, youtube thumbnail review, best thumbnail checker",
-  authors: [{ name: "NeamX" }],
-  creator: "NeamX",
-  publisher: "NeamX",
-  alternates: {
-    canonical: "https://neamx.com/thumbnail-ctr-predictor",
-  },
-  openGraph: {
-    title: "Free Thumbnail CTR Predictor — AI Virality Score | NeamX",
-    description:
-      "Predict your thumbnail's CTR before uploading. AI analyzes visual impact, emotion, text pull, and curiosity gap with a 3D brain heatmap.",
-    url: "https://neamx.com/thumbnail-ctr-predictor",
-    siteName: "NeamX",
-    images: [
-      {
-        url: "/og-image.webp",
-        width: 1200,
-        height: 630,
-        alt: "NeamX Thumbnail CTR Predictor — AI Virality Score with 3D Brain Heatmap",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Free Thumbnail CTR Predictor — AI Virality Score | NeamX",
-    description:
-      "Predict your thumbnail's CTR. 6 AI sub-scores + 3D brain heatmap + actionable fixes.",
-    images: ["/og-image.webp"],
-    creator: "@neamxai",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  title: "YouTube Thumbnail CTR Predictor — Will Your Thumbnail Get Clicks? | NeamX",
+  description: "Upload your YouTube thumbnail and our AI predicts your click-through rate. Find out what's working and what to fix before you publish. Free tool.",
+  alternates: { canonical: "https://neamx.com/thumbnail-ctr-predictor" },
 };
 
 const jsonLd = {
@@ -69,12 +25,6 @@ const jsonLd = {
     "@type": "Organization",
     name: "NeamX",
     url: "https://neamx.com",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.8",
-    ratingCount: "9800",
-    bestRating: "5",
   },
 };
 

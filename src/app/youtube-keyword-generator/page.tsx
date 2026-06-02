@@ -2,53 +2,9 @@ import type { Metadata } from "next";
 import KeywordGeneratorLanding from "./KeywordGeneratorLanding";
 
 export const metadata: Metadata = {
-  title: "Free AI YouTube Keyword Generator — Find Viral Tags in Seconds | NeamX",
-  description:
-    "Generate high-ranking YouTube keywords instantly with NeamX's free AI Keyword Generator. Discover trending tags, Viral Potential scores, YouTube Intent metrics, AI-suggested titles, and grow your channel faster. No signup required.",
-  keywords:
-    "AI keyword generator, YouTube keyword generator, free keyword generator, YouTube SEO tool, YouTube tag generator, video keyword research, trending YouTube keywords, AI SEO tool, YouTube growth tool, keyword research tool, YouTube tags generator free, best YouTube keyword tool, YouTube keyword research 2026, viral YouTube keywords, long-tail YouTube keywords, YouTube keyword difficulty, how to find YouTube keywords",
-  authors: [{ name: "NeamX" }],
-  creator: "NeamX",
-  publisher: "NeamX",
-  alternates: {
-    canonical: "https://neamx.com/youtube-keyword-generator",
-  },
-  openGraph: {
-    title: "Free AI YouTube Keyword Generator — Find Viral Tags in Seconds | NeamX",
-    description:
-      "Find viral YouTube keywords in seconds. NeamX AI analyzes trends, competition, and search volume to give you the best tags. Exclusive metrics: Viral Potential, YouTube Intent Score, AI-suggested titles.",
-    url: "https://neamx.com/keyword-generator",
-    siteName: "NeamX",
-    images: [
-      {
-        url: "/og-image.webp",
-        width: 1200,
-        height: 630,
-        alt: "NeamX AI Keyword Generator — Find Viral YouTube Keywords with Exclusive Metrics",
-      },
-    ],
-    locale: "en_US",
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Free AI YouTube Keyword Generator — Find Viral Tags | NeamX",
-    description:
-      "Find viral YouTube keywords in seconds. AI-powered keyword research with exclusive metrics like Viral Potential & YouTube Intent Score.",
-    images: ["/og-image.webp"],
-    creator: "@neamxai",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  title: "Free YouTube Keyword Generator — AI-Powered Tags & Keywords | NeamX",
+  description: "Generate trending YouTube keywords and tags with AI. Improve your video's search ranking and get more views. Free — no account needed.",
+  alternates: { canonical: "https://neamx.com/youtube-keyword-generator" },
 };
 
 // JSON-LD Structured Data — SoftwareApplication
@@ -70,12 +26,6 @@ const jsonLd = {
     "@type": "Organization",
     name: "NeamX",
     url: "https://neamx.com",
-  },
-  aggregateRating: {
-    "@type": "AggregateRating",
-    ratingValue: "4.8",
-    ratingCount: "12400",
-    bestRating: "5",
   },
 };
 

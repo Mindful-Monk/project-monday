@@ -12,36 +12,9 @@ import FeatureComparisonTable from '@/components/FeatureComparisonTable';
 import { ShieldCheck } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Pricing — Plans & Credits',
-  description:
-    'Choose the NeamX plan that fits your channel. Generate high-CTR YouTube thumbnails with AI — starting at $7/mo. 14-day money-back guarantee.',
-  keywords:
-    'NeamX pricing, AI thumbnail pricing, YouTube thumbnail plans, thumbnail generator cost, AI thumbnail subscription',
-  alternates: {
-    canonical: 'https://neamx.com/pricing',
-  },
-  openGraph: {
-    title: 'NeamX Pricing — AI Thumbnail Plans',
-    description:
-      'Generate high-CTR thumbnails from $7/mo. Trusted by 550,000+ creators. 14-day money-back guarantee.',
-    url: 'https://neamx.com/pricing',
-    type: 'website',
-    images: [
-      {
-        url: '/og-image.webp',
-        width: 1200,
-        height: 630,
-        alt: 'NeamX Pricing Plans',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'NeamX Pricing — AI Thumbnail Plans',
-    description:
-      'Generate high-CTR thumbnails from $7/mo. Trusted by 550,000+ creators.',
-    images: ['/og-image.webp'],
-  },
+  title: "NeamX Pricing — Free AI Thumbnails Daily, No Subscription",
+  description: "NeamX is free — get daily AI thumbnail generations at no cost. Need more? Affordable credit packs available. No subscription. Credits never expire. Try free now.",
+  alternates: { canonical: "https://neamx.com/pricing" },
 };
 
 async function Page() {
