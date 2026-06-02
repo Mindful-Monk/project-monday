@@ -74,6 +74,7 @@ async function Page() {
     "mainEntity": {
       "@type": "Product",
       "name": "NeamX AI Thumbnail Maker",
+      "image": "https://neamx.com/og-image.webp",
       "description": "AI-powered thumbnail generation for YouTube, Instagram & Facebook",
       "brand": { "@type": "Brand", "name": "NeamX" },
       "offers": [
