@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import FeaturebaseSupport from "@/components/FeaturebaseSupport";
+
 
 const XIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" fill="currentColor" className={className}>
@@ -55,7 +55,6 @@ const ContactPage = () => {
   return (
     <div className="min-h-screen bg-[#080808] text-white font-sans selection:bg-[#FF2D87]/20 overflow-hidden">
 
-      <FeaturebaseSupport />
       <Header />
 
       {/* Background atmosphere */}
@@ -136,7 +135,7 @@ const ContactPage = () => {
           </motion.div>
 
           {/* In-app chat */}
-          <motion.div
+          {/* <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.25 }}
@@ -163,7 +162,7 @@ const ContactPage = () => {
                 <span className="text-sm text-gray-400">Available now</span>
               </div>
             </div>
-          </motion.div>
+          </motion.div> */}
 
           {/* Social + community — full width */}
           <motion.div

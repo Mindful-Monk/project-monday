@@ -54,7 +54,7 @@ export interface SaveImageResponse {
  * Generate image based on model version
  */
 export const generateImage = async (data: FormData): Promise<GenerateImageResponse> => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
     const res = await axios.post(`${apiUrl}/api/generateThumbnail`, { data });
     return res.data;
 };
@@ -63,7 +63,7 @@ export const generateImage = async (data: FormData): Promise<GenerateImageRespon
  * Check job status via the new /api/jobs endpoint
  */
 export const checkJobStatus = async (jobId: string): Promise<JobStatusResponse> => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
     const res = await axios.get(`${apiUrl}/api/jobs/${jobId}`);
     return res.data;
 };
@@ -77,7 +77,7 @@ export const saveImageToDb = async (
     category: string,
     type: string
 ): Promise<SaveImageResponse> => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL;
+    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
     const res = await axios.post(`${apiUrl}/api/saveImgToDB`, {
         uploadedImgUrl,
         imageData,

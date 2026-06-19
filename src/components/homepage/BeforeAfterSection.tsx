@@ -54,7 +54,7 @@ const Card = ({ card, i }: { card: BeforeAfterCard; i: number }) => (
           src={card.beforeImg}
           fill
           className="object-cover opacity-60 grayscale-[50%]"
-          alt={`Before: ${card.title}`}
+          alt={`Before NeamX AI thumbnail — low CTR thumbnail for ${card.title}`}
           sizes="(max-width: 640px) 82vw, 33vw"
         />
       </div>
@@ -79,7 +79,7 @@ const Card = ({ card, i }: { card: BeforeAfterCard; i: number }) => (
           src={card.afterImg}
           fill
           className="object-cover"
-          alt={`After: ${card.title}`}
+          alt={`After NeamX AI thumbnail maker — ${card.viewLift} CTR boost for ${card.title}`}
           sizes="(max-width: 640px) 82vw, 33vw"
         />
       </div>

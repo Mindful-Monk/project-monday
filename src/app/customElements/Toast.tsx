@@ -138,17 +138,6 @@ const Toast = ({
 
         <div className="absolute -inset-1 bg-linear-to-r from-transparent via-white/5 to-transparent blur-sm -z-10" />
       </div>
-
-      <style jsx>{`
-        @keyframes shrink {
-          from {
-            width: 100%;
-          }
-          to {
-            width: 0%;
-          }
-        }
-      `}</style>
     </div>
   );
 };
