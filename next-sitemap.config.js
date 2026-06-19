@@ -71,5 +71,6 @@ module.exports = {
     await config.transform(config, '/privacy-policy'),
     await config.transform(config, '/refund-policy'),
     await config.transform(config, '/terms-and-conditions'),
+    await config.transform(config, '/ni3-alternative'),
   ],
 };

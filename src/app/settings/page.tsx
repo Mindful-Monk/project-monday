@@ -53,27 +53,26 @@ const SettingsPage = () => {
     const { data: session } = useSession()
 
     const quickLinks = [
-        { icon: Shield,   label: 'Privacy Policy',      href: '/privacy-policy' },
-        { icon: FileText, label: 'Terms & Conditions',  href: '/terms-and-conditions' },
-        { icon: FileText, label: 'Refund Policy',       href: '/refund-policy' },
-        { icon: HelpCircle, label: 'Help Center',       href: 'https://help.neamx.com/' },
+        { icon: Shield, label: 'Privacy Policy', href: '/privacy-policy' },
+        { icon: FileText, label: 'Terms & Conditions', href: '/terms-and-conditions' },
+        { icon: FileText, label: 'Refund Policy', href: '/refund-policy' },
+        { icon: HelpCircle, label: 'Help Center', href: 'https://help.neamx.com/' },
     ]
 
     return (
-        <div className="relative bg-[#1414148e]">
+        <div className="relative bg-[#0d0d0d]">
             <Sidebar>
                 <div className="relative min-h-screen">
-                    <ParticleBackground />
                     <HeaderDashboard />
 
                     <div className="relative z-10 max-w-3xl mx-auto px-4 sm:px-6 pt-10 pb-20">
 
                         {/* ── Page Header ── */}
                         <div className="mb-10 mt-4">
-                            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] text-xs font-semibold mb-4 tracking-wider uppercase">
+                            {/* <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] text-xs font-semibold mb-4 tracking-wider uppercase">
                                 <Settings2 className="w-3.5 h-3.5" />
                                 Account
-                            </div>
+                            </div> */}
                             <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight leading-tight">
                                 Settings
                             </h1>
@@ -98,9 +97,9 @@ const SettingsPage = () => {
                                 <DarkCard>
                                     <PaymentReceipt />
                                 </DarkCard>
-                                <DarkCard>
+                                {/* <DarkCard>
                                     <DeleteAccount />
-                                </DarkCard>
+                                </DarkCard> */}
                             </div>
                         </section>
 

@@ -51,7 +51,7 @@ const BenefitsSection: React.FC = () => {
                   src="/showcaseImg/use-your-face-in-neamx-1.webp"
                   fill
                   className="object-cover object-top"
-                  alt="Use your face in NeamX"
+                  alt="NeamX AI face integration — add your face to YouTube thumbnails automatically"
                   sizes="100vw"
                 />
               </div>
@@ -64,7 +64,7 @@ const BenefitsSection: React.FC = () => {
                   src="/showcaseImg/use-your-face-in-neamx-1.webp"
                   fill
                   className="object-cover object-center"
-                  alt="Use your face in NeamX"
+                  alt="NeamX AI thumbnail maker — automatic face placement in YouTube thumbnails"
                   sizes="100vw"
                 />
               </div>
@@ -97,7 +97,7 @@ const BenefitsSection: React.FC = () => {
                   src="/showcaseImg/use-your-style-in-neamx.webp"
                   fill
                   className="object-cover object-center"
-                  alt="Upload your style in NeamX"
+                  alt="NeamX style matching — AI learns your YouTube channel thumbnail aesthetic"
                   sizes="100vw"
                 />
               </div>
@@ -110,7 +110,7 @@ const BenefitsSection: React.FC = () => {
                   src="/showcaseImg/use-your-style-in-neamx.webp"
                   fill
                   className="object-cover object-center"
-                  alt="Upload your style in NeamX"
+                  alt="NeamX AI thumbnail generator — consistent channel branding from uploaded style"
                   sizes="100vw"
                 />
               </div>
@@ -214,7 +214,7 @@ const BenefitsSection: React.FC = () => {
                   src="/showcaseImg/turn-your-video-title-into-thumbnail-1.webp"
                   fill
                   className="object-cover object-top"
-                  alt="Create From a Simple Prompt"
+                  alt="NeamX AI generates YouTube thumbnails from your video title in 60 seconds"
                   sizes="(max-width: 768px) 100vw, 50vw"
                 />
               </div>
@@ -281,6 +281,19 @@ const BenefitsSection: React.FC = () => {
           </div>
 
         </div>
+
+        {/* SEO keyword paragraph */}
+        <div className="max-w-3xl mx-auto mt-12 md:mt-16 text-center px-4">
+          <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
+            NeamX is a free AI thumbnail maker built specifically for YouTube creators.
+            Unlike general design tools, NeamX generates complete, click-optimized thumbnails
+            from just your video title — in under 60 seconds. Whether you create Gaming, Vlog,
+            Finance, Fitness, or Tech content, NeamX&apos;s AI is trained on viral thumbnails from
+            the top channels in your niche. Used by over 550,000 creators across 20+ countries
+            to improve CTR and grow their channels faster.
+          </p>
+        </div>
+
       </div>
     </section>
   )

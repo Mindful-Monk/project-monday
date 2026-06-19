@@ -42,22 +42,6 @@ const ThemeSwitch = () => {
                 </div>
             </div>
 
-            <style jsx>{`
-        @keyframes slide-down {
-          from {
-            transform: translateY(-10px);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            opacity: 1;
-          }
-        }
-
-        .animate-slide-down {
-          animation: slide-down 0.3s ease-out;
-        }
-      `}</style>
         </div>
     );
 };

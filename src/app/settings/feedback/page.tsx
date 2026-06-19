@@ -1,5 +1,5 @@
 "use client"
-import FeaturebaseFeedback from "@/components/FeaturebaseFeedback"
+
 import Link from "next/link";
 import Image from "next/image";
 import { Sparkles } from "lucide-react";
@@ -67,7 +67,10 @@ const Feedback = () => {
                     </div>
 
 
-                <FeaturebaseFeedback />
+                <div className="flex flex-col items-center justify-center py-20 text-center text-gray-500">
+                    <p className="text-lg font-medium">Feedback coming soon.</p>
+                    <p className="text-sm mt-2">Send us a message at <a href="mailto:support@neamx.com" className="text-blue-400 hover:underline">support@neamx.com</a></p>
+                </div>
                 </div>
             </Sidebar>
         </div>

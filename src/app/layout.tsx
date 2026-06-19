@@ -5,9 +5,7 @@ import AuthProvider from "@/context/AuthProvider";
 import Script from "next/script";
 import { ToastProvider } from "@/context/ToastContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import FeaturebaseSupport from "@/components/FeaturebaseSupport";
-import FeaturebaseAuth from "@/components/FeaturebaseAuth";
-import FeaturebaseSurvey from "@/components/FeaturebaseSurvey";
+
 import ActiveJobIndicator from "@/components/ActiveJobIndicator";
 
 const inter = Inter({ subsets: ["latin"], display: "swap" });
@@ -76,8 +74,6 @@ export default async function RootLayout({
   return (
     <html lang="en" className="dark scroll-smooth" suppressHydrationWarning={true} >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://www.googletagmanager.com" />
 
         <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -112,7 +108,7 @@ export default async function RootLayout({
 
               <Script
                 src="https://www.googletagmanager.com/gtag/js?id=G-WQ5D6VEKJV"
-                strategy="afterInteractive"
+                strategy="lazyOnload"
               />
               <Script id="google-analytics" strategy="afterInteractive">
                 {`
@@ -129,8 +125,7 @@ export default async function RootLayout({
                   });
                 `}
               </Script>
-              <FeaturebaseAuth />
-              <FeaturebaseSurvey />
+
               <ActiveJobIndicator />
 
               <Script

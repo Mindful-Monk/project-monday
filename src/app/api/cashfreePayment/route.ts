@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
 
       case "prod_5WNtnHvbBJfYDPc1UqcdFg":
         credits = 200;
-        order_amount = 2999;
+        order_amount = 1999;
         planName = 'Plus';
         break;
 

@@ -12,6 +12,7 @@ import {
   Receipt,
 } from "lucide-react";
 import Link from "next/link";
+import Script from "next/script";
 import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 
 // ──────────────────────────────────────────────────────
@@ -144,8 +145,10 @@ const Faq = () => {
       <div className="absolute top-1/3 left-0 w-[500px] h-[500px] bg-purple-900/10 blur-[150px] rounded-full pointer-events-none -translate-y-1/2" />
       <div className="absolute top-1/2 right-0 w-[400px] h-[400px] bg-pink-900/8 blur-[120px] rounded-full pointer-events-none" />
 
-      <script
+      <Script
+        id="faq-accordion-schema"
         type="application/ld+json"
+        strategy="afterInteractive"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 

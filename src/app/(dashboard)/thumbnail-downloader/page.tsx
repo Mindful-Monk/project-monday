@@ -156,10 +156,9 @@ export default function ThumbnailDownloaderPage() {
   }
 
   return (
-    <div className="relative text-sm min-h-screen w-screen bg-[#1414148e]">
+    <div className="relative text-sm min-h-screen w-screen bg-[#0d0d0d]">
       <Sidebar>
         <div className="relative mb-20 min-h-screen">
-          <ParticleBackground />
           <HeaderDashboard />
 
           <div className="md:mx-6 mx-3 relative">

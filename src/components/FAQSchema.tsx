@@ -1,3 +1,5 @@
+import Script from 'next/script';
+
 type FAQItem = {
     question: string
     answer: string
@@ -5,8 +7,10 @@ type FAQItem = {
 
 export default function FAQSchema({ faqs }: { faqs: FAQItem[] }) {
     return (
-        <script
+        <Script
+            id="faq-schema"
             type="application/ld+json"
+            strategy="afterInteractive"
             dangerouslySetInnerHTML={{
                 __html: JSON.stringify({
                     "@context": "https://schema.org",

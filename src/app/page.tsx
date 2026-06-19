@@ -156,36 +156,36 @@ export default function Home() {
 
       <FAQSchema faqs={[
         {
+          question: "What is NeamX?",
+          answer: "NeamX is a free AI thumbnail maker for YouTube. Type your video title and get a click-optimized 1280x720 thumbnail in 60 seconds. No design skills needed."
+        },
+        {
+          question: "How does the AI generate thumbnails?",
+          answer: "NeamX's AI reads your video title, analyzes the topic, mood, and niche, then generates a thumbnail trained on patterns from viral YouTube videos. The whole process takes about 60 seconds."
+        },
+        {
+          question: "Can I use my own face in thumbnails?",
+          answer: "Yes. Upload one photo of yourself and NeamX automatically places your face naturally into every thumbnail it generates — with perfect lighting and expression every time."
+        },
+        {
+          question: "How is NeamX different from Canva or ChatGPT?",
+          answer: "Canva requires manual design work. ChatGPT is a general AI tool. NeamX is built specifically for YouTube thumbnails — it generates complete, click-optimized thumbnails from just a video title in 60 seconds."
+        },
+        {
           question: "Is NeamX free?",
-          answer: "Yes. NeamX is free with daily thumbnail generations — no credit card required. You can generate AI thumbnails every day at no cost."
+          answer: "Yes. NeamX is free with daily thumbnail generations. No credit card required to get started."
         },
         {
-          question: "How does NeamX generate thumbnails?",
-          answer: "Type your YouTube video title or describe your thumbnail. NeamX's AI analyzes the topic, niche, and mood, then generates a click-optimized 1280x720 thumbnail in about 60 seconds."
+          question: "Do credits expire?",
+          answer: "No. NeamX credits never expire. Use them whenever you need them."
         },
         {
-          question: "Can I add my face to the thumbnails?",
-          answer: "Yes. Upload one photo of yourself and NeamX automatically places your face naturally into every thumbnail it generates."
+          question: "Does NeamX work for YouTube Shorts and Instagram Reels?",
+          answer: "Yes. NeamX generates thumbnails for YouTube, YouTube Shorts, and Instagram Reels."
         },
         {
-          question: "What niches does NeamX support?",
-          answer: "NeamX supports Gaming, Vlogs, Fitness, Tech, Finance, Reels, and more. The AI is trained on viral thumbnails from top channels in each niche."
-        },
-        {
-          question: "Does NeamX work for Instagram Reels?",
-          answer: "Yes. NeamX generates thumbnails for YouTube, Instagram Reels, YouTube Shorts, and Facebook videos."
-        },
-        {
-          question: "How is NeamX different from Canva?",
-          answer: "Canva is a manual design tool — you drag and drop elements yourself. NeamX generates a complete, click-optimized thumbnail automatically from just your video title. No design skills needed."
-        },
-        {
-          question: "Can I use NeamX thumbnails commercially?",
-          answer: "Yes. All thumbnails generated on NeamX include full commercial usage rights."
-        },
-        {
-          question: "How many thumbnails can I generate for free?",
-          answer: "NeamX offers free daily generations. You can generate thumbnails every day without paying anything."
+          question: "Can I edit a thumbnail after generating?",
+          answer: "Yes. Use text prompts to edit — type things like 'make the background space' or 'add fire effects' and the AI updates the thumbnail instantly."
         },
       ]} />
 

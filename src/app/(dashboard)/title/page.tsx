@@ -174,10 +174,9 @@ export default function VideoTitleGeneratorPage() {
   const charCount = primary?.title?.length || 0
 
   return (
-    <div className="relative text-sm min-h-screen w-screen bg-[#1414148e]">
+    <div className="relative text-sm min-h-screen w-screen bg-[#0d0d0d]">
       <Sidebar>
         <div className="relative mb-20 min-h-screen">
-          <ParticleBackground />
           <HeaderDashboard />
 
           <div className="md:mx-6 mx-3 relative">
@@ -219,11 +218,10 @@ export default function VideoTitleGeneratorPage() {
                     <button
                       onClick={handleGenerate}
                       disabled={isLoading || !topic.trim()}
-                      className={`flex items-center justify-center gap-2 h-10 px-5 rounded-2xl font-semibold text-sm transition-all duration-200 ${
-                        isLoading || !topic.trim()
+                      className={`flex items-center justify-center gap-2 h-10 px-5 rounded-2xl font-semibold text-sm transition-all duration-200 ${isLoading || !topic.trim()
                           ? 'bg-white/10 text-white/30 cursor-not-allowed'
                           : 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-[0_0_20px_rgba(255,45,135,0.3)] hover:shadow-[0_0_28px_rgba(255,45,135,0.4)] hover:scale-[1.02] active:scale-[0.98]'
-                      }`}
+                        }`}
                     >
                       {isLoading ? (
                         <RefreshCw className="w-4 h-4 animate-spin" />

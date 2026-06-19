@@ -34,19 +34,19 @@ const demoTitles = [
 // Showcase thumbnails with view counts
 const heroThumbnails = [
   [
-    { src: '/showcaseImg/up/2.1.webp', views: '890,000+', title: 'Iceberg of Misterious people' },
-    { src: '/showcaseImg/up/1.1.webp', views: '1,200,000+', title: 'Lionel Messi\'s Final Match' },
-    { src: '/showcaseImg/up/3.2.webp', views: '2,100,000+', title: 'How I Tricked The Internet' },
+    { src: '/showcaseImg/up/2.1.webp', views: '890,000+', title: 'Iceberg of Misterious people', alt: 'AI-generated YouTube thumbnail for mystery documentary video' },
+    { src: '/showcaseImg/up/1.1.webp', views: '1,200,000+', title: 'Lionel Messi\'s Final Match', alt: 'AI-generated YouTube thumbnail for sports video about Messi' },
+    { src: '/showcaseImg/up/3.2.webp', views: '2,100,000+', title: 'How I Tricked The Internet', alt: 'AI-generated viral YouTube thumbnail with high CTR' },
   ],
   [
-    { src: '/showcaseImg/up/4.1.webp', views: '3,400,000+', title: 'Whom You are Loyal To?' },
-    { src: '/showcaseImg/up/5.1.webp', views: '670,000+', title: 'China’s Dirty Money Problem, Explained' },
-    { src: '/showcaseImg/up/6.1.webp', views: '1,800,000+', title: 'Finally My Cat Eat a Food' },
+    { src: '/showcaseImg/up/4.1.webp', views: '3,400,000+', title: 'Whom You are Loyal To?', alt: 'NeamX AI thumbnail maker output for trending YouTube video' },
+    { src: '/showcaseImg/up/5.1.webp', views: '670,000+', title: 'China’s Dirty Money Problem, Explained', alt: 'AI-generated YouTube thumbnail for finance and documentary niche' },
+    { src: '/showcaseImg/up/6.1.webp', views: '1,800,000+', title: 'Finally My Cat Eat a Food', alt: 'AI-generated YouTube thumbnail for pet and vlog channel' },
   ],
   [
-    { src: '/showcaseImg/up/7.1.webp', views: '4,200,000+', title: 'Why CR7 is the GOAT?' },
-    { src: '/showcaseImg/up/8.1.webp', views: '950,000+', title: 'BGMI Live Stream Play' },
-    { src: '/showcaseImg/up/9.1.webp', views: '1,500,000+', title: 'Learn to Speak Gujarati' },
+    { src: '/showcaseImg/up/7.1.webp', views: '4,200,000+', title: 'Why CR7 is the GOAT?', alt: 'AI-generated YouTube thumbnail for football sports content' },
+    { src: '/showcaseImg/up/8.1.webp', views: '950,000+', title: 'BGMI Live Stream Play', alt: 'AI-generated YouTube thumbnail for gaming live stream' },
+    { src: '/showcaseImg/up/9.1.webp', views: '1,500,000+', title: 'Learn to Speak Gujarati', alt: 'AI-generated YouTube thumbnail for education and language channel' },
   ],
 ]
 
@@ -272,12 +272,11 @@ const HeroSection: React.FC = () => {
         >
           <h1
             id="hero-heading"
-            className="text-6xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter mb-4 md:mb-5 leading-[1.05]"
+            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter mb-4 md:mb-5 leading-[1.1]"
           >
-            Get the Clicks{' '}
-            <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E]">
-              You Deserve
+            <span className="block">Free AI Thumbnail Maker</span>
+            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E]">
+              For YouTube
             </span>
           </h1>
         </motion.div>
@@ -503,7 +502,7 @@ const HeroSection: React.FC = () => {
                             src={thumb.src}
                             fill
                             className="object-cover"
-                            alt={`AI thumbnail with ${thumb.views} views`}
+                            alt={thumb.alt || `AI-generated YouTube thumbnail by NeamX with ${thumb.views} views`}
                             sizes="(max-width: 768px) 33vw, 300px"
                           />
                         </div>
@@ -521,7 +520,7 @@ const HeroSection: React.FC = () => {
                             src={thumb.src}
                             fill
                             className="object-cover"
-                            alt={`AI thumbnail with ${thumb.views} views`}
+                            alt={thumb.alt || `AI-generated YouTube thumbnail by NeamX with ${thumb.views} views`}
                             sizes="(max-width: 768px) 33vw, 300px"
                           />
                         </div>
@@ -539,12 +538,7 @@ const HeroSection: React.FC = () => {
         </motion.div>
       </motion.div>
 
-      <style jsx>{`
-        @keyframes heroScrollUp {
-          0%   { transform: translateY(0); }
-          100% { transform: translateY(-50%); }
-        }
-      `}</style>
+
     </section>
   )
 }
