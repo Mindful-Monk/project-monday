@@ -272,11 +272,12 @@ const HeroSection: React.FC = () => {
         >
           <h1
             id="hero-heading"
-            className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tighter mb-4 md:mb-5 leading-[1.1]"
+            className="text-6xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter mb-4 md:mb-5 leading-[1.05]"
           >
-            <span className="block">Free AI Thumbnail Maker</span>
-            <span className="block text-transparent bg-clip-text bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E]">
-              For YouTube
+            Get the Clicks{' '}
+            <br />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E]">
+              You Deserve
             </span>
           </h1>
         </motion.div>
