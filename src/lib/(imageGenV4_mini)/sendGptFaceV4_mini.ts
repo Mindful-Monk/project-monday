@@ -276,6 +276,9 @@ function buildFinalPrompt(input: GenerateImageInput, scenePrompt: string): strin
         );
     }
 
+    sections.push(`Neutral white balance, no yellow cast, accurate skin tones, no plastic skin, no CGI, no watermark, no plastic texture, no waxy skin, no glossy skin, no artificial lighting, no harsh lighting. neutral lighting, no yellow undertones, balanced color accuracy, bright whites, true blues, vibrant yet natural colors, no sepia effects, daylight tones, lifelike color palette`);
+
+
     return sections.join("\n\n---\n\n");
 }
 
