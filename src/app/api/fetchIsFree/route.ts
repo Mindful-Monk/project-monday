@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
   let isFree = false
 
-  if ((lastResetStr !== todayStr) || (user.imageEditUsed < DAILY_LIMIT )) {
+  if ((lastResetStr !== todayStr) || (user.imageEditUsed < DAILY_LIMIT)) {
     // console.log("This is working correct")
     isFree = true
   }

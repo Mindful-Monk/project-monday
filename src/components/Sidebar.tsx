@@ -191,9 +191,10 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
           <div>
             <div className="space-y-0.5">
               {[
-                { name: 'Generate', icon: ImagePlus, href: '/thumbnail' },
-                { name: 'Styles', icon: Palette, label: 'New', href: '/styles' },
-                { name: 'My Thumbnails', icon: FolderOpen, href: '/library' },
+                { name: 'Thumbnail', icon: ImagePlus, href: '/thumbnail' },
+                { name: 'Image', icon: ImagePlus, href: '/image' },
+                // { name: 'Styles', icon: Palette, href: '/styles' },
+                { name: 'My Generations', icon: FolderOpen, href: '/library' },
                 { name: 'Community', icon: Compass, href: '/explore' },
               ].map((item) => (
                 <MenuItem key={item.name} item={item} collapsed={collapsed} isActive={isMenuItemActive(item.href)} onItemClick={handleItemClick} />

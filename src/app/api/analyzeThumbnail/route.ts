@@ -133,41 +133,21 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // ── Free quota check (shared with image editing) ─────────────────────────
-    const DAILY_LIMIT = parseInt(process.env.DAILY_VIRALITY_LIMIT || "2", 10);
+    // ── Credit check ─────────────────────────
+    let usageType: "subscription" | "credit";
 
-    const today = new Date().toISOString().slice(0, 10);
-    const lastReset = user.usageLastResetDate
-      ? user.usageLastResetDate.toISOString().slice(0, 10)
-      : null;
-
-    if (lastReset !== today) {
-      user.imageEditUsed = 0;
-      user.usageLastResetDate = new Date();
-    }
-
-    const now = new Date();
-    const resetAt = new Date();
-    resetAt.setUTCHours(24, 0, 0, 0);
-    const diffMs = resetAt.getTime() - now.getTime();
-    const hours = Math.floor(diffMs / (1000 * 60 * 60));
-    const mins = Math.floor((diffMs / (1000 * 60)) % 60);
-
-    let usageType: "free" | "subscription" | "credit" = "free";
-
-    if (user.imageEditUsed < DAILY_LIMIT) {
-      usageType = "free";
-    } else if (user.subscriptionCredits > 0) {
+    if (user.subscriptionCredits >= ANALYSIS_COST) {
       usageType = "subscription";
-    } else if (user.credits > 0) {
+    } else if (user.credits >= ANALYSIS_COST) {
       usageType = "credit";
     } else {
       return NextResponse.json(
         {
           success: false,
-          error: `Your daily limit resets in ${hours}h ${mins}m, or upgrade plan to continue`,
+          error: "Not enough credits. Please buy credits or upgrade your plan.",
+          message: "Not enough credits. Please buy credits or upgrade your plan."
         },
-        { status: 403 }
+        { status: 402 }
       );
     }
 
@@ -281,9 +261,7 @@ export async function POST(request: NextRequest) {
     }
 
     // ── Deduct credits / increment usage ─────────────────────────────────────
-    if (usageType === "free") {
-      user.imageEditUsed += 1;
-    } else if (usageType === "subscription") {
+    if (usageType === "subscription") {
       user.subscriptionCredits -= ANALYSIS_COST;
     } else {
       user.credits -= ANALYSIS_COST;

@@ -26,6 +26,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import type { BrainScores } from "@/components/virality/BrainHeatmap";
+import { InsufficientCreditsMessage } from "@/components/InsufficientCreditsMessage";
+import { SubscriptionExpiredMessage } from "@/components/SubscriptionExpiredMessage";
 
 const BrainHeatmap = dynamic(
   () => import("@/components/virality/BrainHeatmap"),
@@ -156,20 +158,10 @@ export default function ThumbnailViralityPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
-  const [isFree, setIsFree] = useState(false);
   const [hoveredRegion, setHoveredRegion] = useState<keyof BrainScores | null>(null);
   const [isDragging, setIsDragging] = useState(false);
-
-  useEffect(() => {
-    if (status !== "authenticated") return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/fetchIsFree`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    })
-      .then((r) => r.json())
-      .then((d) => d.success && setIsFree(d.isFree))
-      .catch(() => { });
-  }, [status]);
+  const [showCreditMessage, setShowCreditMessage] = useState(false);
+  const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false);
 
   // ─── Shared file validation + load ────────────────────────────────────────────
   const processFile = useCallback((file: File) => {
@@ -266,7 +258,13 @@ export default function ThumbnailViralityPage() {
       });
       const data = await res.json();
       if (!data.success) {
-        setError(data.error || data.message || "Analysis failed");
+        if (res.status === 402 || data.error?.includes("credits") || data.message?.includes("credits")) {
+          setShowCreditMessage(true);
+        } else if (res.status === 403 || data.error?.includes("expired") || data.message?.includes("expired")) {
+          setShowSubscriptionMessage(true);
+        } else {
+          setError(data.error || data.message || "Analysis failed");
+        }
         return;
       }
       setAnalysis(data.analysis);
@@ -479,7 +477,7 @@ export default function ThumbnailViralityPage() {
                         <Sparkles className="w-4 h-4" />
                         Analyze Thumbnail
                         <span className="ml-1 text-[10px] font-mono opacity-70">
-                          {isFree ? "FREE" : "2 credits"}
+                          2 credits
                         </span>
                       </>
                     )}
@@ -665,6 +663,8 @@ export default function ThumbnailViralityPage() {
           </div>
         </div>
       </Sidebar>
+      <InsufficientCreditsMessage isOpen={showCreditMessage} onClose={() => setShowCreditMessage(false)} />
+      <SubscriptionExpiredMessage isOpen={showSubscriptionMessage} onClose={() => setShowSubscriptionMessage(false)} />
     </div>
   );
 }
