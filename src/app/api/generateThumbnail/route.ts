@@ -5,8 +5,6 @@ import { inngest } from '@/inngest/client';
 import convertBufferToPublicUrl from '@/lib/convertBufferToPublicUrl';
 import { createJob, validateUserForJob, JobValidationError } from '@/lib/jobService';
 import dbConnect from '@/dbConnect/dbConnect';
-import { getCountryFromIp } from '@/lib/getCountryFromIp';
-import GeneratedImage from '@/models/generatedImage.model';
 
 export async function POST(request: NextRequest) {
   try {
@@ -51,14 +49,13 @@ export async function POST(request: NextRequest) {
 
     const userPlan: string = user.subscriptionPlan || 'Free';
 
-    // Expired subscriptions should only block users on paid plans (downgraded to Free is allowed to generate under free weekly limit)
+    // Expired subscriptions block generation for paid plans
     if (userPlan !== 'Free' && user.subscriptionStatus === 'expired') {
       return NextResponse.json({ success: false, message: 'Subscription expired. Please renew your subscription.' }, { status: 402 });
     }
 
     const payload = data.data;
     const totalCredits = (user.credits || 0) + (user.subscriptionCredits || 0);
-    const isFreeGeneration = totalCredits < cost;
 
     const restrictedFeatures: string[] = [];
 
@@ -68,9 +65,8 @@ export async function POST(request: NextRequest) {
         restrictedFeatures.push('Custom Aspect Ratio');
       }
 
-      // If it's a free generation, they are locked to V4_mini. If they have credits, they are locked to V4.
-      const expectedDefaultModel = isFreeGeneration ? 'V4_mini' : 'V4';
-      if (payload.modelVersion && payload.modelVersion !== expectedDefaultModel) {
+      // Basic/Free are locked to V4
+      if (payload.modelVersion && payload.modelVersion !== 'V4') {
         restrictedFeatures.push('Custom Model Version');
       }
     }
@@ -83,74 +79,13 @@ export async function POST(request: NextRequest) {
       }, { status: 403 });
     }
 
-    // --- WEEKLY LIMITS FOR FREE/BASIC PLANS (Only if isFreeGeneration) ---
-    if (isFreeGeneration && (userPlan === 'Free' || userPlan === 'Basic')) {
-      const forwarded = request.headers.get('x-forwarded-for');
-      const ip = forwarded?.split(',')[0] ?? '127.0.0.1';
-      let userCountryCode = await getCountryFromIp(ip);
-
-      // Local development geolocation fallback
-      if (!userCountryCode && (ip === '127.0.0.1' || ip === '::1' || ip.startsWith('192.168.') || ip.startsWith('10.'))) {
-        userCountryCode = process.env.DEV_COUNTRY_CODE || 'IN';
-      }
-
-      const isIndianAudience = userCountryCode === 'IN' || userCountryCode === 'PK' || userCountryCode === 'BD';
-
-      let weeklyLimit = 10;
-      if (userPlan === 'Free') {
-        weeklyLimit = isIndianAudience
-          ? parseInt(process.env.WEEKLY_LIMIT_INDIA || "15", 10)
-          : parseInt(process.env.WEEKLY_LIMIT_GLOBAL || "10", 10);
-      } else {
-        weeklyLimit = isIndianAudience
-          ? parseInt(process.env.WEEKLY_LIMIT_INDIA || "2", 10)
-          : parseInt(process.env.WEEKLY_LIMIT_GLOBAL || "1", 10);
-      }
-
-      const oneWeekAgo = new Date();
-      oneWeekAgo.setDate(oneWeekAgo.getDate() - 7);
-
-      // Count ONLY free generations (isFreeGeneration: true) towards the weekly free limit
-      const weeklyCount = await GeneratedImage.countDocuments({
-        userId: user._id,
-        isFreeGeneration: true,
-        createdAt: { $gte: oneWeekAgo }
-      });
-
-      if (weeklyCount >= weeklyLimit) {
-        const oldestDoc = await GeneratedImage.findOne({
-          userId: user._id,
-          isFreeGeneration: true,
-          createdAt: { $gte: oneWeekAgo }
-        }).sort({ createdAt: 1 }).select('createdAt').lean() as any;
-
-        const oldestCreatedAt = oldestDoc ? oldestDoc.createdAt : oneWeekAgo;
-        const resetTime = new Date(oldestCreatedAt);
-        resetTime.setDate(resetTime.getDate() + 7);
-
-        const formattedReset = resetTime.toLocaleString('en-US', {
-          month: 'short',
-          day: 'numeric',
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true
-        });
-
-        return NextResponse.json({
-          success: false,
-          message: `Weekly limit reached. Limit resets on ${formattedReset}. Upgrade your plan to continue.`
-        }, { status: 429 });
-      }
-    } else if (!isFreeGeneration) {
-      // Standard paid credit validation (for non-Free generation, user must have enough credits)
-      if (totalCredits < cost) {
-        return NextResponse.json({ success: false, message: 'Not enough credits. Please buy credits.' }, { status: 402 });
-      }
+    // --- CREDIT CHECK (all plans must have enough credits) ---
+    if (totalCredits < cost) {
+      return NextResponse.json({ success: false, message: 'Not enough credits. Please buy credits.' }, { status: 402 });
     }
 
-    // Create job (validates concurrent limits)
-    const skipCreditCheck = isFreeGeneration;
-    const { job } = await createJob(userId, 'generate', cost, skipCreditCheck);
+    // Create job (validates concurrent limits + credits)
+    const { job } = await createJob(userId, 'generate', cost);
 
     // Upload all images to S3 to avoid Inngest payload size limits (256KB max)
     const uploadImagesToS3 = async (images: string[]): Promise<string[]> => {
@@ -206,7 +141,6 @@ export async function POST(request: NextRequest) {
         data: inngestData,
         cost,
         modelVersion,
-        isFreeGeneration,
       },
     });
 

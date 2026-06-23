@@ -97,9 +97,9 @@ const SettingsPage = () => {
                                 <DarkCard>
                                     <PaymentReceipt />
                                 </DarkCard>
-                                {/* <DarkCard>
+                                <DarkCard>
                                     <DeleteAccount />
-                                </DarkCard> */}
+                                </DarkCard>
                             </div>
                         </section>
 

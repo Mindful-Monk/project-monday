@@ -227,12 +227,6 @@ const tools: {
             href: "/youtube-title-generator",
             icon: MousePointerClick,
         },
-        {
-            title: "Thumbnail CTR Predictor",
-            desc: "Score your thumbnail before uploading and get AI feedback.",
-            href: "/thumbnail-ctr-predictor",
-            icon: Globe,
-        },
     ];
 
 function ComparisonValue({

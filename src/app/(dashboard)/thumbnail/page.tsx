@@ -18,6 +18,7 @@ import { ReferenceImageFieldSection } from '@/components/thumbnail-generate/Refe
 import { StyleFieldSection, CustomInstructionsFieldSection, SettingsPanel } from '@/components/thumbnail-generate/OtherFieldSections'
 import { GenerateButton } from '@/components/thumbnail-generate/GenerateButton'
 import { GeneratedImageDisplay } from '@/components/thumbnail-generate/GeneratedImageDisplay'
+import { StylesPromoVideo } from '@/components/thumbnail-generate/StylesPromoVideo'
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
 import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage'
 import { FreeUserWelcomeMessage } from '@/components/FreeUserWelcomeMessage'
@@ -87,20 +88,6 @@ const Page = () => {
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
-
-    // Set V4 Mini as default model if user has 0 credits, otherwise V4
-    useEffect(() => {
-        if (status === "authenticated") {
-            const totalCredits = (session?.user?.credits || 0) + (session?.user?.subscriptionCredits || 0);
-            if (totalCredits === 0) {
-                setModelVersion("V4_mini");
-                form.setValue("modelVersion", "V4_mini");
-            } else {
-                setModelVersion("V4");
-                form.setValue("modelVersion", "V4");
-            }
-        }
-    }, [status, session, form]);
 
     // Use custom hooks
     const creditCost = useCreditCalculation({ form })
@@ -183,16 +170,15 @@ const Page = () => {
 
         const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
         const userPlan = session?.user.subscriptionPlan || 'Free';
-        // Free plan users don't spend credits — they have a server-side weekly limit instead.
-        // Only show the credit popup for non-Free plan users who are out of credits.
-        if (userPlan !== 'Free' && totalCredits < parseInt(creditCost)) {
-            setShowCreditMessage(true)
+        // Free users with insufficient credits get the welcome/upgrade modal.
+        // Paid users get the standard "buy credits" message.
+        if (userPlan === 'Free' && totalCredits < parseInt(creditCost)) {
+            setShowWelcomeModal(true)
             return
         }
-        // Free plan users with no credits and no subscription get the welcome/upgrade modal
-        if (userPlan === 'Free' && totalCredits === 0 && (session?.user.subscriptionStatus !== 'active')) {
-            // Let them through — server will enforce the weekly limit.
-            // If they've exhausted their weekly free limit, the server returns an error.
+        if (totalCredits < parseInt(creditCost)) {
+            setShowCreditMessage(true)
+            return
         }
 
         setShowCreditMessage(false)
@@ -237,7 +223,7 @@ const Page = () => {
 
                         <div className="text-center mt-16 md:mt-30 mb-10 md:mb-20">
                             <h2 className="text-xl sm:text-2xl md:text-4xl font-bold tracking-tighter mb-4 md:mb-6 text-white px-2">
-                                What's your next video about?
+                                Generate Thumbnail
                             </h2>
                         </div>
 
@@ -477,67 +463,10 @@ const Page = () => {
                     </div>
 
                     {/* Styles Promo Video — Generate tab only, hidden while loading */}
-                    <AnimatePresence>
-                        {activeTab === 'generate' && showStylesPromo && !isLoading && (
-                            <motion.div
-                                initial={{ opacity: 0, y: 15 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -15 }}
-                                transition={{ duration: 0.35, ease: "easeOut" }}
-                                className="relative max-w-2xl mx-auto flex flex-col items-center mt-20 mb-6 px-4"
-                            >
-                                {/* Abstract background glow */}
-                                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[380px] h-[250px] bg-gradient-to-tr from-[#FF2D87]/10 via-[#FF8FBE]/5 to-indigo-500/10 blur-[80px] rounded-full pointer-events-none -z-10" />
-
-                                {/* Badge */}
-                                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#FF2D87]/10 to-[#FF8FBE]/10 border border-[#FF2D87]/20 text-[11px] font-semibold text-[#FF8FBE] uppercase tracking-wider mb-3 select-none">
-                                    <Sparkles className="w-3.5 h-3.5 text-[#FF8FBE] animate-pulse" />
-                                    <span>New Feature</span>
-                                </div>
-
-                                {/* Heading */}
-                                <h2 className="text-2xl md:text-3xl font-extrabold text-white text-center tracking-tight leading-tight mb-2">
-                                    Introducing Styles <span className="bg-gradient-to-r from-[#FF2D87] to-[#FF8FBE] bg-clip-text text-transparent">in NeamX</span>
-                                </h2>
-
-                                {/* Description */}
-                                <p className="text-xs md:text-sm text-gray-400 text-center max-w-lg mb-6 leading-relaxed">
-                                    Now create your own style or choose from the community to make thumbnails with consistent design.
-                                </p>
-
-                                {/* Video frame mockup */}
-                                <div className="relative w-full rounded-2xl border border-white/[0.08] bg-[#111]/85 backdrop-blur-md shadow-[0_20px_50px_rgba(0,0,0,0.8)] overflow-hidden group hover:border-white/15 transition-all duration-300">
-                                    {/* Mockup header (macOS Window style) */}
-                                    <div className="flex items-center justify-between px-4 py-3 bg-[#0d0d0d]/80 border-b border-white/[0.06]">
-                                        <div className="flex gap-1.5 items-center">
-                                            <span className="w-2 h-2 rounded-full bg-red-500/40 border border-red-500/20" />
-                                            <span className="w-2 h-2 rounded-full bg-yellow-500/40 border border-yellow-500/20" />
-                                            <span className="w-2 h-2 rounded-full bg-green-500/40 border border-green-500/20" />
-                                        </div>
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowStylesPromo(false)}
-                                            className="text-white/40 hover:text-white hover:bg-white/10 p-1 rounded-md transition-colors cursor-pointer"
-                                            title="Dismiss"
-                                        >
-                                            <X size={14} />
-                                        </button>
-                                    </div>
-
-                                    {/* Video area */}
-                                    <div className="relative w-full" style={{ paddingBottom: '56.25%' }}>
-                                        <iframe
-                                            className="absolute inset-0 w-full h-full"
-                                            src="https://www.youtube.com/embed/TFYMBG1ULgs?autoplay=1&mute=1&loop=1&controls=1&modestbranding=1&rel=0" title="Styles in NeamX"
-                                            allow="autoplay; encrypted-media; fullscreen"
-                                            // allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                            allowFullScreen
-                                        />
-                                    </div>
-                                </div>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
+                    {/* <StylesPromoVideo
+                        isVisible={activeTab === 'generate' && showStylesPromo && !isLoading}
+                        onClose={() => setShowStylesPromo(false)}
+                    /> */}
                 </div>
                 <FreeUserWelcomeMessage isOpen={showWelcomeModal} onClose={() => setShowWelcomeModal(false)} />
 

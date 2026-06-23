@@ -156,7 +156,7 @@ export const FreeUserWelcomeMessage: React.FC<FreeUserWelcomeMessageProps> = ({ 
                                                 <div className="flex flex-col">
                                                     <div className="flex items-baseline gap-1">
                                                         <span className="text-xs font-semibold text-zinc-500">Starts at</span>
-                                                        <span className="text-3xl font-black text-white tracking-tight">₹299</span>
+                                                        <span className="text-3xl font-black text-white tracking-tight">₹999</span>
                                                         <span className="text-[9px] font-semibold text-zinc-400 px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/5 ml-1">one-time</span>
                                                     </div>
                                                     <p className="text-[10px] text-zinc-500 mt-1.5">
@@ -171,7 +171,7 @@ export const FreeUserWelcomeMessage: React.FC<FreeUserWelcomeMessageProps> = ({ 
                                                         <span className="text-xs text-zinc-500">/mo</span>
                                                     </div>
                                                     <p className="text-[10px] text-zinc-500 mt-1.5">
-                                                        Includes 240 credits/yr, advanced models & custom styles.
+                                                        Includes 600 credits/yr, advanced models & custom styles.
                                                     </p>
                                                 </div>
                                             )}

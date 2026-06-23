@@ -535,14 +535,6 @@ export default function ThumbnailDownloaderLanding() {
                 AI Thumbnail Generator
               </Link>{" "}
               to create your own stunning, click-worthy thumbnails in seconds.
-              Or analyze any thumbnail with our{" "}
-              <Link
-                href="/thumbnail-virality"
-                className="text-pink-400 hover:text-pink-300 underline underline-offset-2"
-              >
-                Virality Score tool
-              </Link>{" "}
-              to see exactly what makes it work.
             </p>
           </article>
         </div>
