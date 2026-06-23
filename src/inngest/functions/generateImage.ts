@@ -21,7 +21,6 @@ import sendGptV4 from "@/lib/(imageGenV4)/sendGptV4";
 import { generatePromptV4Cloude } from "@/lib/(imageGenV4)/generatePromptV4Cloude";
 import sendGptFaceV4_mini from "@/lib/(imageGenV4_mini)/sendGptFaceV4_mini";
 import { generatePromptV4_mini } from "@/lib/(imageGenV4_mini)/generatePromptV4_mini";
-import { addWatermark } from "@/lib/addWatermark";
 
 export const generateThumbnail = inngest.createFunction(
     {
@@ -47,7 +46,7 @@ export const generateThumbnail = inngest.createFunction(
         },
     },
     async ({ event, step }) => {
-        const { userId, jobId, data, cost, isFreeGeneration } = event.data;
+        const { userId, jobId, data, cost } = event.data;
         const hasFaceImages = !!(data.data.faceImages && data.data.faceImages.length > 0);
         const hasReferenceImages = !!(data.data.referenceImages && data.data.referenceImages.length > 0);
         const modelVersion = data.data.modelVersion;
@@ -160,9 +159,7 @@ export const generateThumbnail = inngest.createFunction(
                     throw new Error(`Image generation failed: received invalid buffer (${typeof bufferImg})`);
                 }
 
-                const generatedImg = isFreeGeneration
-                    ? await addWatermark(bufferImg)
-                    : bufferImg;
+                const generatedImg = bufferImg;
 
                 // Upload to S3
                 return await uploadImgToS3({ generatedImg });
@@ -183,10 +180,9 @@ export const generateThumbnail = inngest.createFunction(
                     aspectRatio: imageData.aspectRatio || undefined,
                     customInstruction: imageData.customInstructions || undefined,
                     modelVersion: imageData.modelVersion || "V4",
-                    isPrivate: !isFreeGeneration,   // free = public (false), subscribed = private (true)
+                    isPrivate: true,
                     showInExplore: false,
                     category: ["all", ...(promptResult.category ?? [])],
-                    isFreeGeneration: isFreeGeneration === true,
                 };
 
                 // Remove undefined values
@@ -200,10 +196,8 @@ export const generateThumbnail = inngest.createFunction(
                 await newImage.save();
             });
 
-            // Step 4: Deduct credits (skip for Free plan users — they use weekly limit instead)
+            // Step 4: Deduct credits
             await step.run("deduct-credits", async () => {
-                if (isFreeGeneration) return; // Free users don't spend credits
-
                 const user = await User.findById(userId);
                 if (!user) throw new Error("User not found during credit deduction");
 
