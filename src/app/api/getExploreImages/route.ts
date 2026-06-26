@@ -17,28 +17,65 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get("page") || "1", 10); // Default to page 1
     const category = searchParams.get("category") || "all"; // Default to all
+    const search = searchParams.get("search") || ""; // Search term
+    const modelVersion = searchParams.get("modelVersion") || "all"; // Model version filter
+    const aspectRatio = searchParams.get("aspectRatio") || "all"; // Aspect ratio filter
+    const includePerson = searchParams.get("includePerson") || "all"; // Person filter
+    const sortBy = searchParams.get("sortBy") || "newest"; // Sort by filter
     const limit = 36; // Number of images per page
     const skip = (page - 1) * limit; // Calculate how many documents to skip
 
-    // console.log('This is api cateogry', category)
+    // Construct unified query filter for aggregate match and countDocuments
+    const queryFilter: any = {
+      showInExplore: true,
+      // isPrivate: false,
+    };
+
+    if (category === "all") {
+      queryFilter.$or = [
+        { category: "all" },
+        { category: { $exists: false } },
+        { category: null }
+      ];
+    } else {
+      queryFilter.category = category || null;
+    }
+
+    if (modelVersion !== "all") {
+      queryFilter.modelVersion = modelVersion;
+    }
+
+    if (aspectRatio !== "all") {
+      queryFilter.aspectRatio = aspectRatio;
+    }
+
+    if (includePerson !== "all") {
+      queryFilter.includePerson = includePerson;
+    }
+
+    if (search) {
+      const searchConditions = [
+        { videoTitle: { $regex: search, $options: "i" } },
+        { textOnThumbnail: { $regex: search, $options: "i" } },
+        { customInstruction: { $regex: search, $options: "i" } }
+      ];
+
+      if (queryFilter.$or) {
+        queryFilter.$and = [
+          { $or: queryFilter.$or },
+          { $or: searchConditions }
+        ];
+        delete queryFilter.$or;
+      } else {
+        queryFilter.$or = searchConditions;
+      }
+    }
+
+    const sortOrder = sortBy === "oldest" ? 1 : -1;
 
     const images = await GeneratedImage.aggregate([
-      {
-        $match: {
-          showInExplore: true,
-          isPrivate: false,
-          ...(category === "all"
-            ? {
-                $or: [
-                  { category: "all" },
-                  { category: { $exists: false } },
-                  { category: null }
-                ]
-              }
-            : { category: category || null })
-      }
-      },
-      { $sort: { createdAt: -1 } },
+      { $match: queryFilter },
+      { $sort: { createdAt: sortOrder } },
       { $skip: skip },
       { $limit: limit },
       {
@@ -70,11 +107,7 @@ export async function GET(request: Request) {
       }
     ]);
 
-    const totalImages = await GeneratedImage.countDocuments({
-      showInExplore: true,
-      isPrivate: false
-
-    });
+    const totalImages = await GeneratedImage.countDocuments(queryFilter);
 
     const paginationData: Pagination = {
       currentPage: page,

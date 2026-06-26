@@ -21,30 +21,30 @@ const ImageCard: React.FC<ImageCardProps> = ({
 
     return (
         <div
-            className="group mb-4"
+            className="group mb-5"
             style={{ breakInside: 'avoid' }}
         >
             <div
                 className="relative overflow-hidden"
                 style={{
-                    borderRadius: '12px',
+                    borderRadius: '16px',
                     cursor: 'pointer',
                     background: 'rgba(255,255,255,0.03)',
-                    border: '1px solid rgba(255,255,255,0.07)',
-                    transition: 'transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s ease, border-color 0.3s ease',
+                    border: '1px solid rgba(255,255,255,0.05)',
+                    transition: 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1)',
                 }}
                 onClick={() => onImageClick(image)}
                 onMouseEnter={e => {
                     const el = e.currentTarget as HTMLDivElement;
-                    el.style.transform = 'translateY(-4px) scale(1.01)';
-                    el.style.boxShadow = '0 20px 60px rgba(0,0,0,0.6), 0 0 30px rgba(139,92,246,0.15)';
-                    el.style.borderColor = 'rgba(139,92,246,0.35)';
+                    el.style.transform = 'translateY(-3px) scale(1.008)';
+                    el.style.boxShadow = '0 25px 50px -12px rgba(0,0,0,0.7), 0 0 0 1px rgba(255,255,255,0.08)';
+                    el.style.borderColor = 'rgba(255,255,255,0.15)';
                 }}
                 onMouseLeave={e => {
                     const el = e.currentTarget as HTMLDivElement;
                     el.style.transform = 'translateY(0) scale(1)';
                     el.style.boxShadow = 'none';
-                    el.style.borderColor = 'rgba(255,255,255,0.07)';
+                    el.style.borderColor = 'rgba(255,255,255,0.05)';
                 }}
             >
                 <OptimizedImage
@@ -56,9 +56,9 @@ const ImageCard: React.FC<ImageCardProps> = ({
 
                 {/* Hover overlay */}
                 <div
-                    className="absolute inset-0 flex flex-col justify-between p-3 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                    className="absolute inset-0 flex flex-col justify-between p-3.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                     style={{
-                        background: 'linear-gradient(180deg, rgba(0,0,0,0.55) 0%, transparent 40%, transparent 60%, rgba(0,0,0,0.75) 100%)',
+                        background: 'linear-gradient(to bottom, rgba(0,0,0,0.3) 0%, transparent 30%, transparent 70%, rgba(0,0,0,0.6) 100%)',
                     }}
                 >
                     {/* Top-right: view icon */}
@@ -68,21 +68,22 @@ const ImageCard: React.FC<ImageCardProps> = ({
                                 padding: '6px',
                                 borderRadius: '50%',
                                 background: 'rgba(0,0,0,0.5)',
-                                backdropFilter: 'blur(8px)',
+                                backdropFilter: 'blur(12px)',
+                                WebkitBackdropFilter: 'blur(12px)',
                                 border: '1px solid rgba(255,255,255,0.15)',
                             }}
                         >
-                            <Eye size={14} color="white" />
+                            <Eye size={13} color="white" />
                         </div>
                     </div>
 
                     {/* Bottom row: author + download */}
                     <div className="flex items-center justify-between gap-2">
                         <span
-                            className="truncate text-white font-medium"
-                            style={{ fontSize: '0.75rem', textShadow: '0 1px 4px rgba(0,0,0,0.8)' }}
+                            className="truncate text-white font-medium tracking-tight"
+                            style={{ fontSize: '0.75rem', textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}
                         >
-                            {image.author.name}
+                            {image.author?.name || 'You'}
                         </span>
 
                         <button
@@ -92,19 +93,26 @@ const ImageCard: React.FC<ImageCardProps> = ({
                                 flexShrink: 0,
                                 padding: '6px',
                                 borderRadius: '50%',
-                                background: 'rgba(139,92,246,0.85)',
-                                backdropFilter: 'blur(8px)',
-                                border: '1px solid rgba(167,139,250,0.4)',
+                                background: 'rgba(255, 255, 255, 0.1)',
+                                backdropFilter: 'blur(12px)',
+                                WebkitBackdropFilter: 'blur(12px)',
+                                border: '1px solid rgba(255,255,255,0.15)',
                                 cursor: 'pointer',
-                                transition: 'background 0.2s ease, transform 0.15s ease',
+                                transition: 'background 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s ease, box-shadow 0.2s ease',
                             }}
                             onMouseEnter={e => {
-                                (e.currentTarget as HTMLButtonElement).style.background = 'rgba(109,40,217,0.95)';
-                                (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1.1)';
+                                const btn = e.currentTarget as HTMLButtonElement;
+                                btn.style.background = '#FF2D87';
+                                btn.style.borderColor = 'rgba(255,255,255,0.2)';
+                                btn.style.boxShadow = '0 0 12px rgba(255,45,135,0.4)';
+                                btn.style.transform = 'scale(1.1)';
                             }}
                             onMouseLeave={e => {
-                                (e.currentTarget as HTMLButtonElement).style.background = 'rgba(139,92,246,0.85)';
-                                (e.currentTarget as HTMLButtonElement).style.transform = 'scale(1)';
+                                const btn = e.currentTarget as HTMLButtonElement;
+                                btn.style.background = 'rgba(255, 255, 255, 0.1)';
+                                btn.style.borderColor = 'rgba(255,255,255,0.15)';
+                                btn.style.boxShadow = 'none';
+                                btn.style.transform = 'scale(1)';
                             }}
                         >
                             <ArrowDownToLine size={13} color="white" />
@@ -112,6 +120,21 @@ const ImageCard: React.FC<ImageCardProps> = ({
                     </div>
                 </div>
             </div>
+
+            {/* Video Title */}
+            {image.videoTitle && (
+                <div
+                    className="px-1 mt-2.5 cursor-pointer"
+                    onClick={() => onImageClick(image)}
+                >
+                    <p
+                        className="text-xs font-semibold text-white/65 tracking-tight leading-snug truncate group-hover:text-[#FF2D87] transition-colors duration-300"
+                        title={image.videoTitle}
+                    >
+                        {image.videoTitle}
+                    </p>
+                </div>
+            )}
         </div>
     );
 };

@@ -14,22 +14,25 @@ interface MasonryGridProps {
  * in round-robin (item 0 → col 0, item 1 → col 1, item 2 → col 2,
  * item 3 → col 0 …). This gives a natural left-to-right reading order.
  */
-const MasonryGrid: React.FC<MasonryGridProps> = ({ children }) => {
+const MasonryGrid: React.FC<MasonryGridProps> = ({ children, columns: propColumns }) => {
     // Determine column count via CSS custom property fallback; we use
     // a simple responsive approach via inline style + media queries in globals.css
-    const [columns, setColumns] = React.useState(3);
+    const [localColumns, setLocalColumns] = React.useState(3);
 
     React.useLayoutEffect(() => {
+        if (propColumns !== undefined) return;
         const update = () => {
             const w = window.innerWidth;
-            if (w < 640) setColumns(1);
-            else if (w < 1024) setColumns(2);
-            else setColumns(3);
+            if (w < 640) setLocalColumns(1);
+            else if (w < 1024) setLocalColumns(2);
+            else setLocalColumns(3);
         };
         update();
         window.addEventListener('resize', update);
         return () => window.removeEventListener('resize', update);
-    }, []);
+    }, [propColumns]);
+
+    const columns = propColumns !== undefined ? propColumns : localColumns;
 
     const childArray = React.Children.toArray(children);
 

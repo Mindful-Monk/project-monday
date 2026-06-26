@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Download, Calendar, User, Tag, Layers, Crop, Wand2, FileText, ChevronDown } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { ImageData } from '@/types';
@@ -27,6 +28,56 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
     const isSuperUser = session?.user.isSuperUser;
     const { handleDownload } = useDownload();
     const [showAllDetails, setShowAllDetails] = useState(false);
+    const [mounted, setMounted] = useState(false);
+    const [styleName, setStyleName] = useState<string | null>(null);
+
+    useEffect(() => {
+        setMounted(true);
+        return () => setMounted(false);
+    }, []);
+
+    useEffect(() => {
+        if (!image?.style) {
+            setStyleName(null);
+            return;
+        }
+
+        // If it's not a 24-character hex ID, it's already a friendly name
+        if (!/^[0-9a-fA-F]{24}$/.test(image.style)) {
+            setStyleName(image.style);
+            return;
+        }
+
+        let isMounted = true;
+        const fetchStyleName = async () => {
+            try {
+                const res = await fetch(`/api/styles/${image.style}`);
+                if (res.status === 404) {
+                    if (isMounted) setStyleName("Deleted Style");
+                    return;
+                }
+                if (res.status === 403) {
+                    if (isMounted) setStyleName("Private Style");
+                    return;
+                }
+                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                const json = await res.json();
+                if (json.success && json.data?.name) {
+                    if (isMounted) {
+                        setStyleName(json.data.name);
+                    }
+                }
+            } catch (err) {
+                console.warn(`Could not resolve style name for ${image.style}:`, err);
+            }
+        };
+
+        fetchStyleName();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [image?.style]);
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
@@ -74,22 +125,21 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
         });
     };
 
-    if (!isOpen) return null;
+    if (!isOpen || !mounted) return null;
 
     const technicalDetails = [
         ['Text on Thumbnail', image?.textOnThumbnail],
         ['Include Person', image?.includePerson],
-        ['Style', image?.style],
+        ['Style', styleName || image?.style],
         ['Model Version', image?.modelVersion === 'V2_Fast' ? 'V2 Fast' : image?.modelVersion],
         ['Aspect Ratio', image?.aspectRatio],
         ['Custom Instructions', image?.customInstruction],
         ['Date Created', formatTimestamp(image.createdAt)],
     ].filter(([_, v]) => v !== undefined && v !== null && v !== '');
 
-    return (
-        /* ── Backdrop ── */
+    return createPortal(
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
             style={{
                 background: 'rgba(0,0,0,0.85)',
                 backdropFilter: 'blur(20px)',
@@ -110,7 +160,7 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
                 className="relative flex flex-col sm:flex-row w-full max-w-[1100px] h-auto max-h-[90vh] sm:h-[80vh] rounded-2xl border border-white/[0.08] overflow-y-auto sm:overflow-hidden"
                 style={{
                     background: 'rgba(10,10,15,0.98)',
-                    boxShadow: '0 40px 120px rgba(0,0,0,0.9), 0 0 60px rgba(139,92,246,0.15)',
+                    boxShadow: '0 40px 120px rgba(0,0,0,0.9), 0 0 60px rgba(255,45,135,0.08)',
                 }}
                 onClick={(e) => e.stopPropagation()}
             >
@@ -124,7 +174,7 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
                 </button>
 
                 {/* ── Left Side: Image Pane ── */}
-                <div className="w-full sm:flex-1 bg-black/40 flex items-center justify-center p-4 sm:p-6 sm:h-full sm:min-h-0 relative">
+                <div className="w-full sm:flex-1 bg-black/40 flex items-center justify-center p-4 sm:p-6 sm:h-full sm:min-h-0 relative rounded-t-2xl sm:rounded-t-0 sm:rounded-l-2xl">
                     <img
                         src={image.compressedUrl}
                         alt={image.videoTitle}
@@ -137,16 +187,16 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
                 </div>
 
                 {/* ── Right Side: Sidebar/Details Pane ── */}
-                <div className="w-full sm:w-[320px] flex-shrink-0 border-t sm:border-t-0 sm:border-l border-white/[0.06] flex flex-col bg-[#0d0d12]/95 sm:h-full sm:overflow-y-auto">
-                    
+                <div className="w-full sm:w-[320px] flex-shrink-0 border-t sm:border-t-0 sm:border-l border-white/[0.06] flex flex-col bg-[#0d0d12]/95 sm:h-full sm:overflow-y-auto rounded-b-2xl sm:rounded-b-0 sm:rounded-r-2xl">
+
                     {/* Header info (Title & Creator) */}
-                    <div className="p-5 sm:p-6 space-y-4">
+                    <div className="p-5 sm:p-6 sm:pt-16 space-y-4">
                         <div>
-                            <h3 id="modal-title" className="text-base sm:text-lg font-bold text-white leading-snug mb-2 pr-8">
+                            <h3 id="modal-title" className="text-base sm:text-lg font-bold text-white leading-snug mb-2">
                                 {image.videoTitle}
                             </h3>
                             <div className="flex items-center gap-1.5 text-zinc-400 text-xs sm:text-sm">
-                                <User size={13} className="text-purple-400" />
+                                <User size={13} className="text-[#FF2D87]" />
                                 <span>By <span className="text-white font-medium">{image.author?.name ?? 'You'}</span></span>
                             </div>
                         </div>
@@ -157,7 +207,7 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
                         <div className="block sm:hidden">
                             <button
                                 onClick={() => setShowAllDetails(!showAllDetails)}
-                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-400 hover:text-purple-300 transition-colors uppercase tracking-wider bg-transparent p-0 border-none cursor-pointer"
+                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF2D87] hover:text-[#FF8FBE] transition-colors uppercase tracking-wider bg-transparent p-0 border-none cursor-pointer"
                             >
                                 <span>{showAllDetails ? 'Hide details' : 'More details'}</span>
                                 <ChevronDown
@@ -184,7 +234,19 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
                                         {label}
                                     </div>
                                     <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed word-break break-word">
-                                        {String(value)}
+                                        {label === 'Style' ? (
+                                            /^[0-9a-fA-F]{24}$/.test(String(value)) ? (
+                                                <span className="font-mono text-[10px] bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 rounded-md text-zinc-400 select-all">
+                                                    {String(value)}
+                                                </span>
+                                            ) : (
+                                                <span className="text-zinc-200 font-medium">
+                                                    {String(value)}
+                                                </span>
+                                            )
+                                        ) : (
+                                            String(value)
+                                        )}
                                     </p>
                                 </div>
                             ))}
@@ -198,22 +260,22 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
                     </div>
 
                     {/* Action pane at bottom (Desktop: push to bottom, Mobile: flows naturally) */}
-                    <div className="mt-auto p-5 sm:p-6 border-t border-white/[0.06] bg-[#0d0d12]/98 flex-shrink-0">
+                    <div className="mt-auto p-5 sm:p-6 border-t border-white/[0.06] bg-[#0d0d12]/98 flex-shrink-0 rounded-b-2xl sm:rounded-b-0 sm:rounded-br-2xl">
                         <button
                             onClick={() => handleDownload(image.url, image.videoTitle)}
                             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm text-white cursor-pointer transition-all duration-200"
                             style={{
-                                background: 'linear-gradient(135deg, #7c3aed, #5b21b6)',
-                                border: '1px solid rgba(139,92,246,0.3)',
-                                boxShadow: '0 8px 24px rgba(109,40,217,0.35)',
+                                background: 'linear-gradient(135deg, #FF2D87, #D91B6C)',
+                                border: '1px solid rgba(255,45,135,0.3)',
+                                boxShadow: '0 8px 24px rgba(255,45,135,0.25)',
                             }}
                             onMouseEnter={e => {
                                 (e.currentTarget as HTMLButtonElement).style.opacity = '0.9';
-                                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 32px rgba(109,40,217,0.5)';
+                                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 32px rgba(255,45,135,0.45)';
                             }}
                             onMouseLeave={e => {
                                 (e.currentTarget as HTMLButtonElement).style.opacity = '1';
-                                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 24px rgba(109,40,217,0.35)';
+                                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 24px rgba(255,45,135,0.25)';
                             }}
                         >
                             <Download size={15} />
@@ -222,7 +284,8 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
                     </div>
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

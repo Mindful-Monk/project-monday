@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useMemo, useLayoutEffect } from 'react';
-import { AlertCircle, Loader2, RefreshCw, Sparkles } from 'lucide-react';
-import { useParams, useRouter } from 'next/navigation';
+import { AlertCircle, Loader2, RefreshCw, Sparkles, Search, X, SlidersHorizontal } from 'lucide-react';
+import { useParams, useRouter, usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { ImageData } from '@/types';
@@ -28,9 +28,36 @@ const ExploreImages: React.FC = () => {
     } = useExploreImages();
 
     const { handleDownload } = useDownload();
+    const [searchQuery, setSearchQuery] = useState('');
+    const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
+    const [modelVersion, setModelVersion] = useState('all');
+    const [aspectRatio, setAspectRatio] = useState('all');
+    const [includePerson, setIncludePerson] = useState('all');
+    const [sortBy, setSortBy] = useState('newest');
+    const [showFilterPanel, setShowFilterPanel] = useState(false);
+
+    const filterOptions = useMemo(() => ({
+        modelVersion,
+        aspectRatio,
+        includePerson,
+        sortBy
+    }), [modelVersion, aspectRatio, includePerson, sortBy]);
+
+    // Debounce search input to avoid spamming the database
+    useEffect(() => {
+        const timer = setTimeout(() => {
+            setDebouncedSearchQuery(searchQuery);
+        }, 400);
+        return () => clearTimeout(timer);
+    }, [searchQuery]);
     const [selectedImage, setSelectedImage] = useState<ImageData | null>(null);
-    const { category } = useParams() || { category: 'all' };
+    const params = useParams();
+    const urlCategory = params?.category ? decodeURIComponent(params.category as string) : undefined;
+    const [localCategory, setLocalCategory] = useState('all');
+    const activeCategory = urlCategory || localCategory;
     const router = useRouter();
+    const pathname = usePathname();
+    const isExplorePage = pathname?.startsWith('/explore');
 
     // Sync column count here so SkeletonGrid and MasonryGrid always match
     const [columns, setColumns] = useState(3);
@@ -38,7 +65,8 @@ const ExploreImages: React.FC = () => {
         const update = () => {
             const w = window.innerWidth;
             if (w < 640) setColumns(1);
-            else setColumns(2);
+            else if (w < 1024) setColumns(2);
+            else setColumns(3);
         };
         update();
         window.addEventListener('resize', update);
@@ -56,150 +84,267 @@ const ExploreImages: React.FC = () => {
     });
 
     const handleCategoryClick = (cat: string) => {
-        router.push(`/explore/${cat}`);
+        if (urlCategory) {
+            router.push(`/explore/${encodeURIComponent(cat)}`);
+        } else {
+            setLocalCategory(cat);
+            setPage(1);
+        }
     };
 
     useEffect(() => {
         resetImages();
-        fetchImages(1, category as string);
-    }, [category]);
+        fetchImages(1, activeCategory, debouncedSearchQuery, filterOptions);
+    }, [activeCategory, debouncedSearchQuery, filterOptions]);
 
     useEffect(() => {
         if (page > 1) {
-            fetchImages(page, category as string);
+            fetchImages(page, activeCategory, debouncedSearchQuery, filterOptions);
         }
-    }, [page, fetchImages, category]);
+    }, [page, fetchImages, activeCategory, debouncedSearchQuery, filterOptions]);
 
     const memoizedImages = useMemo(() => images, [images]);
 
     const handleRetry = () => {
         setError(null);
         setPage(1);
-        fetchImages(1, category as string);
+        fetchImages(1, activeCategory);
     };
 
     // --- ERROR STATE ---
     if (error && images.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[50vh] px-4">
-                <div
-                    style={{
-                        background: 'rgba(239,68,68,0.08)',
-                        border: '1px solid rgba(239,68,68,0.2)',
-                        borderRadius: '24px',
-                        padding: '2.5rem',
-                        backdropFilter: 'blur(16px)',
-                        WebkitBackdropFilter: 'blur(16px)',
-                        maxWidth: '400px',
-                        textAlign: 'center',
-                    }}
+                <motion.div
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    className="flex flex-col items-center text-center max-w-md w-full p-8 rounded-3xl border border-red-500/20 bg-red-500/[0.02] backdrop-blur-xl shadow-2xl shadow-black/60"
                 >
-                    <div
-                        style={{
-                            display: 'inline-flex',
-                            padding: '1rem',
-                            borderRadius: '50%',
-                            background: 'rgba(239,68,68,0.15)',
-                            marginBottom: '1rem',
-                        }}
-                    >
+                    <div className="relative mb-5 flex items-center justify-center w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 shadow-inner">
                         <AlertCircle className="text-red-400 w-8 h-8" />
+                        <div className="absolute inset-0 rounded-2xl bg-red-500/20 opacity-20 blur-md" />
                     </div>
-                    <h3 className="text-xl font-bold text-white mb-2">System Error</h3>
-                    <p style={{ color: 'rgba(252,165,165,0.8)', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
+                    <h3 className="text-base font-bold text-white mb-1.5 tracking-tight">System Error</h3>
+                    <p className="text-xs text-red-300/80 leading-relaxed mb-6">
                         {error}
                     </p>
                     <button
                         onClick={handleRetry}
-                        style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            padding: '10px 24px',
-                            background: 'linear-gradient(135deg,#ef4444,#dc2626)',
-                            color: 'white',
-                            border: 'none',
-                            borderRadius: '12px',
-                            fontWeight: 600,
-                            cursor: 'pointer',
-                            fontSize: '0.875rem',
-                            boxShadow: '0 8px 24px rgba(239,68,68,0.3)',
-                            transition: 'opacity 0.2s ease',
-                        }}
+                        className="inline-flex items-center gap-2 px-6 py-2.5 bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 text-white font-semibold rounded-xl text-xs shadow-lg shadow-red-600/25 transition-all duration-200 hover:shadow-red-600/30 hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
                     >
-                        <RefreshCw className="w-4 h-4" /> Try Again
+                        <RefreshCw className="w-3.5 h-3.5" /> Try Again
                     </button>
-                </div>
+                </motion.div>
             </div>
         );
     }
 
     return (
-        <div className="relative w-full min-h-screen" style={{ background: '#000' }}>
+        <div className="relative w-full min-h-screen bg-transparent">
+            {/* Ambient background glows for depth */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+                <div className="absolute top-[10%] left-[5%] w-[450px] h-[450px] rounded-full bg-gradient-to-tr from-[#8B5CF6] to-[#6366F1] opacity-[0.02] blur-[120px]" />
+                <div className="absolute top-[40%] right-[5%] w-[500px] h-[500px] rounded-full bg-gradient-to-br from-[#FF2D87] to-[#FF8FBE] opacity-[0.015] blur-[130px]" />
+                <div className="absolute bottom-[20%] left-[8%] w-[400px] h-[400px] rounded-full bg-gradient-to-tr from-[#8B5CF6] to-transparent opacity-[0.015] blur-[110px]" />
+            </div>
 
-            {/* ── Sticky Filter Bar ── */}
+            {/* ── Sticky Filter Bar & Search ── */}
             <div
+                className={`sticky z-10 transition-all duration-300 ${isExplorePage ? 'top-[76px] md:top-[92px]' : 'top-0'}`}
                 style={{
-                    position: 'sticky',
-                    top: 0,
-                    zIndex: 30,
-                    background: 'rgba(0,0,0,0.75)',
-                    backdropFilter: 'blur(20px)',
-                    WebkitBackdropFilter: 'blur(20px)',
-                    borderBottom: '1px solid rgba(255,255,255,0.06)',
+                    backdropFilter: 'blur(24px)',
+                    WebkitBackdropFilter: 'blur(24px)',
                 }}
             >
                 <div
-                    style={{
-                        maxWidth: '1400px',
-                        margin: '0 auto',
-                        padding: '12px 16px',
-                    }}
+                    className="max-w-[1400px] mx-auto px-4 py-3 flex flex-col gap-3"
                 >
-                    <CategoryFilter
-                        onCategoryClick={handleCategoryClick}
-                        activeCategory={category as string}
-                    />
+                    {/* Main Row: Search, Divider, Categories, Filters Toggle */}
+                    <div className="flex flex-col md:flex-row items-stretch md:items-center gap-3.5 w-full">
+
+                        {/* Search Bar & Mobile Filters Trigger */}
+                        <div className="flex items-center gap-2.5 w-full md:w-64 flex-shrink-0">
+                            <div className="relative flex-1">
+                                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 w-3.5 h-3.5" />
+                                <input
+                                    type="text"
+                                    placeholder="Search creations..."
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    className="w-full pl-10 pr-8 py-2 text-xs font-medium rounded-full bg-white/[0.03] border border-white/[0.06] text-white placeholder-zinc-500 focus:outline-none focus:bg-white/[0.05] focus:border-[#FF2D87]/40 focus:ring-1 focus:ring-[#FF2D87]/20 transition-all duration-200"
+                                />
+                                {searchQuery && (
+                                    <button
+                                        onClick={() => setSearchQuery('')}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white transition-colors cursor-pointer p-0.5 rounded-full hover:bg-white/10 flex items-center justify-center border-none bg-transparent"
+                                        aria-label="Clear search"
+                                    >
+                                        <X className="w-3 h-3" />
+                                    </button>
+                                )}
+                            </div>
+
+                            {/* Mobile Filters Button */}
+                            <button
+                                onClick={() => setShowFilterPanel(!showFilterPanel)}
+                                className={`flex md:hidden items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full border transition-all duration-200 cursor-pointer flex-shrink-0 ${showFilterPanel
+                                    ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30 text-[#FF8FBE]'
+                                    : 'bg-white/[0.03] border-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+                                    }`}
+                            >
+                                <SlidersHorizontal size={13} />
+                                <span>Filters</span>
+                            </button>
+                        </div>
+
+                        {/* Vertical Divider (Desktop Only) */}
+                        <div className="hidden md:block h-5 w-px bg-white/[0.08] flex-shrink-0" />
+
+                        {/* Category Chips (Horizontal Scrollable) */}
+                        <div className="w-full md:flex-1 overflow-x-auto scrollbar-hide min-w-0">
+                            <CategoryFilter
+                                onCategoryClick={handleCategoryClick}
+                                activeCategory={activeCategory}
+                            />
+                        </div>
+
+                        {/* Desktop Filters Button */}
+                        <button
+                            onClick={() => setShowFilterPanel(!showFilterPanel)}
+                            className={`hidden md:flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-full border transition-all duration-200 cursor-pointer flex-shrink-0 ${showFilterPanel
+                                ? 'bg-[#FF2D87]/10 border-[#FF2D87]/30 text-[#FF8FBE]'
+                                : 'bg-white/[0.03] border-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+                                }`}
+                        >
+                            <SlidersHorizontal size={13} />
+                            <span>Filters</span>
+                        </button>
+                    </div>
+
+                    {/* Advanced Filter Panel */}
+                    <AnimatePresence>
+                        {showFilterPanel && (
+                            <motion.div
+                                initial={{ opacity: 0, height: 0 }}
+                                animate={{ opacity: 1, height: 'auto' }}
+                                exit={{ opacity: 0, height: 0 }}
+                                transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                                className="w-full border border-white/[0.06] bg-white/[0.02] backdrop-blur-xl rounded-2xl p-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs relative z-10"
+                            >
+                                {/* Sort By */}
+                                <div className="space-y-1.5">
+                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-[9px]">Sort By</label>
+                                    <select
+                                        value={sortBy}
+                                        onChange={(e) => setSortBy(e.target.value)}
+                                        className="w-full bg-[#0d0d12]/95 border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-zinc-300 focus:outline-none focus:border-[#FF2D87]/40 cursor-pointer"
+                                    >
+                                        <option value="newest">Newest First</option>
+                                        <option value="oldest">Oldest First</option>
+                                    </select>
+                                </div>
+
+                                {/* Model Version */}
+                                <div className="space-y-1.5">
+                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-[9px]">Model Version</label>
+                                    <select
+                                        value={modelVersion}
+                                        onChange={(e) => setModelVersion(e.target.value)}
+                                        className="w-full bg-[#0d0d12]/95 border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-zinc-300 focus:outline-none focus:border-[#FF2D87]/40 cursor-pointer"
+                                    >
+                                        <option value="all">All Models</option>
+                                        <option value="V4">V4</option>
+                                        <option value="V4_mini">V4 Fast</option>
+                                        <option value="V3">V3</option>
+                                        <option value="V2">V2</option>
+                                        <option value="V2_Fast">V2 Fast</option>
+                                        <option value="V1">V1</option>
+                                    </select>
+                                </div>
+
+                                {/* Aspect Ratio */}
+                                <div className="space-y-1.5">
+                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-[9px]">Aspect Ratio</label>
+                                    <select
+                                        value={aspectRatio}
+                                        onChange={(e) => setAspectRatio(e.target.value)}
+                                        className="w-full bg-[#0d0d12]/95 border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-zinc-300 focus:outline-none focus:border-[#FF2D87]/40 cursor-pointer"
+                                    >
+                                        <option value="all">All Ratios</option>
+                                        <option value="16:9">16:9 Landscape</option>
+                                        <option value="9:16">9:16 Portrait</option>
+                                        <option value="1:1">1:1 Square</option>
+                                    </select>
+                                </div>
+
+                                {/* Include Person */}
+                                <div className="space-y-1.5">
+                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-[9px]">Contains Person</label>
+                                    <select
+                                        value={includePerson}
+                                        onChange={(e) => setIncludePerson(e.target.value)}
+                                        className="w-full bg-[#0d0d12]/95 border border-white/[0.08] rounded-lg px-2.5 py-1.5 text-zinc-300 focus:outline-none focus:border-[#FF2D87]/40 cursor-pointer"
+                                    >
+                                        <option value="all">Any</option>
+                                        <option value="yes">Yes</option>
+                                        <option value="no">No</option>
+                                        <option value="auto">Auto</option>
+                                    </select>
+                                </div>
+                            </motion.div>
+                        )}
+                    </AnimatePresence>
                 </div>
             </div>
 
             {/* ── Gallery ── */}
             <div
+                className="relative z-10"
                 style={{
                     maxWidth: '1400px',
                     margin: '0 auto',
                     padding: '28px 16px 80px',
                 }}
             >
-                {/* Empty State */}
-                {!loading && images.length === 0 && !error && (
-                    <div
-                        style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            padding: '8rem 0',
-                            textAlign: 'center',
-                            opacity: 0.6,
-                        }}
-                    >
-                        <Sparkles
-                            style={{
-                                width: '48px',
-                                height: '48px',
-                                color: '#8b5cf6',
-                                marginBottom: '1rem',
-                                opacity: 0.5,
-                            }}
-                        />
-                        <p style={{ fontSize: '1.125rem', fontWeight: 600, color: 'white', marginBottom: '4px' }}>
-                            No creations found
-                        </p>
-                        <p style={{ fontSize: '0.85rem', color: '#6b7280' }}>
-                            Be the first to generate something in this category.
+                {/* Subtle disclaimer in the top-right corner */}
+                {/* <div className="flex justify-end mb-4 -mt-3 pr-1 relative z-10">
+                    <span className="text-[10px] text-zinc-600 font-medium tracking-tight select-none">
+                        *Only thumbnails created under the Free Plan are visible
+                    </span>
+                </div> */}
+                {/* --- EMPTY SEARCH STATE --- */}
+                {!loading && images.length === 0 && searchQuery !== "" && (
+                    <div className="flex flex-col items-center justify-center min-h-[40vh] text-center px-4 py-12 relative z-10">
+                        <div className="w-16 h-16 rounded-2xl bg-white/[0.02] border border-white/[0.06] flex items-center justify-center mb-4 text-zinc-500 shadow-inner">
+                            <Search size={24} />
+                        </div>
+                        <h3 className="text-zinc-200 font-bold text-base mb-1 tracking-tight">No creations found</h3>
+                        <p className="text-zinc-400 text-xs max-w-xs leading-relaxed">
+                            We couldn't find any thumbnails matching "{searchQuery}". Try a different keyword or category.
                         </p>
                     </div>
+                )}
+                {/* Empty State */}
+                {!loading && images.length === 0 && !error && searchQuery === "" && (
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.4, ease: 'easeOut' }}
+                        className="flex flex-col items-center justify-center text-center py-20 px-6 max-w-md mx-auto my-12 rounded-3xl border border-white/[0.06] bg-[#121214]/40 backdrop-blur-xl shadow-2xl shadow-black/50"
+                    >
+                        <div className="relative mb-5 flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#8B5CF6]/10 to-[#FF2D87]/10 border border-white/[0.08] shadow-inner">
+                            <Sparkles className="w-8 h-8 text-[#FF2D87]" />
+                            {/* Inner icon glow */}
+                            <div className="absolute inset-0 rounded-2xl bg-gradient-to-tr from-[#8B5CF6] to-[#FF2D87] opacity-[0.15] blur-md" />
+                        </div>
+                        <h4 className="text-base font-bold text-white mb-1.5 tracking-tight">
+                            No Creations Found
+                        </h4>
+                        <p className="text-xs text-white/40 leading-relaxed">
+                            Be the first to generate something in this category. Choose a style above and hit generate to start.
+                        </p>
+                    </motion.div>
                 )}
 
                 {/* ── Skeleton on first load ── */}
@@ -233,38 +378,13 @@ const ExploreImages: React.FC = () => {
                 {/* ── Infinite Scroll Loader (pagination only, not first load) ── */}
                 <div
                     ref={loaderRef}
-                    style={{
-                        padding: '3rem 0',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                    }}
+                    className="py-12 flex flex-col items-center justify-center"
                 >
                     {loading && images.length > 0 && (
-                        <div
-                            style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '10px',
-                                padding: '10px 22px',
-                                borderRadius: '9999px',
-                                background: 'rgba(255,255,255,0.04)',
-                                border: '1px solid rgba(255,255,255,0.08)',
-                                backdropFilter: 'blur(12px)',
-                                WebkitBackdropFilter: 'blur(12px)',
-                            }}
-                        >
-                            <Loader2
-                                style={{
-                                    width: '18px',
-                                    height: '18px',
-                                    color: '#8b5cf6',
-                                    animation: 'spin 1s linear infinite',
-                                }}
-                            />
-                            <span style={{ fontSize: '0.8125rem', color: '#9ca3af', fontWeight: 500, letterSpacing: '0.03em' }}>
-                                Loading more…
+                        <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#121214]/50 border border-white/[0.06] backdrop-blur-xl shadow-lg shadow-black/20">
+                            <Loader2 className="w-4 h-4 text-[#FF2D87] animate-spin" />
+                            <span className="text-[11px] font-medium text-white/50 tracking-wider uppercase">
+                                Loading more creations
                             </span>
                         </div>
                     )}

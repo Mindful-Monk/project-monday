@@ -5,30 +5,13 @@ interface CategoryFilterProps {
     onCategoryClick: (category: string) => void;
     activeCategory?: string;
 }
-
-const categoryEmojis: Record<string, string> = {
-    all: '✦',
-    gaming: '🎮',
-    vlogs: '🎥',
-    fitness: '💪',
-    education: '📚',
-    sports: '⚽',
-    'news & politics': '📰',
-    entertainment: '🎭',
-    science: '🔬',
-    tutorials: '🛠️',
-    business: '💼',
-    finance: '📈',
-    documentary: '🎬',
-};
-
 const CategoryFilter: React.FC<CategoryFilterProps> = ({
     onCategoryClick,
     activeCategory = 'all'
 }) => {
     return (
         <div
-            className="flex gap-2 overflow-x-auto pb-1"
+            className="flex gap-2 overflow-x-auto pb-1 justify-start"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
             {youtubeCategories.map((category, index) => {
@@ -39,31 +22,50 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
                         onClick={() => onCategoryClick(category)}
                         style={{
                             flexShrink: 0,
-                            padding: '6px 16px',
+                            padding: '6px 14px',
                             borderRadius: '9999px',
                             fontSize: '0.8125rem',
                             fontWeight: 500,
-                            letterSpacing: '0.01em',
+                            letterSpacing: '-0.01em',
                             cursor: 'pointer',
-                            transition: 'all 0.2s ease',
-                            border: isActive
-                                ? '1px solid rgba(139,92,246,0.7)'
-                                : '1px solid rgba(255,255,255,0.08)',
-                            background: isActive
-                                ? 'linear-gradient(135deg, rgba(139,92,246,0.35) 0%, rgba(109,40,217,0.25) 100%)'
+                            transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                            border: '1px solid',
+                            borderColor: isActive
+                                ? 'rgba(255,255,255,0.12)'
                                 : 'rgba(255,255,255,0.04)',
-                            color: isActive ? '#c4b5fd' : '#9ca3af',
+                            background: isActive
+                                ? 'rgba(255, 255, 255, 0.07)'
+                                : 'rgba(255, 255, 255, 0.02)',
+                            color: isActive ? '#ffffff' : 'rgba(255, 255, 255, 0.55)',
                             backdropFilter: 'blur(12px)',
                             WebkitBackdropFilter: 'blur(12px)',
                             boxShadow: isActive
-                                ? '0 0 16px rgba(139,92,246,0.25), inset 0 1px 0 rgba(255,255,255,0.08)'
+                                ? '0 4px 12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.08)'
                                 : 'none',
                             whiteSpace: 'nowrap',
                         }}
+                        onMouseEnter={e => {
+                            if (!isActive) {
+                                const el = e.currentTarget as HTMLButtonElement;
+                                el.style.background = 'rgba(255, 255, 255, 0.05)';
+                                el.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                                el.style.color = 'rgba(255, 255, 255, 0.8)';
+                            }
+                        }}
+                        onMouseLeave={e => {
+                            if (!isActive) {
+                                const el = e.currentTarget as HTMLButtonElement;
+                                el.style.background = 'rgba(255, 255, 255, 0.02)';
+                                el.style.borderColor = 'rgba(255, 255, 255, 0.04)';
+                                el.style.color = 'rgba(255, 255, 255, 0.55)';
+                            }
+                        }}
                     >
-                        {/* <span style={{ marginRight: '5px', fontSize: '0.75rem' }}>
-                            {categoryEmojis[category] ?? '•'}
-                        </span> */}
+                        {isActive && (
+                            <span
+
+                            />
+                        )}
                         {category.charAt(0).toUpperCase() + category.slice(1)}
                     </button>
                 );

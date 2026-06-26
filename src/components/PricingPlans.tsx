@@ -318,12 +318,12 @@ const PricingPlans = () => {
             HEADER — outcome-focused, creator-native
         ────────────────────────────────────────────────────── */}
         <div className="text-center mb-14">
-          <p className="text-sm font-bold text-pink-500 uppercase tracking-widest mb-3">Pricing</p>
+          {/* <p className="text-sm font-bold text-pink-500 uppercase tracking-widest mb-3">Pricing</p> */}
           <h2 className="text-3xl md:text-5xl font-bold mb-4">
-            Higher CTR. <span className="bg-gradient-to-r from-pink-400 to-rose-500 bg-clip-text text-transparent">Less work.</span>
+            Higher CTR. <span className=" text-zinc-500 ">Less work.</span>
           </h2>
           <p className="text-zinc-400 text-base md:text-lg max-w-xl mx-auto mb-10">
-            Stop spending hours on thumbnails that don't perform. Generate scroll-stopping thumbnails in under a minute.
+            Generate viral thumbnails in under a minute.
           </p>
 
           {/* Billing Toggle */}
@@ -369,7 +369,7 @@ const PricingPlans = () => {
         {/* ──────────────────────────────────────────────────────
             PRICING CARDS
         ────────────────────────────────────────────────────── */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 max-w-6xl mx-auto items-start">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 lg:gap-6 max-w-5xl mx-auto items-start">
 
           {plans.map((plan, idx) => {
             const isPopular = plan.popular;

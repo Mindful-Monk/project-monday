@@ -3,21 +3,32 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Sparkles, ArrowRight, Zap, Trophy, Check,
-    ShieldCheck, Star, X
-} from 'lucide-react';
+import { Lock, ArrowRight, ShieldCheck, X } from 'lucide-react';
 
 interface FreeUserWelcomeMessageProps {
     isOpen: boolean;
     onClose: () => void;
 }
 
+const PLACEHOLDER_IMAGES = [
+    '/showcaseImg/up/1.1.webp',
+    '/showcaseImg/up/2.1.webp',
+    '/showcaseImg/up/3.1.webp',
+    '/showcaseImg/up/4.1.webp',
+    '/showcaseImg/up/5.1.webp',
+    '/showcaseImg/up/6.1.webp',
+];
+
 export const FreeUserWelcomeMessage: React.FC<FreeUserWelcomeMessageProps> = ({ isOpen, onClose }) => {
     const [isIndia, setIsIndia] = useState(false);
+    const [placeholderImage, setPlaceholderImage] = useState('');
 
     useEffect(() => {
         if (!isOpen) return;
+
+        // Select a random thumbnail placeholder
+        const randomIndex = Math.floor(Math.random() * PLACEHOLDER_IMAGES.length);
+        setPlaceholderImage(PLACEHOLDER_IMAGES[randomIndex]);
 
         // Timezone detection: India timezone names
         const tz = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : '';
@@ -58,6 +69,10 @@ export const FreeUserWelcomeMessage: React.FC<FreeUserWelcomeMessageProps> = ({ 
         return () => window.removeEventListener('keydown', handler);
     }, [isOpen, onClose]);
 
+    const priceMessage = isIndia
+        ? "Unlock to see your result — from ₹999"
+        : "Unlock to see your result — from $7/month";
+
     return (
         <AnimatePresence>
             {isOpen && (
@@ -66,13 +81,13 @@ export const FreeUserWelcomeMessage: React.FC<FreeUserWelcomeMessageProps> = ({ 
                     role="dialog"
                     aria-modal="true"
                 >
-                    {/* Backdrop with higher blur for premium focus */}
+                    {/* Backdrop with premium blur */}
                     <motion.div
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.25 }}
-                        className="absolute inset-0 bg-black/85 backdrop-blur-lg"
+                        className="absolute inset-0 bg-black/80 backdrop-blur-xl"
                         onClick={onClose}
                         aria-hidden="true"
                     />
@@ -83,203 +98,130 @@ export const FreeUserWelcomeMessage: React.FC<FreeUserWelcomeMessageProps> = ({ 
                         animate={{ opacity: 1, scale: 1, y: 0 }}
                         exit={{ opacity: 0, scale: 0.95, y: 15 }}
                         transition={{ type: 'spring', duration: 0.4, bounce: 0.15 }}
-                        className="relative w-full max-w-2xl z-10 my-8"
+                        className="relative w-full max-w-lg z-10 my-8"
                     >
-                        <div className="relative rounded-[28px] overflow-hidden border border-white/10 bg-zinc-950 p-6 sm:p-8 md:p-9 shadow-[0_32px_96px_rgba(0,0,0,0.95)]">
-                            {/* Premium Grid Pattern Layer */}
-                            <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff04_1px,transparent_1px),linear-gradient(to_bottom,#ffffff04_1px,transparent_1px)] bg-[size:20px_20px] pointer-events-none opacity-60" />
-
+                        <div className="relative rounded-[28px] overflow-hidden border border-white/10 bg-[#0C0C10] p-6 sm:p-8 shadow-[0_32px_96px_rgba(0,0,0,0.85)]">
                             {/* Ambient Glowing Blobs */}
-                            <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[350px] h-[350px] bg-[#FF2D87]/[0.12] rounded-full blur-[100px] pointer-events-none" />
-                            <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-purple-600/[0.08] rounded-full blur-[100px] pointer-events-none" />
+                            <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[280px] h-[280px] bg-[#FF2D87]/[0.1] rounded-full blur-[90px] pointer-events-none" />
+                            <div className="absolute -bottom-32 -right-32 w-72 h-72 bg-purple-600/[0.06] rounded-full blur-[90px] pointer-events-none" />
 
-                            {/* Close Button - Premium Circle style */}
+                            {/* Close Button */}
                             <button
                                 type="button"
                                 onClick={onClose}
                                 aria-label="Close"
-                                className="absolute top-4 right-4 z-20 p-2.5 rounded-full border border-white/5 bg-zinc-900/40 text-white/40 hover:text-white hover:bg-zinc-800/80 hover:border-white/10 transition-all duration-200 cursor-pointer shadow-md"
+                                className="absolute top-4 right-4 z-20 p-2 rounded-full border border-white/5 bg-zinc-900/40 text-white/40 hover:text-white hover:bg-zinc-800/80 hover:border-white/10 transition-all duration-200 cursor-pointer shadow-md"
                             >
                                 <X className="w-4 h-4" />
                             </button>
 
-                            {/* Content Header with Social Proof */}
-                            <div className="relative z-10 flex flex-col items-center text-center max-w-lg mx-auto mb-8">
-                                {/* Social Proof Badge */}
-                                <motion.div
-                                    initial={{ opacity: 0, y: -8 }}
-                                    animate={{ opacity: 1, y: 0 }}
-                                    transition={{ delay: 0.1 }}
-                                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-white/[0.03] border border-white/10 text-zinc-300 mb-4 shadow-[0_2px_12px_rgba(0,0,0,0.4)] backdrop-blur-md"
-                                >
-                                    <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400 animate-pulse" />
-                                    <span>Trusted by 550,000+ creators</span>
-                                </motion.div>
-
-                                <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-zinc-100 to-zinc-400 tracking-tight leading-tight mb-3">
-                                    Generate High-CTR Thumbnails
+                            {/* Title */}
+                            <div className="relative z-10 flex flex-col items-center text-center max-w-md mx-auto mb-6">
+                                <h2 className="text-xl sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-b from-white via-zinc-100 to-zinc-400 tracking-tight leading-tight">
+                                    Your thumbnail is ready to generate
                                 </h2>
+                            </div>
 
-                                <p className="text-zinc-400 text-xs sm:text-sm leading-relaxed">
-                                    Buy a plan to unlock full access.
+                            {/* Redesigned 16:9 Aspect Ratio Placeholder */}
+                            <div className="relative z-10 w-full aspect-video rounded-2xl border border-white/10 bg-zinc-950/60 overflow-hidden flex flex-col items-center justify-center shadow-2xl mb-6">
+                                {/* Base background color */}
+                                <div className="absolute inset-0 bg-gradient-to-tr from-[#141220] via-[#08050E] to-[#0A0D18]" />
+
+                                {/* Real thumbnail image from public folder, heavily blurred */}
+                                {placeholderImage && (
+                                    <img
+                                        src={placeholderImage}
+                                        alt="Blurred Preview"
+                                        className="absolute inset-0 w-full h-full object-cover blur-[24px] scale-110 opacity-50 pointer-events-none"
+                                    />
+                                )}
+
+                                {/* Colorful blobs representing elements of a rich thumbnail, blending with the image */}
+                                <div className="absolute -top-10 -left-10 w-44 h-44 rounded-full bg-[#FF2D87]/20 blur-3xl animate-pulse" />
+                                <div className="absolute -bottom-10 -right-10 w-48 h-48 rounded-full bg-[#8B5CF6]/15 blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+                                <div className="absolute top-1/2 left-1/4 -translate-y-1/2 w-32 h-24 bg-amber-500/10 blur-3xl" />
+
+                                {/* Blurred "subject" outline (simulating a silhouette) */}
+                                <div className="absolute right-6 bottom-0 w-[30%] h-[85%] bg-gradient-to-t from-[#FF2D87]/15 to-transparent rounded-t-full blur-xl" />
+
+                                {/* Blurred "text" outline (simulating bold thumbnail text) */}
+                                <div className="absolute left-6 top-1/3 w-[45%] space-y-2">
+                                    <div className="h-5 w-[75%] bg-white/5 rounded blur-[2.5px]" />
+                                    <div className="h-5 w-[90%] bg-[#FF2D87]/10 rounded blur-[2.5px]" />
+                                    <div className="h-5 w-[50%] bg-white/5 rounded blur-[2.5px]" />
+                                </div>
+
+                                {/* Sweeping Diagonal Shimmer Sheen */}
+                                <motion.div
+                                    className="absolute inset-0 w-[150%] h-full bg-gradient-to-r from-transparent via-white/[0.05] to-transparent -skew-x-12 pointer-events-none"
+                                    animate={{
+                                        left: ["-150%", "150%"]
+                                    }}
+                                    transition={{
+                                        repeat: Infinity,
+                                        duration: 2.8,
+                                        ease: "easeInOut"
+                                    }}
+                                />
+
+                                {/* Floating Lock Badge */}
+                                <div className="relative z-10 flex flex-col items-center gap-2">
+                                    <motion.div
+                                        whileHover={{ scale: 1.05 }}
+                                        className="w-12 h-12 rounded-full bg-zinc-900/90 backdrop-blur-md border border-[#FF2D87]/40 flex items-center justify-center shadow-[0_0_25px_rgba(255,45,135,0.2)] relative"
+                                    >
+                                        {/* Pulse ring */}
+                                        <div className="absolute inset-0 rounded-full bg-[#FF2D87]/20 animate-ping opacity-60 pointer-events-none" />
+                                        <Lock className="w-4 h-4 text-[#FF2D87]" />
+                                    </motion.div>
+                                    <span className="text-[9px] font-extrabold tracking-[0.25em] text-white/40 uppercase select-none mt-1">
+                                        Generation Locked
+                                    </span>
+                                </div>
+                            </div>
+
+                            {/* Subheading Price Callout */}
+                            <div className="relative z-10 text-center mb-6">
+                                <p className="text-zinc-300 text-sm font-semibold tracking-wide">
+                                    {priceMessage}
                                 </p>
                             </div>
 
-                            {/* Tracks Grid — Free credits track temporarily hidden */}
-                            <div className="grid grid-cols-1 gap-6 relative z-10 max-w-sm mx-auto w-full">
+                            {/* Action Buttons */}
+                            <div className="relative z-10 flex flex-col sm:flex-row items-center gap-3 w-full">
+                                <Link href="/pricing" className="w-full" onClick={onClose}>
+                                    <button className="w-full h-11 flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#FF2D87] to-[#8B5CF6] hover:from-[#FF4D9E] hover:to-[#9F7AEA] text-white text-xs font-bold transition-all duration-300 shadow-[0_4px_20px_rgba(255,45,135,0.2)] hover:shadow-[0_4px_25px_rgba(255,45,135,0.35)] active:scale-[0.98] cursor-pointer group relative overflow-hidden">
+                                        {/* Shimmer light beam */}
+                                        <motion.div
+                                            className="absolute inset-0 w-[50%] h-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[-20deg]"
+                                            animate={{
+                                                left: ["-100%", "200%"]
+                                            }}
+                                            transition={{
+                                                repeat: Infinity,
+                                                duration: 2.2,
+                                                ease: "easeInOut",
+                                                repeatDelay: 1.2
+                                            }}
+                                        />
+                                        <span className="relative z-10 flex items-center gap-1.5">
+                                            Start Basic Plan
+                                            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                                        </span>
+                                    </button>
+                                </Link>
 
-                                {/* Track 1: Upgrade to Plan (Subscription or India Credits) - Primary Recommended Card */}
-                                <motion.div
-                                    whileHover={{ scale: 1.01, translateY: -2 }}
-                                    className="relative rounded-2xl p-5 bg-zinc-900/60 border border-[#FF2D87]/30 hover:border-[#FF2D87]/50 transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-[0_12px_40px_rgba(255,45,135,0.03)]"
-                                >
-                                    {/* Delicate Inner Pink Glow */}
-                                    <div className="absolute inset-0 bg-gradient-to-b from-[#FF2D87]/[0.02] to-transparent pointer-events-none" />
-
-
-                                    <div>
-                                        <div className="flex items-center gap-2.5 mb-4">
-                                            <div className="w-9 h-9 rounded-xl bg-[#FF2D87]/15 border border-[#FF2D87]/25 flex items-center justify-center shadow-inner">
-                                                <Zap className="w-4 h-4 text-[#FF4D9E]" />
-                                            </div>
-                                            <div>
-                                                <h3 className="text-base font-extrabold text-white tracking-wide leading-none">
-                                                    {isIndia ? "Get Credits" : "Subscribe Plus"}
-                                                </h3>
-                                                <span className="text-[10px] text-zinc-500">Unlock full access</span>
-                                            </div>
-                                        </div>
-
-                                        {/* Plan Pricing */}
-                                        <div className="mb-4">
-                                            {isIndia ? (
-                                                <div className="flex flex-col">
-                                                    <div className="flex items-baseline gap-1">
-                                                        <span className="text-xs font-semibold text-zinc-500">Starts at</span>
-                                                        <span className="text-3xl font-black text-white tracking-tight">₹999</span>
-                                                        <span className="text-[9px] font-semibold text-zinc-400 px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/5 ml-1">one-time</span>
-                                                    </div>
-                                                    <p className="text-[10px] text-zinc-500 mt-1.5">
-                                                        Pay as you go. No automatic recurring fees.
-                                                    </p>
-                                                </div>
-                                            ) : (
-                                                <div className="flex flex-col">
-                                                    <div className="flex items-baseline gap-1">
-                                                        <span className="text-xs font-semibold text-zinc-500">Just</span>
-                                                        <span className="text-3xl font-black text-white tracking-tight">$7</span>
-                                                        <span className="text-xs text-zinc-500">/mo</span>
-                                                    </div>
-                                                    <p className="text-[10px] text-zinc-500 mt-1.5">
-                                                        Includes 600 credits/yr, advanced models & custom styles.
-                                                    </p>
-                                                </div>
-                                            )}
-                                        </div>
-
-                                        {/* Divider */}
-                                        <div className="h-[1px] bg-white/5 my-4" />
-
-                                        {/* Features list */}
-                                        <ul className="space-y-3 mb-6">
-                                            {[
-                                                "Generate high-CTR thumbnails with V4 model",
-                                                "Use your own face in thumbnails",
-                                                "Generate thumbnails in your style",
-                                            ].map((feat, idx) => (
-                                                <li key={idx} className="flex items-start gap-2.5 text-xs text-zinc-300 leading-tight">
-                                                    <div className="w-4 h-4 rounded-full bg-[#FF2D87]/15 border border-[#FF2D87]/30 flex items-center justify-center shrink-0 mt-0.5">
-                                                        <Check className="w-2.5 h-2.5 text-[#FF2D87]" />
-                                                    </div>
-                                                    <span>{feat}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-
-                                    <Link href="/pricing" className="block w-full" onClick={onClose}>
-                                        <button className="w-full h-11 flex items-center justify-center gap-1.5 rounded-xl bg-[#FF2D87] hover:bg-[#FF4D9E] text-white text-xs font-semibold transition-all duration-300 shadow-[0_4px_20px_rgba(255,45,135,0.25)] hover:shadow-[0_4px_25px_rgba(255,45,135,0.4)] active:scale-[0.98] cursor-pointer group relative overflow-hidden">
-                                            {/* Shimmer sheen layer using motion */}
-                                            <motion.div
-                                                className="absolute inset-0 w-[50%] h-full bg-gradient-to-r from-transparent via-white/20 to-transparent skew-x-[-20deg]"
-                                                animate={{
-                                                    left: ["-100%", "200%"]
-                                                }}
-                                                transition={{
-                                                    repeat: Infinity,
-                                                    duration: 2.2,
-                                                    ease: "easeInOut",
-                                                    repeatDelay: 1.2
-                                                }}
-                                            />
-                                            <span className="relative z-10 flex items-center gap-1.5">
-                                                {isIndia ? "View Credit Plans" : "Upgrade Plan"}
-                                                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                                            </span>
-                                        </button>
-                                    </Link>
-                                </motion.div>
-
-                                {/* Track 2: Earn Free Credits — temporarily commented out
-                                <motion.div
-                                    whileHover={{ scale: 1.01, translateY: -2 }}
-                                    className="relative rounded-2xl p-5 bg-zinc-900/40 border border-white/[0.06] hover:border-white/[0.12] transition-all duration-300 flex flex-col justify-between overflow-hidden shadow-lg"
-                                >
-                                    <div>
-                                        <div className="flex items-center gap-2.5 mb-4">
-                                            <div className="w-9 h-9 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-center justify-center">
-                                                <Trophy className="w-4 h-4 text-amber-400" />
-                                            </div>
-                                            <div>
-                                                <h3 className="text-base font-extrabold text-white tracking-wide leading-none">Earn Free Credits</h3>
-                                                <span className="text-[10px] text-zinc-500">No purchase needed</span>
-                                            </div>
-                                        </div>
-
-                                        <div className="mb-4">
-                                            <div className="flex items-baseline gap-1">
-                                                <span className="text-xs font-semibold text-zinc-500">Up to</span>
-                                                <span className="text-3xl font-black text-white tracking-tight">10,000</span>
-                                                <span className="text-[9px] font-semibold text-zinc-400 px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/5 ml-1">free</span>
-                                            </div>
-                                            <p className="text-[10px] text-zinc-500 mt-1.5">
-                                                Complete quick tasks to fuel your creative journey.
-                                            </p>
-                                        </div>
-
-                                        <div className="h-[1px] bg-white/5 my-4" />
-
-                                        <ul className="space-y-3 mb-6">
-                                            {[
-                                                "Tag us on social — up to 50 credits",
-                                                "Give us product feedback — up to 50 credits",
-                                                "Create a review video — up to 100 credits",
-                                            ].map((task, idx) => (
-                                                <li key={idx} className="flex items-start gap-2.5 text-xs text-zinc-300 leading-tight">
-                                                    <div className="w-4 h-4 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center shrink-0 mt-0.5">
-                                                        <Star className="w-2.5 h-2.5 text-amber-400 fill-amber-400" />
-                                                    </div>
-                                                    <span>{task}</span>
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    </div>
-
-                                    <Link href="/free-credits" className="block w-full" onClick={onClose}>
-                                        <button className="w-full h-11 flex items-center justify-center gap-1.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-white border border-white/[0.08] hover:border-white/[0.15] text-xs font-semibold transition-all duration-200 active:scale-[0.98] cursor-pointer group">
-                                            Earn Credits
-                                            <ArrowRight className="w-3.5 h-3.5 text-zinc-400 group-hover:translate-x-0.5 transition-transform" />
-                                        </button>
-                                    </Link>
-                                </motion.div>
-                                */}
-
+                                <Link href="/pricing" className="w-full" onClick={onClose}>
+                                    <button className="w-full h-11 flex items-center justify-center rounded-xl bg-white/[0.03] hover:bg-white/[0.06] text-zinc-300 hover:text-white border border-white/[0.08] hover:border-white/[0.15] text-xs font-bold transition-all duration-250 active:scale-[0.98] cursor-pointer">
+                                        See all plans
+                                    </button>
+                                </Link>
                             </div>
 
                             {/* Trust Footer */}
-                            <div className="flex items-center justify-center gap-2 mt-8 pt-6 border-t border-white/5 relative z-10 text-zinc-500">
-                                <ShieldCheck className="w-4 h-4 text-zinc-500" />
-                                <span className="text-[11px]">Safe, secure payments.</span>
+                            <div className="flex items-center justify-center gap-1.5 mt-6 pt-5 border-t border-white/5 relative z-10 text-zinc-500 text-[10px]">
+                                <ShieldCheck className="w-3.5 h-3.5 text-zinc-600" />
+                                <span>Safe checkout. Cancel anytime.</span>
                             </div>
                         </div>
                     </motion.div>

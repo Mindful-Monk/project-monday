@@ -29,7 +29,11 @@ const formSchema = z.object({
     faceImage: z.string().min(3, "Please upload a thumbnail first"),
 })
 
-export const EnhanceTabContent = () => {
+interface EnhanceTabContentProps {
+    onUpgradeRequired?: () => void;
+}
+
+export const EnhanceTabContent: React.FC<EnhanceTabContentProps> = ({ onUpgradeRequired }) => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
     const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
     const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
@@ -125,7 +129,11 @@ export const EnhanceTabContent = () => {
         const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0)
         if (totalCredits < IMAGE_GENERATION_COST) {
             if (userPlan === 'Free') {
-                setShowWelcomeModal(true)
+                if (onUpgradeRequired) {
+                    onUpgradeRequired()
+                } else {
+                    setShowWelcomeModal(true)
+                }
             } else {
                 setShowCreditMessage(true)
             }
@@ -149,13 +157,13 @@ export const EnhanceTabContent = () => {
         <div>
             <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    <div className='bg-[#1f1f1f] space-y-6 rounded-b-2xl p-4'>
+                    <div className='bg-transparent space-y-6 p-4 md:p-6'>
                         {/* Image Upload / Preview */}
                         <div
                             className={`relative w-full rounded-2xl transition-all duration-300 group
                             ${!faceImage
-                                    ? 'p-1.5 border-2 border-dashed bg-[#1f1f1f] hover:bg-[#242424]'
-                                    : 'p-1.5 bg-[#181818] border border-white/[0.06]'}
+                                    ? 'p-1.5 border-2 border-dashed bg-black/30 hover:bg-black/50'
+                                    : 'p-1.5 bg-black/20 border border-white/[0.06]'}
                             ${isDragOver
                                     ? 'border-[#FF2D87]/60 bg-[#FF2D87]/5'
                                     : !faceImage ? 'border-white/[0.08] hover:border-white/20' : ''}

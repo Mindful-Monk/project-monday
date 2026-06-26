@@ -39,7 +39,7 @@ const SkeletonGrid: React.FC<SkeletonGridProps> = ({ count = 12, columns = 3 }) 
                     {col.map((idx) => (
                         <Skeleton
                             key={idx}
-                            className="w-full rounded-xl"
+                            className="w-full rounded-xl bg-white/5 border border-white/[0.08]"
                             style={{ aspectRatio: '16 / 9' }}
                         />
                     ))}

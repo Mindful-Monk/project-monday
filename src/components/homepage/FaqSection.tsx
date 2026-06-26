@@ -10,10 +10,6 @@ const faqs = [
     a: 'NeamX is an AI thumbnail generator built specifically for YouTube. Type your video title and get a click-worthy thumbnail in under 60 seconds. No design skills. No Canva. No guesswork.',
   },
   {
-    q: 'How do I get started?',
-    a: 'Choose a plan, get your credits instantly, and generate your first thumbnail in under 60 seconds. No design skills needed.',
-  },
-  {
     q: 'How does the AI generate thumbnails?',
     a: 'Type your video title. NeamX reads the topic, mood, and niche — then generates a thumbnail optimized for click-through rate. Every output is YouTube-ready at 1280×720.',
   },
@@ -30,36 +26,12 @@ const faqs = [
     a: 'Yes. Type what you want changed — "make the text bigger," "add fire effects," "change the background." The AI applies edits instantly without starting over.',
   },
   {
-    q: 'What if I don\'t like the result?',
-    a: 'Regenerate with one click, edit with natural language, or try a different style. Most creators find their perfect thumbnail within 2–3 generations.',
-  },
-  {
-    q: 'How do credits work?',
-    a: 'Credits are used when you generate or edit thumbnails. Each generation costs 5-6 credits. Visit the pricing page for full plan details.',
-  },
-  {
-    q: 'Do credits expire?',
-    a: 'Credits reset on your renewal date. Unused credits do not roll over by default.',
-  },
-  {
-    q: 'Can I buy more credits if I run out?',
-    a: 'Yes. You can purchase additional credits anytime without changing your plan.',
-  },
-  {
-    q: 'How do I cancel my subscription?',
-    a: 'Log into your account and cancel directly from settings. No emails. No back and forth.',
-  },
-  {
-    q: 'Does NeamX work in any language?',
-    a: 'Yes. Type your title in any language — Hindi, Spanish, Arabic, Japanese — and NeamX generates the thumbnail with correctly rendered text.',
-  },
-  {
     q: 'Is my face data private?',
     a: 'Yes. Uploaded photos are used only to generate your thumbnails and are never shared, sold, or used to train AI models.',
   },
   {
-    q: 'Does NeamX work for YouTube Shorts?',
-    a: 'Yes. Switch to 9:16 aspect ratio in the generator and NeamX produces a Shorts-optimized thumbnail at the correct dimensions.',
+    q: 'Does NeamX work in any language?',
+    a: 'Yes. Type your title in any language and NeamX generates the thumbnail with correctly rendered text.',
   },
 ]
 

@@ -4,6 +4,7 @@ import React from 'react';
 import { Sparkles, ArrowRight, X } from 'lucide-react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
+import { createPortal } from 'react-dom';
 
 interface UpgradePopupProps {
     isOpen: boolean;
@@ -18,8 +19,11 @@ export const UpgradePopup: React.FC<UpgradePopupProps> = ({
     title = 'Unlock this feature',
     description,
 }) => {
+    const [mounted, setMounted] = React.useState(false);
+
     // Close on Escape
     React.useEffect(() => {
+        setMounted(true);
         if (!isOpen) return;
         const handler = (e: KeyboardEvent) => {
             if (e.key === 'Escape') onClose();
@@ -28,7 +32,9 @@ export const UpgradePopup: React.FC<UpgradePopupProps> = ({
         return () => window.removeEventListener('keydown', handler);
     }, [isOpen, onClose]);
 
-    return (
+    if (!mounted) return null;
+
+    return createPortal(
         <AnimatePresence>
             {isOpen && (
                 <div
@@ -138,6 +144,7 @@ export const UpgradePopup: React.FC<UpgradePopupProps> = ({
                     </motion.div>
                 </div>
             )}
-        </AnimatePresence>
+        </AnimatePresence>,
+        document.body
     );
 };

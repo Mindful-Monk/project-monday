@@ -285,7 +285,7 @@ const BenefitsSection: React.FC = () => {
         {/* SEO keyword paragraph */}
         <div className="max-w-3xl mx-auto mt-12 md:mt-16 text-center px-4">
           <p className="text-xs md:text-sm text-gray-600 leading-relaxed">
-            NeamX is a free AI thumbnail maker built specifically for YouTube creators.
+            NeamX is an AI thumbnail maker built specifically for YouTube creators.
             Unlike general design tools, NeamX generates complete, click-optimized thumbnails
             from just your video title — in under 60 seconds. Whether you create Gaming, Vlog,
             Finance, Fitness, or Tech content, NeamX&apos;s AI is trained on viral thumbnails from

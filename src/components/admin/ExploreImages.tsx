@@ -80,6 +80,50 @@ const ImageModal: React.FC<{
     onClose: () => void;
 }> = ({ image, isOpen, onClose }) => {
     const modalRef = useRef<HTMLDivElement>(null);
+    const [styleName, setStyleName] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!image?.style) {
+            setStyleName(null);
+            return;
+        }
+
+        // If it's not a 24-character hex ID, it's already a friendly name
+        if (!/^[0-9a-fA-F]{24}$/.test(image.style)) {
+            setStyleName(image.style);
+            return;
+        }
+
+        let isMounted = true;
+        const fetchStyleName = async () => {
+            try {
+                const res = await fetch(`/api/styles/${image.style}`);
+                if (res.status === 404) {
+                    if (isMounted) setStyleName("Deleted Style");
+                    return;
+                }
+                if (res.status === 403) {
+                    if (isMounted) setStyleName("Private Style");
+                    return;
+                }
+                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
+                const json = await res.json();
+                if (json.success && json.data?.name) {
+                    if (isMounted) {
+                        setStyleName(json.data.name);
+                    }
+                }
+            } catch (err) {
+                console.warn(`Could not resolve style name for ${image.style}:`, err);
+            }
+        };
+
+        fetchStyleName();
+
+        return () => {
+            isMounted = false;
+        };
+    }, [image?.style]);
 
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
@@ -123,20 +167,17 @@ const ImageModal: React.FC<{
 
     const handleDownload = useCallback(async (url: string, videoTitle: string) => {
         try {
-            const response = await fetch(url);
-            const blob = await response.blob();
-            const downloadUrl = window.URL.createObjectURL(blob);
+            const downloadUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(image.videoTitle || 'image')}`;
             const link = document.createElement('a');
             link.href = downloadUrl;
-            link.download = `${image.videoTitle}`;
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            window.URL.revokeObjectURL(downloadUrl);
         } catch (error) {
-            console.error('Download failed:', error);
+            console.error('Download proxy failed, falling back to direct open:', error);
+            window.open(url, '_blank', 'noopener,noreferrer');
         }
-    }, [image._id]);
+    }, [image.videoTitle]);
 
     const formatTimestamp = (timestamp: string) => {
         return new Date(timestamp).toLocaleDateString('en-US', {
@@ -220,7 +261,15 @@ const ImageModal: React.FC<{
 
                         <div>
                             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Style</h3>
-                            <p className="text-gray-900 dark:text-white">{image.style}</p>
+                            {/^[0-9a-fA-F]{24}$/.test(image.style) && !styleName ? (
+                                <p className="text-gray-900 dark:text-white">
+                                    <span className="font-mono text-xs bg-gray-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded text-gray-500 dark:text-gray-400 select-all">
+                                        {image.style}
+                                    </span>
+                                </p>
+                            ) : (
+                                <p className="text-gray-900 dark:text-white">{styleName || image.style}</p>
+                            )}
                         </div>
 
                         <div>

@@ -39,12 +39,14 @@ type Tab = 'mine' | 'community'
 // ─── Skeleton card (shadcn) ─────────────────────────────────────────────────────
 
 const SkeletonCard = () => (
-    <div className="rounded-2xl overflow-hidden border border-white/[0.06] bg-white/[0.02]">
-        <Skeleton className="aspect-video w-full bg-white/[0.06] rounded-none" />
-        <div className="p-3 space-y-2">
-            <Skeleton className="h-3 w-3/4 bg-white/[0.06]" />
-            <Skeleton className="h-2.5 w-full bg-white/[0.05]" />
-            <Skeleton className="h-2.5 w-2/3 bg-white/[0.04]" />
+    <div className="rounded-2xl overflow-hidden border border-white/[0.06] bg-white/[0.01] backdrop-blur-md">
+        <Skeleton className="aspect-video w-full bg-white/[0.04] rounded-none" />
+        <div className="p-4 space-y-3">
+            <Skeleton className="h-4 w-1/2 bg-white/[0.05] rounded-md" />
+            <div className="flex justify-between items-center">
+                <Skeleton className="h-3.5 w-16 bg-white/[0.04] rounded-md" />
+                <Skeleton className="h-3 w-20 bg-white/[0.03] rounded-md" />
+            </div>
         </div>
     </div>
 )
@@ -63,57 +65,91 @@ const StyleCard = ({
     onUseStyle: (e: React.MouseEvent) => void
     onDelete?: (e: React.MouseEvent) => void
     isOwner?: boolean
-}) => (
-    <motion.div
-        layout
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95 }}
-        transition={{ duration: 0.2 }}
-        onClick={onClick}
-        className="group relative rounded-2xl overflow-hidden border border-white/[0.07] bg-[#161616] hover:border-white/[0.15] transition-all duration-200 cursor-pointer"
-    >
-        {/* Preview image */}
-        <div className="relative aspect-video bg-white/[0.03] overflow-hidden">
-            <Image
-                src={style.previewUrl}
-                alt={style.name}
-                fill
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
-            />
-            {/* Hover overlay with two actions */}
-            <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-all duration-200 flex flex-col items-center justify-center gap-2">
+}) => {
+    const allImages = style.allImages?.length > 0 ? style.allImages : [style.previewUrl]
+    const refCount = allImages.length
 
-            </div>
-            {/* Public/Private badge */}
-            <div className="absolute top-2 left-2">
-                <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold backdrop-blur-md border ${style.isPublic
-                    ? 'bg-emerald-500/20 border-emerald-500/30 text-emerald-400'
-                    : 'bg-zinc-800/80 border-white/10 text-zinc-500'
-                    }`}>
-                    {style.isPublic ? <Globe className="w-2.5 h-2.5" /> : <Lock className="w-2.5 h-2.5" />}
-                    {style.isPublic ? 'Public' : 'Private'}
+    return (
+        <motion.div
+            layout
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            onClick={onClick}
+            className="group relative rounded-2xl overflow-hidden border border-white/[0.06] bg-[#0D0D11]/60 backdrop-blur-md hover:border-[#FF2D87]/30 hover:shadow-[0_0_30px_rgba(255,45,135,0.12)] transition-all duration-300 cursor-pointer flex flex-col justify-between"
+        >
+            {/* Preview image container */}
+            <div className="relative aspect-video bg-white/[0.02] overflow-hidden flex-shrink-0">
+                <Image
+                    src={style.previewUrl}
+                    alt={style.name}
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+
+                {/* Dark gradient overlay at the bottom for readability */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 pointer-events-none" />
+
+                {/* Public/Private badge */}
+                {/* <div className="absolute top-3 left-3 z-10">
+                    <div className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold backdrop-blur-md border ${style.isPublic
+                        ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
+                        : 'bg-zinc-900/70 border-white/10 text-zinc-400'
+                        }`}>
+                        {style.isPublic ? <Globe className="w-3 h-3" /> : <Lock className="w-3 h-3" />}
+                        {style.isPublic ? 'Public' : 'Private'}
+                    </div>
+                </div> */}
+
+                {/* Favorited indicator */}
+                {style.isFavorited && (
+                    <div className="absolute top-3 right-3 z-10">
+                        <div className="p-1.5 rounded-lg bg-black/40 backdrop-blur-md border border-white/10 flex items-center justify-center">
+                            <Heart className="w-3.5 h-3.5 fill-[#FF2D87] text-[#FF2D87]" />
+                        </div>
+                    </div>
+                )}
+
+
+                {/* Hover overlay with elegant action buttons */}
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-[2px] opacity-0 group-hover:opacity-100 transition-all duration-300 flex flex-col items-center justify-center gap-2.5 z-20 pointer-events-none group-hover:pointer-events-auto">
+                    <button
+                        onClick={(e) => {
+                            e.stopPropagation()
+                            onUseStyle(e)
+                        }}
+                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E] text-white text-xs font-bold hover:shadow-[0_0_20px_rgba(255,45,135,0.4)] hover:scale-105 active:scale-95 transition-all"
+                    >
+                        <Wand2 className="w-3.5 h-3.5" />
+                        <span>Use Style</span>
+                    </button>
+
+                    {isOwner && onDelete && (
+                        <button
+                            onClick={(e) => {
+                                e.stopPropagation()
+                                onDelete(e)
+                            }}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 text-[10px] font-bold transition-all hover:scale-105 active:scale-95"
+                        >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete</span>
+                        </button>
+                    )}
                 </div>
             </div>
-            {/* Favorited indicator */}
-            {style.isFavorited && (
-                <div className="absolute top-2 right-2">
-                    <Heart className="w-3.5 h-3.5 fill-[#FF2D87] text-[#FF2D87]" />
-                </div>
-            )}
 
-        </div>
-
-        {/* Info */}
-        <div className="p-3">
-            <div className="flex items-center justify-between gap-2 mb-1">
-                <h3 className="text-sm font-semibold w-full text-white text-center leading-snug line-clamp-1">{style.name}</h3>
+            {/* Info section below image */}
+            <div className="p-4 flex flex-col gap-2 bg-gradient-to-b from-transparent to-white/[0.01]">
+                <h3 className="text-sm font-bold text-white tracking-tight leading-snug group-hover:text-[#FF2D87] transition-colors line-clamp-1">
+                    {style.name}
+                </h3>
             </div>
-
-        </div>
-    </motion.div>
-)
+        </motion.div>
+    )
+}
 
 // ─── Style detail modal ──────────────────────────────────────────────────────────
 
@@ -529,7 +565,49 @@ const StylesPage = () => {
     ]
 
     return (
-        <div className="flex min-h-screen bg-[#0d0d0d]">
+        <div className="relative flex min-h-screen bg-[#08080A] overflow-x-hidden text-sm w-screen">
+            {/* ── Dynamic Glowing Background ── */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+                {/* Subtle Grid Overlay */}
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-50" />
+
+                {/* Glow Blob 1: Top-Right (Pink/Magenta) */}
+                <motion.div
+                    animate={{
+                        x: [0, -30, 0],
+                        y: [0, 40, 0],
+                        scale: [1, 1.1, 1]
+                    }}
+                    transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute -top-[15%] -right-[10%] w-[600px] h-[600px] rounded-full bg-gradient-to-br from-[#FF2D87] to-[#FF8FBE] opacity-[0.08] blur-[80px] will-change-transform transform-gpu"
+                />
+
+                {/* Glow Blob 2: Mid-Left (Purple/Indigo) */}
+                <motion.div
+                    animate={{
+                        x: [0, 40, 0],
+                        y: [0, -30, 0],
+                        scale: [1, 1.15, 1]
+                    }}
+                    transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+                    className="absolute top-[20%] -left-[10%] w-[550px] h-[550px] rounded-full bg-gradient-to-tr from-[#8B5CF6] to-[#6366F1] opacity-[0.06] blur-[80px] will-change-transform transform-gpu"
+                />
+
+                {/* Glow Blob 3: Bottom-Center (Magenta/Violet) */}
+                <motion.div
+                    animate={{
+                        x: [0, -20, 20, 0],
+                        y: [0, -20, 0],
+                        scale: [1, 1.05, 1]
+                    }}
+                    transition={{ duration: 20, repeat: Infinity, ease: "easeInOut", delay: 5 }}
+                    className="absolute -bottom-[10%] left-[20%] w-[800px] h-[600px] rounded-full bg-gradient-to-r from-[#FF2D87] via-[#8B5CF6] to-transparent opacity-[0.07] blur-[90px] will-change-transform transform-gpu"
+                />
+
+                {/* Noise Texture Overlay */}
+                <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\' opacity=\'0.5\'/%3E%3C/svg%3E")' }} />
+            </div>
+
             <Sidebar>
                 <CreateStyleModal
                     open={showCreateModal}
@@ -610,7 +688,7 @@ const StylesPage = () => {
                         )}
 
                         {/* ── Grid ─────────────────────────────────────────────────── */}
-                        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
                             <AnimatePresence mode="popLayout">
                                 {loading && styles.length === 0 ? (
                                     Array.from({ length: 10 }).map((_, i) => <SkeletonCard key={i} />)

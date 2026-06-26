@@ -1,6 +1,7 @@
 import React from 'react';
 import axios from 'axios';
 import { ImageData, youtubeCategories } from '@/types';
+import { Shield, Eye, Lock, Globe, Tag } from 'lucide-react';
 
 interface SuperUserControlsProps {
     image: ImageData;
@@ -47,57 +48,95 @@ const SuperUserControls: React.FC<SuperUserControlsProps> = ({
     };
 
     return (
-        <>
-            <div className="flex items-center gap-2">
-                <label htmlFor="showExploreImageToggle" className="text-sm font-medium">
-                    Show Explore Image:
-                </label>
-                <input
-                    type="checkbox"
-                    id="showExploreImageToggle"
-                    checked={image.showInExplore}
-                    onChange={(e) => handleShowInExploreToggle(e.target.checked)}
-                />
-            </div>
-            
-            <div>
-                <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Is Private:</h3>
-                <p className="text-gray-900 dark:text-white">
-                    {image.isPrivate ? "true" : "false"}
-                </p>
+        <div className="mt-4 p-4 rounded-2xl border border-white/[0.06] bg-white/[0.01] space-y-4 shadow-inner">
+            {/* Header / Title */}
+            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[#FF2D87] font-bold">
+                <Shield size={12} />
+                <span>Admin Controls</span>
             </div>
 
+            {/* Quick Actions Row */}
+            <div className="grid grid-cols-2 gap-3">
+                {/* Explore Toggle Card */}
+                <label 
+                    htmlFor="showExploreImageToggle" 
+                    className="flex items-center justify-between p-2.5 rounded-xl border border-white/[0.05] bg-black/30 cursor-pointer hover:bg-white/[0.02] hover:border-white/[0.08] transition-all duration-200"
+                >
+                    <div className="flex items-center gap-2">
+                        <Eye size={14} className="text-zinc-400" />
+                        <span className="text-[11px] font-medium text-zinc-300">Show in Explore</span>
+                    </div>
+                    <input
+                        type="checkbox"
+                        id="showExploreImageToggle"
+                        checked={image.showInExplore}
+                        onChange={(e) => handleShowInExploreToggle(e.target.checked)}
+                        className="w-3.5 h-3.5 rounded border-white/20 bg-white/[0.03] text-[#FF2D87] focus:ring-0 cursor-pointer accent-[#FF2D87]"
+                    />
+                </label>
+
+                {/* Privacy Badge Card */}
+                <div className="flex items-center justify-between p-2.5 rounded-xl border border-white/[0.05] bg-black/30">
+                    <div className="flex items-center gap-2">
+                        {image.isPrivate ? (
+                            <Lock size={14} className="text-red-400" />
+                        ) : (
+                            <Globe size={14} className="text-green-400" />
+                        )}
+                        <span className="text-[11px] font-medium text-zinc-300">Visibility</span>
+                    </div>
+                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
+                        image.isPrivate 
+                            ? 'bg-red-500/10 text-red-400 border-red-500/20' 
+                            : 'bg-green-500/10 text-green-400 border-green-500/20'
+                    }`}>
+                        {image.isPrivate ? "Private" : "Public"}
+                    </span>
+                </div>
+            </div>
+            
+            {/* Categories Section */}
             <div className="space-y-2">
-                <label className="text-sm font-medium">Categories:</label>
-                <div className="max-h-40 overflow-y-auto border rounded-md p-2 bg-gray-50 dark:bg-gray-800">
-                    {youtubeCategories.map((category) => (
-                        <div key={category} className="flex items-center gap-2 py-1">
-                            <input
-                                type="checkbox"
-                                id={`category-${category}`}
-                                checked={image.category?.includes(category) || false}
-                                onChange={(e) => handleCategoryChange(category, e.target.checked)}
-                                className="rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-                            />
-                            <label 
-                                htmlFor={`category-${category}`} 
-                                className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer"
+                <div className="flex items-center gap-1.5 text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">
+                    <Tag size={12} className="text-zinc-500" />
+                    <span>Categories</span>
+                </div>
+
+                <div className="max-h-36 overflow-y-auto border border-white/[0.06] rounded-xl p-2 bg-black/40 scrollbar-thin scrollbar-thumb-white/10">
+                    {youtubeCategories.map((category) => {
+                        const isChecked = image.category?.includes(category) || false;
+                        return (
+                            <label
+                                key={category} 
+                                htmlFor={`category-${category}`}
+                                className={`flex items-center justify-between px-2.5 py-1.5 rounded-lg cursor-pointer transition-colors duration-150 ${
+                                    isChecked ? 'bg-white/[0.03]' : 'hover:bg-white/[0.01]'
+                                }`}
                             >
-                                {category}
+                                <span className={`text-xs ${isChecked ? 'text-white font-medium' : 'text-zinc-400'}`}>
+                                    {category.charAt(0).toUpperCase() + category.slice(1)}
+                                </span>
+                                <input
+                                    type="checkbox"
+                                    id={`category-${category}`}
+                                    checked={isChecked}
+                                    onChange={(e) => handleCategoryChange(category, e.target.checked)}
+                                    className="w-3.5 h-3.5 rounded border-white/20 bg-white/[0.03] text-[#FF2D87] focus:ring-0 cursor-pointer accent-[#FF2D87]"
+                                />
                             </label>
-                        </div>
-                    ))}
+                        );
+                    })}
                 </div>
                 
                 {image.category && image.category.length > 0 && (
-                    <div className="mt-2">
-                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                            Selected: {image.category.join(', ')}
+                    <div className="px-1">
+                        <p className="text-[10px] text-zinc-500 leading-snug">
+                            <span className="font-semibold text-zinc-400">Selected:</span> {image.category.map(cat => cat.charAt(0).toUpperCase() + cat.slice(1)).join(', ')}
                         </p>
                     </div>
                 )}
             </div>
-        </>
+        </div>
     );
 };
 
