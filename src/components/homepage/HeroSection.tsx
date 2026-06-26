@@ -243,11 +243,11 @@ const HeroSection: React.FC = () => {
 
 
           {/* User count pill */}
-          <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-3xl bg-white/[0.04] border border-white/[0.08]">
+          <div className="flex items-center md:gap-2.5 gap-1 px-3.5 py-2.5 rounded-3xl bg-white/[0.04] border border-white/[0.08]">
             {/* Avatars */}
             <div className="flex -space-x-2">
               {avatars.map((avatar, i) => (
-                <div key={i} className="relative w-7 h-7 rounded-full overflow-hidden border-2 border-[#141414] shadow-sm">
+                <div key={i} className="relative md:w-7 md:h-7 w-5 h-5 rounded-full overflow-hidden border-2 border-[#141414] shadow-sm">
                   <Image
                     src={avatar.src}
                     alt={avatar.alt}
@@ -258,7 +258,7 @@ const HeroSection: React.FC = () => {
                 </div>
               ))}
             </div>
-            <span className="text-sm text-gray-300 font-medium">
+            <span className="md:text-sm text-[11px] text-gray-300 font-medium">
               Trusted by <span className="text-[#FF4D9E] font-semibold tabular-nums">548,291</span> Creators
             </span>
           </div>
@@ -274,10 +274,10 @@ const HeroSection: React.FC = () => {
             id="hero-heading"
             className="text-6xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter mb-4 md:mb-5 leading-[1.05]"
           >
-            Get the Clicks{' '}
+            Viral Thumbnails
             <br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E]">
-              You Deserve
+              in Seconds
             </span>
           </h1>
         </motion.div>
@@ -287,11 +287,11 @@ const HeroSection: React.FC = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.35 }}
-          className="text-sm sm:text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-6 md:mb-10 leading-relaxed px-2 sm:px-0"
+          className="text-xs sm:text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-6 md:mb-10 leading-relaxed px-2 sm:px-0"
         >
-          Type a title. Get a thumbnail that gets clicked.
+          Just type your video title and get viral
           <br />
-          In 60 seconds.
+          thumbnails in 60 seconds.
         </motion.p>
 
         {/* 4 ─ PRODUCT IN HERO — input box + generate CTA / Result */}
@@ -299,7 +299,7 @@ const HeroSection: React.FC = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.45 }}
-          className="max-w-xl mx-auto mb-5"
+          className="md:max-w-xl max-w-xs mx-auto mb-5"
         >
           <AnimatePresence mode="wait">
             {heroState === 'result' && resultThumbnail ? (
@@ -325,7 +325,7 @@ const HeroSection: React.FC = () => {
                 </div>
 
                 {/* Title label */}
-                <p className="text-sm text-gray-400 mb-5 font-medium">
+                <p className="md:text-sm text-xs text-gray-400 mb-5 font-medium">
                   Video Title: &quot;{resultThumbnail.title}&quot;
                 </p>
 
@@ -363,62 +363,50 @@ const HeroSection: React.FC = () => {
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.3 }}
               >
-                <form onSubmit={handleGenerate} className="relative flex flex-col sm:flex-row gap-2 sm:gap-0">
-                  <input
-                    ref={inputRef}
-                    type="text"
-                    value={userHasTyped ? titleInput : displayedText}
-                    onChange={handleInputChange}
-                    onFocus={handleInputFocus}
-                    placeholder={userHasTyped ? "Enter your video title..." : ""}
-                    readOnly={!userHasTyped}
-                    className={`w-full px-5 py-3.5 sm:py-4 sm:pr-52 md:pr-64 rounded-2xl bg-[#141414] border text-white text-base focus:outline-none transition-all ${heroState === 'generating'
-                      ? 'border-[#FF2D87]/40 opacity-80'
-                      : 'border-white/[0.08] placeholder:text-gray-500 focus:border-[#FF2D87]/40 focus:ring-2 focus:ring-[#FF2D87]/20'
-                      }`}
-                    style={!userHasTyped ? { caretColor: 'transparent' } : undefined}
-                  />
-
-                  {/* Blinking cursor for typewriter */}
-                  {!userHasTyped && heroState === 'idle' && (
-                    <span
-                      className="absolute left-6 lg:top-1/2 top-1/4 sm:top-1/2 -translate-y-1/2 text-white text-base pointer-events-none"
-                      style={{ paddingLeft: `${displayedText.length * 0.55}em` }}
-                    >
-                      <span className="animate-pulse text-[#FF2D87]">|</span>
-                    </span>
-                  )}
-
-                  {/* Progress bar overlay — only during generating */}
-                  {heroState === 'generating' && (
-                    <div className="absolute bottom-0 left-0 right-0 h-[3px] mx-2 rounded-b-2xl overflow-hidden">
-                      <div
-                        className="h-full bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E] rounded-b-2xl"
-                        style={{
-                          width: `${progressWidth}%`,
-                          transition: 'width 0.7s ease-out',
-                        }}
-                      />
-                    </div>
-                  )}
-
-                  <Link href='/thumbnail'>
-                    <button
-                      type="submit"
-                      disabled={heroState === 'generating'}
-                      className={`sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2 w-full sm:w-auto px-5 py-3 sm:py-2.5 text-white font-bold text-sm rounded-2xl sm:rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-[#FF2D87]/20 ${heroState === 'generating'
-                        ? 'bg-[#FF2D87]/60 cursor-not-allowed'
-                        : 'bg-[#FF2D87] hover:bg-[#FF4D9E]'
+                <form id='demoForm' onSubmit={handleGenerate} className="relative flex flex-col sm:flex-row gap-2 sm:gap-0">
+                  <div className="relative w-full">
+                    <input
+                      ref={inputRef}
+                      type="text"
+                      id='demoInput'
+                      value={userHasTyped ? titleInput : displayedText}
+                      onChange={handleInputChange}
+                      onFocus={handleInputFocus}
+                      placeholder={userHasTyped ? "Enter your video title..." : ""}
+                      readOnly={!userHasTyped}
+                      className={`w-full px-5 py-3.5 sm:py-4 sm:pr-52 text-xs md:pr-64 rounded-2xl bg-[#141414] border md:text-base focus:outline-none transition-all ${!userHasTyped && heroState === 'idle' ? 'text-transparent select-none' : 'text-white'
+                        } ${heroState === 'generating'
+                          ? 'border-[#FF2D87]/40 opacity-80'
+                          : 'border-white/[0.08] placeholder:text-gray-500 focus:border-[#FF2D87]/40 focus:ring-2 focus:ring-[#FF2D87]/20'
                         }`}
-                    >
-                      <>
-                        <Sparkles className="w-4 h-4" />
-                        <span>Generate Thumbnail</span>
-                      </>
-                    </button>
-                  </Link>
+                      style={!userHasTyped ? { caretColor: 'transparent' } : undefined}
+                    />
 
-                  {/* <button
+                    {/* Natural HTML flow typewriter text & blinking cursor */}
+                    {!userHasTyped && heroState === 'idle' && (
+                      <div className="absolute inset-0 px-5 py-3.5 sm:py-4 text-xs md:text-base text-white pointer-events-none bg-transparent border border-transparent whitespace-pre-wrap select-none text-left flex items-center">
+                        <span>
+                          {displayedText}
+                          <span className="animate-pulse text-[#FF2D87] font-semibold ml-0.5">|</span>
+                        </span>
+                      </div>
+                    )}
+
+                    {/* Progress bar overlay — only during generating */}
+                    {heroState === 'generating' && (
+                      <div className="absolute bottom-0 left-0 right-0 h-[3px] mx-2 rounded-b-2xl overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E] rounded-b-2xl"
+                          style={{
+                            width: `${progressWidth}%`,
+                            transition: 'width 0.7s ease-out',
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  <button
                     type="submit"
                     disabled={heroState === 'generating'}
                     className={`sm:absolute sm:right-2 sm:top-1/2 sm:-translate-y-1/2 w-full sm:w-auto px-5 py-3 sm:py-2.5 text-white font-bold text-sm rounded-2xl sm:rounded-xl transition-colors flex items-center justify-center gap-2 shadow-lg shadow-[#FF2D87]/20 ${heroState === 'generating'
@@ -437,7 +425,7 @@ const HeroSection: React.FC = () => {
                         <span>Generate Thumbnail</span>
                       </>
                     )}
-                  </button> */}
+                  </button>
                 </form>
               </motion.div>
             )}
@@ -454,7 +442,7 @@ const HeroSection: React.FC = () => {
           >
             <Link
               href="/explore/all"
-              className="text-sm text-gray-400 hover:text-white transition-colors font-medium flex items-center gap-1.5"
+              className="md:text-sm text-xs text-gray-400 hover:text-white transition-colors font-medium flex items-center gap-1.5"
             >
               Explore thumbnails
               <ArrowRight className="w-3.5 h-3.5" />

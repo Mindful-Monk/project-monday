@@ -4,15 +4,15 @@ import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 const creators = [
-  { image: "/usedByCreators/5MinuteCrafts.webp", name: "5-Minute Crafts", subs: "82M" },
-  { image: "/usedByCreators/AlejoIgoa.webp", name: "Alejo Igoa", subs: "92M" },
-  { image: "/usedByCreators/MrBeast.webp", name: "MrBeast", subs: "441M" },
-  { image: "/usedByCreators/TopperGuild.webp", name: "Topper Guild", subs: "78M" },
-  { image: "/usedByCreators/MarkRober.webp", name: "Mark Rober", subs: "72M" },
-  { image: "/usedByCreators/URCristiano.webp", name: "Cristiano", subs: "78M" },
+  { image: "/usedByCreators/5MinuteCrafts.webp", name: "5-Minute Crafts", subs: "81M" },
+  { image: "/usedByCreators/AlejoIgoa.webp", name: "Alejo Igoa", subs: "118M" },
+  { image: "/usedByCreators/MrBeast.webp", name: "MrBeast", subs: "504M" },
+  { image: "/usedByCreators/TopperGuild.webp", name: "Topper Guild", subs: "92M" },
+  { image: "/usedByCreators/MarkRober.webp", name: "Mark Rober", subs: "79M" },
+  { image: "/usedByCreators/URCristiano.webp", name: "Cristiano", subs: "81M" },
   { image: "/usedByCreators/DudePerfect.webp", name: "Dude Perfect", subs: "62M" },
-  { image: "/usedByCreators/FedeVigevani.webp", name: "Fede Vigevani", subs: "70M" },
-  { image: "/usedByCreators/PANDABOI.webp", name: "PANDA BOI", subs: "60M" },
+  { image: "/usedByCreators/FedeVigevani.webp", name: "Fede Vigevani", subs: "75M" },
+  { image: "/usedByCreators/PANDABOI.webp", name: "PANDA BOI", subs: "63M" },
 ];
 
 const CreatorsScroll = () => {
@@ -27,16 +27,26 @@ const CreatorsScroll = () => {
       </div>
 
       {/* 2. Scroll Container */}
-      <div className="relative flex w-full">
+      <div className="relative flex w-full overflow-hidden">
 
         {/* Left/Right Fades (Crucial for the 'infinite' look) */}
         <div className="absolute left-0 top-0 bottom-0 w-32 z-20 bg-linear-to-r from-black via-black/80 to-transparent pointer-events-none" />
         <div className="absolute right-0 top-0 bottom-0 w-32 z-20 bg-linear-to-l from-black via-black/80 to-transparent pointer-events-none" />
 
-        <div className="flex animate-infinite-scroll hover:[animation-play-state:paused]">
-          {[...creators, ...creators].map((creator, idx) => (
-            <CreatorItem key={idx} creator={creator} />
-          ))}
+        <div className="flex w-max">
+          {/* Track 1: Original items */}
+          <div className="flex animate-infinite-scroll shrink-0">
+            {creators.map((creator, idx) => (
+              <CreatorItem key={`a-${idx}`} creator={creator} />
+            ))}
+          </div>
+
+          {/* Track 2: Cloned items for seamless loop */}
+          <div className="flex animate-infinite-scroll shrink-0" aria-hidden="true">
+            {creators.map((creator, idx) => (
+              <CreatorItem key={`b-${idx}`} creator={creator} />
+            ))}
+          </div>
         </div>
       </div>
     </section>
@@ -45,10 +55,10 @@ const CreatorsScroll = () => {
 
 // --- Sub-Component ---
 const CreatorItem = ({ creator }: { creator: any }) => (
-  <div className="flex items-center gap-4 mx-8 group cursor-default min-w-max opacity-60 hover:opacity-100 transition-opacity duration-300">
+  <div className="flex items-center gap-4 mx-8 cursor-default min-w-max">
 
-    {/* Avatar with B&W -> Color effect */}
-    <div className="relative w-12 h-12 rounded-full overflow-hidden grayscale group-hover:grayscale-0 transition-all duration-500 ring-2 ring-transparent group-hover:ring-purple-500/50">
+    {/* Avatar */}
+    <div className="relative w-12 h-12 rounded-full overflow-hidden border border-white/[0.08]">
       <Image
         src={creator.image}
         alt={creator.name}
@@ -59,7 +69,7 @@ const CreatorItem = ({ creator }: { creator: any }) => (
 
     {/* Text Info */}
     <div className="flex flex-col">
-      <span className="text-white font-bold text-lg tracking-tight group-hover:text-purple-400 transition-colors">
+      <span className="text-white font-bold text-lg tracking-tight">
         {creator.name}
       </span>
       <span className="text-gray-500 text-xs font-mono">

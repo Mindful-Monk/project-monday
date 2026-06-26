@@ -1,7 +1,18 @@
 "use client"
 import React, { useState, useEffect, Suspense } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Wand2, Pencil, ImagePlus, Sparkles, X, Loader2 } from 'lucide-react'
+import { Wand2, Pencil, ImagePlus, Sparkles, X, Loader2, Check, Palette } from 'lucide-react'
+
+interface StyleDoc {
+    _id: string
+    name: string
+    description: string
+    allImages: string[]
+    previewUrl: string
+    isPublic: boolean
+    tags: string[]
+    category: string
+}
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
@@ -31,6 +42,14 @@ import { GenerationErrorDisplay } from '@/components/thumbnail-generate/Generati
 import ParticleBackground from '@/components/ParticleBackground'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { InputModeSelector, InputMode } from '@/components/thumbnail-generate/InputModeSelector'
+import Image from 'next/image'
+import ExploreImages from '@/components/ExploreImages'
+import dynamic from 'next/dynamic'
+
+const InlineUpgradeWall = dynamic(
+    () => import('@/components/InlineUpgradeWall').then(mod => mod.InlineUpgradeWall),
+    { ssr: false, loading: () => null }
+)
 
 const Page = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
@@ -40,6 +59,8 @@ const Page = () => {
     const [showCreditMessage, setShowCreditMessage] = useState(false)
     const [showSubscriptionMessage, setShowSubscriptionMessage] = useState(false)
     const [showWelcomeModal, setShowWelcomeModal] = useState(false)
+    const [showInlineUpgrade, setShowInlineUpgrade] = useState(false)
+    const [isMockLoading, setIsMockLoading] = useState(false)
     const [modelVersion, setModelVersion] = useState("V4")
     const [showV4Banner, setShowV4Banner] = useState(true)
     const [showStylesPromo, setShowStylesPromo] = useState(true)
@@ -49,6 +70,44 @@ const Page = () => {
     const typewriterPlaceholder = useTypewriterPlaceholder()
     const { data: session, status, update } = useSession()
     const toast = useToast()
+
+    // Showcase styles state
+    const [showcaseStyles, setShowcaseStyles] = useState<StyleDoc[]>([])
+    const [showcaseLoading, setShowcaseLoading] = useState(true)
+
+    useEffect(() => {
+        const loadShowcaseStyles = async () => {
+            try {
+                // Fetch both mine and community styles in parallel to show all styles
+                const [mineRes, communityRes] = await Promise.all([
+                    fetch('/api/styles?tab=mine&page=1'),
+                    fetch('/api/styles?tab=community&page=1')
+                ])
+
+                const [mineJson, communityJson] = await Promise.all([
+                    mineRes.json(),
+                    communityRes.json()
+                ])
+
+                let combined: StyleDoc[] = []
+                if (mineJson.success) {
+                    combined = [...mineJson.data]
+                }
+                if (communityJson.success) {
+                    combined = [...combined, ...communityJson.data]
+                }
+
+                // Deduplicate by style ID to prevent overlap
+                const unique = Array.from(new Map(combined.map(item => [item._id, item])).values())
+                setShowcaseStyles(unique)
+            } catch (err) {
+                console.error("Failed to load showcase styles", err)
+            } finally {
+                setShowcaseLoading(false)
+            }
+        }
+        loadShowcaseStyles()
+    }, [])
 
     const form = useForm<FormData>({
         resolver: zodResolver(formSchema),
@@ -120,6 +179,23 @@ const Page = () => {
         showSuccessToast: toast.showSuccess,
     })
 
+    const handleUpgradeRequired = React.useCallback(() => {
+        setShowInlineUpgrade(true)
+        setIsMockLoading(true)
+        // Scroll to the Upgrade Wall smoothly
+        setTimeout(() => {
+            const wall = document.getElementById('upgrade-wall')
+            if (wall) {
+                wall.scrollIntoView({ behavior: 'smooth', block: 'center' })
+            }
+        }, 100)
+
+        // Transition from mock loading to locked wall after 3 seconds
+        setTimeout(() => {
+            setIsMockLoading(false)
+        }, 3000)
+    }, [])
+
     const onSubmit = async (data: FormData) => {
         if (status !== "authenticated") {
             return
@@ -170,10 +246,10 @@ const Page = () => {
 
         const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
         const userPlan = session?.user.subscriptionPlan || 'Free';
-        // Free users with insufficient credits get the welcome/upgrade modal.
+        // Free users with insufficient credits get the Upgrade Wall shown inline below the generate box.
         // Paid users get the standard "buy credits" message.
         if (userPlan === 'Free' && totalCredits < parseInt(creditCost)) {
-            setShowWelcomeModal(true)
+            handleUpgradeRequired()
             return
         }
         if (totalCredits < parseInt(creditCost)) {
@@ -191,7 +267,48 @@ const Page = () => {
     }
 
     return (
-        <div className='relative text-sm w-screen bg-[#0d0d0d]  min-h-screen'>
+        <div className='relative text-sm w-screen bg-[#08080A] min-h-screen overflow-x-hidden'>
+            {/* ── Dynamic Glowing Background ── */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+                {/* Subtle Grid Overlay */}
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-50" />
+
+                {/* Glow Blob 1: Top-Right (Pink/Magenta) */}
+                <motion.div
+                    animate={{
+                        x: [0, -30, 0],
+                        y: [0, 40, 0],
+                        scale: [1, 1.1, 1]
+                    }}
+                    transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute -top-[15%] -right-[10%] w-[600px] h-[600px] rounded-full bg-gradient-to-br from-[#FF2D87] to-[#FF8FBE] opacity-[0.08] blur-[80px] will-change-transform transform-gpu"
+                />
+
+                {/* Glow Blob 2: Mid-Left (Purple/Indigo) */}
+                <motion.div
+                    animate={{
+                        x: [0, 40, 0],
+                        y: [0, -30, 0],
+                        scale: [1, 1.15, 1]
+                    }}
+                    transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+                    className="absolute top-[20%] -left-[10%] w-[550px] h-[550px] rounded-full bg-gradient-to-tr from-[#8B5CF6] to-[#6366F1] opacity-[0.06] blur-[80px] will-change-transform transform-gpu"
+                />
+
+                {/* Glow Blob 3: Bottom-Center (Magenta/Violet) */}
+                <motion.div
+                    animate={{
+                        x: [0, -20, 20, 0],
+                        y: [0, -20, 0],
+                        scale: [1, 1.05, 1]
+                    }}
+                    transition={{ duration: 20, repeat: Infinity, ease: "easeInOut", delay: 5 }}
+                    className="absolute -bottom-[10%] left-[20%] w-[800px] h-[600px] rounded-full bg-gradient-to-r from-[#FF2D87] via-[#8B5CF6] to-transparent opacity-[0.07] blur-[90px] will-change-transform transform-gpu"
+                />
+
+                {/* Noise Texture Overlay */}
+                <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\' opacity=\'0.5\'/%3E%3C/svg%3E")' }} />
+            </div>
 
             <Sidebar>
                 {/* <UpdatePopup2 /> */}
@@ -221,16 +338,19 @@ const Page = () => {
 
                     <div className='md:mx-6 mx-3 relative'>
 
-                        <div className="text-center mt-16 md:mt-30 mb-10 md:mb-20">
-                            <h2 className="text-xl sm:text-2xl md:text-4xl font-bold tracking-tighter mb-4 md:mb-6 text-white px-2">
-                                Generate Thumbnail
-                            </h2>
+                        <div className="text-center mt-12 md:mt-20 mb-8 md:mb-12 flex flex-col items-center">
+
+                            {/* Main Title */}
+                            <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight mb-2.5 md:mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-400 px-2 leading-tight">
+                                Ready to Create?
+                            </h1>
+
                         </div>
 
                         {/* Form Container */}
                         <div className='max-w-4xl mx-auto'>
                             {/* ── Mode Tabs ── (outside all forms) */}
-                            <div className="flex items-end gap-0.5">
+                            <div className="flex items-end ">
                                 {([
                                     { id: 'generate', label: 'Generate', icon: <ImagePlus size={13} strokeWidth={2} /> },
                                     { id: 'edit', label: 'Edit', icon: <Pencil size={13} strokeWidth={2} /> },
@@ -241,16 +361,16 @@ const Page = () => {
                                         type="button"
                                         onClick={() => setActiveTab(tab.id)}
                                         className={`
-                                            relative -mb-px z-10 flex items-center gap-1.5 md:gap-2 px-3 md:px-4 py-2 md:py-2.5
-                                            rounded-t-xl text-[12px] md:text-[13px] font-medium border
-                                            transition-colors duration-200 cursor-pointer select-none
+                                            relative -mb-[1px] z-10 flex items-center gap-1.5 md:gap-2 px-4 md:px-5 py-2.5 md:py-3
+                                            rounded-t-2xl text-[12px] md:text-[13px] font-semibold border-t border-l border-r
+                                            transition-all duration-200 cursor-pointer select-none
                                             ${activeTab === tab.id
-                                                ? 'bg-[#1f1f1f] text-white border-transparent'
-                                                : 'bg-[#141414] text-white/35 border-white/[0.06] hover:text-white/55 hover:bg-[#0d0d0d]'
+                                                ? 'bg-[#121214]/80 text-white border-white/[0.08] backdrop-blur-xl shadow-[-4px_-4px_10px_rgba(0,0,0,0.2)]'
+                                                : 'bg-black/40 text-white/70 border-white/[0.03] hover:text-white hover:bg-[#121214]/30'
                                             }
                                         `}
                                     >
-                                        <span className={activeTab === tab.id ? 'text-white' : 'text-white/25'}>
+                                        <span className={activeTab === tab.id ? 'text-white' : 'text-white/70'}>
                                             {tab.icon}
                                         </span>
                                         {tab.label}
@@ -259,7 +379,7 @@ const Page = () => {
                             </div>
 
                             {/* Tab card body — all 3 tabs always mounted, rendering deferred via content-visibility */}
-                            <div className="rounded-b-3xl rounded-tr-3xl overflow-hidden">
+                            <div className="rounded-b-3xl rounded-tr-3xl border border-white/[0.08] bg-[#121214]/80 backdrop-blur-xl shadow-2xl shadow-black/80 overflow-hidden">
 
                                 {/* Generate tab */}
                                 <div
@@ -269,8 +389,8 @@ const Page = () => {
                                     }
                                 >
                                     <Form {...form}>
-                                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-0 bg-[#1f1f1f]">
-                                            <div className='px-3 py-3 md:px-5 md:py-4'>
+                                        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-0 bg-transparent">
+                                            <div className='px-4 py-4 md:px-6 md:py-5'>
                                                 {/* Main Input — changes based on inputMode */}
                                                 <FormField
                                                     control={form.control}
@@ -328,7 +448,7 @@ const Page = () => {
                                                 />
 
                                                 {/* Options Bar */}
-                                                <div className='flex flex-col md:flex-row md:justify-between md:items-center gap-3'>
+                                                <div className='flex flex-col md:flex-row md:justify-between md:items-center gap-3 border-white/[0.06] pt-4 mt-3'>
                                                     <div className='flex flex-wrap gap-1.5 md:gap-2'>
                                                         <TextFieldSection form={form} userPlan={session?.user.subscriptionPlan} />
                                                         <FaceFieldSection form={form} />
@@ -364,7 +484,7 @@ const Page = () => {
                                     }
                                 >
                                     <Suspense fallback={null}>
-                                        <EditTabContent />
+                                        <EditTabContent onUpgradeRequired={handleUpgradeRequired} />
                                     </Suspense>
                                 </div>
 
@@ -376,15 +496,113 @@ const Page = () => {
                                     }
                                 >
                                     <Suspense fallback={null}>
-                                        <EnhanceTabContent />
+                                        <EnhanceTabContent onUpgradeRequired={handleUpgradeRequired} />
                                     </Suspense>
                                 </div>
 
                             </div>
                         </div>
 
+                        {/* Redesigned Inline Upgrade Wall */}
+                        <InlineUpgradeWall isVisible={showInlineUpgrade} isMockLoading={isMockLoading} />
+
+                        {/* Styles Showcase Section — Generate tab only, shown only when idle */}
+                        {status === 'authenticated' && activeTab === 'generate' && !isLoading && !generatedCompressedImage && session?.user?.subscriptionPlan !== 'Free' && !errorInfo && (
+                            <div className="max-w-6xl mx-auto mt-60 mb-10 px-1">
+                                <div className="text-center mb-10">
+                                    <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-400 px-2 leading-tight">
+                                        Choose Popular Styles
+                                    </h3>
+                                </div>
+
+                                {showcaseLoading ? (
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
+                                        {Array.from({ length: 3 }).map((_, i) => (
+                                            <div key={i} className="space-y-2">
+                                                <div className="aspect-video w-full rounded-2xl bg-white/[0.02] border border-white/[0.05] animate-pulse" />
+                                                <div className="h-3 bg-white/[0.05] rounded-md w-2/3 mx-auto animate-pulse" />
+                                            </div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 justify-center">
+                                        {showcaseStyles.map((style) => {
+                                            const isSelected = form.watch('style') === style._id;
+                                            return (
+                                                <motion.button
+                                                    key={style._id}
+                                                    type="button"
+                                                    whileHover={{ scale: 1.03, y: -2 }}
+                                                    whileTap={{ scale: 0.98 }}
+                                                    onClick={() => {
+                                                        if (isSelected) {
+                                                            form.setValue('style', '')
+                                                            form.setValue('styleName', undefined)
+                                                            form.setValue('styleImages', undefined)
+                                                            form.setValue('styleDescription', undefined)
+                                                        } else {
+                                                            form.setValue('style', style._id)
+                                                            form.setValue('styleName', style.name)
+                                                            form.setValue('styleImages', style.allImages.slice(0, 3))
+                                                            form.setValue('styleDescription', style.description)
+                                                        }
+                                                    }}
+                                                    className="flex flex-col items-center text-center group cursor-pointer focus:outline-none"
+                                                >
+                                                    <div className={`
+                                                        relative aspect-video w-full rounded-2xl overflow-hidden border transition-all duration-300 shadow-md
+                                                        ${isSelected
+                                                            ? 'border-[#FF2D87] shadow-[0_0_15px_rgba(255,45,135,0.25)]'
+                                                            : 'border-white/[0.06] hover:border-white/[0.15]'
+                                                        }
+                                                    `}>
+                                                        <Image
+                                                            src={style.previewUrl}
+                                                            alt={style.name}
+                                                            fill
+                                                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 400px"
+                                                            className="object-cover"
+                                                        />
+
+                                                        {isSelected && (
+                                                            <div className="absolute inset-0 bg-[#FF2D87]/10 flex items-center justify-center backdrop-blur-[1px]">
+                                                                <div className="w-7 h-7 rounded-full bg-[#FF2D87] flex items-center justify-center text-white shadow-lg shadow-[#FF2D87]/30">
+                                                                    <Check className="w-4 h-4" strokeWidth={3} />
+                                                                </div>
+                                                            </div>
+                                                        )}
+                                                    </div>
+
+                                                    <span className={`
+                                                        text-sm font-semibold mt-2.5 transition-colors duration-200
+                                                        ${isSelected ? 'text-[#FF2D87]' : 'text-white/60 group-hover:text-white/80'}
+                                                    `}>
+                                                        {style.name}
+                                                    </span>
+                                                </motion.button>
+                                            )
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Explore Community Creations — Generate tab only, shown only to free users when idle */}
+                        {status === 'authenticated' && !showInlineUpgrade && activeTab === 'generate' && !isLoading && !generatedCompressedImage && !errorInfo && session?.user?.subscriptionPlan === 'Free' && (
+                            <div className="max-w-9xl mx-auto md:mt-50 mt-30 mb-12 px-1">
+                                <div className="text-center mb-8">
+
+                                    <h3 className="md:text-3xl text-xl font-semibold text-white/90 tracking-tight">
+                                        See what others are creating
+                                    </h3>
+
+                                </div>
+                                <ExploreImages />
+                            </div>
+                        )}
+
                         {/* Suggestion Prompts — Generate tab only */}
-                        {activeTab === 'generate' && !isLoading && !generatedCompressedImage && (
+                        {/* {activeTab === 'generate' && !isLoading && !generatedCompressedImage && (
                             <div className="max-w-4xl mx-auto mt-5 px-1">
                                 <span className="text-xs text-gray-600 font-medium mb-2.5 block">Try one of these:</span>
                                 <div className="flex flex-col gap-1.5">
@@ -408,7 +626,9 @@ const Page = () => {
                                     ))}
                                 </div>
                             </div>
-                        )}
+                        )} */}
+
+
 
 
 

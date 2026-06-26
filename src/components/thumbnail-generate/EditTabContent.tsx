@@ -35,7 +35,11 @@ const formSchema = z.object({
   aspectRatio: z.string(),
 })
 
-export const EditTabContent = () => {
+interface EditTabContentProps {
+  onUpgradeRequired?: () => void;
+}
+
+export const EditTabContent: React.FC<EditTabContentProps> = ({ onUpgradeRequired }) => {
   const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
   const [generatedCompressedImage, setGeneratedCompressedImage] = useState("")
   const [generatedImageData, setGeneratedImageData] = useState<z.infer<typeof formSchema>>()
@@ -154,7 +158,11 @@ export const EditTabContent = () => {
     if (totalCredits < parseInt(IMAGE_GENERATION_COST)) {
       const userPlan = session?.user.subscriptionPlan || 'Free'
       if (userPlan === 'Free') {
-        setShowWelcomeModal(true)
+        if (onUpgradeRequired) {
+          onUpgradeRequired()
+        } else {
+          setShowWelcomeModal(true)
+        }
       } else {
         setShowCreditMessage(true)
       }
@@ -176,14 +184,14 @@ export const EditTabContent = () => {
   return (
     <div>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 ">
-          <div className='bg-[#1f1f1f] space-y-6 rounded-b-2xl p-4'>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <div className='bg-transparent space-y-6 p-4 md:p-6'>
             {/* Main Image Upload / Preview */}
             <div
               className={`relative w-full rounded-2xl transition-all duration-300 group
               ${!mainImage
-                  ? 'p-1.5 border-2 border-dashed bg-[#1f1f1f] hover:bg-[#242424]'
-                  : 'p-1.5 bg-[#181818] border border-white/[0.06]'}
+                  ? 'p-1.5 border-2 border-dashed bg-black/30 hover:bg-black/50'
+                  : 'p-1.5 bg-black/20 border border-white/[0.06]'}
               ${isDragOver
                   ? 'border-[#FF2D87]/60 bg-[#FF2D87]/5'
                   : !mainImage ? 'border-white/[0.08] hover:border-white/20' : ''}
@@ -219,7 +227,7 @@ export const EditTabContent = () => {
                   </motion.div>
                 )}
               </AnimatePresence>
-
+ 
               {!mainImage ? (
                 <motion.div
                   className="flex flex-col items-center justify-center py-14 cursor-pointer select-none"
@@ -268,7 +276,7 @@ export const EditTabContent = () => {
                 </div>
               )}
             </div>
-
+ 
             {/* Edit Prompt Bar (appears after image upload) */}
             <AnimatePresence>
               <motion.div
@@ -280,7 +288,7 @@ export const EditTabContent = () => {
                 onDragLeave={handleEditDragLeave}
                 onDrop={handleEditDrop}
               >
-                <div className="relative bg-[#1f1f1f] border border-white/[0.06] rounded-2xl flex flex-col overflow-hidden">
+                <div className="relative bg-[#121214]/60 backdrop-blur-md border border-white/[0.08] rounded-2xl flex flex-col overflow-hidden shadow-xl">
                   {/* Drag Overlay */}
                   <AnimatePresence>
                     {isEditDragOver && (

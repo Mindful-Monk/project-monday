@@ -52,11 +52,11 @@ const MenuItem = ({ item, collapsed, isActive, onItemClick }: {
       <button
         onClick={onItemClick}
         className={`
-          group relative w-full flex items-center gap-3 my-0.5 rounded-xl transition-all duration-200 ease-out overflow-hidden
+          group relative w-full flex items-center gap-3 my-2 rounded-xl transition-all duration-250 ease-out overflow-hidden
           ${collapsed ? 'justify-center px-0 py-2.5' : 'px-4 py-2.5'}
           ${isActive
-            ? 'bg-white/[0.04] text-white/80'
-            : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.03]'
+            ? 'bg-white/[0.03] text-white border border-white/[0.03]'
+            : 'text-[#A1A1AA] hover:text-white hover:bg-white/[0.03] border border-transparent hover:border-white/[0.03]'
           }
         `}
       >
@@ -64,10 +64,10 @@ const MenuItem = ({ item, collapsed, isActive, onItemClick }: {
           size={14}
           strokeWidth={1.75}
           className={`
-            relative z-10
+            relative z-10 transition-colors duration-200
             ${isActive
-              ? 'text-white/50'
-              : 'text-white/50'
+              ? 'text-white'
+              : 'text-white/40 group-hover:text-white/70'
             }
           `}
         />
@@ -75,7 +75,7 @@ const MenuItem = ({ item, collapsed, isActive, onItemClick }: {
         {/* Labels — hidden when collapsed */}
         {!collapsed && (
           <div className='relative z-10 flex justify-between w-full items-center'>
-            <span className={`text-[0.8rem] tracking-wide ${isActive ? 'font-semibold' : 'font-medium'}`}>
+            <span className={`text-[0.8rem] tracking-wide transition-colors ${isActive ? 'font-bold text-white' : 'font-medium'}`}>
               {item.name}
             </span>
             {item.label && (
@@ -88,9 +88,6 @@ const MenuItem = ({ item, collapsed, isActive, onItemClick }: {
             )}
           </div>
         )}
-
-        {/* Hover Glow */}
-        {/* <div className="absolute inset-0 bg-linear-to-r from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" /> */}
       </button>
     </Link>
   );
@@ -129,9 +126,10 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
       {/* Mobile Toggle Button */}
       <button
         onClick={() => setMobileOpen(!mobileOpen)}
-        className="md:hidden fixed top-3 left-3 z-50 p-2.5 bg-[#0a0a12]/80 backdrop-blur-xl border border-white/10 text-white rounded-xl shadow-lg hover:bg-white/5 transition-colors"
+        className="md:hidden fixed top-3 left-3 z-50 flex items-center justify-center w-8 h-8 bg-[#0D0D11]/90 backdrop-blur-xl border border-white/[0.08] text-white/90 hover:text-white rounded-xl shadow-md hover:bg-white/[0.05] hover:border-white/[0.15] transition-all duration-200 focus:outline-none"
+        aria-label={mobileOpen ? "Close menu" : "Open menu"}
       >
-        {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+        {mobileOpen ? <X size={16} /> : <Menu size={16} />}
       </button>
 
       {/* Mobile Overlay */}
@@ -146,7 +144,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
       <aside
         className={`
           isolate will-change-transform
-          fixed left-0 top-0 h-full bg-[#141414] drop-shadow-md
+          fixed left-0 top-0 h-full bg-transparent border-r border-white/[0.04] shadow-2xl
           z-50 transition-all duration-300 ease-in-out
           flex flex-col
           ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
@@ -156,9 +154,9 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
       >
 
         {/* Logo Section */}
-        <div className={`relative flex items-center z-10 py-6 ${collapsed ? 'justify-center px-2' : 'px-6 justify-between'}`}>
+        <div className={`relative flex items-center z-10 py-6 ${collapsed ? 'justify-center px-2' : 'px-5'}`}>
           {!collapsed ? (
-            <>
+            <div className="flex items-center gap-2.5">
               <Link href="/" className="flex items-center group transition-transform duration-200 hover:scale-105" aria-label="NeamX">
                 <span className="font-bold text-2xl tracking-tight text-white">Neam</span>
                 <Image
@@ -169,8 +167,10 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                   className="object-contain group-hover:rotate-12 transition-transform duration-300"
                 />
               </Link>
-              <SubscriptionBadge />
-            </>
+              <div className="flex items-center translate-y-[1px]">
+                <SubscriptionBadge />
+              </div>
+            </div>
           ) : (
             <Link href="/" aria-label="NeamX">
               <Image
@@ -190,10 +190,10 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
           <div>
             <div className="space-y-0.5">
               {[
-                { name: 'Thumbnail', icon: ImagePlus, href: '/thumbnail' },
+                { name: 'Create', icon: ImagePlus, href: '/thumbnail' },
                 // { name: 'Image', icon: ImagePlus, href: '/image' },
                 // { name: 'Styles', icon: Palette, href: '/styles' },
-                { name: 'My Generations', icon: FolderOpen, href: '/library' },
+                { name: 'My Thumbnails', icon: FolderOpen, href: '/library' },
                 { name: 'Community', icon: Compass, href: '/explore' },
               ].map((item) => (
                 <MenuItem key={item.name} item={item} collapsed={collapsed} isActive={isMenuItemActive(item.href)} onItemClick={handleItemClick} />
@@ -205,9 +205,9 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                   <>
                     <button
                       onClick={() => setToolsOpen(!toolsOpen)}
-                      className="group relative w-full flex items-center gap-3 rounded-xl transition-all duration-200 ease-out text-[#A1A1AA] hover:text-white hover:bg-white/[0.03] px-4 py-2.5"
+                      className="group relative w-full flex items-center gap-3 rounded-xl transition-all duration-200 ease-out text-[#A1A1AA] hover:text-white hover:bg-white/[0.03] border border-transparent hover:border-white/[0.03] px-4 py-2.5"
                     >
-                      <Wrench size={14} strokeWidth={1.75} className="shrink-0 text-white/50 transition-colors duration-200" />
+                      <Wrench size={14} strokeWidth={1.75} className="shrink-0 text-white/40 group-hover:text-white/70 transition-colors duration-200" />
                       <div className="flex justify-between w-full items-center">
                         <span className="text-[0.8rem] font-medium tracking-wide">Free Tools</span>
                         <ChevronDown size={14} className={`text-[#A1A1AA]/50 transition-transform duration-200 ${toolsOpen ? 'rotate-180' : ''}`} />
@@ -240,7 +240,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
                       side="right"
                       align="start"
                       sideOffset={8}
-                      className="min-w-[160px] p-1.5 bg-[#1a1a1a] border border-white/[0.08] shadow-xl rounded-xl"
+                      className="min-w-[160px] p-1.5 bg-[#121214]/90 backdrop-blur-xl border border-white/[0.08] shadow-2xl rounded-2xl"
                     >
                       <DropdownMenuLabel className="px-2.5 py-1.5 text-[10px] font-semibold text-[#A1A1AA]/50 uppercase tracking-wider">Tools</DropdownMenuLabel>
                       {[
@@ -288,6 +288,31 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
         </nav>
 
+        {/* Upgrade Plan Box - shown to all users except Pro, and hidden when collapsed */}
+        {!collapsed && (user?.subscriptionPlan || 'Free') !== 'Pro' && (user?.subscriptionPlan || 'Free') !== 'Plus' && (
+          <Link href="/pricing" className="block mx-3 mb-4 group/card">
+            <div className="relative p-4 rounded-2xl bg-gradient-to-b from-white/[0.03] to-white/[0.01] border border-white/[0.06] group-hover/card:border-[#FF2D87]/30 transition-all duration-300 overflow-hidden">
+              {/* Subtle glowing background orbs */}
+              <div className="absolute -right-8 -top-8 w-20 h-20 bg-[#FF2D87]/10 rounded-full blur-2xl group-hover/card:bg-[#FF2D87]/15 transition-all duration-300 pointer-events-none" />
+              <div className="absolute -left-8 -bottom-8 w-20 h-20 bg-[#8B5CF6]/10 rounded-full blur-2xl group-hover/card:bg-[#8B5CF6]/15 transition-all duration-300 pointer-events-none" />
+
+              <div className="relative z-10">
+                <div className="flex items-center gap-1.5 mb-1.5">
+                  {/* <Sparkles className="w-3.5 h-3.5 text-[#FF2D87]" /> */}
+                  <span className="text-[11px] font-bold tracking-wider text-white/90 uppercase">Upgrade Plan</span>
+                </div>
+                <p className="text-[10px] text-white/45 leading-normal mb-3 font-medium">
+                  Get higher generations, reference images and more
+                </p>
+                <button className="w-full flex items-center justify-center gap-1 py-1.5 rounded-xl bg-white hover:bg-zinc-100 text-zinc-950 text-[10px] font-bold transition-all duration-200 shadow-[0_4px_12px_rgba(255,255,255,0.05)] cursor-pointer">
+                  Upgrade Now
+                  <ArrowRight className="w-3 h-3 group-hover/card:translate-x-0.5 transition-transform duration-200" />
+                </button>
+              </div>
+            </div>
+          </Link>
+        )}
+
         {/* Collapse Toggle — desktop only */}
         <div className="hidden md:flex relative z-10 px-2 pb-2">
           <button
@@ -313,11 +338,11 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
         <div className="relative z-10 px-2 pb-3 pt-2 border-t border-white/[0.06]">
           <DropdownMenu>
             <DropdownMenuTrigger className="w-full outline-none group">
-              <div className={`flex items-center gap-3 px-2 py-2 rounded-xl transition-all duration-200 hover:bg-white/[0.03] ${collapsed ? 'justify-center' : ''}`}>
+              <div className={`flex items-center gap-3 px-2 py-2 rounded-xl border border-transparent hover:border-white/[0.03] transition-all duration-200 hover:bg-white/[0.03] ${collapsed ? 'justify-center' : ''}`}>
 
                 {/* Avatar */}
                 <div className="relative shrink-0">
-                  <div className="w-7 h-7 rounded-full overflow-hidden bg-[#1a1a1a]">
+                  <div className="w-7 h-7 rounded-full overflow-hidden bg-[#1a1a1a] ring-1 ring-white/10 group-hover:ring-white/20 transition-all">
                     <Image
                       className="w-full h-full object-cover"
                       src={user?.image || "/logo.png"}
@@ -354,7 +379,7 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
             <DropdownMenuContent
               side="top"
-              className="w-56 p-1.5 bg-[#1a1a1a] border border-white/[0.08] shadow-xl rounded-xl mb-1"
+              className="w-56 p-1.5 bg-[#121214]/95 backdrop-blur-xl border border-white/[0.08] shadow-2xl rounded-2xl mb-1"
             >
               <DropdownMenuLabel className="px-2.5 py-1.5 text-[10px] font-semibold text-[#A1A1AA]/50 uppercase tracking-wider">
                 Account

@@ -12,7 +12,7 @@ export interface ImageData {
     aspectRatio: string;
     customInstruction: string;
     modelVersion: string;
-    author: {
+    author?: {
         name: string;
     };
     showInExplore: boolean;

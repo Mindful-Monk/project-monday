@@ -17,7 +17,7 @@ interface GalleryItem {
   niche: string
 }
 
-const niches = ['Gaming', 'Finance', 'Vlogs', 'Tech', 'Education', 'Fitness']
+const niches = ['Gaming', 'Documentary', 'Tutorials', 'Vlogs', 'Education', 'Sports']
 
 const ThumbnailGallerySection: React.FC = () => {
   return (

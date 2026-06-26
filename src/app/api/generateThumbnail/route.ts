@@ -32,9 +32,9 @@ export async function POST(request: NextRequest) {
     if (modelVersion === 'V3') {
       cost = hasFaceImages ? 4 : 3;
     } else if (modelVersion === 'V4') {
-      cost = (hasFaceImages || hasReferenceImages || hasStyle) ? 5 : 4;
+      cost = (hasFaceImages || hasReferenceImages || hasStyle) ? 4 : 3;
     } else if (modelVersion === 'V4_mini') {
-      cost = (hasFaceImages || hasReferenceImages || hasStyle) ? 3 : 2;
+      cost = (hasFaceImages || hasReferenceImages || hasStyle) ? 2 : 1;
     } else {
       cost = 4;
     }
@@ -63,11 +63,6 @@ export async function POST(request: NextRequest) {
     if (userPlan === 'Basic' || userPlan === 'Free') {
       if (payload.aspectRatio && payload.aspectRatio !== '16:9') {
         restrictedFeatures.push('Custom Aspect Ratio');
-      }
-
-      // Basic/Free are locked to V4
-      if (payload.modelVersion && payload.modelVersion !== 'V4') {
-        restrictedFeatures.push('Custom Model Version');
       }
     }
 

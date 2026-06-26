@@ -29,15 +29,74 @@ interface Release {
 /* ── Accurate data from git history ── */
 const releases: Release[] = [
   {
-    version: '4.1.5',
-    date: 'May 27, 2026',
+    version: '4.1.13',
+    date: 'June 26, 2026',
     isLatest: true,
     changes: [
-      { type: 'new', text: 'Thumbnail Virality Scanner — Interactive 3D cognitive vision analyzer mapping visual cortex, attention control, curiosity gap, language network, focus drift, and amygdala emotional cues using a fully interactive, responsive 3D brain model' },
+      { type: 'new', text: 'Community Explore Search & Advanced Filters' },
+      { type: 'new', text: 'Dynamic Style Name Resolution' },
+      { type: 'improved', text: 'Homepage UI & UX Polish' },
+      { type: 'improved', text: 'Generation & Edit Interface Polish' },
+    ],
+  },
+  {
+    version: '4.1.12',
+    date: 'June 23, 2026',
+    changes: [
+      { type: 'removed', text: 'Free Generations Sunset — Disabled the free generation tier, restricting the use of thumbnail creation tools to paid packages or credited users' },
+    ],
+  },
+  {
+    version: '4.1.11',
+    date: 'June 22, 2026',
+    changes: [
+      { type: 'improved', text: 'Virality Scanner & Title Generator — Refined the interface and optimized the backend analysis payload for the Thumbnail Virality Scanner and Video Title Generator' },
+      { type: 'improved', text: 'Sidebar Navigation — Refined navigation structure and active tools in the primary dashboard sidebar' },
+    ],
+  },
+  {
+    version: '4.1.10',
+    date: 'June 20, 2026',
+    changes: [
+      { type: 'fixed', text: 'Resolved a styling issue causing an unintended yellow background tint to appear on text output elements' },
+    ],
+  },
+  {
+    version: '4.1.9',
+    date: 'June 19, 2026',
+    changes: [
+      { type: 'improved', text: 'SEO & UI Refinements — Applied general SEO metadata improvements and reverted the homepage hero headline to its previous layout style' },
+    ],
+  },
+  {
+    version: '4.1.8',
+    date: 'June 2, 2026',
+    changes: [
+      { type: 'fixed', text: 'SEO Fixes — General index optimization warnings and metadata fixes applied' },
+    ],
+  },
+  {
+    version: '4.1.7',
+    date: 'May 30, 2026',
+    changes: [
+      { type: 'improved', text: 'Pricing & Credit Updates — Overhauled pricing packages, updated plan tiers, and removed deprecated free credit messages' },
+    ],
+  },
+  {
+    version: '4.1.6',
+    date: 'May 28, 2026',
+    changes: [
+      { type: 'new', text: 'V4 Mini Model — Added support for the new V4 Mini model and opened access to free tier users' },
+    ],
+  },
+  {
+    version: '4.1.5',
+    date: 'May 27, 2026',
+    changes: [
       { type: 'new', text: 'Thumbnail Downloader — Direct downloader tool at /thumbnail-downloader with automatic resolution options (HD MaxRes, HQ, MQ, Standard, Default) for any YouTube video or Shorts link' },
       { type: 'new', text: 'Custom Brand Styles — Brand new Styles generation feature allows creators to define, save, and apply consistent visual aesthetics across generated thumbnails' },
       { type: 'new', text: 'Free Credits Reward Page — Added dedicated rewards page enabling creators to earn free credits through simple, engaging actions' },
-      { type: 'improved', text: 'V4 Model upgraded to support up to 3 input reference images simultaneously' },
+      { type: 'improved', text: 'V4 Reference Image Capacity — Upgraded the V4 AI model to accept up to 7 input reference images simultaneously (previously capped at 3) for highly customizable composition steering' },
       { type: 'improved', text: 'Unified Generation Workflow — Completely redesigned and unified the dashboard workflow for Thumbnail Edit, Generate, and Image Enhance modes' },
       { type: 'improved', text: 'Explore Community Page — Fully redesigned the public gallery layout for browsing community visual inspiration' },
       { type: 'improved', text: 'Sidebar default state — The Free Tools section in the navigation is now set to remain open by default' },
@@ -93,6 +152,14 @@ const releases: Release[] = [
       { type: 'improved', text: 'Image Enhance with better upscaling and detail recovery' },
       { type: 'new', text: 'Discord and GitHub login options added alongside Google OAuth' },
       { type: 'fixed', text: 'Image enhance endpoint returning 500 on certain input sizes — resolved' },
+    ],
+  },
+  {
+    version: '2.8',
+    date: 'February 5, 2026',
+    changes: [
+      { type: 'improved', text: 'Geographic Credit Policies — Segmented free credit allocations specifically for creators in India, Pakistan, and Bangladesh' },
+      { type: 'fixed', text: 'Pricing & Redirects — Cleaned up pricing redirect loops and unified free access permissions' },
     ],
   },
   {
@@ -187,7 +254,7 @@ export default function ChangelogPage() {
       <main className="relative z-10 max-w-5xl mx-auto px-6 pt-32 pb-40">
 
         {/* ── Page header ── */}
-        <div className="mb-20 border-b border-white/[0.06] pb-12">
+        <div className="my-20 border-b border-white/[0.06] pb-12">
           <p className="text-xs font-mono text-white/30 uppercase tracking-widest mb-4">Updates</p>
           <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-4">
             Changelog

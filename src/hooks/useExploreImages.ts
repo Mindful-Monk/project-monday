@@ -8,15 +8,40 @@ export const useExploreImages = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
-    const fetchImages = useCallback(async (pageNumber: number, category: string = 'all') => {
+    const fetchImages = useCallback(async (
+        pageNumber: number,
+        category: string = 'all',
+        search: string = '',
+        filters?: {
+            modelVersion?: string;
+            aspectRatio?: string;
+            includePerson?: string;
+            sortBy?: string;
+        }
+    ) => {
         if (pageNumber > totalPages && totalPages > 1) return;
 
         setLoading(true);
         setError(null);
 
         try {
+            const modelVer = filters?.modelVersion || 'all';
+            const aspect = filters?.aspectRatio || 'all';
+            const person = filters?.includePerson || 'all';
+            const sort = filters?.sortBy || 'newest';
+
+            const queryParams = new URLSearchParams({
+                page: String(pageNumber),
+                category,
+                search,
+                modelVersion: modelVer,
+                aspectRatio: aspect,
+                includePerson: person,
+                sortBy: sort,
+            });
+
             const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL || ''}/api/getExploreImages?page=${pageNumber}&category=${category}`
+                `${process.env.NEXT_PUBLIC_API_URL || ''}/api/getExploreImages?${queryParams.toString()}`
             );
 
             if (!response.ok) {
@@ -69,18 +94,16 @@ export const useExploreImages = () => {
 export const useDownload = () => {
     const handleDownload = useCallback(async (url: string, fileName?: string) => {
         try {
-            const response = await fetch(url);
-            const blob = await response.blob();
-            const downloadUrl = window.URL.createObjectURL(blob);
+            // Use the server-side download proxy to bypass CORS and force download
+            const downloadUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(fileName || 'image')}`;
             const link = document.createElement('a');
             link.href = downloadUrl;
-            link.download = fileName || 'neamx';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
-            window.URL.revokeObjectURL(downloadUrl);
         } catch (error) {
-            console.error('Download failed:', error);
+            console.error('Download proxy failed, falling back to direct open:', error);
+            window.open(url, '_blank', 'noopener,noreferrer');
         }
     }, []);
 

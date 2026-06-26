@@ -14,6 +14,7 @@ import Sidebar from '@/components/Sidebar';
 import ParticleBackground from '@/components/ParticleBackground';
 import Link from 'next/link';
 import Image from 'next/image';
+import { motion } from 'framer-motion';
 import { useSession } from 'next-auth/react';
 import { Progress } from '@/components/ui/progress';
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage';
@@ -400,23 +401,76 @@ const NeamXKeywordResearch: React.FC = () => {
     };
 
     return (
-        <div className='relative text-sm min-h-screen w-screen bg-[#0d0d0d]'>
+        <div className='relative flex min-h-screen bg-[#08080A] overflow-x-hidden text-sm w-screen'>
+            {/* ── Dynamic Glowing Background ── */}
+            <div className="absolute inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+                {/* Subtle Grid Overlay */}
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-50" />
+
+                {/* Glow Blob 1: Top-Right (Pink/Magenta) */}
+                <motion.div
+                    animate={{
+                        x: [0, -30, 0],
+                        y: [0, 40, 0],
+                        scale: [1, 1.1, 1]
+                    }}
+                    transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+                    className="absolute -top-[15%] -right-[10%] w-[600px] h-[600px] rounded-full bg-gradient-to-br from-[#FF2D87] to-[#FF8FBE] opacity-[0.08] blur-[80px] will-change-transform transform-gpu"
+                />
+
+                {/* Glow Blob 2: Mid-Left (Purple/Indigo) */}
+                <motion.div
+                    animate={{
+                        x: [0, 40, 0],
+                        y: [0, -30, 0],
+                        scale: [1, 1.15, 1]
+                    }}
+                    transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+                    className="absolute top-[20%] -left-[10%] w-[550px] h-[550px] rounded-full bg-gradient-to-tr from-[#8B5CF6] to-[#6366F1] opacity-[0.06] blur-[80px] will-change-transform transform-gpu"
+                />
+
+                {/* Glow Blob 3: Bottom-Center (Magenta/Violet) */}
+                <motion.div
+                    animate={{
+                        x: [0, -20, 20, 0],
+                        y: [0, -20, 0],
+                        scale: [1, 1.05, 1]
+                    }}
+                    transition={{ duration: 20, repeat: Infinity, ease: "easeInOut", delay: 5 }}
+                    className="absolute -bottom-[10%] left-[20%] w-[800px] h-[600px] rounded-full bg-gradient-to-r from-[#FF2D87] via-[#8B5CF6] to-transparent opacity-[0.07] blur-[90px] will-change-transform transform-gpu"
+                />
+
+                {/* Noise Texture Overlay */}
+                <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\' opacity=\'0.5\'/%3E%3C/svg%3E")' }} />
+            </div>
+
             <Sidebar>
-                <div className='relative mb-20 min-h-screen'>
+                <div className='flex-1 flex flex-col min-w-0 relative mb-20 min-h-screen'>
                     {/* Header */}
                     <HeaderDashboard />
 
                     <div className='md:mx-6 mx-3 relative'>
-                        <div className="text-center mt-16 md:mt-30 mb-10 md:mb-20">
-                            <h2 className="text-xl sm:text-2xl md:text-4xl font-bold tracking-tighter mb-4 md:mb-6 text-white px-2">
+                        {/* ─── PAGE HEADER ─── */}
+                        <div className="text-center mt-12 md:mt-20 mb-8 md:mb-12 flex flex-col items-center">
+                            {/* Decorative top badge */}
+                            {/* <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] mb-4 shadow-[0_0_15px_rgba(255,45,135,0.08)]">
+                                <TrendingUp className="w-3 h-3" />
+                                <span>Keyword Researcher</span>
+                            </div> */}
+
+                            <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight mb-3 md:mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-400 px-2 leading-tight">
                                 Find keywords for your video.
-                            </h2>
+                            </h1>
+
+                            <p className="text-zinc-500 text-xs sm:text-sm md:text-base max-w-md mx-auto font-medium leading-relaxed">
+                                Uncover high-volume search terms and optimization insights to rank your content.
+                            </p>
                         </div>
 
                         {/* Input Card — matches thumbnail page card style */}
                         <div className='max-w-3xl mx-auto mb-10'>
-                            <div className="bg-[#1f1f1f] rounded-3xl overflow-hidden">
-                                <div className='px-3 py-3 md:px-5 md:py-4'>
+                            <div className="border border-white/[0.08] bg-[#121214]/80 backdrop-blur-xl shadow-2xl shadow-black/80 rounded-3xl overflow-hidden">
+                                <div className='px-4 py-4 md:px-6 md:py-5'>
                                     {/* Topic input */}
                                     <div className="relative mb-3">
                                         <Search className="absolute left-2 top-1/2 -translate-y-1/2 text-white/20 w-4 h-4 pointer-events-none" />
@@ -432,7 +486,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                     </div>
 
                                     {/* Options bar */}
-                                    <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-3'>
+                                    <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-3  pt-4 mt-3'>
                                         <div className='flex flex-wrap gap-2'>
                                             {/* Count picker */}
                                             <select
@@ -464,16 +518,16 @@ const NeamXKeywordResearch: React.FC = () => {
                                             type="button"
                                             disabled={loading}
                                             onClick={handleSubmit}
-                                            className={`flex items-center justify-center gap-2 h-10 px-5 rounded-2xl font-semibold text-sm transition-all duration-200 ${loading
-                                                ? 'bg-white/10 text-white/30 cursor-not-allowed'
-                                                : 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-[0_0_20px_rgba(255,45,135,0.3)] hover:shadow-[0_0_28px_rgba(255,45,135,0.4)] hover:scale-[1.02] active:scale-[0.98]'
+                                            className={`flex items-center justify-center gap-2 h-10 px-5 rounded-xl font-semibold text-sm transition-all duration-200 ${loading
+                                                ? 'bg-white/5 text-white/30 cursor-not-allowed border border-white/5'
+                                                : 'bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E] text-white hover:shadow-[0_0_20px_rgba(255,45,135,0.4)] hover:scale-[1.02] active:scale-[0.98]'
                                                 }`}
                                         >
                                             {loading ?
                                                 <Loader2 className="w-4 h-4 animate-spin" />
                                                 : ''}
                                             {loading ? 'Analyzing...' : 'Find Keywords'}
-                                            <span className="flex items-center gap-0.5 bg-black/15 px-1.5 py-0.5 rounded-lg text-xs font-mono">
+                                            <span className="flex items-center gap-0.5 bg-black/20 px-1.5 py-0.5 rounded-lg text-[10px] font-bold">
                                                 <Sparkle className="w-3 h-3 fill-current" />
                                                 {isFree ? 'FREE' : KEYWORD_GENERATION_COST}
                                             </span>
@@ -540,7 +594,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                 </div>
 
                                 {/* Skeleton table preview */}
-                                <div className="bg-[#1f1f1f] rounded-2xl border border-white/[0.06] overflow-hidden">
+                                <div className="border border-white/[0.08] bg-[#121214]/80 backdrop-blur-xl shadow-2xl shadow-black/80 rounded-2xl overflow-hidden">
                                     <div className="px-5 py-4 border-b border-white/[0.06] flex items-center justify-between">
                                         <div className="space-y-2">
                                             <Skeleton className="h-5 w-40 bg-white/[0.07]" />
@@ -566,7 +620,7 @@ const NeamXKeywordResearch: React.FC = () => {
 
                         {/* Results */}
                         {results && (
-                            <div className="max-w-5xl mx-auto space-y-6 pb-20">
+                            <div className="max-w-7xl mx-auto space-y-6 pb-20">
                                 {/* Summary Cards */}
                                 {results.data.summary && (
                                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -576,7 +630,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                             { icon: Eye, color: 'text-blue-400', bg: 'bg-blue-500/10', value: results.data.summary.averageSearchVolume.toLocaleString(), label: 'Avg. Volume', tip: 'How many people search these keywords monthly.' },
                                             { icon: BarChart3, color: 'text-amber-400', bg: 'bg-amber-500/10', value: `${results.data.summary.averageDifficulty}%`, label: 'Avg. Difficulty', tip: 'How hard it is to rank for these keywords.' },
                                         ].map(({ icon: Icon, color, bg, value, label, tip }) => (
-                                            <div key={label} className="bg-[#1f1f1f] border border-white/[0.06] rounded-2xl p-4 hover:border-white/[0.10] transition-colors">
+                                            <div key={label} className="bg-[#121214]/50 backdrop-blur-md border border-white/[0.06] hover:border-[#FF2D87]/30 hover:shadow-[0_0_15px_rgba(255,45,135,0.06)] hover:bg-[#121214]/85 rounded-2xl p-4 transition-all duration-300">
                                                 <div className={`w-8 h-8 ${bg} rounded-xl flex items-center justify-center mb-3`}>
                                                     <Icon className={`w-4 h-4 ${color}`} />
                                                 </div>
@@ -591,7 +645,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                 )}
 
                                 {/* Keywords Table */}
-                                <div className="bg-[#1f1f1f] rounded-2xl border border-white/[0.06] overflow-hidden">
+                                <div className="border border-white/[0.08] bg-[#121214]/80 backdrop-blur-xl shadow-2xl shadow-black/80 rounded-2xl overflow-hidden">
                                     <div className="px-5 py-4 border-b border-white/[0.06]">
                                         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                                             <div>
@@ -816,7 +870,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                 </div>
 
                                 {/* Quick Insights */}
-                                <div className="bg-[#1f1f1f] rounded-2xl border border-[#FF2D87]/15 p-5">
+                                <div className="border border-[#FF2D87]/20 bg-[#121214]/60 backdrop-blur-xl shadow-2xl shadow-black/80 rounded-2xl p-5">
                                     <h3 className="text-sm font-semibold text-white mb-4 flex items-center gap-2">
                                         <Sparkles className="w-4 h-4 text-[#FF2D87]" />
                                         Quick Insights
