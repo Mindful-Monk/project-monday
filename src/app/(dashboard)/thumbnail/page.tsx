@@ -507,7 +507,7 @@ const Page = () => {
                         <InlineUpgradeWall isVisible={showInlineUpgrade} isMockLoading={isMockLoading} />
 
                         {/* Styles Showcase Section — Generate tab only, shown only when idle */}
-                        {status === 'authenticated' && activeTab === 'generate' && !isLoading && !generatedCompressedImage && session?.user?.subscriptionPlan !== 'Free' && !errorInfo && (
+                        {status === 'authenticated' && activeTab === 'generate' && !isLoading && !generatedCompressedImage && (session?.user?.subscriptionPlan && session?.user?.subscriptionPlan !== 'Free') && !errorInfo && (
                             <div className="max-w-6xl mx-auto mt-60 mb-10 px-1">
                                 <div className="text-center mb-10">
                                     <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-400 px-2 leading-tight">
@@ -588,7 +588,7 @@ const Page = () => {
                         )}
 
                         {/* Explore Community Creations — Generate tab only, shown only to free users when idle */}
-                        {status === 'authenticated' && !showInlineUpgrade && activeTab === 'generate' && !isLoading && !generatedCompressedImage && !errorInfo && session?.user?.subscriptionPlan === 'Free' && (
+                        {status === 'authenticated' && !showInlineUpgrade && activeTab === 'generate' && !isLoading && !generatedCompressedImage && !errorInfo && (!session?.user?.subscriptionPlan || session?.user?.subscriptionPlan === 'Free') && (
                             <div className="max-w-9xl mx-auto md:mt-50 mt-30 mb-12 px-1">
                                 <div className="text-center mb-8">
 
