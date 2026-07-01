@@ -2,6 +2,9 @@ import dbConnect from "@/dbConnect/dbConnect";
 import { NextResponse } from "next/server";
 import GeneratedImage from "@/models/generatedImage.model";
 import User from "@/models/user.model";
+import { getServerSession } from "next-auth";
+import { authOptions } from "../auth/[...nextauth]/options";
+import mongoose from "mongoose";
 
 interface Pagination {
   currentPage: number;
@@ -13,6 +16,12 @@ interface Pagination {
 export async function GET(request: Request) {
   try {
     await dbConnect();
+
+    // Optional auth — used to compute isLikedByCurrentUser
+    const session = await getServerSession(authOptions);
+    const currentUserId = session?.user?.id
+      ? new mongoose.Types.ObjectId(session.user.id)
+      : null;
 
     const { searchParams } = new URL(request.url);
     const page = parseInt(searchParams.get("page") || "1", 10); // Default to page 1
@@ -75,7 +84,7 @@ export async function GET(request: Request) {
 
     const images = await GeneratedImage.aggregate([
       { $match: queryFilter },
-      { $sort: { createdAt: sortOrder } },
+      { $sort: { pinnedOrder: -1, createdAt: sortOrder } },
       { $skip: skip },
       { $limit: limit },
       {
@@ -93,16 +102,21 @@ export async function GET(request: Request) {
         }
       },
       {
-        $addFields: { // Add new fields or overwrite existing ones
+        $addFields: {
           author: {
             name: "$authorDetails.name",
             avatar: "$authorDetails.avatar"
-          }
+          },
+          likeCount: { $size: { $ifNull: ["$likedBy", []] } },
+          isLikedByCurrentUser: currentUserId
+            ? { $in: [currentUserId, { $ifNull: ["$likedBy", []] }] }
+            : false,
         }
       },
       {
-        $project: { // Remove the temporary authorDetails array if desired
-          authorDetails: 0 // Exclude this field
+        $project: {
+          authorDetails: 0,
+          likedBy: 0,  // Never expose full likedBy array to clients
         }
       }
     ]);

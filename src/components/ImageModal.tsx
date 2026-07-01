@@ -5,11 +5,13 @@ import { useSession } from 'next-auth/react';
 import { ImageData } from '@/types';
 import SuperUserControls from './SuperUserControls';
 import { useDownload } from '@/hooks/useExploreImages';
+import LikeButton from './LikeButton';
 
 interface ImageModalProps {
     image: ImageData;
     isOpen: boolean;
     onClose: () => void;
+    onLikeChange?: (imageId: string, liked: boolean, likeCount: number) => void;
 }
 
 const metaFieldIcons: Record<string, React.ReactNode> = {
@@ -22,7 +24,7 @@ const metaFieldIcons: Record<string, React.ReactNode> = {
     'Date Created': <Calendar size={13} />,
 };
 
-const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
+const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose, onLikeChange }) => {
     const modalRef = useRef<HTMLDivElement>(null);
     const { data: session } = useSession();
     const isSuperUser = session?.user.isSuperUser;
@@ -259,8 +261,18 @@ const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose }) => {
                         </div>
                     </div>
 
-                    {/* Action pane at bottom (Desktop: push to bottom, Mobile: flows naturally) */}
-                    <div className="mt-auto p-5 sm:p-6 border-t border-white/[0.06] bg-[#0d0d12]/98 flex-shrink-0 rounded-b-2xl sm:rounded-b-0 sm:rounded-br-2xl">
+                    {/* Action pane at bottom */}
+                    <div className="mt-auto p-5 sm:p-6 border-t border-white/[0.06] bg-[#0d0d12]/98 flex-shrink-0 rounded-b-2xl sm:rounded-b-0 sm:rounded-br-2xl space-y-3">
+                        {/* Like button */}
+                        <LikeButton
+                            imageId={image._id}
+                            initialLiked={image.isLikedByCurrentUser}
+                            initialCount={image.likeCount}
+                            onLikeChange={(liked, likeCount) =>
+                                onLikeChange?.(image._id, liked, likeCount)
+                            }
+                            variant="modal"
+                        />
                         <button
                             onClick={() => handleDownload(image.url, image.videoTitle)}
                             className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm text-white cursor-pointer transition-all duration-200"

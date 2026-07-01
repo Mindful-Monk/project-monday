@@ -77,7 +77,19 @@ const generatedImageSchema = mongoose.Schema({
     isFreeGeneration: {
         type: Boolean,
         default: false,
-    }
+    },
+
+    // Admin-controlled pin order. 0 = unpinned; higher = appears earlier in explore feed.
+    pinnedOrder: {
+        type: Number,
+        default: 0,
+    },
+
+    // Users who liked this image — stored as ObjectId refs for integrity.
+    likedBy: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+    }],
 
 }, { timestamps: true })
 

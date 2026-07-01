@@ -1,22 +1,26 @@
 import React from 'react';
-import { ArrowDownToLine, Eye } from 'lucide-react';
+import { ArrowDownToLine, Eye, Pin } from 'lucide-react';
 import OptimizedImage from './OptimizedImage';
 import { ImageData } from '../types';
+import LikeButton from './LikeButton';
 
 interface ImageCardProps {
     image: ImageData;
     onImageClick: (image: ImageData) => void;
     onDownload: (url: string, fileName: string) => void;
+    onLikeChange?: (imageId: string, liked: boolean, likeCount: number) => void;
 }
 
 const ImageCard: React.FC<ImageCardProps> = ({
     image,
     onImageClick,
-    onDownload
+    onDownload,
+    onLikeChange,
 }) => {
     const handleDownload = (e: React.MouseEvent) => {
         e.stopPropagation();
-        onDownload(image.url, `${image.videoTitle}`);
+        const filename = image.videoTitle?.trim() || 'thumbnail';
+        onDownload(image.url, filename);
     };
 
     return (
@@ -53,6 +57,24 @@ const ImageCard: React.FC<ImageCardProps> = ({
                     className="w-full block"
                     style={{ display: 'block' }}
                 />
+
+                {/* Pin badge — visible to admin */}
+                {(image.pinnedOrder ?? 0) > 0 && (
+                    <div
+                        className="absolute top-2 left-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-md"
+                        style={{
+                            background: 'rgba(251, 191, 36, 0.15)',
+                            border: '1px solid rgba(251, 191, 36, 0.3)',
+                            backdropFilter: 'blur(8px)',
+                        }}
+                        title={`Pinned #${image.pinnedOrder}`}
+                    >
+                        <Pin size={9} className="text-amber-400" />
+                        <span className="text-[9px] font-bold text-amber-400 uppercase tracking-wider">
+                            {image.pinnedOrder}
+                        </span>
+                    </div>
+                )}
 
                 {/* Hover overlay */}
                 <div
@@ -121,20 +143,30 @@ const ImageCard: React.FC<ImageCardProps> = ({
                 </div>
             </div>
 
-            {/* Video Title */}
-            {image.videoTitle && (
-                <div
-                    className="px-1 mt-2.5 cursor-pointer"
-                    onClick={() => onImageClick(image)}
-                >
+            {/* Title + Like — always rendered so like button is always visible */}
+            <div className="px-1 mt-2.5 flex items-center justify-between gap-2">
+                {image.videoTitle ? (
                     <p
-                        className="text-xs font-semibold text-white/65 tracking-tight leading-snug truncate group-hover:text-[#FF2D87] transition-colors duration-300"
+                        className="text-xs font-semibold text-white/65 tracking-tight leading-snug truncate group-hover:text-[#FF2D87] transition-colors duration-300 cursor-pointer flex-1 min-w-0"
                         title={image.videoTitle}
+                        onClick={() => onImageClick(image)}
                     >
                         {image.videoTitle}
                     </p>
-                </div>
-            )}
+                ) : (
+                    <span className="flex-1" />
+                )}
+
+                <LikeButton
+                    imageId={image._id}
+                    initialLiked={image.isLikedByCurrentUser}
+                    initialCount={image.likeCount}
+                    onLikeChange={(liked, likeCount) =>
+                        onLikeChange?.(image._id, liked, likeCount)
+                    }
+                    variant="card"
+                />
+            </div>
         </div>
     );
 };
