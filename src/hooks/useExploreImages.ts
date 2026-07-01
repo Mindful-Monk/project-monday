@@ -78,6 +78,15 @@ export const useExploreImages = () => {
         setError(null);
     }, []);
 
+    // Patch a single image's like state in-place (used for optimistic updates)
+    const updateImageLike = useCallback((imageId: string, liked: boolean, likeCount: number) => {
+        setImages(prev => prev.map(img =>
+            img._id === imageId
+                ? { ...img, isLikedByCurrentUser: liked, likeCount }
+                : img
+        ));
+    }, []);
+
     return {
         images,
         page,
@@ -87,6 +96,7 @@ export const useExploreImages = () => {
         setPage,
         fetchImages,
         resetImages,
+        updateImageLike,
         setError
     };
 };

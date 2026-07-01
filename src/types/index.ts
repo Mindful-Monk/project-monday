@@ -17,7 +17,10 @@ export interface ImageData {
     };
     showInExplore: boolean;
     isPrivate: boolean;
-    category: string[]
+    category: string[];
+    pinnedOrder?: number;
+    likeCount: number;
+    isLikedByCurrentUser: boolean;
 }
 
 export interface Pagination {

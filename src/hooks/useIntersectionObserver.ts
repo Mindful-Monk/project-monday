@@ -26,7 +26,7 @@ export const useIntersectionObserver = ({
                     onIntersect();
                 }
             },
-            { threshold: 0.1, rootMargin: '140px' }
+            { threshold: 0.1, rootMargin: '800px' }
         );
 
         const currentLoader = loaderRef.current;

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import axios from 'axios';
 import { ImageData, youtubeCategories } from '@/types';
-import { Shield, Eye, Lock, Globe, Tag } from 'lucide-react';
+import { Shield, Eye, Lock, Globe, Tag, Pin, PinOff, Loader2 } from 'lucide-react';
 
 interface SuperUserControlsProps {
     image: ImageData;
@@ -12,6 +12,9 @@ const SuperUserControls: React.FC<SuperUserControlsProps> = ({
     image, 
     onUpdate 
 }) => {
+    const [pinLoading, setPinLoading] = useState(false);
+    const isPinned = (image.pinnedOrder ?? 0) > 0;
+
     const handleShowInExploreToggle = async (newValue: boolean) => {
         try {
             await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/superUserActions/showInExplore`, {
@@ -21,6 +24,21 @@ const SuperUserControls: React.FC<SuperUserControlsProps> = ({
             onUpdate?.();
         } catch (err) {
             console.error('Error updating:', err);
+        }
+    };
+
+    const handlePin = async () => {
+        setPinLoading(true);
+        try {
+            await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/superUserActions/pinImage`, {
+                imageId: image._id,
+                unpin: isPinned,
+            });
+            onUpdate?.();
+        } catch (err) {
+            console.error('Error pinning image:', err);
+        } finally {
+            setPinLoading(false);
         }
     };
 
@@ -54,6 +72,37 @@ const SuperUserControls: React.FC<SuperUserControlsProps> = ({
                 <Shield size={12} />
                 <span>Admin Controls</span>
             </div>
+
+            {/* Pin to Top Row */}
+            <button
+                onClick={handlePin}
+                disabled={pinLoading}
+                className={`w-full flex items-center justify-between p-2.5 rounded-xl border transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed ${
+                    isPinned
+                        ? 'bg-amber-500/10 border-amber-500/25 hover:bg-amber-500/15'
+                        : 'bg-black/30 border-white/[0.05] hover:bg-white/[0.02] hover:border-white/[0.08]'
+                }`}
+            >
+                <div className="flex items-center gap-2">
+                    {pinLoading ? (
+                        <Loader2 size={14} className="animate-spin text-zinc-400" />
+                    ) : isPinned ? (
+                        <PinOff size={14} className="text-amber-400" />
+                    ) : (
+                        <Pin size={14} className="text-zinc-400" />
+                    )}
+                    <span className={`text-[11px] font-medium ${
+                        isPinned ? 'text-amber-300' : 'text-zinc-300'
+                    }`}>
+                        {isPinned ? `Pinned #${image.pinnedOrder}` : 'Pin to Top'}
+                    </span>
+                </div>
+                {isPinned && (
+                    <span className="text-[10px] font-semibold text-amber-500/70 uppercase tracking-wider">
+                        Unpin
+                    </span>
+                )}
+            </button>
 
             {/* Quick Actions Row */}
             <div className="grid grid-cols-2 gap-3">

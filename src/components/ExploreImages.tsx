@@ -24,6 +24,7 @@ const ExploreImages: React.FC = () => {
         setPage,
         fetchImages,
         resetImages,
+        updateImageLike,
         setError
     } = useExploreImages();
 
@@ -368,6 +369,9 @@ const ExploreImages: React.FC = () => {
                                         image={image}
                                         onImageClick={setSelectedImage}
                                         onDownload={handleDownload}
+                                        onLikeChange={(id, liked, likeCount) =>
+                                            updateImageLike(id, liked, likeCount)
+                                        }
                                     />
                                 ))}
                             </MasonryGrid>
@@ -416,6 +420,9 @@ const ExploreImages: React.FC = () => {
                             image={selectedImage}
                             isOpen={!!selectedImage}
                             onClose={() => setSelectedImage(null)}
+                            onLikeChange={(id, liked, likeCount) =>
+                                updateImageLike(id, liked, likeCount)
+                            }
                         />
                     )}
                 </AnimatePresence>
