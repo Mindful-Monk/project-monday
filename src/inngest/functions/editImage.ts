@@ -45,7 +45,7 @@ async function generateEditedImage(data: any): Promise<Buffer> {
         if (!OPENROUTER_API_KEY) throw new Error("OPENROUTER_API_KEY not set");
 
         const res = await axios.post(OPENROUTER_URL, {
-            model: "google/gemini-3.1-flash-image-preview",
+            model: "google/gemini-3.1-flash-image",
             messages: [{ role: "user", content: openRouterParts }],
             modalities: ["image", "text"],
         }, {
@@ -103,7 +103,7 @@ async function generateEditedImage(data: any): Promise<Buffer> {
 
         const client = new GoogleGenAI({ vertexai: true, project: process.env.GOOGLE_CLOUD_PROJECT_ID, location: process.env.GOOGLE_CLOUD_LOCATION });
         const response = await client.models.generateContent({
-            model: "gemini-3.1-flash-image-preview",
+            model: "gemini-3.1-flash-image",
             contents: [{ role: "user", parts: vertexParts }],
             config: { responseModalities: [Modality.TEXT, Modality.IMAGE], tools: [{ googleSearch: {} }], imageConfig: { aspectRatio, imageSize: "1K" } },
         });
