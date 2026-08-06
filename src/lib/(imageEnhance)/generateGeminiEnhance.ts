@@ -11,7 +11,7 @@ const client = new GoogleGenAI({
     location: location,
 });
 
-const model = 'gemini-3.1-flash-image-preview';
+const model = 'gemini-3.1-flash-image';
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
@@ -94,7 +94,7 @@ async function generateGeminiEnhance({ data }: any) {
 
         try {
             const requestData = {
-                model: "google/gemini-3-pro-image-preview",
+                model: "google/gemini-3-pro-image",
                 messages: [
                     {
                         role: "user",
