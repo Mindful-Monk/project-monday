@@ -432,7 +432,6 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
       {/* Main Content Area */}
       <main className="flex-1 overflow-auto relative scrollbar-thin scrollbar-thumb-white/10 scrollbar-track-transparent">
-        <div className="absolute inset-0 pointer-events-none bg-[url('/noise.png')] opacity-[0.02]" />
         {children}
       </main>
     </div>

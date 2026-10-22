@@ -177,3 +177,29 @@
     transform: translateY(-50%);
   }
 }
+/* ── Thumbnail page: ambient glow blobs ──
+   Compositor-only transform animations on radial-gradient layers (no blur filter). */
+@keyframes glowDrift1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-30px, 40px, 0) scale(1.1); }
+}
+@keyframes glowDrift2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(40px, -30px, 0) scale(1.15); }
+}
+@keyframes glowDrift3 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33%      { transform: translate3d(-20px, -20px, 0) scale(1.05); }
+  66%      { transform: translate3d(20px, -10px, 0) scale(1.03); }
+}
+.glow-blob {
+  will-change: transform;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.glow-blob-1 { animation-name: glowDrift1; animation-duration: 15s; }
+.glow-blob-2 { animation-name: glowDrift2; animation-duration: 18s; animation-delay: -2s; }
+.glow-blob-3 { animation-name: glowDrift3; animation-duration: 20s; animation-delay: -5s; }
+@media (prefers-reduced-motion: reduce) {
+  .glow-blob { animation: none; will-change: auto; }
+}

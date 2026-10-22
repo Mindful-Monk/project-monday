@@ -1,6 +1,6 @@
 import React from 'react';
 import { Type, Lock } from 'lucide-react';
-import { UseFormReturn } from 'react-hook-form';
+import { UseFormReturn, useWatch } from 'react-hook-form';
 import {
     Popover,
     PopoverContent,
@@ -68,8 +68,8 @@ export const TextFieldSection: React.FC<TextFieldSectionProps> = ({
     form,
     userPlan,
 }) => {
-    const includeText = form.watch('includeText');
-    const textOnThumbnail = form.watch('textOnThumbnail');
+    const includeText = useWatch({ control: form.control, name: 'includeText' });
+    const textOnThumbnail = useWatch({ control: form.control, name: 'textOnThumbnail' });
     const isLocked = userPlan === 'Basic';
     const configured = isConfigured(includeText!, textOnThumbnail!);
 

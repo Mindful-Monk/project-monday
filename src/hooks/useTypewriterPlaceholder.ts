@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 const PLACEHOLDERS = [
   "I survived 30 days in the jungle",
@@ -14,58 +14,75 @@ const TYPE_SPEED = 45      // ms per character typed
 const DELETE_SPEED = 22    // ms per character deleted
 const PAUSE_AFTER_TYPE = 2000  // ms to hold full text
 const PAUSE_AFTER_DELETE = 400 // ms between phrases
+const IDLE_CHECK = 500     // ms between checks while the placeholder is hidden
 
-export function useTypewriterPlaceholder(): string {
-  const [placeholder, setPlaceholder] = useState('')
-  const [phraseIndex, setPhraseIndex] = useState(0)
-  const [charIndex, setCharIndex] = useState(0)
-  const [isDeleting, setIsDeleting] = useState(false)
-  const [isPaused, setIsPaused] = useState(false)
+/**
+ * Animated typewriter placeholder.
+ *
+ * Writes the `placeholder` attribute directly to the DOM through a ref instead of
+ * React state, so the animation never triggers a React re-render. Attach the
+ * returned ref to the target input/textarea and do NOT pass a `placeholder` prop
+ * while `enabled` is true (React would otherwise overwrite it).
+ */
+export function useTypewriterPlaceholder<T extends HTMLInputElement | HTMLTextAreaElement = HTMLTextAreaElement>(
+  enabled = true,
+) {
+  const ref = useRef<T | null>(null)
 
   useEffect(() => {
-    const current = PLACEHOLDERS[phraseIndex]
+    if (!enabled) return
 
-    if (isPaused) {
-      const timer = setTimeout(() => {
-        setIsPaused(false)
-        setIsDeleting(true)
-      }, PAUSE_AFTER_TYPE)
-      return () => clearTimeout(timer)
-    }
-
-    if (!isDeleting && charIndex < current.length) {
-      // Typing forward
-      const timer = setTimeout(() => {
-        setPlaceholder(current.slice(0, charIndex + 1))
-        setCharIndex((c) => c + 1)
-      }, TYPE_SPEED)
-      return () => clearTimeout(timer)
-    }
-
-    if (!isDeleting && charIndex === current.length) {
-      // Finished typing — pause before deleting
-      setIsPaused(true)
+    // Respect reduced-motion: show a static placeholder, no animation loop.
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      ref.current?.setAttribute('placeholder', PLACEHOLDERS[0])
       return
     }
 
-    if (isDeleting && charIndex > 0) {
-      // Deleting backward
-      const timer = setTimeout(() => {
-        setPlaceholder(current.slice(0, charIndex - 1))
-        setCharIndex((c) => c - 1)
-      }, DELETE_SPEED)
-      return () => clearTimeout(timer)
+    let phraseIndex = 0
+    let charIndex = 0
+    let isDeleting = false
+    let timer: ReturnType<typeof setTimeout>
+    let cancelled = false
+
+    const tick = () => {
+      if (cancelled) return
+      const el = ref.current
+
+      // Placeholder isn't visible (no element, user has typed, or tab hidden) —
+      // skip the work and check again later.
+      if (!el || el.value || document.hidden) {
+        timer = setTimeout(tick, IDLE_CHECK)
+        return
+      }
+
+      const current = PLACEHOLDERS[phraseIndex]
+      let delay: number
+
+      if (!isDeleting) {
+        charIndex++
+        delay = charIndex === current.length ? PAUSE_AFTER_TYPE : TYPE_SPEED
+        if (charIndex === current.length) isDeleting = true
+      } else {
+        charIndex--
+        delay = DELETE_SPEED
+        if (charIndex === 0) {
+          isDeleting = false
+          phraseIndex = (phraseIndex + 1) % PLACEHOLDERS.length
+          delay = PAUSE_AFTER_DELETE
+        }
+      }
+
+      // Never set an empty string — keep a space so the textarea height is stable.
+      el.setAttribute('placeholder', current.slice(0, charIndex) || ' ')
+      timer = setTimeout(tick, delay)
     }
 
-    if (isDeleting && charIndex === 0) {
-      // Done deleting — move to next phrase
-      const timer = setTimeout(() => {
-        setIsDeleting(false)
-        setPhraseIndex((i) => (i + 1) % PLACEHOLDERS.length)
-      }, PAUSE_AFTER_DELETE)
-      return () => clearTimeout(timer)
+    timer = setTimeout(tick, TYPE_SPEED)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
     }
-  }, [charIndex, isDeleting, isPaused, phraseIndex])
+  }, [enabled])
 
-  return placeholder
+  return ref
 }

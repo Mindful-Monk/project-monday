@@ -1,7 +1,7 @@
 "use client"
 import React, { useState, useEffect, Suspense } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
-import { Wand2, Pencil, ImagePlus, Sparkles, X, Loader2, Check, Palette } from 'lucide-react'
+import { AnimatePresence } from 'framer-motion'
+import { Wand2, Pencil, ImagePlus, Loader2, Check } from 'lucide-react'
 
 interface StyleDoc {
     _id: string
@@ -14,14 +14,14 @@ interface StyleDoc {
     category: string
 }
 import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
+import { useForm, useWatch, Control, UseFormSetValue } from "react-hook-form"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation'
 import { useSession } from 'next-auth/react'
 import { useToast } from '@/context/ToastContext'
 import Sidebar from '@/components/Sidebar'
 import { formSchema, FormData } from '@/lib/api/thumbnailGenerateApi'
-import { useCreditCalculation } from '@/hooks/useCreditCalculation'
+import { useCreditCalculation, getCreditCost } from '@/hooks/useCreditCalculation'
 import { useImageGeneration } from '@/hooks/useImageGeneration'
 import { TextFieldSection } from '@/components/thumbnail-generate/TextFieldSection'
 import { FaceFieldSection } from '@/components/thumbnail-generate/FaceFieldSection'
@@ -29,27 +29,124 @@ import { ReferenceImageFieldSection } from '@/components/thumbnail-generate/Refe
 import { StyleFieldSection, CustomInstructionsFieldSection, SettingsPanel } from '@/components/thumbnail-generate/OtherFieldSections'
 import { GenerateButton } from '@/components/thumbnail-generate/GenerateButton'
 import { GeneratedImageDisplay } from '@/components/thumbnail-generate/GeneratedImageDisplay'
-import { StylesPromoVideo } from '@/components/thumbnail-generate/StylesPromoVideo'
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage'
 import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage'
 import { FreeUserWelcomeMessage } from '@/components/FreeUserWelcomeMessage'
 import { useTypewriterPlaceholder } from '@/hooks/useTypewriterPlaceholder'
 import HeaderDashboard from '@/components/HeaderDashboard'
-import UpdatePopup2 from '@/components/UpdatePopup2'
 import { EditTabContent } from '@/components/thumbnail-generate/EditTabContent'
 import { EnhanceTabContent } from '@/components/thumbnail-generate/EnhanceTabContent'
 import { GenerationErrorDisplay } from '@/components/thumbnail-generate/GenerationErrorDisplay'
-import ParticleBackground from '@/components/ParticleBackground'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { InputModeSelector, InputMode } from '@/components/thumbnail-generate/InputModeSelector'
 import Image from 'next/image'
 import ExploreImages from '@/components/ExploreImages'
 import dynamic from 'next/dynamic'
+import DynamicBackground from '@/components/DynamicBackground'
 
 const InlineUpgradeWall = dynamic(
     () => import('@/components/InlineUpgradeWall').then(mod => mod.InlineUpgradeWall),
     { ssr: false, loading: () => null }
 )
+
+/**
+ * Generate button that subscribes to the cost-related fields itself, so changes to
+ * those fields re-render only this button instead of the whole page.
+ */
+const CostAwareGenerateButton = ({ control, isLoading }: { control: Control<FormData>; isLoading: boolean }) => {
+    const creditCost = useCreditCalculation({ control })
+    return <GenerateButton isLoading={isLoading} isDisabled={false} creditCost={creditCost} />
+}
+
+/**
+ * "Choose Popular Styles" grid. Watches the selected style with useWatch so
+ * selecting a style re-renders only this grid.
+ */
+const StylesShowcase = React.memo(function StylesShowcase({
+    control,
+    setValue,
+    styles,
+    loading,
+}: {
+    control: Control<FormData>
+    setValue: UseFormSetValue<FormData>
+    styles: StyleDoc[]
+    loading: boolean
+}) {
+    const selectedStyle = useWatch({ control, name: 'style' })
+
+    if (loading) {
+        return (
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
+                {Array.from({ length: 3 }).map((_, i) => (
+                    <div key={i} className="space-y-2">
+                        <div className="aspect-video w-full rounded-2xl bg-white/[0.02] border border-white/[0.05] animate-pulse" />
+                        <div className="h-3 bg-white/[0.05] rounded-md w-2/3 mx-auto animate-pulse" />
+                    </div>
+                ))}
+            </div>
+        )
+    }
+
+    return (
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 justify-center">
+            {styles.map((style) => {
+                const isSelected = selectedStyle === style._id
+                return (
+                    <button
+                        key={style._id}
+                        type="button"
+                        onClick={() => {
+                            if (isSelected) {
+                                setValue('style', '')
+                                setValue('styleName', undefined)
+                                setValue('styleImages', undefined)
+                                setValue('styleDescription', undefined)
+                            } else {
+                                setValue('style', style._id)
+                                setValue('styleName', style.name)
+                                setValue('styleImages', style.allImages.slice(0, 3))
+                                setValue('styleDescription', style.description)
+                            }
+                        }}
+                        className="flex flex-col items-center text-center group cursor-pointer focus:outline-none transition-transform duration-200 ease-out hover:scale-[1.03] hover:-translate-y-0.5 active:scale-[0.98]"
+                    >
+                        <div className={`
+                            relative aspect-video w-full rounded-2xl overflow-hidden border transition-[border-color,box-shadow] duration-300 shadow-md
+                            ${isSelected
+                                ? 'border-[#FF2D87] shadow-[0_0_15px_rgba(255,45,135,0.25)]'
+                                : 'border-white/[0.06] hover:border-white/[0.15]'
+                            }
+                        `}>
+                            <Image
+                                src={style.previewUrl}
+                                alt={style.name}
+                                fill
+                                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 400px"
+                                className="object-cover"
+                            />
+
+                            {isSelected && (
+                                <div className="absolute inset-0 bg-[#FF2D87]/15 flex items-center justify-center">
+                                    <div className="w-7 h-7 rounded-full bg-[#FF2D87] flex items-center justify-center text-white shadow-lg shadow-[#FF2D87]/30">
+                                        <Check className="w-4 h-4" strokeWidth={3} />
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+
+                        <span className={`
+                            text-sm font-semibold mt-2.5 transition-colors duration-200
+                            ${isSelected ? 'text-[#FF2D87]' : 'text-white/60 group-hover:text-white/80'}
+                        `}>
+                            {style.name}
+                        </span>
+                    </button>
+                )
+            })}
+        </div>
+    )
+})
 
 const Page = () => {
     const [generatedOriginalImage, setGeneratedOriginalImage] = useState("")
@@ -67,7 +164,8 @@ const Page = () => {
     const [inputMode, setInputMode] = useState<InputMode>('videoTitle')
     const [linkLoading, setLinkLoading] = useState(false)
     const [activeTab, setActiveTab] = useState<'generate' | 'edit' | 'enhance'>('generate')
-    const typewriterPlaceholder = useTypewriterPlaceholder()
+    // Animates the textarea placeholder via direct DOM writes (no React re-renders)
+    const typewriterRef = useTypewriterPlaceholder<HTMLTextAreaElement>(inputMode === 'videoTitle')
     const { data: session, status, update } = useSession()
     const toast = useToast()
 
@@ -148,8 +246,6 @@ const Page = () => {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
-    // Use custom hooks
-    const creditCost = useCreditCalculation({ form })
 
     // When model version changes to V3, force inputMode back to videoTitle
     useEffect(() => {
@@ -244,6 +340,7 @@ const Page = () => {
             setLinkLoading(false)
         }
 
+        const creditCost = getCreditCost(data);
         const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
         const userPlan = session?.user.subscriptionPlan || 'Free';
         // Free users with insufficient credits get the Upgrade Wall shown inline below the generate box.
@@ -268,50 +365,9 @@ const Page = () => {
 
     return (
         <div className='relative text-sm w-screen bg-[#08080A] min-h-screen overflow-x-hidden'>
-            {/* ── Dynamic Glowing Background ── */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden z-0" aria-hidden="true">
-                {/* Subtle Grid Overlay */}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-50" />
-
-                {/* Glow Blob 1: Top-Right (Pink/Magenta) */}
-                <motion.div
-                    animate={{
-                        x: [0, -30, 0],
-                        y: [0, 40, 0],
-                        scale: [1, 1.1, 1]
-                    }}
-                    transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
-                    className="absolute -top-[15%] -right-[10%] w-[600px] h-[600px] rounded-full bg-gradient-to-br from-[#FF2D87] to-[#FF8FBE] opacity-[0.08] blur-[80px] will-change-transform transform-gpu"
-                />
-
-                {/* Glow Blob 2: Mid-Left (Purple/Indigo) */}
-                <motion.div
-                    animate={{
-                        x: [0, 40, 0],
-                        y: [0, -30, 0],
-                        scale: [1, 1.15, 1]
-                    }}
-                    transition={{ duration: 18, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-                    className="absolute top-[20%] -left-[10%] w-[550px] h-[550px] rounded-full bg-gradient-to-tr from-[#8B5CF6] to-[#6366F1] opacity-[0.06] blur-[80px] will-change-transform transform-gpu"
-                />
-
-                {/* Glow Blob 3: Bottom-Center (Magenta/Violet) */}
-                <motion.div
-                    animate={{
-                        x: [0, -20, 20, 0],
-                        y: [0, -20, 0],
-                        scale: [1, 1.05, 1]
-                    }}
-                    transition={{ duration: 20, repeat: Infinity, ease: "easeInOut", delay: 5 }}
-                    className="absolute -bottom-[10%] left-[20%] w-[800px] h-[600px] rounded-full bg-gradient-to-r from-[#FF2D87] via-[#8B5CF6] to-transparent opacity-[0.07] blur-[90px] will-change-transform transform-gpu"
-                />
-
-                {/* Noise Texture Overlay */}
-                <div className="absolute inset-0 opacity-[0.025]" style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg viewBox=\'0 0 256 256\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noise\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'4\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noise)\' opacity=\'0.5\'/%3E%3C/svg%3E")' }} />
-            </div>
+            <DynamicBackground />
 
             <Sidebar>
-                {/* <UpdatePopup2 /> */}
                 <div className='relative mb-20 min-h-screen'>
 
                     {/* ── V4 Announcement Banner ── */}
@@ -365,7 +421,7 @@ const Page = () => {
                                             rounded-t-2xl text-[12px] md:text-[13px] font-semibold border-t border-l border-r
                                             transition-all duration-200 cursor-pointer select-none
                                             ${activeTab === tab.id
-                                                ? 'bg-[#121214]/80 text-white border-white/[0.08] backdrop-blur-xl shadow-[-4px_-4px_10px_rgba(0,0,0,0.2)]'
+                                                ? 'bg-[#121214]/95 text-white border-white/[0.08] shadow-[-4px_-4px_10px_rgba(0,0,0,0.2)]'
                                                 : 'bg-black/40 text-white/70 border-white/[0.03] hover:text-white hover:bg-[#121214]/30'
                                             }
                                         `}
@@ -379,7 +435,8 @@ const Page = () => {
                             </div>
 
                             {/* Tab card body — all 3 tabs always mounted, rendering deferred via content-visibility */}
-                            <div className="rounded-b-3xl rounded-tr-3xl border border-white/[0.08] bg-[#121214]/80 backdrop-blur-xl shadow-2xl shadow-black/80 overflow-hidden">
+                            {/* No backdrop-blur here: blurring over the animated glow forces a full re-blur every frame */}
+                            <div className="rounded-b-3xl rounded-tr-3xl border border-white/[0.08] bg-[#121214]/95 shadow-2xl shadow-black/80 overflow-hidden">
 
                                 {/* Generate tab */}
                                 <div
@@ -420,14 +477,19 @@ const Page = () => {
                                                                     ) : (
                                                                         <textarea
                                                                             rows={inputMode === 'script' ? 5 : inputMode === 'prompt' ? 3 : 2}
+                                                                            // In videoTitle mode the placeholder is driven by typewriterRef — leave the prop undefined
                                                                             placeholder={
                                                                                 inputMode === 'prompt'
                                                                                     ? 'Describe exactly what you want your thumbnail to look like...'
                                                                                     : inputMode === 'script'
                                                                                         ? 'Paste your video script here...'
-                                                                                        : (typewriterPlaceholder || ' ')
+                                                                                        : undefined
                                                                             }
                                                                             {...field}
+                                                                            ref={(el) => {
+                                                                                field.ref(el)
+                                                                                typewriterRef.current = el
+                                                                            }}
                                                                             className="
                                                                                 w-full resize-none
                                                                                 text-sm md:text-base text-white
@@ -464,10 +526,9 @@ const Page = () => {
                                                             onChange={handleInputModeChange}
                                                             disabled={modelVersion === 'V3'}
                                                         />
-                                                        <GenerateButton
+                                                        <CostAwareGenerateButton
+                                                            control={form.control}
                                                             isLoading={isLoading || linkLoading}
-                                                            isDisabled={false}
-                                                            creditCost={creditCost}
                                                         />
                                                     </div>
                                                 </div>
@@ -515,75 +576,12 @@ const Page = () => {
                                     </h3>
                                 </div>
 
-                                {showcaseLoading ? (
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-6">
-                                        {Array.from({ length: 3 }).map((_, i) => (
-                                            <div key={i} className="space-y-2">
-                                                <div className="aspect-video w-full rounded-2xl bg-white/[0.02] border border-white/[0.05] animate-pulse" />
-                                                <div className="h-3 bg-white/[0.05] rounded-md w-2/3 mx-auto animate-pulse" />
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 justify-center">
-                                        {showcaseStyles.map((style) => {
-                                            const isSelected = form.watch('style') === style._id;
-                                            return (
-                                                <motion.button
-                                                    key={style._id}
-                                                    type="button"
-                                                    whileHover={{ scale: 1.03, y: -2 }}
-                                                    whileTap={{ scale: 0.98 }}
-                                                    onClick={() => {
-                                                        if (isSelected) {
-                                                            form.setValue('style', '')
-                                                            form.setValue('styleName', undefined)
-                                                            form.setValue('styleImages', undefined)
-                                                            form.setValue('styleDescription', undefined)
-                                                        } else {
-                                                            form.setValue('style', style._id)
-                                                            form.setValue('styleName', style.name)
-                                                            form.setValue('styleImages', style.allImages.slice(0, 3))
-                                                            form.setValue('styleDescription', style.description)
-                                                        }
-                                                    }}
-                                                    className="flex flex-col items-center text-center group cursor-pointer focus:outline-none"
-                                                >
-                                                    <div className={`
-                                                        relative aspect-video w-full rounded-2xl overflow-hidden border transition-all duration-300 shadow-md
-                                                        ${isSelected
-                                                            ? 'border-[#FF2D87] shadow-[0_0_15px_rgba(255,45,135,0.25)]'
-                                                            : 'border-white/[0.06] hover:border-white/[0.15]'
-                                                        }
-                                                    `}>
-                                                        <Image
-                                                            src={style.previewUrl}
-                                                            alt={style.name}
-                                                            fill
-                                                            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 400px"
-                                                            className="object-cover"
-                                                        />
-
-                                                        {isSelected && (
-                                                            <div className="absolute inset-0 bg-[#FF2D87]/10 flex items-center justify-center backdrop-blur-[1px]">
-                                                                <div className="w-7 h-7 rounded-full bg-[#FF2D87] flex items-center justify-center text-white shadow-lg shadow-[#FF2D87]/30">
-                                                                    <Check className="w-4 h-4" strokeWidth={3} />
-                                                                </div>
-                                                            </div>
-                                                        )}
-                                                    </div>
-
-                                                    <span className={`
-                                                        text-sm font-semibold mt-2.5 transition-colors duration-200
-                                                        ${isSelected ? 'text-[#FF2D87]' : 'text-white/60 group-hover:text-white/80'}
-                                                    `}>
-                                                        {style.name}
-                                                    </span>
-                                                </motion.button>
-                                            )
-                                        })}
-                                    </div>
-                                )}
+                                <StylesShowcase
+                                    control={form.control}
+                                    setValue={form.setValue}
+                                    styles={showcaseStyles}
+                                    loading={showcaseLoading}
+                                />
                             </div>
                         )}
 
@@ -640,7 +638,7 @@ const Page = () => {
                                     <div className='w-full max-w-2xl'>
                                         <GeneratingImageAnimation
                                             loading={isLoading}
-                                            aspectRatio={generatedImageData?.aspectRatio || form.watch("aspectRatio")}
+                                            aspectRatio={generatedImageData?.aspectRatio || lastFormData?.aspectRatio || form.getValues("aspectRatio")}
                                             progress={progress}
                                             modelVersion={modelVersion}
                                         />

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Palette, Settings2, Lock, ChevronDown, LayoutTemplate, MessageSquare, Users, ExternalLink, Loader2, Globe, Search, X as XIcon, Heart } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { UseFormReturn } from 'react-hook-form';
+import { UseFormReturn, useWatch } from 'react-hook-form';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
     Popover,
@@ -155,8 +155,8 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) =>
     const [open, setOpen] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
 
-    const currentStyle = form.watch('style');
-    const preselectedName = form.watch('styleName');
+    const currentStyle = useWatch({ control: form.control, name: 'style' });
+    const preselectedName = useWatch({ control: form.control, name: 'styleName' });
     const selectedStyleName = styles.find(s => s._id === currentStyle)?.name ?? (currentStyle ? preselectedName : undefined);
     const isActive = !!selectedStyleName;
     const chipLabel = isActive ? selectedStyleName! : 'Style';
@@ -417,8 +417,8 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
     const [upgradeContext, setUpgradeContext] = React.useState<'ratio' | 'model'>('ratio');
     const [showLegacy, setShowLegacy] = React.useState(false);
 
-    const currentRatio = form.watch('aspectRatio');
-    const currentModel = form.watch('modelVersion');
+    const currentRatio = useWatch({ control: form.control, name: 'aspectRatio' });
+    const currentModel = useWatch({ control: form.control, name: 'modelVersion' });
     const isRatioLocked = userPlan === 'Free' || !userPlan;
     const isModelLocked = userPlan === 'Free' || !userPlan;
 
@@ -680,7 +680,7 @@ interface CustomInstructionsFieldSectionProps {
 export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSectionProps> = ({
     form,
 }) => {
-    const instructions = form.watch('customInstructions');
+    const instructions = useWatch({ control: form.control, name: 'customInstructions' });
     const isActive = !!instructions?.trim();
 
     const chipLabel = isActive && instructions?.trim()
@@ -754,7 +754,7 @@ export const AspectRatioFieldSection: React.FC<AspectRatioFieldSectionProps> = (
     userPlan,
 }) => {
     const [showUpgrade, setShowUpgrade] = React.useState(false);
-    const current = form.watch('aspectRatio');
+    const current = useWatch({ control: form.control, name: 'aspectRatio' });
     const isActive = current !== '16:9';
     const isLocked = userPlan === 'Basic';
 
