@@ -28,6 +28,7 @@ export async function middleware(request: NextRequest) {
       url.pathname.startsWith("/title") ||
       url.pathname.startsWith("/library") ||
       url.pathname.startsWith("/settings") ||
+      url.pathname.startsWith("/changelog") ||
       url.pathname.startsWith("/dashboard")) // keep during transition
   ) {
     return NextResponse.redirect(new URL("/login", request.url));
@@ -46,6 +47,8 @@ export const config = {
     "/title/:path*",
     "/library/:path*",
     "/settings/:path*",
+    "/changelog",
+    "/changelog/:path*",
     "/dashboard/:path*", // keep during transition period
   ],
 };
