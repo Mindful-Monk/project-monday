@@ -15,6 +15,7 @@ import {
   CreditCard,
   Info,
   MessageSquare,
+  Lightbulb,
   LogOut,
   Type,
   Clock,
@@ -282,8 +283,9 @@ const Sidebar = ({ children }: { children: React.ReactNode }) => {
 
 
           <div className="pt-2 border-t border-white/[0.06] space-y-0.5">
-            <MenuItem item={{ name: 'Changelog', icon: Clock, href: '/changelog' }} collapsed={collapsed} isActive={isMenuItemActive('/changelog')} onItemClick={handleItemClick} />
+            <MenuItem item={{ name: 'Feature requests', icon: Lightbulb, href: '/feature-requests' }} collapsed={collapsed} isActive={isMenuItemActive('/feature-requests')} onItemClick={handleItemClick} />
             <MenuItem item={{ name: 'Feedback', icon: MessageSquare, href: '/settings/feedback' }} collapsed={collapsed} isActive={isMenuItemActive('/settings/feedback')} onItemClick={handleItemClick} />
+            <MenuItem item={{ name: 'Changelog', icon: Clock, href: '/changelog' }} collapsed={collapsed} isActive={isMenuItemActive('/changelog')} onItemClick={handleItemClick} />
           </div>
 
         </nav>
