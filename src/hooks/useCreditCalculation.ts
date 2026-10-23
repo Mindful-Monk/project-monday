@@ -1,35 +1,39 @@
 // Custom hook for calculating image generation credit cost
 
-import { useEffect, useState } from 'react';
-import { UseFormReturn } from 'react-hook-form';
+import { useMemo } from 'react';
+import { Control, useWatch } from 'react-hook-form';
 import { FormData } from '@/lib/api/thumbnailGenerateApi';
 
+type CreditInputs = Pick<FormData, 'modelVersion' | 'faceImages' | 'referenceImages' | 'style'>;
+
+/** Pure credit-cost calculation — usable outside React (e.g. in submit handlers). */
+export const getCreditCost = ({ modelVersion, faceImages, referenceImages, style }: Partial<CreditInputs>): string => {
+    const hasFace = !!faceImages && faceImages.length > 0;
+    const hasReference = !!referenceImages && referenceImages.length > 0;
+    const hasStyle = !!style && style.trim() !== '';
+
+    if (modelVersion === 'V3') return hasFace ? "3" : "2";
+    if (modelVersion === 'V4') return (hasFace || hasReference || hasStyle) ? "4" : "3";
+    if (modelVersion === 'V4_mini') return (hasFace || hasReference || hasStyle) ? "2" : "1";
+    return "4";
+};
+
 interface UseCreditCalculationProps {
-    form: UseFormReturn<FormData>;
+    control: Control<FormData>;
 }
 
-export const useCreditCalculation = ({ form }: UseCreditCalculationProps) => {
-    const [creditCost, setCreditCost] = useState("4");
+/**
+ * Subscribes (via `useWatch`) only to the fields that affect cost, so only the
+ * component calling this hook re-renders when they change — not the whole form host.
+ */
+export const useCreditCalculation = ({ control }: UseCreditCalculationProps) => {
+    const [modelVersion, faceImages, referenceImages, style] = useWatch({
+        control,
+        name: ['modelVersion', 'faceImages', 'referenceImages', 'style'],
+    });
 
-    useEffect(() => {
-        const currentModelVersion = form.watch("modelVersion");
-        const faceImgVal = form.watch("faceImages");
-        const referenceImgVal = form.watch("referenceImages");
-        const styleVal = form.watch("style");
-
-        const hasFace = !!faceImgVal && faceImgVal.length > 0;
-        const hasReference = !!referenceImgVal && referenceImgVal.length > 0;
-        const hasStyle = !!styleVal && styleVal.trim() !== '';
-
-        if (currentModelVersion === 'V3') {
-            setCreditCost(hasFace ? "3" : "2");
-        } else if (currentModelVersion === 'V4') {
-            setCreditCost((hasFace || hasReference || hasStyle) ? "4" : "3");
-        } else if (currentModelVersion === 'V4_mini') {
-            setCreditCost((hasFace || hasReference || hasStyle) ? "2" : "1");
-        } else {
-            setCreditCost("4");
-        }
-    }, [form.watch("modelVersion"), form.watch("faceImages"), form.watch("referenceImages"), form.watch("style")]);
-    return creditCost;
+    return useMemo(
+        () => getCreditCost({ modelVersion, faceImages, referenceImages, style }),
+        [modelVersion, faceImages, referenceImages, style]
+    );
 };

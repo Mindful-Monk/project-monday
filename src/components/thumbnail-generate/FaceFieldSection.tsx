@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import { User, UploadCloud, X, Sparkles, AlertCircle, CheckCircle2, Zap } from 'lucide-react';
-import { UseFormReturn } from 'react-hook-form';
+import { UseFormReturn, useWatch } from 'react-hook-form';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Popover,
@@ -74,8 +74,8 @@ export const FaceFieldSection: React.FC<FaceFieldSectionProps> = ({ form }) => {
     const [uploadErrors, setUploadErrors] = useState<string[]>([]);
     const dragCounter = useRef(0);
 
-    const modelVersion = form.watch('modelVersion');
-    const includePerson = form.watch('includePerson');
+    const modelVersion = useWatch({ control: form.control, name: 'modelVersion' });
+    const includePerson = useWatch({ control: form.control, name: 'includePerson' });
     const isV1 = modelVersion === 'V1';
     const canUploadMore = faceImages.length < maxImages;
     const isActive = includePerson !== 'auto' || faceImages.length > 0;
