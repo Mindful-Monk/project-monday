@@ -42,3 +42,7 @@ mark2-454810-40d2581f2884.json
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/.kilo/
+
+/.swc/

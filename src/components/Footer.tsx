@@ -102,9 +102,6 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/enhance" className="text-gray-400 hover:text-white transition-colors">
-                  Enhance Thumbnail
-                </Link>
               </li>
               <li>
                 <Link href="/thumbnail/gaming" className="text-gray-400 hover:text-white transition-colors">

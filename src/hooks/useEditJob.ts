@@ -5,16 +5,17 @@
  * error handling with humanizeError, 429 variant detection, session refresh.
  */
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import axios from 'axios';
 import { useSession } from 'next-auth/react';
 import { useJobPolling, JobError } from './useJobPolling';
-import { humanizeError } from '@/lib/humanizeError';
+import { generationRequestError } from '@/lib/humanizeError';
 import { imageUrlToBase64 } from '@/lib/imageUtils';
+import type { ProjectSubmission } from '@/lib/projectValidation';
 
 interface UseEditJobOptions {
     /** Called when the edit job completes successfully */
-    onSuccess: (imageUrl: string, promptText: string) => void;
+    onSuccess: (imageUrl: string, promptText: string, compressedUrl?: string) => void;
     /** Called on error (optional — errorInfo state is always set) */
     onError?: (message: string) => void;
 }
@@ -23,6 +24,7 @@ export function useEditJob({ onSuccess, onError }: UseEditJobOptions) {
     const [isLoading, setIsLoading] = useState(false);
     const [progress, setProgress] = useState(0);
     const [errorInfo, setErrorInfo] = useState<JobError | null>(null);
+    const submittingRef = useRef(false);
     const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
     const lastPromptRef = useRef<string>('');
     const { update } = useSession();
@@ -36,21 +38,25 @@ export function useEditJob({ onSuccess, onError }: UseEditJobOptions) {
 
     // Polling hook — shared across all edit invocations
     const { startPolling } = useJobPolling({
+        type: "edit",
         onCompleted: async (_jobId, image) => {
+            submittingRef.current = false;
             cleanupProgress();
             setProgress(100);
-            await update();
+            void update().catch(() => console.error("Could not refresh credit balance."));
 
             if (image) {
-                onSuccess(image.url, lastPromptRef.current);
+                onSuccess(image.url, lastPromptRef.current, image.compressedUrl || image.url);
             }
             setIsLoading(false);
         },
-        onFailed: (_jobId, errorMsg) => {
+        onFailed: (_jobId, errorMsg, details) => {
+            submittingRef.current = false;
             cleanupProgress();
             setIsLoading(false);
             setProgress(0);
-            setErrorInfo({ message: errorMsg, canRetry: true, variant: 'error' });
+            setErrorInfo(details ?? { message: errorMsg, canRetry: false, variant: 'error' });
+            void update().catch(() => {});
             onError?.(errorMsg);
         },
     });
@@ -66,6 +72,8 @@ export function useEditJob({ onSuccess, onError }: UseEditJobOptions) {
         }, intervalMs);
         progressIntervalRef.current = interval;
     }, [cleanupProgress]);
+
+    useEffect(() => cleanupProgress, [cleanupProgress]);
 
     const resetError = useCallback(() => {
         setErrorInfo(null);
@@ -83,7 +91,11 @@ export function useEditJob({ onSuccess, onError }: UseEditJobOptions) {
         images: string[],
         initialImage?: string,
         aspectRatio?: string,
+        project?: ProjectSubmission,
+        options?: { transparentBackground?: boolean; displayTitle?: string },
     ) => {
+        if (submittingRef.current) return;
+        submittingRef.current = true;
         setProgress(0);
         setIsLoading(true);
         setErrorInfo(null);
@@ -94,7 +106,7 @@ export function useEditJob({ onSuccess, onError }: UseEditJobOptions) {
             // Prepare images: combine reference images + initial image
             let finalImages = [...images];
             if (initialImage) {
-                const base64Initial = initialImage.startsWith('data:')
+                const base64Initial = initialImage.startsWith('data:') || (project && initialImage.startsWith('https://'))
                     ? initialImage
                     : await imageUrlToBase64(initialImage);
                 if (base64Initial) {
@@ -109,37 +121,37 @@ export function useEditJob({ onSuccess, onError }: UseEditJobOptions) {
                 textPrompt: prompt,
                 images: finalImages,
                 ...(aspectRatio ? { aspectRatio } : {}),
+                ...(options?.transparentBackground ? { transparentBackground: true } : {}),
+                ...(options?.displayTitle ? { displayTitle: options.displayTitle } : {}),
             };
 
             const res = await axios.post(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/editingImage`,
-                { data: payload }
+                `${process.env.NEXT_PUBLIC_API_URL || ''}/api/editingImage`,
+                { data: payload, ...(project ? { project } : {}) }
             );
 
             if (res.data.jobId) {
-                startPolling(res.data.jobId, aspectRatio);
+                startPolling(res.data.jobId);
+                void update().catch(() => {});
                 return;
             }
             throw new Error("No job ID returned from server");
         } catch (error: any) {
+            submittingRef.current = false;
             cleanupProgress();
-            const message = axios.isAxiosError(error)
-                ? error.response?.data?.message || error.message
-                : error.message || 'Editing failed. Please try again.';
-
-            // console.log("this is error message:--------- ", message)
-
+            void update().catch(() => {});
             const httpStatus = axios.isAxiosError(error) ? error.response?.status : undefined;
             const isConcurrentLimit = httpStatus === 429;
-            const friendlyMessage = humanizeError(message);
+            const friendly = generationRequestError(error);
+            const friendlyMessage = friendly.message;
 
             // console.log("this is friendly error message:--------- ", friendlyMessage)
 
 
             setErrorInfo({
                 message: friendlyMessage,
-                canRetry: !isConcurrentLimit,
-                variant: isConcurrentLimit ? 'warning' : 'error',
+                canRetry: !isConcurrentLimit && friendly.canRetry,
+                variant: isConcurrentLimit ? 'warning' : friendly.variant,
             });
             onError?.(friendlyMessage);
             setIsLoading(false);

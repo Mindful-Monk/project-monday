@@ -4,27 +4,35 @@ import { youtubeCategories } from '../types';
 interface CategoryFilterProps {
     onCategoryClick: (category: string) => void;
     activeCategory?: string;
+    leading?: React.ReactNode;
+    centered?: boolean;
 }
 const CategoryFilter: React.FC<CategoryFilterProps> = ({
     onCategoryClick,
-    activeCategory = 'all'
+    activeCategory = 'all',
+    leading,
+    centered = false,
 }) => {
     return (
         <div
-            className="flex gap-2 overflow-x-auto pb-1 justify-start"
+            className="overflow-x-auto pb-1"
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
         >
+            <div className={`flex w-max min-w-full items-center gap-2 ${centered ? 'justify-center' : 'justify-start'}`}>
+            {leading}
             {youtubeCategories.map((category, index) => {
                 const isActive = activeCategory === category;
                 return (
                     <button
                         key={index}
+                        type="button"
+                        aria-pressed={isActive}
                         onClick={() => onCategoryClick(category)}
                         style={{
                             flexShrink: 0,
                             padding: '6px 14px',
                             borderRadius: '9999px',
-                            fontSize: '0.8125rem',
+                            fontSize: 'var(--text-sm)',
                             fontWeight: 500,
                             letterSpacing: '-0.01em',
                             cursor: 'pointer',
@@ -70,6 +78,7 @@ const CategoryFilter: React.FC<CategoryFilterProps> = ({
                     </button>
                 );
             })}
+            </div>
         </div>
     );
 };

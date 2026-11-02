@@ -1,10 +1,6 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from 'next/server';
+import { getDailyToolLimit } from '@/lib/toolUsage';
 
-export async function GET(request: NextRequest) {
-  const DAILY_LIMIT = parseInt(process.env.DAILY_IMAGE_EDIT_LIMIT || "2");
-  
-  return NextResponse.json({
-    success: true,
-    dailyLimit: DAILY_LIMIT
-  });
+export async function GET() {
+  return NextResponse.json({ success: true, dailyLimit: getDailyToolLimit() }, { headers: { 'Cache-Control': 'private, no-store' } });
 }

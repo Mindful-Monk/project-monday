@@ -308,7 +308,7 @@ export default function ThumbnailDownloaderLanding() {
                 </span>
                 <span className="text-xs text-gray-500">{s.size}</span>
                 {s.tag && (
-                  <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20">
+                  <span className="text-xs font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-400 border border-pink-500/20">
                     {s.tag}
                   </span>
                 )}

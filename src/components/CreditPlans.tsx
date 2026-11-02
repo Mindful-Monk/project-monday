@@ -167,7 +167,7 @@ const CreditPlans = () => {
 
                 {/* Savings Badge */}
                 {plan.savings && (
-                  <div className={`absolute top-0 right-0 text-[10px] font-bold px-3 py-1 rounded-bl-xl rounded-tr-2xl border-l border-b border-white/[0.06] ${isPopular
+                  <div className={`absolute top-0 right-0 text-xs font-bold px-3 py-1 rounded-bl-xl rounded-tr-2xl border-l border-b border-white/[0.06] ${isPopular
                     ? 'bg-pink-500/15 text-pink-400'
                     : 'bg-emerald-500/10 text-emerald-400'
                     }`}>
@@ -186,15 +186,15 @@ const CreditPlans = () => {
                       {plan.price}
                     </span>
                   </div>
-                  <p className="text-[11px] text-zinc-600 mb-5">One-time payment</p>
+                  <p className="text-xs text-zinc-600 mb-5">One-time payment</p>
 
                   {/* Credits */}
                   <div className="py-4 border-y border-white/[0.04] mb-5">
                     <div className="text-2xl font-bold text-white mb-0.5">{plan.credits} Credits</div>
-                    <div className="text-[11px] text-zinc-500  tracking-wide">
+                    <div className="text-xs text-zinc-500  tracking-wide">
                       up to {plan.thumbnails} thumbnails
                     </div>
-                    {/* <div className="text-[10px] text-zinc-600 mt-1">
+                    {/* <div className="text-sm text-zinc-600 mt-1">
                       {plan.perCredit}/credit
                     </div> */}
                   </div>

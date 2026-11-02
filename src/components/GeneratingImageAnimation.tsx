@@ -7,14 +7,15 @@ interface Props {
   aspectRatio?: string;
   progress: number;
   modelVersion?: string;
+  embedded?: boolean;
 }
 
 export default function GeneratingImageAnimation({
   loading,
   aspectRatio = "16:9",
   progress = 0,
+  embedded = false,
 }: Props) {
-  if (!loading) return null;
 
   // Aspect ratio class matching final thumbnail dimensions
   const aspectClass = useMemo(() => {
@@ -22,6 +23,7 @@ export default function GeneratingImageAnimation({
     if (aspectRatio === "1:1") return "aspect-square max-w-[480px]";
     return "aspect-[16/9] w-full";
   }, [aspectRatio]);
+  if (!loading) return null;
 
   // Circular progress calculations (radius 18 in a 48x48 viewBox)
   const radius = 18;
@@ -32,8 +34,8 @@ export default function GeneratingImageAnimation({
 
   return (
     <div
-      className={`relative w-full mx-auto rounded-2xl overflow-hidden bg-[#0d0d12]/80 border border-white/[0.08] backdrop-blur-xl shadow-2xl shadow-black/50 flex items-center justify-center transition-all duration-300 ${aspectClass}`}
-      style={{
+      className={embedded ? 'absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden' : `relative w-full mx-auto rounded-2xl overflow-hidden bg-[#0d0d12]/80 border border-white/[0.08] backdrop-blur-xl shadow-2xl shadow-black/50 flex items-center justify-center transition-all duration-300 ${aspectClass}`}
+      style={embedded ? undefined : {
         minHeight:
           aspectRatio === "9:16" ? "420px" : aspectRatio === "1:1" ? "320px" : "220px",
       }}
@@ -41,7 +43,7 @@ export default function GeneratingImageAnimation({
       {/* ── Shimmer Wave Skeleton (Left to Right, Calmer/Slower Speed) ── */}
       <div className="absolute inset-0 pointer-events-none rounded-2xl overflow-hidden">
         <div
-          className="absolute inset-y-0 w-full pointer-events-none"
+          className="neamx-generation-shimmer absolute inset-y-0 w-full pointer-events-none"
           style={{
             backgroundImage:
               "linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.02) 20%, rgba(255,255,255,0.06) 50%, rgba(255,255,255,0.02) 80%, transparent 100%)",
@@ -94,6 +96,9 @@ export default function GeneratingImageAnimation({
           100% {
             transform: translateX(100%);
           }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .neamx-generation-shimmer { animation: none !important; }
         }
       `}</style>
     </div>

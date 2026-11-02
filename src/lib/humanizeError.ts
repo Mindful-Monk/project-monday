@@ -1,205 +1,71 @@
-/**
- * Translates raw technical/AI error messages into user-friendly language.
- *
- * Two-tier system:
- *   1. `humanizeError(raw)`  — synchronous, pattern-matched, always free & instant.
- *      Used as a client-side safety net and wherever async isn't available.
- *   2. `humanizeErrorAsync(raw)` — async, tries patterns first, then falls back to
- *      Gemini 2.0 Flash Lite (Vertex AI) for unknown errors.
- *      Responses are cached in-process so each unique error is only sent to the LLM once.
- *      Use in Inngest functions (server-side) before persisting to the Job document.
- */
-
-import { GoogleGenAI } from "@google/genai";
-
-// ---------------------------------------------------------------------------
-// In-process cache  (survives across requests in the same Node.js process)
-// ---------------------------------------------------------------------------
-const llmCache = new Map<string, string>();
-
-// ---------------------------------------------------------------------------
-// Known-pattern matcher  (synchronous, O(1) per call)
-// ---------------------------------------------------------------------------
-
-function matchKnownPattern(raw: string): string | null {
-    if (!raw) return "Something went wrong. Please try again.";
-
+/** Deterministic, client-safe error messages. Never call a paid model to report a failure. */
+export interface GenerationError {
+    code: string;
+    message: string;
+    /** Retrying unchanged input is useful only for temporary failures. */
+    canRetry: boolean;
+    variant: 'error' | 'warning';
+}
+const errors: Record<string, GenerationError> = {
+    content_restricted: { code: 'content_restricted', message: 'This request was blocked by the image safety filter. Change your prompt or reference images, then try again.', canRetry: false, variant: 'warning' },
+    invalid_image: { code: 'invalid_image', message: 'One of your images could not be read. Upload a clear JPG, PNG or WebP image, then try again.', canRetry: false, variant: 'warning' },
+    image_too_large: { code: 'image_too_large', message: 'One of your images is too large. Use images under 10 MB and try again.', canRetry: false, variant: 'warning' },
+    invalid_settings: { code: 'invalid_settings', message: 'These image settings are not supported. Choose an available model and aspect ratio, then try again.', canRetry: false, variant: 'warning' },
+    concurrent_limit: { code: 'concurrent_limit', message: 'Wait for one of your current generations to finish, then send this request again.', canRetry: false, variant: 'warning' },
+    insufficient_credits: { code: 'insufficient_credits', message: 'You do not have enough credits for this request. Add credits or choose a lower-cost model.', canRetry: false, variant: 'warning' },
+    subscription_expired: { code: 'subscription_expired', message: 'Your subscription has expired. Renew your plan to continue.', canRetry: false, variant: 'warning' },
+    session_expired: { code: 'session_expired', message: 'Your session has expired. Sign in again to continue.', canRetry: false, variant: 'warning' },
+    service_busy: { code: 'service_busy', message: 'Image generation is busy right now. Wait a minute, then try again.', canRetry: true, variant: 'error' },
+    timeout: { code: 'timeout', message: 'This request took too long to finish. Please try again.', canRetry: true, variant: 'error' },
+    service_unavailable: { code: 'service_unavailable', message: 'Generation is temporarily unavailable. Please try again later.', canRetry: true, variant: 'error' },
+    generation_failed: { code: 'generation_failed', message: 'We could not complete this request. Please try again.', canRetry: true, variant: 'error' },
+    request_unconfirmed: { code: 'request_unconfirmed', message: 'Connection lost. Check your library for this request before sending it again.', canRetry: false, variant: 'warning' },
+};
+function errorText(value: unknown, seen = new Set<unknown>()): string {
+    if (typeof value === 'string') return value.slice(0, 12000);
+    if (!value || typeof value !== 'object' || seen.has(value)) return '';
+    seen.add(value);
+    const item = value as Record<string, any>;
+    return [item.code, item.type, item.message, errorText(item.error, seen), errorText(item.response?.data, seen), errorText(item.cause, seen)].filter(part => typeof part === 'string').join(' ').slice(0, 12000);
+}
+export function generationError(value: unknown): GenerationError {
+    const raw = errorText(value).trim();
+    // Keep a sanitized public message stable through worker, polling, and client layers.
+    const primaryMessage = value && typeof value === 'object' ? (value as { message?: unknown }).message : value;
+    const previous = Object.values(errors).find(error => raw === error.message || primaryMessage === error.message);
+    if (previous) return { ...previous };
     const lower = raw.toLowerCase();
-
-    // AI content refusal / safety blocks
-    if (
-        lower.includes("i can't") ||
-        lower.includes("i cannot") ||
-        lower.includes("i'm not able") ||
-        lower.includes("inappropriate") ||
-        lower.includes("sexually explicit") ||
-        lower.includes("not appropriate") ||
-        lower.includes("harmful content") ||
-        lower.includes("against my guidelines") ||
-        lower.includes("violates") ||
-        lower.includes("cannot assist") ||
-        lower.includes("unable to generate") ||
-        lower.includes("cannot generate") ||
-        lower.includes("not able to create") ||
-        lower.includes("safety filter") ||
-        lower.includes("content policy") ||
-        lower.includes("image_safety") ||
-        lower.includes("usage guidelines") ||
-        lower.includes("filtered out")
-    ) {
-        return "Your prompt was flagged by our AI safety filter. Please rephrase your request and try again.";
+    if (/\brefusal\b|content_filter|content[_ -]?policy|safety[_ -]?(?:filter|system|violation)|image_safety|prohibited_content|responsible[_ -]?ai|moderation[_ -]?(?:blocked|block|rejected)|blocked.{0,40}(?:safety|content)|(?:sexual|harmful|inappropriate) content|against (?:our|my) (?:guidelines|policy)|cannot assist with|(?:i can'?t|i cannot|i'?m (?:unable to|not able to)) (?:generate|create|help with).{0,60}(?:image|content|request)/.test(lower)) return { ...errors.content_restricted };
+    if (/concurrent generation limit|current generation to complete|current generations? to finish/.test(lower)) return { ...errors.concurrent_limit };
+    if (/subscription.{0,25}expired/.test(lower)) return { ...errors.subscription_expired };
+    if (/not enough credits|insufficient credits|do not have enough credits/.test(lower)) return { ...errors.insufficient_credits };
+    if (/^(unauthorized|unauthenticated|not authenticated)$/.test(lower)) return { ...errors.session_expired };
+    // Provider quota/auth failures are service issues, not the customer's credit balance.
+    if (/insufficient_quota|billing_hard_limit|invalid api key|api[_ ]key.{0,20}(?:invalid|not set|missing)|credentials|permission_denied/.test(lower)) return { ...errors.service_unavailable };
+    if (/rate.?limit|too many requests|resource_exhausted/.test(lower)) return { ...errors.service_busy };
+    if (/timed out|timeout|etimedout|deadline_exceeded/.test(lower)) return { ...errors.timeout };
+    if (/invalid[_ ]image|unsupported[_ ]image|image_parse_error|image_upload_error|image.{0,40}(?:decode|decod|could not be read)|failed to (?:fetch|download) (?:face )?image|could not load one of/.test(lower)) return { ...errors.invalid_image };
+    if (/image.{0,30}(?:too large|size limit)|image_too_large/.test(lower)) return { ...errors.image_too_large };
+    if (/invalid aspect.?ratio|invalid model version|unsupported (?:size|aspect|model)/.test(lower)) return { ...errors.invalid_settings };
+    // Preserve actionable, server-validated input and plan messages, including longer
+    // lists of restricted features. Never echo arbitrary provider/stack/error payloads.
+    if (raw.length <= 1500 && !/[{}<>]|\bat\s+\S+\.(?:[jt]s|tsx):|https?:\/\//i.test(raw) && /^(?:your .{0,80}(?:plan|limit|allow|photo|session changed)|you have used today|plan upgrade required|please (?:upload|choose|wait|remove|renew)|upload |choose |remove |each image |this image |use (?:up to|jpg|png)|wait for |leave one reference|refresh this page|sign in again|keep your topic|check your library|account not found|topic is required|enter |describe |provide |you can only upload|no image provided|source image |project not found|this request has already|the source image changed)/i.test(raw)) {
+        return { code: 'request_invalid', message: raw, canRetry: false, variant: 'warning' };
     }
-
-    // JSON parsing errors
-    if (
-        lower.includes("could not parse json") ||
-        lower.includes("unexpected token") ||
-        lower.includes("is not valid json")
-    ) {
-        return "The AI couldn't process this request properly. Please try rephrasing your title.";
-    }
-
-    // Buffer / image generation failures
-    if (lower.includes("invalid buffer") || lower.includes("received invalid buffer")) {
-        return "Image generation produced an invalid result. Please try again with different settings.";
-    }
-
-    // Rate limiting
-    if (lower.includes("rate limit") || lower.includes("too many requests")) {
-        return "Service is busy right now. Please wait a minute and try again.";
-    }
-
-    // Timeout
-    if (lower.includes("timed out") || lower.includes("timeout")) {
-        return "The request took too long to process. Please try again.";
-    }
-
-    // Network errors
-    if (
-        lower.includes("econnrefused") ||
-        lower.includes("enotfound") ||
-        lower.includes("network error")
-    ) {
-        return "Network issue detected. Please check your connection and try again.";
-    }
-
-    // Image fetch errors
-    if (lower.includes("failed to fetch image")) {
-        return "Could not load one of the uploaded images. Please re-upload and try again.";
-    }
-
-    // Image size errors — already user-friendly
-    if (lower.includes("must be less than") && lower.includes("mb")) {
-        return raw;
-    }
-
-    // Face image limit — already user-friendly
-    if (lower.includes("face") && lower.includes("maximum")) {
-        return raw;
-    }
-
-    // Unknown pattern
-    return null;
+    if (/econnrefused|enotfound|fetch failed|network error|service unavailable|invalid api|internal server error/.test(lower)) return { ...errors.service_unavailable };
+    return { ...errors.generation_failed };
 }
-
-// ---------------------------------------------------------------------------
-// Synchronous public API (client-safe)
-// ---------------------------------------------------------------------------
-
-/**
- * Translates raw technical/AI error messages into user-friendly language.
- * Synchronous — safe to call anywhere including client components.
- * Unknown errors return the raw message (or generic if >200 chars).
- */
-export function humanizeError(raw: string): string {
-    if (!raw) return "Something went wrong. Please try again.";
-    const known = matchKnownPattern(raw);
-    if (known !== null) return known;
-    // Unknown — return raw (or generic if too long/technical)
-    return raw.length > 200
-        ? "Something went wrong during generation. Please try again."
-        : raw;
+export function humanizeError(raw: unknown): string { return generationError(raw).message; }
+/** Inngest rethrows steps using message/cause; custom provider codes can be lost. */
+export async function withGenerationError<T>(action: () => Promise<T>): Promise<T> {
+    try { return await action(); }
+    catch (error) { throw new Error(humanizeError(error), { cause: error }); }
 }
-
-// ---------------------------------------------------------------------------
-// LLM fallback — Gemini 2.0 Flash Lite via Vertex AI
-// ---------------------------------------------------------------------------
-
-const SYSTEM_PROMPT = `You are a friendly error message translator for a web app that generates YouTube thumbnails.
-Your job: turn raw technical error messages into ONE short, clear sentence (max 20 words) that helps a non-technical user understand what went wrong and what they can do about it.
-
-Rules:
-- Never mention brand names (Vertex AI, OpenRouter, Gemini, AWS, S3, etc.)
-- Never use technical jargon
-- Always suggest an action the user can take (e.g. "try again", "rephrase your prompt", "re-upload the image")
-- If the error is about inappropriate content, say so gently
-- Output ONLY the user-facing message, nothing else`;
-
-async function callLLM(raw: string): Promise<string> {
-    const client = new GoogleGenAI({
-        vertexai: true,
-        project: process.env.GOOGLE_CLOUD_PROJECT_ID,
-        location: process.env.GOOGLE_CLOUD_LOCATION,
-    });
-
-    const response = await client.models.generateContent({
-        model: "gemini-3.1-flash-lite",
-        contents: [
-            {
-                role: "user",
-                parts: [{ text: `Error message: "${raw}"\n\nTranslate this into a user-friendly message.` }],
-            },
-        ],
-        config: {
-            systemInstruction: SYSTEM_PROMPT,
-            temperature: 0.2,
-            maxOutputTokens: 60,
-        },
-    });
-
-    const text = response?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-    return text || "Something went wrong. Please try again.";
+/** A lost submission response is not proof that the server failed or refunded it. */
+export function generationRequestError(error: unknown): GenerationError {
+    const request = error as { isAxiosError?: boolean; response?: { data?: { message?: unknown; error?: unknown } } } | null;
+    if (request?.isAxiosError && !request.response) return { ...errors.request_unconfirmed };
+    return generationError(request?.response?.data?.message || request?.response?.data?.error || error);
 }
-
-// ---------------------------------------------------------------------------
-// Public async API
-// ---------------------------------------------------------------------------
-
-/**
- * Async version of humanizeError.
- * 1. Checks known patterns (instant, free).
- * 2. Checks the in-process cache.
- * 3. Calls Gemini 2.0 Flash Lite as a last resort, then caches the result.
- *
- * Falls back to a generic message if the LLM call fails.
- *
- * Use this in Inngest functions (server-side) before writing to the Job document.
- */
-export async function humanizeErrorAsync(raw: string): Promise<string> {
-    // console.log('This is raw error-------', raw)
-    if (!raw) return "Something went wrong. Please try again.";
-
-
-    // Tier 1 — known patterns (synchronous)
-    const known = matchKnownPattern(raw);
-    if (known !== null) return known;
-
-    // Tier 2 — cache hit
-    const cacheKey = raw.slice(0, 300); // limit key size
-    if (llmCache.has(cacheKey)) {
-        return llmCache.get(cacheKey)!;
-    }
-
-    // Tier 3 — LLM
-    try {
-        const result = await callLLM(raw);
-        llmCache.set(cacheKey, result);
-        return result;
-    } catch (err) {
-        console.warn("[humanizeErrorAsync] LLM fallback failed:", err);
-        // Don't let a humanization failure break the job — return generic message
-        return raw.length > 200
-            ? "Something went wrong during generation. Please try again."
-            : raw;
-    }
-}
+/** Compatibility for existing worker callers; reporting errors never incurs provider usage. */
+export async function humanizeErrorAsync(raw: unknown): Promise<string> { return humanizeError(raw); }

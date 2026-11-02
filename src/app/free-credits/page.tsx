@@ -8,7 +8,6 @@ import {
     Zap, ChevronDown, Sparkles,
     Clock, Trophy, Gift, HelpCircle
 } from 'lucide-react'
-import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import Sidebar from '@/components/Sidebar'
 import ParticleBackground from '@/components/ParticleBackground'
@@ -145,13 +144,13 @@ function Robot() {
                 <div className="fa absolute -left-20 top-6 opacity-75">
                     <div className="w-16 h-11 rounded-xl bg-gradient-to-br from-[#FF2D87]/25 to-[#FF2D87]/5 border border-[#FF2D87]/30 flex flex-col items-center justify-center gap-0.5">
                         <Zap className="w-3 h-3 text-[#FF2D87]" />
-                        <span className="text-[9px] font-bold text-[#FF2D87]">VIRAL</span>
+                        <span className="text-xs font-bold text-[#FF2D87]">VIRAL</span>
                     </div>
                 </div>
                 <div className="fb absolute -right-16 top-10 opacity-70">
                     <div className="w-14 h-10 rounded-xl bg-white/[0.06] border border-white/10 flex flex-col items-center justify-center gap-0.5">
                         <span className="text-sm">📈</span>
-                        <span className="text-[8px] font-bold text-zinc-400">CTR ↑</span>
+                        <span className="text-xs font-bold text-zinc-400">CTR ↑</span>
                     </div>
                 </div>
                 <div className="fc absolute -left-14 bottom-10 opacity-65">
@@ -264,12 +263,12 @@ function TaskCard({ task, index }: { task: Task; index: number }) {
                             <div className="flex items-center gap-2 flex-wrap">
                                 <h3 className="text-base font-semibold text-white">{task.title}</h3>
                                 {task.badge && !isSoon && (
-                                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] font-semibold">
+                                    <span className="text-xs px-2 py-0.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] font-semibold">
                                         {task.badge}
                                     </span>
                                 )}
                                 {isSoon && (
-                                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.07] text-zinc-500 font-semibold">
+                                    <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/[0.07] text-zinc-500 font-semibold">
                                         <Clock className="w-2.5 h-2.5" /> Coming soon
                                     </span>
                                 )}
@@ -295,7 +294,7 @@ function TaskCard({ task, index }: { task: Task; index: number }) {
                                     href={link}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-[10px] px-2 py-0.5 rounded-full  border  text-[#FF2D87] bg-[#FF2D87]/10 border-[#FF2D87]/30 hover:text-[#ff2e89] hover:bg-[#FF2D87]/25 hover:border-[#FF2D87]/50 transition-all duration-200 cursor-pointer"
+                                    className="text-xs px-2 py-0.5 rounded-full  border  text-[#FF2D87] bg-[#FF2D87]/10 border-[#FF2D87]/30 hover:text-[#ff2e89] hover:bg-[#FF2D87]/25 hover:border-[#FF2D87]/50 transition-all duration-200 cursor-pointer"
                                 >
                                     {p}
                                 </a>
@@ -304,7 +303,7 @@ function TaskCard({ task, index }: { task: Task; index: number }) {
                         return (
                             <span
                                 key={p}
-                                className="text-[10px] px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.07] text-zinc-500 select-none"
+                                className="text-xs px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.07] text-zinc-500 select-none"
                             >
                                 {p}
                             </span>
@@ -326,7 +325,7 @@ function TaskCard({ task, index }: { task: Task; index: number }) {
                                     <div className="pt-3 space-y-2">
                                         {task.steps.map((step, i) => (
                                             <div key={i} className="flex items-start gap-2.5">
-                                                <div className={`w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-[9px] font-bold ${task.accent ? 'bg-[#FF2D87]/15 text-[#FF2D87]' : 'bg-white/[0.06] text-zinc-400'}`}>{i + 1}</div>
+                                                <div className={`w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 text-xs font-bold ${task.accent ? 'bg-[#FF2D87]/15 text-[#FF2D87]' : 'bg-white/[0.06] text-zinc-400'}`}>{i + 1}</div>
                                                 <p className="text-xs text-zinc-400 leading-relaxed">{step}</p>
                                             </div>
                                         ))}
@@ -336,7 +335,7 @@ function TaskCard({ task, index }: { task: Task; index: number }) {
                         </AnimatePresence>
 
                         <div className="flex items-center justify-between mt-4">
-                            <p className="text-[10px] text-zinc-600">{task.rewardNote}</p>
+                            <p className="text-xs text-zinc-600">{task.rewardNote}</p>
                             <a href={task.tally} target="_blank" rel="noopener noreferrer"
                                 className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 group/btn ${task.accent ? 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-[0_0_20px_rgba(255,45,135,0.25)]' : 'bg-white/[0.08] text-white border border-white/[0.12] hover:bg-white/[0.14]'}`}
                             >
@@ -390,7 +389,7 @@ export default function FreeCreditsPage() {
 
             <Sidebar>
                 <ParticleBackground />
-                <div className="min-h-screen  text-white font-sans selection:bg-[#FF2D87]/20 overflow-x-hidden">
+                <div className="min-h-full  text-white font-sans selection:bg-[#FF2D87]/20 overflow-x-hidden">
                     <style>{`
         @keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
         .grad-text{background:linear-gradient(135deg,#FF2D87,#FF8C42,#FF2D87,#C026D3);background-size:300% 300%;animation:gradShift 4s ease infinite;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}

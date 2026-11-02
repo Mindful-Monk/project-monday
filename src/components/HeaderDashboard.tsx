@@ -1,117 +1,201 @@
 'use client'
 
-import { Plus, Sparkles, ArrowRight } from "lucide-react"
-import Image from "next/image"
-import Link from "next/link"
-import { useSession } from "next-auth/react"
-import { useState } from "react"
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
+import { usePathname } from 'next/navigation'
+import { useSession } from 'next-auth/react'
+import Image from 'next/image'
+import Link from 'next/link'
+import {
+    ArrowUpRight, Check, ChevronDown, Compass, Download, Palette, Plus, Search,
+    Sparkles, Type, type LucideIcon,
+} from 'lucide-react'
+import CreditIcon from '@/components/CreditIcon'
+import {
+    DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+    DropdownMenuLabel, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { useProjectNavigation } from '@/context/ProjectNavigationContext'
+import { useToast } from '@/context/ToastContext'
 
-const HeaderDashboard = () => {
-    const { data: session } = useSession()
-    const [showBreakdown, setShowBreakdown] = useState(false)
+type ProductLink = { name: string; href: string; icon: LucideIcon }
 
+const productLinks: ProductLink[] = [
+    { name: 'Thumbnail', href: '/thumbnail', icon: Sparkles },
+    // { name: 'Styles', href: '/styles', icon: Palette },
+    { name: 'Keywords', href: '/keywords', icon: Search },
+    { name: 'Video Title', href: '/title', icon: Type },
+    { name: 'Thumbnail Downloader', href: '/thumbnail-downloader', icon: Download },
+    { name: 'Explore', href: '/explore', icon: Compass },
+]
+
+const isModifiedClick = (event: MouseEvent<HTMLAnchorElement>) =>
+    event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+
+const HeaderDashboard = ({ sidebarToggle }: { sidebarToggle: ReactNode }) => {
+    const { data: session, status } = useSession()
+    const pathname = usePathname()
+    const { navigate } = useProjectNavigation()
+    const toast = useToast()
+    const [creditsOpen, setCreditsOpen] = useState(false)
+    const creditsCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+    const openCredits = () => {
+        clearTimeout(creditsCloseTimer.current)
+        setCreditsOpen(true)
+    }
+    const closeCredits = () => {
+        clearTimeout(creditsCloseTimer.current)
+        creditsCloseTimer.current = setTimeout(() => setCreditsOpen(false), 150)
+    }
+    useEffect(() => () => clearTimeout(creditsCloseTimer.current), [])
     const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0)
+    const isFree = Boolean(session?.user) && (session?.user.subscriptionPlan || 'Free') === 'Free'
+    const creditActionLabel = isFree ? 'Upgrade' : session?.user ? 'Add credits' : 'See plans'
+    const creditActionHref = isFree || !session?.user ? '/pricing#pricing-plans' : '/pricing#credit-packs'
+    const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
+    const currentTool = productLinks.find(item => isActive(item.href))
+    const compactCredits = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(totalCredits)
+    const go = async (href: string) => {
+        try {
+            await navigate(href, href.startsWith('/pricing') ? { scroll: true } : undefined)
+        } catch (error) {
+            toast.showError(error instanceof Error ? error.message : 'Your project could not be saved. Please try again.')
+        }
+    }
+    const handleNavigationClick = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+        if (isModifiedClick(event)) return
+        event.preventDefault()
+        void go(href)
+    }
 
     return (
-        <div className="relative flex w-full h-14 md:h-16 items-center justify-between px-3 md:px-8">
-
-            {/* LEFT: Mobile Logo */}
-            <div className="flex items-center">
-                <Link
-                    href="/"
-                    className="flex ml-11 md:ml-0 items-center md:hidden group"
-                    aria-label="NeamX"
-                >
-                    <span className="font-bold text-lg tracking-tight text-white">Neam</span>
-                    <Image
-                        src="/logo.webp"
-                        alt="X"
-                        width={22}
-                        height={22}
-                        className="object-contain"
-                    />
+        <header className="flex h-14 w-full shrink-0 items-center gap-2 bg-transparent px-3 sm:gap-5 sm:px-5">
+            <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+                {sidebarToggle}
+                <Link href="/" onClick={event => handleNavigationClick(event, '/')} className="flex items-center rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF2D87]" aria-label="NeamX home">
+                    <span className="hidden text-xl font-bold tracking-tight text-white sm:inline">Neam</span>
+                    <Image src="/logo.webp" alt="" width={28} height={28} className="object-contain" />
                 </Link>
             </div>
 
-            {/* MIDDLE: Upgrade Plan CTA (shown to Free and Basic users on desktop) */}
-            {((session?.user?.subscriptionPlan || 'Free') === 'Free' || session?.user?.subscriptionPlan === 'Basic') && (
-                <div
-                    className="absolute top-1/2 hidden md:flex items-center justify-center z-20"
-                    style={{ left: '50%', transform: 'translate(-50%, -50%)' }}
-                >
-                    <Link href="/pricing">
-                        <button className="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white hover:bg-zinc-100 text-zinc-950 text-xs font-bold tracking-wide shadow-[0_4px_12px_rgba(255,255,255,0.08)] hover:shadow-[0_6px_20px_rgba(255,255,255,0.15)] transition-all duration-200 cursor-pointer group">
-                            <span>Upgrade Plan</span>
-                            <ArrowRight className="w-3.5 h-3.5 text-zinc-950 group-hover:translate-x-0.5 transition-transform duration-200" strokeWidth={2.5} />
+            <div className="hidden h-5 w-px shrink-0 bg-white/10 sm:block" aria-hidden="true" />
+
+            <nav aria-label="Product tools" className="hidden h-full min-w-0 flex-1 items-center gap-1 min-[1100px]:flex">
+                {productLinks.map(item => {
+                    const active = isActive(item.href)
+                    return (
+                        <Link
+                            key={item.href}
+                            href={item.href}
+                            aria-current={active ? 'page' : undefined}
+                            onClick={event => handleNavigationClick(event, item.href)}
+                            className={`relative inline-flex h-full shrink-0 items-center whitespace-nowrap px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF2D87] ${active
+                                ? 'text-[#FF79B3]'
+                                : 'text-white/60 hover:text-[#FF79B3]'
+                                }`}
+                        >
+                            {item.name}
+                        </Link>
+                    )
+                })}
+            </nav>
+
+            <div className="min-w-0 flex-1 min-[1100px]:hidden">
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <button
+                            type="button"
+                            aria-label={currentTool ? `${currentTool.name}, switch tool` : 'Open product tools'}
+                            className="group inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-white/90 transition-colors hover:text-[#FF79B3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF2D87] sm:gap-2 sm:px-3"
+                        >
+                            <span className="truncate">{currentTool?.name || 'Tools'}</span>
+                            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/45 transition-colors group-hover:text-[#FF79B3]" aria-hidden="true" />
                         </button>
-                    </Link>
-                </div>
-            )}
-
-            {/* RIGHT: Credit Pill + Add */}
-            <div className="flex items-center gap-2">
-
-                {/* Credit display */}
-                <div
-                    className="relative"
-                    onMouseEnter={() => setShowBreakdown(true)}
-                    onMouseLeave={() => setShowBreakdown(false)}
-                >
-                    <button
-                        onClick={() => setShowBreakdown(!showBreakdown)}
-                        className="flex items-center gap-1.5 md:gap-2 px-3.5 md:px-4 py-1.5 md:py-2 rounded-full bg-white/[0.02] hover:bg-white/[0.06] border border-white/[0.08] hover:border-white/[0.15] transition-all duration-200 focus:outline-none shadow-sm group"
-                    >
-                        <Sparkles className="w-3.5 h-3.5 text-white/90  transition-colors duration-300" />
-                        <span className="font-semibold text-xs md:text-sm text-white/90 group-hover:text-white transition-colors tabular-nums">
-                            {totalCredits}
-                        </span>
-                    </button>
-
-                    {/* Breakdown dropdown */}
-                    <div
-                        className={`absolute top-full right-0 mt-2.5 w-48 bg-[#0D0D11]/95 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-4 shadow-[0_16px_36px_rgba(0,0,0,0.6)] z-50 transition-all duration-200 ease-out origin-top-right ${showBreakdown
-                            ? 'visible opacity-100 scale-100 translate-y-0'
-                            : 'invisible opacity-0 scale-95 -translate-y-1'
-                            }`}
-                    >
-                        {/* Subtle inner reflection highlight */}
-                        <div className="absolute inset-0 bg-gradient-to-b from-white/[0.02] to-transparent rounded-2xl pointer-events-none" />
-
-                        <div className="relative flex flex-col gap-2.5">
-                            <span className="text-[9px] font-mono uppercase tracking-widest text-white/30 mb-0.5">Credit Balance</span>
-
-                            <div className="flex justify-between items-center text-xs">
-                                <span className="text-white/50">Subscription</span>
-                                <span className="font-semibold text-white/90 tabular-nums">{session?.user.subscriptionCredits || 0}</span>
-                            </div>
-
-                            <div className="flex justify-between items-center text-xs">
-                                <span className="text-white/50">Extra Packs</span>
-                                <span className="font-semibold text-white/90 tabular-nums">{session?.user.credits || 0}</span>
-                            </div>
-
-                            <div className="h-px bg-white/[0.06] my-1" />
-
-                            <div className="flex justify-between items-center text-xs pt-0.5">
-                                <span className="text-white/80 font-semibold">Total Available</span>
-                                <span className="font-extrabold text-[#FF2D87] tabular-nums text-sm drop-shadow-[0_0_8px_rgba(255,45,135,0.15)]">
-                                    {totalCredits}
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Add credits button */}
-                <Link href="/pricing#credit-packs">
-                    <button className="flex items-center gap-1 px-3 py-1.5 md:py-2 rounded-full bg-white/[0.02] border border-white/[0.08] hover:border-[#FF2D87]/30 hover:bg-[#FF2D87]/[0.03] text-white/50 hover:text-[#FF4D9E] transition-all duration-200 text-[10px] md:text-[11px] font-bold uppercase tracking-wider group">
-                        Add
-                        <Plus className="w-3 h-3 text-white/40 group-hover:text-[#FF4D9E] transition-colors duration-200" />
-                    </button>
-                </Link>
-
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="start" side="bottom" sideOffset={12} className="w-60 rounded-xl border-white/10 bg-[#141417] p-1.5 text-white shadow-2xl">
+                        <DropdownMenuLabel className="px-2.5 py-2 text-[10px] font-semibold uppercase tracking-wider text-white/40">
+                            Switch tool
+                        </DropdownMenuLabel>
+                        {productLinks.map(item => {
+                            const Icon = item.icon
+                            const active = isActive(item.href)
+                            return (
+                                <DropdownMenuItem key={item.href} asChild className="group rounded-lg p-0 focus:bg-transparent focus:text-[#FF79B3]">
+                                    <Link
+                                        href={item.href}
+                                        aria-current={active ? 'page' : undefined}
+                                        onClick={event => handleNavigationClick(event, item.href)}
+                                        className={`flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-colors hover:text-[#FF79B3] ${active ? 'text-[#FF79B3]' : 'text-white/65'}`}
+                                    >
+                                        <Icon className={`h-4 w-4 transition-colors group-hover:text-[#FF79B3] group-focus:text-[#FF79B3] ${active ? 'text-[#FF79B3]' : 'text-white/50'}`} aria-hidden="true" />
+                                        <span>{item.name === 'Downloader' ? 'Thumbnail downloader' : item.name}</span>
+                                        {active && <Check className="ml-auto h-3.5 w-3.5 text-[#FF79B3]" aria-hidden="true" />}
+                                    </Link>
+                                </DropdownMenuItem>
+                            )
+                        })}
+                    </DropdownMenuContent>
+                </DropdownMenu>
             </div>
-        </div>
+
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                {status === 'loading' && !session ? <div role="status" className="flex h-9 w-20 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.025]"><span className="sr-only">Loading credit balance…</span><span aria-hidden="true" className="h-3 w-11 rounded bg-white/[0.07] motion-safe:animate-pulse" /></div> : <Popover open={creditsOpen} onOpenChange={open => {
+                    clearTimeout(creditsCloseTimer.current)
+                    setCreditsOpen(open)
+                }}>
+                    <PopoverTrigger asChild>
+                        <button
+                            type="button"
+                            aria-label={`${totalCredits} credits. Show balance details`}
+                            onPointerEnter={event => { if (event.pointerType === 'mouse') openCredits() }}
+                            onPointerLeave={event => { if (event.pointerType === 'mouse') closeCredits() }}
+                            className="flex min-h-9 items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.025] px-3 text-sm font-medium text-white/85 transition-colors hover:text-[#FF79B3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF2D87] sm:gap-2 sm:px-3.5"
+                        >
+                            <CreditIcon className="h-3.5 w-3.5" />
+                            <span aria-hidden="true" className="tabular-nums sm:hidden">{compactCredits}</span>
+                            <span aria-hidden="true" className="hidden tabular-nums sm:inline">{totalCredits.toLocaleString('en-US')}</span>
+                        </button>
+                    </PopoverTrigger>
+                    <PopoverContent
+                        align="end"
+                        sideOffset={8}
+                        aria-label="Credit balance"
+                        onPointerEnter={event => { if (event.pointerType === 'mouse') openCredits() }}
+                        onPointerLeave={event => { if (event.pointerType === 'mouse') closeCredits() }}
+                        onOpenAutoFocus={event => event.preventDefault()}
+                        onCloseAutoFocus={event => event.preventDefault()}
+                        className="w-64 rounded-xl border-white/10 bg-[#141417] p-4 text-white shadow-2xl"
+                    >
+                        <h2 className="mb-4 text-sm font-medium text-white">Credit balance</h2>
+                        <dl className="grid gap-3 text-xs">
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="text-white/55">Subscription</dt>
+                                <dd className="tabular-nums text-white/90">{(session?.user.subscriptionCredits || 0).toLocaleString('en-US')}</dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3">
+                                <dt className="text-white/55">Extra packs</dt>
+                                <dd className="tabular-nums text-white/90">{(session?.user.credits || 0).toLocaleString('en-US')}</dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] pt-3 font-semibold">
+                                <dt className="text-white/80">Total available</dt>
+                                <dd className="tabular-nums text-[#FF79B3]">{totalCredits.toLocaleString('en-US')}</dd>
+                            </div>
+                        </dl>
+                    </PopoverContent>
+                </Popover>}
+
+                {status === 'loading' && !session ? <div role="status" className="h-9 w-24 rounded-full bg-white/[0.06] motion-safe:animate-pulse"><span className="sr-only">Loading plan options…</span></div> : <Link
+                    href={creditActionHref}
+                    aria-label={creditActionLabel}
+                    onClick={event => handleNavigationClick(event, creditActionHref)}
+                    className="inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-white px-3 text-sm font-semibold text-[#141417] transition-colors hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF2D87] sm:px-3.5"
+                >
+                    {!isFree && <Plus className="h-3.5 w-3.5" aria-hidden="true" />}
+                    <span className={session?.user && !isFree ? 'hidden sm:inline' : undefined}>{creditActionLabel}</span>
+                    {isFree && <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />}
+                </Link>}
+            </div>
+        </header>
     )
 }
 

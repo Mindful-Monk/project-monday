@@ -20,6 +20,50 @@ const nextConfig: NextConfig = {
       }
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/dashboard",
+        destination: "/thumbnail",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/keyword-generator",
+        destination: "/keywords",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/keywords",
+        destination: "/keywords",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/styles",
+        destination: "/styles",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/title",
+        destination: "/title",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/library",
+        destination: "/library",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/uploads",
+        destination: "/uploads",
+        permanent: false,
+      },
+      {
+        source: "/dashboard/:path*",
+        destination: "/thumbnail",
+        permanent: false,
+      },
+    ];
+  },
 };
 
 export default nextConfig;

@@ -18,8 +18,8 @@ async function dbConnect() {
    console.log("db connected successfully")
 
   } catch (error) {
-    console.log("Failed to connect db", error)
-    console.log(1)
+    console.error("Failed to connect to database")
+    throw error
   }
 }
 

@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useEffect } from "react"
+import React, { useState, useEffect, useRef } from "react"
 import {
   Sparkles,
   Sparkle,
@@ -14,7 +14,6 @@ import {
 } from "lucide-react"
 import Sidebar from "@/components/Sidebar"
 import DynamicBackground from "@/components/DynamicBackground"
-import HeaderDashboard from "@/components/HeaderDashboard"
 import { InsufficientCreditsMessage } from "@/components/InsufficientCreditsMessage"
 import { SubscriptionExpiredMessage } from "@/components/SubscriptionExpiredMessage"
 import { useSession } from "next-auth/react"
@@ -57,7 +56,7 @@ function CtrBadge({ level }: { level: string }) {
   }
   const c = config[level] || config.Low
   return (
-    <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border ${c.classes}`}>
+    <span className={`text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border ${c.classes}`}>
       {c.text}
     </span>
   )
@@ -73,7 +72,7 @@ function ScorePill({ value, label }: { value: number; label: string }) {
   return (
     <div className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-xs font-semibold ${color}`}>
       <span>{value}</span>
-      <span className="text-[9px] font-normal uppercase tracking-wider opacity-70">{label}</span>
+      <span className="text-xs font-normal uppercase tracking-wider opacity-70">{label}</span>
     </div>
   )
 }
@@ -85,6 +84,7 @@ export default function VideoTitleGeneratorPage() {
   const [primary, setPrimary] = useState<PrimaryTitle | null>(null)
   const [variations, setVariations] = useState<VariationTitle[]>([])
   const [isLoading, setIsLoading] = useState(false)
+  const submitting = useRef(false)
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null)
   const [error, setError] = useState("")
   const [showCreditMessage, setShowCreditMessage] = useState(false)
@@ -115,7 +115,7 @@ export default function VideoTitleGeneratorPage() {
   }, [status])
 
   const handleGenerate = async () => {
-    if (status !== "authenticated") return
+    if (submitting.current || status !== "authenticated") return
 
     if (session?.user?.subscriptionStatus === 'expired') {
       setShowSubscriptionMessage(true)
@@ -123,6 +123,7 @@ export default function VideoTitleGeneratorPage() {
     }
 
     if (!topic.trim()) return
+    submitting.current = true
 
     setShowCreditMessage(false)
     setShowSubscriptionMessage(false)
@@ -141,19 +142,16 @@ export default function VideoTitleGeneratorPage() {
       if (res.data.success) {
         setPrimary(res.data.primary)
         setVariations(res.data.variations || [])
-        await update()
-        await checkIsFree()
       } else {
         setError(res.data.message || res.data.error || "Failed to generate titles")
       }
     } catch (err: any) {
       const msg = err.response?.data?.message || err.response?.data?.error || "Something went wrong. Please try again."
-      if (msg.includes("upgrade plan")) {
-        setError(msg)
-      } else {
-        setError(msg)
-      }
+      setError(msg)
     } finally {
+      submitting.current = false
+      void update().catch(() => {})
+      void checkIsFree()
       setIsLoading(false)
     }
   }
@@ -177,15 +175,15 @@ export default function VideoTitleGeneratorPage() {
     <div className="relative flex min-h-screen bg-[#08080A] overflow-x-hidden text-sm w-screen">
       <DynamicBackground />
 
-      <Sidebar>
-        <div className="flex-1 flex flex-col min-w-0 relative mb-20 min-h-screen">
-          <HeaderDashboard />
-
+      <Sidebar newAction={{ label: 'New Title', disabled: isLoading, onClick: () => {
+        setTopic(''); setPrimary(null); setVariations([]); setCopiedIndex(null); setError('');
+      } }}>
+        <div className="flex-1 flex flex-col min-w-0 relative mb-20 min-h-full">
           <div className="md:mx-6 mx-3 relative">
             {/* ─── PAGE HEADER ─── */}
             <div className="text-center mt-12 md:mt-20 mb-8 md:mb-12 flex flex-col items-center">
               {/* Decorative top badge */}
-              {/* <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] mb-4 shadow-[0_0_15px_rgba(255,45,135,0.08)]">
+              {/* <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-extrabold tracking-wider uppercase bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] mb-4 shadow-[0_0_15px_rgba(255,45,135,0.08)]">
                 <Sparkles className="w-3 h-3 text-[#FF2D87]" />
                 <span>Title Optimizer</span>
               </div> */}
@@ -209,7 +207,7 @@ export default function VideoTitleGeneratorPage() {
                     onChange={(e) => setTopic(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleGenerate(); } }}
                     placeholder="e.g. How to start a YouTube channel in 2025 with zero subscribers..."
-                    className="w-full resize-none text-sm md:text-base text-white bg-transparent border-none outline-none ring-0 shadow-none focus:ring-0 focus:border-none px-1 md:px-2 py-2 md:py-3 placeholder:text-white/25 leading-relaxed mb-1"
+                    className="w-full resize-none text-base md:text-base text-white bg-transparent border-none outline-none ring-0 shadow-none focus:ring-0 focus:border-none px-1 md:px-2 py-2 md:py-3 placeholder:text-white/25 leading-relaxed mb-1"
                     rows={2}
                   />
 
@@ -241,7 +239,7 @@ export default function VideoTitleGeneratorPage() {
                         <Sparkles className="w-4 h-4" />
                       )}
                       {isLoading ? 'Generating...' : 'Generate Titles'}
-                      <span className="flex items-center gap-0.5 bg-black/20 px-1.5 py-0.5 rounded-lg text-[10px] font-bold">
+                      <span className="flex items-center gap-0.5 bg-black/20 px-1.5 py-0.5 rounded-lg text-xs font-bold">
                         <Sparkle className="w-3 h-3 fill-current" />
                         {isFree ? 'FREE' : TITLE_GENERATION_COST}
                       </span>
@@ -336,7 +334,7 @@ export default function VideoTitleGeneratorPage() {
                               <div className="w-6 h-6 rounded-md bg-[#FF2D87]/20 flex items-center justify-center">
                                 <Crown className="w-3 h-3 text-[#FF2D87]" />
                               </div>
-                              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#FF2D87]">
+                              <p className="text-xs font-semibold uppercase tracking-wider text-[#FF2D87]">
                                 Top Pick
                               </p>
                             </div>
@@ -367,7 +365,7 @@ export default function VideoTitleGeneratorPage() {
                           <div className="flex flex-wrap items-center gap-2 mb-4">
                             <CtrBadge level={primary!.predictedCtr} />
                             <ScorePill value={primary!.viralScore} label="Score" />
-                            <span className={`text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border ${charCount <= 60
+                            <span className={`text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border ${charCount <= 60
                               ? "text-emerald-400 bg-emerald-500/5 border-emerald-500/15"
                               : charCount <= 70
                                 ? "text-amber-400 bg-amber-500/5 border-amber-500/15"
@@ -378,7 +376,7 @@ export default function VideoTitleGeneratorPage() {
                           </div>
 
                           {/* Single insight line */}
-                          <p className="text-zinc-500 text-[13px] leading-relaxed">
+                          <p className="text-zinc-500 text-sm leading-relaxed">
                             {primary!.breakdown.whyItWorks}
                           </p>
                         </div>
@@ -428,7 +426,7 @@ export default function VideoTitleGeneratorPage() {
                               className="group flex items-center justify-between gap-3 p-3.5 bg-[#121214]/50 backdrop-blur-md border border-white/[0.06] hover:border-[#FF2D87]/30 hover:shadow-[0_0_15px_rgba(255,45,135,0.06)] hover:bg-[#121214]/85 rounded-xl transition-all duration-300"
                             >
                               <div className="flex items-center gap-3 min-w-0 flex-1">
-                                <span className="shrink-0 w-6 h-6 rounded-md bg-white/[0.04] flex items-center justify-center text-[10px] font-semibold text-zinc-500">
+                                <span className="shrink-0 w-6 h-6 rounded-md bg-white/[0.04] flex items-center justify-center text-xs font-semibold text-zinc-500">
                                   {i + 2}
                                 </span>
                                 <p className="text-white text-sm leading-relaxed truncate">
@@ -442,7 +440,7 @@ export default function VideoTitleGeneratorPage() {
                                 {/* Viral score pill */}
                                 <div className="hidden sm:flex items-center gap-1.5 pl-2 border-l border-white/[0.05]">
                                   <Gauge className="w-3 h-3 text-zinc-600" />
-                                  <span className="text-[10px] font-semibold text-zinc-400 w-5 text-right tabular-nums">
+                                  <span className="text-xs font-semibold text-zinc-400 w-5 text-right tabular-nums">
                                     {item.viralScore}
                                   </span>
                                 </div>

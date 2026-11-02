@@ -137,8 +137,8 @@ const Page = () => {
 
       {/* Credit Plans */}
       <section id="credit-plans-india" aria-label="Credit Plans">
-        <div className="pt-20">
-          <CreditPlansIndia />
+        <div id="pricing-plans" className="pt-20 scroll-mt-20">
+          <div id="credit-packs" className="scroll-mt-20"><CreditPlansIndia /></div>
         </div>
       </section>
 

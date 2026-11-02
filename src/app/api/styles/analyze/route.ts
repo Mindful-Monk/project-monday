@@ -1,3 +1,5 @@
+import { assertProviderResponseAllowed } from '@/lib/imageProviderErrors';
+import { generationError } from '@/lib/humanizeError';
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "../../auth/[...nextauth]/options";
@@ -6,6 +8,8 @@ import dbConnect from "@/dbConnect/dbConnect";
 import User from "@/models/user.model";
 import Style from "@/models/style.model";
 import mongoose from "mongoose";
+import { ownedUploadUrls } from '@/lib/uploadService';
+import { ProjectError } from '@/lib/projectService';
 
 /** Style limit per subscription plan */
 const PLAN_STYLE_LIMITS: Record<string, number> = {
@@ -134,6 +138,9 @@ export async function POST(request: Request) {
         }
 
         // Build content blocks: label + image for each
+        const savedUrls = images.filter(image => typeof image === 'string' && image.startsWith('https://'));
+        try { await ownedUploadUrls(session.user.id, savedUrls, 5 * 1024 * 1024); }
+        catch (error) { if (error instanceof ProjectError) return NextResponse.json({ success: false, message: error.message }, { status: error.status }); throw error; }
         const content: Anthropic.Messages.ContentBlockParam[] = [];
         content.push({
             type: "text",
@@ -142,7 +149,7 @@ export async function POST(request: Request) {
 
         let valid = 0;
         for (let i = 0; i < images.length; i++) {
-            const block = base64ToAnthropic(images[i]);
+            const block: Anthropic.Messages.ImageBlockParam | null = savedUrls.includes(images[i]) ? { type: 'image', source: { type: 'url', url: images[i] } } : base64ToAnthropic(images[i]);
             if (!block) continue;
             content.push({ type: "text", text: `Thumbnail ${i + 1}/${images.length}:` });
             content.push(block);
@@ -151,7 +158,7 @@ export async function POST(request: Request) {
 
         if (valid < 1) {
             return NextResponse.json(
-                { success: false, message: "At least 5 valid images are required" },
+                { success: false, message: "Upload at least one valid JPG, PNG or WebP image for analysis." },
                 { status: 400 }
             );
         }
@@ -163,6 +170,7 @@ export async function POST(request: Request) {
             messages: [{ role: "user", content }],
         });
 
+        assertProviderResponseAllowed(message);
         const textBlock = message.content.find((c) => c.type === "text");
         if (!textBlock || textBlock.type !== "text") {
             throw new Error("No text response from Claude");
@@ -189,9 +197,10 @@ export async function POST(request: Request) {
         });
     } catch (error: any) {
         console.error("POST /api/styles/analyze error:", error);
+        const friendly = generationError(error);
         return NextResponse.json(
-            { success: false, message: error.message ?? "Analysis failed" },
-            { status: 500 }
+            { success: false, message: friendly.message, code: friendly.code, canRetry: friendly.canRetry },
+            { status: friendly.canRetry ? 503 : 422 }
         );
     }
 }

@@ -12,7 +12,6 @@ import HowItWorksSection from '@/components/homepage/HowItWorksSection';
 import ThumbnailGallerySection from '@/components/homepage/ThumbnailGallerySection';
 import TestimonialsSection from '@/components/homepage/TestimonialsSection';
 import BenefitsSection from '@/components/homepage/BenefitsSection';
-import PricingSection from '@/components/homepage/PricingSection';
 import ComparisonSection from '@/components/homepage/ComparisonSection';
 import FaqSection from '@/components/homepage/FaqSection';
 
@@ -42,7 +41,6 @@ export default function Home() {
 
       <TestimonialsSection />
 
-      {/* <PricingSection /> */}
 
       <FaqSection />
 
@@ -87,7 +85,7 @@ export default function Home() {
             <h3 className="text-3xl md:text-5xl font-bold mb-4">Edit with Words.</h3>
             <p className="text-gray-400 max-w-md">"Make him smile", "Change background to space". Just type it.</p>
           </div>
-          <Link href="/dashboard/thumbnail-edit">
+          <Link href="/thumbnail">
             <button className="px-6 py-3 rounded-full border border-white/10 hover:bg-white/5 transition-colors">Try Editor</button>
           </Link>
         </div>
@@ -98,20 +96,6 @@ export default function Home() {
         </div>
       </section> */}
 
-      {/* ENHANCE SCROLL */}
-      {/* <section className="py-24 bg-black overflow-hidden">
-        <div className="container mx-auto px-4 mb-12 flex flex-col md:flex-row items-end justify-between gap-6">
-          <div>
-            <h3 className="text-3xl md:text-5xl font-bold mb-4">Magic Enhance.</h3>
-            <p className="text-gray-400 max-w-md">Fix blurry faces and bad lighting in one click.</p>
-          </div>
-          <Link href="/dashboard/thumbnail-enhance">
-            <button className="px-6 py-3 rounded-full border border-white/10 hover:bg-white/5 transition-colors">Try Enhancer</button>
-          </Link>
-        </div>
-        <EnhanceThumbnailScrollRight />
-      </section> */}
-
       {/* KEYWORD GENERATOR SECTION */}
       {/* <section className="py-24 bg-zinc-950 border-y border-white/5 overflow-hidden">
         <div className="container mx-auto px-4 mb-12 flex flex-col md:flex-row items-end justify-between gap-6">
@@ -119,7 +103,7 @@ export default function Home() {
             <h3 className="text-3xl md:text-5xl font-bold mb-4">AI Keywords.</h3>
             <p className="text-gray-400 max-w-md">Rank higher and grow your channel with AI-generated trending YouTube keywords.</p>
           </div>
-          <Link href="/dashboard/keyword-generator">
+          <Link href="/keywords">
             <button className="px-6 py-3 rounded-full border border-white/10 hover:bg-white/5 transition-colors flex items-center gap-2">
               Try Generator <ArrowRight className="w-4 h-4" />
             </button>

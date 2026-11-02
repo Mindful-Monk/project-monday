@@ -1,33 +1,12 @@
+import { SUBSCRIPTION_PRODUCTS } from '@/lib/paymentProducts';
+import { withDatabaseTransaction } from '@/lib/databaseTransaction';
 import { NextRequest, NextResponse } from "next/server";
-import dbConnect from "@/dbConnect/dbConnect";
 import User from "@/models/user.model";
 import { Webhook } from "standardwebhooks";
 import GlobalPayment from "@/models/globalPayment.model";
 
-const PRODUCT_CREDITS_MAP: Record<string, number> = {
-  // "pdt_FVbWHN6kHsAcacdpPv5hx": 30,          // ----------- for test (3/3) -----------
-  "pdt_29gaEK10xqxVdT4jPDPJY": 50,
-  "pdt_jC8Dlk43ygEva1ZEy6Rjx": 170,
-  "pdt_Oeircq7YmGIC1FjGlOjuM": 530,
-  "pdt_d8QqZSJZlqMBI8Yz4s72E": 600,
-  "pdt_H5JH9GRMVLL7bJJUlT894": 2040,
-  "pdt_RQFlsEURFBhr8XBqfIydH": 6360,
-};
-
-const SUBSCRIPTION_PLAN_MAP: Record<string, string> = {
-  // "pdt_FVbWHN6kHsAcacdpPv5hx": "Basic",          // ----------- for test (3/3) -----------
-  "pdt_29gaEK10xqxVdT4jPDPJY": "Basic",
-  "pdt_jC8Dlk43ygEva1ZEy6Rjx": "Plus",
-  "pdt_Oeircq7YmGIC1FjGlOjuM": "Pro",
-  "pdt_d8QqZSJZlqMBI8Yz4s72E": "Basic",
-  "pdt_H5JH9GRMVLL7bJJUlT894": "Plus",
-  "pdt_RQFlsEURFBhr8XBqfIydH": "Pro",
-};
-
 export async function POST(request: NextRequest) {
   try {
-    await dbConnect();
-
     const rawBody = await request.text();
     const signature = request.headers.get("webhook-signature");
     const webhookId = request.headers.get("webhook-id");
@@ -83,7 +62,7 @@ export async function POST(request: NextRequest) {
 
       // console.log("Payload Product Id:", productId);
 
-      if (!customerId || !productId || !userId) {
+      if (!customerId || !productId || !userId || !recieptId || !subscriptionId || !subscriptionEnd || !Number.isFinite(new Date(subscriptionEnd).getTime())) {
         console.error("Missing customerId or productId in subscription.active payload");
         return NextResponse.json(
           { message: "Missing info for subscription.active", success: false },
@@ -91,7 +70,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const credits = PRODUCT_CREDITS_MAP[productId];
+      const credits = Object.hasOwn(SUBSCRIPTION_PRODUCTS, productId) ? SUBSCRIPTION_PRODUCTS[productId].credits : undefined;
       if (!credits) {
         console.error("Unknown product ID for renewal:", productId);
         return NextResponse.json(
@@ -101,79 +80,79 @@ export async function POST(request: NextRequest) {
       }
 
 
-      const subscriptionPlan = SUBSCRIPTION_PLAN_MAP[productId];
-      if (!credits) {
-        console.error("Unknown product ID for renewal:", productId);
-        return NextResponse.json(
-          { message: "Unknown product", success: false },
-          { status: 400 }
-        );
-      }
+      const subscriptionPlan = SUBSCRIPTION_PRODUCTS[productId].plan;
 
-      const user = await User.findById(userId);
-      if (!user) {
-        console.error(`User not found: ${userId}`);
-        return NextResponse.json(
-          { message: "User not found", success: false },
-          { status: 404 }
-        );
-      }
+      return await withDatabaseTransaction(async billingSession => {
+        const user = await User.findById(userId).session(billingSession);
+        if (!user) {
+          console.error(`User not found: ${userId}`);
+          return NextResponse.json(
+            { message: "User not found", success: false },
+            { status: 404 }
+          );
+        }
 
-      // Idempotency check: Check if we already processed this transaction
-      const existingPayment = await GlobalPayment.findOne({ recieptId: recieptId });
-      if (!existingPayment) {
-        console.error(`Payment record not found for recieptId: ${recieptId}`);
-        return NextResponse.json(
-          { message: "Payment record not found", success: false },
-          { status: 404 }
-        );
-      }
+        // Idempotency check: Check if we already processed this transaction
+        const existingPayment = await GlobalPayment.findOne({ recieptId: recieptId }).session(billingSession);
+        if (!existingPayment) {
+          console.error(`Payment record not found for recieptId: ${recieptId}`);
+          return NextResponse.json(
+            { message: "Payment record not found", success: false },
+            { status: 404 }
+          );
+        }
 
-      if (existingPayment.creditsAdded) {
-        // console.log(`Duplicate webhook for recieptId ${recieptId}, skipping`);
+        if (existingPayment.userId.toString() !== userId || (existingPayment.subscriptionId && existingPayment.subscriptionId !== subscriptionId)) {
+          return NextResponse.json({ success: false, message: 'Subscription does not match the checkout.' }, { status: 400 });
+        }
+
+        if (existingPayment.creditsAdded) {
+          // console.log(`Duplicate webhook for recieptId ${recieptId}, skipping`);
+          return NextResponse.json(
+            { message: "Already processed", success: true },
+            { status: 200 }
+          );
+        }
+
+        const planLevels: Record<string, number> = { "Basic": 1, "Plus": 2, "Pro": 3 };
+        const currentLevel = planLevels[user?.subscriptionPlan || ""] || 0;
+        const targetLevel = planLevels[subscriptionPlan] || 0;
+
+        if (currentLevel > 0 && targetLevel > currentLevel) {
+          // Upgrade Flow
+          console.log("Initiating upgrade to:", subscriptionPlan);
+          user.subscriptionCredits = (user.subscriptionCredits || 0) + credits;
+        }
+        else {
+          user.subscriptionCredits = credits;
+          user.subscriptionCreditsRevision = (user.subscriptionCreditsRevision || 0) + 1;
+        }
+        user.customerId = customerId;
+        user.subscriptionId = subscriptionId;
+        user.subscriptionStatus = subscriptionStatus;
+        user.subscriptionPlan = subscriptionPlan;
+        user.subscriptionEnd = subscriptionEnd;
+        await user.save({ session: billingSession });
+
+        existingPayment.paymentStatus = "paid";
+        existingPayment.paymentAmount = totalAmount;
+        existingPayment.creditsAdded = true;
+        existingPayment.credits = credits
+        existingPayment.subscriptionId = subscriptionId
+        existingPayment.subscriptionStatus = subscriptionStatus
+        existingPayment.subscriptionPlan = subscriptionPlan
+        existingPayment.subscriptionEnd = subscriptionEnd
+
+        await existingPayment.save({ session: billingSession });
+
+
+        // console.log(`Subscription added for user ${user._id}, added ${credits} credits`);
+
         return NextResponse.json(
-          { message: "Already processed", success: true },
+          { message: "Subscription Active processed successfully", success: true },
           { status: 200 }
         );
-      }
-
-      const planLevels: Record<string, number> = { "Basic": 1, "Plus": 2, "Pro": 3 };
-      const currentLevel = planLevels[user?.subscriptionPlan || ""] || 0;
-      const targetLevel = planLevels[subscriptionPlan] || 0;
-
-      if (currentLevel > 0 && targetLevel > currentLevel) {
-        // Upgrade Flow
-        console.log("Initiating upgrade to:", subscriptionPlan);
-        user.subscriptionCredits = (user.subscriptionCredits || 0) + credits;
-      }
-      else {
-        user.subscriptionCredits = credits;
-      }
-      user.customerId = customerId;
-      user.subscriptionId = subscriptionId;
-      user.subscriptionStatus = subscriptionStatus;
-      user.subscriptionPlan = subscriptionPlan;
-      user.subscriptionEnd = subscriptionEnd;
-      await user.save();
-
-      existingPayment.paymentStatus = "paid";
-      existingPayment.paymentAmount = totalAmount;
-      existingPayment.creditsAdded = true;
-      existingPayment.credits = credits
-      existingPayment.subscriptionId = subscriptionId
-      existingPayment.subscriptionStatus = subscriptionStatus
-      existingPayment.subscriptionPlan = subscriptionPlan
-      existingPayment.subscriptionEnd = subscriptionEnd
-
-      await existingPayment.save();
-
-
-      // console.log(`Subscription added for user ${user._id}, added ${credits} credits`);
-
-      return NextResponse.json(
-        { message: "Subscription Active processed successfully", success: true },
-        { status: 200 }
-      );
+      });
     }
 
     else if (eventType === "subscription.renewed") {
@@ -190,7 +169,7 @@ export async function POST(request: NextRequest) {
 
       console.log("Payload Product Id:", productId);
 
-      if (!customerId || !productId || !userId) {
+      if (!customerId || !productId || !userId || !recieptId || !subscriptionId || !subscriptionEnd || !Number.isFinite(new Date(subscriptionEnd).getTime())) {
         console.error("Missing customerId or productId in subscription.active payload");
         return NextResponse.json(
           { message: "Missing info for subscription.active", success: false },
@@ -198,8 +177,8 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const credits = PRODUCT_CREDITS_MAP[productId];
-      const subscriptionPlan = SUBSCRIPTION_PLAN_MAP[productId];
+      const credits = Object.hasOwn(SUBSCRIPTION_PRODUCTS, productId) ? SUBSCRIPTION_PRODUCTS[productId].credits : undefined;
+      const subscriptionPlan = SUBSCRIPTION_PRODUCTS[productId]?.plan;
       if (!credits) {
         console.error("Unknown product ID for renewal:", productId);
         return NextResponse.json(
@@ -208,72 +187,77 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const user = await User.findById(userId);
-      if (!user) {
-        console.error(`User not found: ${userId}`);
-        return NextResponse.json(
-          { message: "User not found", success: false },
-          { status: 404 }
-        );
-      }
+      return await withDatabaseTransaction(async billingSession => {
+        const user = await User.findById(userId).session(billingSession);
+        if (!user) {
+          console.error(`User not found: ${userId}`);
+          return NextResponse.json(
+            { message: "User not found", success: false },
+            { status: 404 }
+          );
+        }
 
-      // Idempotency check: Check if we already processed this transaction
-      const existingPayment = await GlobalPayment.findOne({ recieptId: recieptId });
-      if (!existingPayment) {
-        console.error(`Payment record not found for recieptId: ${recieptId}`);
-        return NextResponse.json(
-          { message: "Payment record not found", success: false },
-          { status: 404 }
-        );
-      }
+        // Idempotency check: Check if we already processed this transaction
+        const existingPayment = await GlobalPayment.findOne({ recieptId: recieptId }).session(billingSession);
+        if (!existingPayment) {
+          console.error(`Payment record not found for recieptId: ${recieptId}`);
+          return NextResponse.json(
+            { message: "Payment record not found", success: false },
+            { status: 404 }
+          );
+        }
 
-      if (existingPayment.creditsAdded && existingPayment.subscriptionEnd === subscriptionEnd) {
-        // console.log(`Duplicate webhook for recieptId ${recieptId}, skipping`);
+        if (existingPayment.userId.toString() !== userId || (existingPayment.subscriptionId && existingPayment.subscriptionId !== subscriptionId)) {
+          return NextResponse.json({ success: false, message: 'Subscription does not match the checkout.' }, { status: 400 });
+        }
+
+        if (existingPayment.creditsAdded && existingPayment.subscriptionEnd && new Date(existingPayment.subscriptionEnd).getTime() >= new Date(subscriptionEnd).getTime()) {
+          // console.log(`Duplicate webhook for recieptId ${recieptId}, skipping`);
+          return NextResponse.json(
+            { message: "Already processed", success: true },
+            { status: 200 }
+          );
+        }
+
+
+        const planLevels: Record<string, number> = { "Basic": 1, "Plus": 2, "Pro": 3 };
+        const currentLevel = planLevels[user?.subscriptionPlan || ""] || 0;
+        const targetLevel = planLevels[subscriptionPlan] || 0;
+
+        if (currentLevel > 0 && targetLevel > currentLevel) {
+          // Upgrade Flow
+          console.log("Initiating upgrade to:", subscriptionPlan);
+          user.subscriptionCredits = (user.subscriptionCredits || 0) + credits;
+        }
+        else {
+          user.subscriptionCredits = credits;
+          user.subscriptionCreditsRevision = (user.subscriptionCreditsRevision || 0) + 1;
+        }
+
+        user.subscriptionStatus = subscriptionStatus;
+        user.subscriptionPlan = subscriptionPlan;
+        user.subscriptionEnd = subscriptionEnd;
+        await user.save({ session: billingSession });
+
+        existingPayment.paymentStatus = "paid";
+        existingPayment.paymentAmount = totalAmount;
+        existingPayment.creditsAdded = true;
+        existingPayment.credits = credits
+        existingPayment.subscriptionId = subscriptionId
+        existingPayment.subscriptionStatus = subscriptionStatus
+        existingPayment.subscriptionPlan = subscriptionPlan
+        existingPayment.subscriptionEnd = subscriptionEnd
+
+        await existingPayment.save({ session: billingSession });
+
+
+        // console.log(`Subscription added for user ${user._id}, added ${credits} credits`);
+
         return NextResponse.json(
-          { message: "Already processed", success: true },
+          { message: "Subscription Active processed successfully", success: true },
           { status: 200 }
         );
-      }
-
-
-      const planLevels: Record<string, number> = { "Basic": 1, "Plus": 2, "Pro": 3 };
-      const currentLevel = planLevels[user?.subscriptionPlan || ""] || 0;
-      const targetLevel = planLevels[subscriptionPlan] || 0;
-
-      if (currentLevel > 0 && targetLevel > currentLevel) {
-        // Upgrade Flow
-        console.log("Initiating upgrade to:", subscriptionPlan);
-        user.subscriptionCredits = (user.subscriptionCredits || 0) + credits;
-      }
-      else {
-        user.subscriptionCredits = credits;
-      }
-
-      user.subscriptionStatus = subscriptionStatus;
-      user.subscriptionPlan = subscriptionPlan;
-      user.subscriptionEnd = subscriptionEnd;
-      await user.save();
-
-      existingPayment.paymentStatus = "paid";
-      existingPayment.paymentAmount = totalAmount;
-      existingPayment.creditsAdded = true;
-      existingPayment.credits = credits
-      existingPayment.subscriptionStatus = subscriptionStatus
-      existingPayment.subscriptionPlan = subscriptionPlan
-      existingPayment.subscriptionEnd = subscriptionEnd
-
-      await existingPayment.save();
-
-
-      // console.log(`Subscription added for user ${user._id}, added ${credits} credits`);
-
-      return NextResponse.json(
-        { message: "Subscription Active processed successfully", success: true },
-        { status: 200 }
-      );
-
-
-
+      });
     } else {
       console.log(`Unhandled webhook event type: ${eventType}`);
       return NextResponse.json(

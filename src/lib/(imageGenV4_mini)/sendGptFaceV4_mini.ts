@@ -1,5 +1,5 @@
+import { downloadImageUrl, fetchDownloadImage } from '@/lib/safeImageDownload';
 import OpenAI, { toFile } from "openai";
-import axios from "axios";
 import { REFERENCE_LEVEL_PROMPTS } from "./generatePromptV4_mini";
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
@@ -26,10 +26,9 @@ export interface GenerateImageInput {
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
 const MODEL = "gpt-image-2";
-const TIMEOUT = 15_000;
 const MAX_FACE = 7;
 const MAX_STYLE = 3;
-const MAX_REFERENCE = 3;
+const MAX_REFERENCE = 4; // Three attached references plus an optional YouTube source thumbnail.
 
 const RESOLUTION_MAP: Record<AspectRatio, Resolution> = {
     "16:9": "1280x720",
@@ -54,14 +53,6 @@ function sanitizePrompt(text: string): string {
         .trim();
 }
 
-function inferMimeType(url: string): { mime: string; ext: string } {
-    const lower = url.toLowerCase().split("?")[0];
-    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return { mime: "image/jpeg", ext: "jpg" };
-    if (lower.endsWith(".webp")) return { mime: "image/webp", ext: "webp" };
-    if (lower.endsWith(".gif")) return { mime: "image/gif", ext: "gif" };
-    return { mime: "image/png", ext: "png" };
-}
-
 async function downloadImage(
     url: string,
     index: number,
@@ -77,22 +68,23 @@ async function downloadImage(
             return await toFile(buf, `${label}-${index}.${ext}`, { type: mime });
         } catch (err) {
             console.warn(`Failed to parse base64 image ${label}-${index}:`, err);
-            return null;
+            throw new Error('Invalid image. Upload a JPG, PNG or WebP image and try again.');
         }
     }
 
     if (!url?.startsWith("http")) {
         console.warn(`Skipping invalid URL for ${label}-${index}`);
-        return null;
+        throw new Error('Invalid image. Upload a JPG, PNG or WebP image and try again.');
     }
 
     try {
-        const { mime, ext } = inferMimeType(url);
-        const res = await axios.get(url, { responseType: "stream", timeout: TIMEOUT });
-        return await toFile(res.data, `${label}-${index}.${ext}`, { type: mime });
+        const { buffer, contentType, extension } = await fetchDownloadImage(downloadImageUrl(url));
+        if (buffer.length > 10 * 1024 * 1024) throw new Error('Each image must be 10 MB or smaller.');
+        return await toFile(buffer, `${label}-${index}.${extension}`, { type: contentType });
     } catch (err) {
         console.warn(`Failed to download ${label}-${index} (${url}):`, err);
-        return null;
+        if (err instanceof Error && err.message.includes('10 MB')) throw err;
+        throw new Error('Invalid image. Upload a JPG, PNG or WebP image and try again.');
     }
 }
 
@@ -369,9 +361,7 @@ export async function sendGptFaceV4_mini(
     } catch (err: any) {
         const detail = err.response?.data ?? err.message ?? err;
         console.error("[sendGptFaceV4] failed:", detail);
-        throw new Error(
-            `Image generation failed: ${typeof detail === "string" ? detail : JSON.stringify(detail)}`
-        );
+        throw err;
     }
 }
 

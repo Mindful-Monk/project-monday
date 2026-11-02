@@ -30,12 +30,18 @@ const jobSchema = new mongoose.Schema(
       imageUrl: { type: String },
       compressedUrl: { type: String },
       category: { type: [String] },
+      videoTitle: { type: String, maxlength: 120 },
     },
 
     cost: {
       type: Number,
       required: true,
     },
+
+    billingState: { type: String, enum: ['legacy', 'reserved', 'settled', 'refunded'], default: 'legacy' },
+    reservedSubscriptionCredits: { type: Number, default: 0 },
+    reservedCredits: { type: Number, default: 0 },
+    reservedSubscriptionRevision: { type: Number, default: 0 },
 
     // Auto-cleanup: TTL index deletes completed/failed jobs after 24h
     // Only applies when expiresAt is set (on completion/failure)
@@ -53,6 +59,18 @@ jobSchema.index({ userId: 1, status: 1 });
 // TTL index — MongoDB automatically deletes docs when `expiresAt` passes
 jobSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const Job = mongoose.models.Job || mongoose.model("Job", jobSchema);
+// Keep development hot reload from silently dropping the reservation fields.
+const cached = mongoose.models.Job;
+if (cached && !cached.schema.path('billingState')) cached.schema.add({
+  billingState: jobSchema.obj.billingState,
+  reservedSubscriptionCredits: jobSchema.obj.reservedSubscriptionCredits,
+  reservedCredits: jobSchema.obj.reservedCredits,
+});
+if (cached && !cached.schema.path('reservedSubscriptionRevision')) cached.schema.add({ reservedSubscriptionRevision: jobSchema.obj.reservedSubscriptionRevision });
+// schema.add() alone does not add document property getters to a compiled model.
+// Recompile even when paths already exist: an earlier hot reload may have added
+// the paths without getters, making a reserved job look uncharged to the worker.
+if (cached) cached.recompileSchema();
+const Job = cached || mongoose.model("Job", jobSchema);
 
 export default Job;

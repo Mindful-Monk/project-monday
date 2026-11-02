@@ -1,3 +1,6 @@
+import { INDIA_PRODUCTS } from '@/lib/paymentProducts';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../auth/[...nextauth]/options';
 import dbConnect from "@/dbConnect/dbConnect";
 import { NextRequest, NextResponse } from "next/server";
 import IndianPayment from "@/models/indianPayment.model"
@@ -6,37 +9,19 @@ export async function POST(req: NextRequest) {
 
   // console.log("Request received");
 
-  const res = await req.json()
-  const { productId, customer_id, customer_phone } = res
-
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  if (req.headers.get('origin') !== process.env.NEXT_PUBLIC_API_URL) return NextResponse.json({ success: false, message: 'Forbidden' }, { status: 403 });
   try {
-
-    let credits
-    let order_amount
-    let planName
-
-    switch (productId) {
-      case "prod_Ft4WKaxpswNuKvib0qApC":
-        credits = 100;
-        order_amount = 999;
-        planName = 'Basic';
-        break;
-
-      case "prod_5WNtnHvbBJfYDPc1UqcdFg":
-        credits = 200;
-        order_amount = 1999;
-        planName = 'Plus';
-        break;
-
-      case "prod_2dMAyU00glhtpHLDwlAmzZ":
-        credits = 500;
-        order_amount = 4999;
-        planName = 'Pro';
-        break;
-
-      default:
-        throw new Error("Plan not found");
+    let body;
+    try { body = await req.json(); } catch { return NextResponse.json({ success: false, message: 'Invalid request.' }, { status: 400 }); }
+    const { productId, customer_phone } = body || {};
+    if (typeof productId !== 'string' || !Object.hasOwn(INDIA_PRODUCTS, productId) || typeof customer_phone !== 'string' || !/^\+?[0-9]{10,15}$/.test(customer_phone)) {
+      return NextResponse.json({ success: false, message: 'Choose a valid plan and phone number.' }, { status: 400 });
     }
+    const customer_id = session.user.id;
+
+    const { credits, amount: order_amount, plan: planName } = INDIA_PRODUCTS[productId];
 
     const options = {
       method: 'POST',
@@ -47,7 +32,8 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'application/json'
       },
 
-      body: `{"order_currency":"INR","order_amount":"${order_amount}","customer_details":{"customer_id":"${customer_id}","customer_phone":"${customer_phone}"},"order_tags":{"credits":"${credits}","planName":"${planName}"}}`
+      body: JSON.stringify({ order_currency: 'INR', order_amount, customer_details: { customer_id, customer_phone }, order_tags: { credits: String(credits), planName } }),
+      signal: AbortSignal.timeout(15_000),
     };
 
     const cashfreeResponse = await fetch('https://api.cashfree.com/pg/orders', options);
@@ -60,7 +46,6 @@ export async function POST(req: NextRequest) {
         {
           success: false,
           message: "Cashfree API returned an error.",
-          details: errorData,
         },
         { status: cashfreeResponse.status }
       );
@@ -98,7 +83,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        message: error.message || "Error processing the request.",
+        message: "Could not create the order. Please try again.",
       },
       { status: 500 }
     );

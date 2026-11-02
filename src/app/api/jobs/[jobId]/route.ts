@@ -3,6 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "../../auth/[...nextauth]/options";
 import Job from "@/models/job.model";
 import dbConnect from "@/dbConnect/dbConnect";
+import { failJob, isStaleJob } from '@/lib/jobService';
 
 export async function GET(
   request: NextRequest,
@@ -21,7 +22,7 @@ export async function GET(
     const { jobId } = await params;
     const userId = session.user.id;
 
-    const job = await Job.findById(jobId);
+    let job = await Job.findById(jobId);
 
     if (!job) {
       return NextResponse.json(
@@ -38,6 +39,12 @@ export async function GET(
       );
     }
 
+    if (isStaleJob(job)) {
+      await failJob(jobId, 'Job timed out. Please try again.', true);
+      job = await Job.findById(jobId);
+      if (!job) return NextResponse.json({ success: false, message: 'Job not found' }, { status: 404 });
+    }
+
     // Build response based on status
     const response: any = {
       success: true,
@@ -51,6 +58,7 @@ export async function GET(
         url: job.result.imageUrl,
         compressedUrl: job.result.compressedUrl,
         category: job.result.category,
+        videoTitle: job.result.videoTitle,
       };
     }
 
@@ -58,7 +66,7 @@ export async function GET(
       response.error = job.error || "Job failed. Please try again.";
     }
 
-    return NextResponse.json(response);
+    return NextResponse.json(response, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     console.error("Error checking job status:", error);
     return NextResponse.json(

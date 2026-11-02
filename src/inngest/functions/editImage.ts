@@ -1,12 +1,14 @@
+import { downloadImageUrl, fetchDownloadImage } from '@/lib/safeImageDownload';
+import { startJob, ensureJobCredits, completeJob, failJob } from '@/lib/jobService';
+import { syncProjectJob } from '@/lib/projectService';
 import { inngest } from "../client";
 import uploadImgToS3 from "@/lib/uploadImgToS3";
 import User from "@/models/user.model";
-import Job from "@/models/job.model";
 import GeneratedImage from "@/models/generatedImage.model";
 import mongoose from "mongoose";
 import axios from "axios";
 import OpenAI, { toFile } from "openai";
-import { humanizeErrorAsync } from "@/lib/humanizeError";
+import { generationError, withGenerationError } from "@/lib/humanizeError";
 
 const MAX_IMAGES = 7;
 const MAX_SIZE_MB = 10;
@@ -35,7 +37,7 @@ const OPENROUTER_ASPECT_RATIOS = ["1:1", "3:2", "2:3", "4:3", "3:4", "16:9", "9:
 
 type InputImage = { buffer: Buffer; mimeType: string };
 
-async function editWithOpenAI(prompt: string, images: InputImage[], aspectRatio?: string): Promise<Buffer> {
+async function editWithOpenAI(prompt: string, images: InputImage[], aspectRatio?: string, transparentBackground = false): Promise<Buffer> {
     const size = (aspectRatio && OPENAI_SIZE_MAP[aspectRatio]) || "auto";
 
     const result = images.length
@@ -48,6 +50,7 @@ async function editWithOpenAI(prompt: string, images: InputImage[], aspectRatio?
             })) as any,
             size: size as any,
             quality: IMAGE_QUALITY as any,
+            ...(transparentBackground ? { background: 'transparent' as const, output_format: 'png' as const } : {}),
         })
         : await openai.images.generate({
             model: OPENAI_MODEL,
@@ -108,21 +111,18 @@ async function generateEditedImage(data: any): Promise<Buffer> {
     const images: InputImage[] = [];
 
     for (const imgUrl of imageUrls) {
-        const imageResponse = await fetch(imgUrl);
-        if (!imageResponse.ok) throw new Error(`Failed to fetch image from ${imgUrl}`);
-        const arrayBuffer = await imageResponse.arrayBuffer();
-        const buffer = Buffer.from(arrayBuffer);
+        const { buffer, contentType: mimeType } = await fetchDownloadImage(downloadImageUrl(imgUrl));
         const sizeMB = buffer.length / (1024 * 1024);
         if (sizeMB > MAX_SIZE_MB) throw new Error(`Each image must be less than ${MAX_SIZE_MB}MB.`);
 
-        const mimeType = imageResponse.headers.get('content-type') || 'image/png';
         images.push({ buffer, mimeType });
     }
 
     // Try OpenAI platform first, fall back to OpenRouter
     try {
-        return await editWithOpenAI(prompt, images, aspectRatio);
+        return await editWithOpenAI(prompt, images, aspectRatio, data.transparentBackground === true);
     } catch (oaErr: any) {
+        if (!generationError(oaErr).canRetry) throw oaErr;
         console.warn("OpenAI edit failed, falling back to OpenRouter...", describeError(oaErr));
         try {
             return await editWithOpenRouter(prompt, images, aspectRatio);
@@ -142,27 +142,23 @@ export const editImage = inngest.createFunction(
             try {
                 const jobId = (event.data as any).event?.data?.jobId;
                 if (jobId) {
-                    await Job.findByIdAndUpdate(jobId, {
-                        status: "failed",
-                        error: await humanizeErrorAsync(error?.message || "Image editing failed after all retries."),
-                        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-                    });
+                    await failJob(jobId, error || "Image editing failed after all retries.");
+                    await syncProjectJob(jobId);
                 }
             } catch (e) { console.error("CRITICAL: onFailure handler failed:", e); }
         },
     },
     async ({ event, step }) => {
-        const { userId, jobId, data, cost } = event.data;
+        const { userId, jobId, data } = event.data;
 
-        await step.run("mark-processing", async () => {
-            await Job.findByIdAndUpdate(jobId, { status: "processing" });
-        });
+        const started = await step.run("mark-processing", () => startJob(jobId, userId));
+        if (started === false) return { success: true };
 
         try {
-            const uploadedUrls = await step.run("edit-and-upload", async () => {
+            const uploadedUrls = await step.run("edit-and-upload", () => withGenerationError(async () => {
                 const generatedImg = await generateEditedImage(data);
                 return await uploadImgToS3({ generatedImg });
-            });
+            }));
 
             await step.run("save-to-database", async () => {
                 const user = await User.findById(userId);
@@ -177,33 +173,18 @@ export const editImage = inngest.createFunction(
                 }).save();
             });
 
-            await step.run("deduct-credits", async () => {
-                const user = await User.findById(userId);
-                if (!user) throw new Error("User not found during credit deduction");
-                let subCredits = user.subscriptionCredits || 0;
-                let credits = user.credits || 0;
-                let remaining = cost;
-                if (subCredits >= remaining) { subCredits -= remaining; remaining = 0; }
-                else { remaining -= subCredits; subCredits = 0; credits -= remaining; }
-                await User.findByIdAndUpdate(userId, { subscriptionCredits: subCredits, credits });
-            });
+            await step.run("deduct-credits", () => ensureJobCredits(jobId, userId));
 
             await step.run("mark-completed", async () => {
-                await Job.findByIdAndUpdate(jobId, {
-                    status: "completed",
-                    result: { imageUrl: uploadedUrls.originalImageUrl, compressedUrl: uploadedUrls.compressedImageUrl },
-                    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-                });
+                await completeJob(jobId, { imageUrl: uploadedUrls.originalImageUrl, compressedUrl: uploadedUrls.compressedImageUrl });
+                await syncProjectJob(jobId);
             });
 
             return { success: true };
         } catch (error: any) {
             await step.run("mark-failed", async () => {
-                await Job.findByIdAndUpdate(jobId, {
-                    status: "failed",
-                    error: await humanizeErrorAsync(error?.message || "Image editing failed."),
-                    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-                });
+                await failJob(jobId, error);
+                await syncProjectJob(jobId);
             });
             console.error("Image editing error in Inngest function:", error);
             throw error;

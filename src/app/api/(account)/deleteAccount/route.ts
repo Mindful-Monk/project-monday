@@ -3,6 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import dbConnect from "@/dbConnect/dbConnect";
 import User from "@/models/user.model";
 import { authOptions } from "../../auth/[...nextauth]/options";
+import { ThumbnailProject, ProjectEntry } from '@/models/thumbnailProject.model';
+import { deleteAccountUploads } from '@/lib/uploadService';
 
 export async function DELETE(req: NextRequest) {
   try {
@@ -23,6 +25,7 @@ export async function DELETE(req: NextRequest) {
     
     // Connect to MongoDB
     await dbConnect();
+    await deleteAccountUploads(userId);
     
     // Delete user data
     const deletedUser = await User.findOneAndDelete({ _id: userId });
@@ -37,6 +40,7 @@ export async function DELETE(req: NextRequest) {
       );
     }
     
+    await Promise.all([ThumbnailProject.deleteMany({ userId }), ProjectEntry.deleteMany({ userId })]);
     // Optional: Delete related data like posts, comments, etc.
     // Uncomment and modify as needed for your app
     // await SomeModel.deleteMany({ userId: userId });

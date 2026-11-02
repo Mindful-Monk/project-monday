@@ -1,3 +1,4 @@
+import studio from './StudioComposer.module.css';
 import React, { useState, useEffect, useCallback } from 'react';
 import { Palette, Settings2, Lock, ChevronDown, LayoutTemplate, MessageSquare, Users, ExternalLink, Loader2, Globe, Search, X as XIcon, Heart } from 'lucide-react';
 import Image from 'next/image';
@@ -27,16 +28,38 @@ const Chip = ({
     label,
     active,
     title,
+    presentation = 'chip',
+    description,
+    preview,
     ...props
 }: {
     icon: React.FC<{ className?: string; strokeWidth?: number }>
     label: string
     active: boolean
     title?: string
-} & React.ButtonHTMLAttributes<HTMLButtonElement>) => (
+    presentation?: 'chip' | 'panel' | 'settings'
+    description?: string
+    preview?: string
+} & React.ButtonHTMLAttributes<HTMLButtonElement>) => presentation === 'settings' ? (
+    <button type="button" title={title} data-active={active || undefined} className={studio.settingsSelect} {...props}>
+        {preview ? <Image src={preview} alt="" width={24} height={18} sizes="24px" className="h-[18px] w-6 shrink-0 rounded object-cover" /> : <Icon className="size-3.5 shrink-0 text-white/45" strokeWidth={1.5} />}
+        <span className="min-w-0 flex-1 truncate">{active ? description : 'Automatic'}</span>
+        <ChevronDown size={14} className="shrink-0 text-white/45" aria-hidden="true" />
+    </button>
+) : presentation === 'panel' ? (
+    <button type="button" title={title} data-active={active || undefined}
+        className="flex min-h-11 w-full items-center gap-2.5 rounded-[10px] border border-white/[0.08] bg-white/[0.02] px-3 py-2 text-left text-white/80 hover:border-white/15 hover:bg-white/[0.04] data-[active=true]:border-pink-400/25 data-[active=true]:bg-pink-400/[0.04] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400/60"
+        {...props}>
+        {preview ? <Image src={preview} alt="" width={32} height={24} sizes="32px" style={{ width: 32, height: 24, objectFit: 'cover' }} className="shrink-0 rounded border border-white/10" /> : <Icon className="size-4 shrink-0 text-white/45" strokeWidth={1.5} />}
+        <span className="text-xs font-medium">{label}</span>
+        <span className={`ml-auto min-w-0 max-w-[60%] truncate text-[11px] ${active ? 'text-white/75' : 'text-white/40'}`}>{active ? description : 'Automatic'}</span>
+        <ChevronDown size={13} className="shrink-0 text-white/40" aria-hidden="true" />
+    </button>
+) : (
     <button
         type="button"
         title={title}
+        data-active={active || undefined}
         className={`
       inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl
       text-xs font-medium border transition-all duration-200
@@ -50,7 +73,7 @@ const Chip = ({
     `}
         {...props}
     >
-        <Icon className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
+        {preview ? <Image src={preview} alt="" width={28} height={20} sizes="28px" className={studio.styleChipPreview} /> : <Icon className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />}
         {label && <span>{label}</span>}
         {active && <span className="w-1.5 h-1.5 rounded-full bg-[#FF2D87] flex-shrink-0" />}
     </button>
@@ -73,7 +96,7 @@ const PopoverHeader = ({
             {locked && (
                 <div className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20">
                     <Lock className="w-2.5 h-2.5 text-[#FF2D87]" />
-                    <span className="text-[10px] text-[#FF2D87] font-medium">{plan ?? 'Pro'}</span>
+                    <span className="text-xs text-[#FF2D87] font-medium">{plan ?? 'Pro'}</span>
                 </div>
             )}
         </div>
@@ -82,7 +105,7 @@ const PopoverHeader = ({
 );
 
 const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-    <p className="text-[10px] font-semibold text-white/35 uppercase tracking-widest mb-2 px-0.5">
+    <p className="text-xs font-semibold text-white/60 uppercase tracking-widest mb-2 px-0.5">
         {children}
     </p>
 );
@@ -130,7 +153,7 @@ const StylePickerCard = ({
                 </div>
             )}
         </div>
-        <div className={`px-2 py-1.5 text-[11px] font-medium text-center truncate ${selected ? 'text-[#FF2D87]' : 'text-zinc-400'
+        <div className={`px-2 py-1.5 text-xs font-medium text-center truncate ${selected ? 'text-[#FF2D87]' : 'text-zinc-400'
             }`}>
             {style.name}
         </div>
@@ -144,11 +167,13 @@ const StylePickerCard = ({
 type StyleTab = 'mine' | 'community';
 
 interface StyleFieldSectionProps {
+    presentation?: 'chip' | 'panel' | 'settings';
+    triggerId?: string;
     form: UseFormReturn<FormData>;
     userPlan?: string | null;
 }
 
-export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) => {
+export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form, presentation = 'chip', triggerId }) => {
     const [activeTab, setActiveTab] = useState<StyleTab>('mine');
     const [styles, setStyles] = useState<StyleDoc[]>([]);
     const [loading, setLoading] = useState(false);
@@ -157,9 +182,12 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) =>
 
     const currentStyle = useWatch({ control: form.control, name: 'style' });
     const preselectedName = useWatch({ control: form.control, name: 'styleName' });
-    const selectedStyleName = styles.find(s => s._id === currentStyle)?.name ?? (currentStyle ? preselectedName : undefined);
-    const isActive = !!selectedStyleName;
-    const chipLabel = isActive ? selectedStyleName! : 'Style';
+    const styleImages = useWatch({ control: form.control, name: 'styleImages' });
+    const selectedStyle = styles.find(s => s._id === currentStyle);
+    const selectedStyleName = selectedStyle?.name ?? (currentStyle ? preselectedName : undefined);
+    const selectedPreview = currentStyle ? selectedStyle?.previewUrl || styleImages?.[0] : undefined;
+    const isActive = Boolean(currentStyle);
+    const chipLabel = selectedStyleName || 'Style';
 
     // Prevent repeated auto-switch; only fires once per popover session
     const checkedEmpty = React.useRef(false);
@@ -222,9 +250,14 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) =>
             <Popover open={open} onOpenChange={setOpen}>
                 <PopoverTrigger asChild>
                     <Chip
+                        id={triggerId}
                         icon={Palette}
-                        label={chipLabel}
+                        label={presentation === 'panel' ? 'Style' : chipLabel}
+                        presentation={presentation}
+                        description={isActive ? selectedStyleName || 'Selected style' : 'Choose the look and feel'}
+                        preview={selectedPreview}
                         active={isActive}
+                        aria-label={`Style: ${selectedStyleName || (isActive ? 'Selected style' : 'Choose a style')}`}
                         title="Visual style — pick from your saved styles or the community"
                     />
                 </PopoverTrigger>
@@ -246,9 +279,9 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) =>
                                     key={key}
                                     type="button"
                                     onClick={() => handleTabChange(key)}
-                                    className={`relative flex items-center gap-1.5 px-3 py-2 text-[11px] font-semibold transition-colors ${activeTab === key
+                                    className={`relative flex items-center gap-1.5 px-3 py-2 text-xs font-semibold transition-colors ${activeTab === key
                                         ? 'text-white'
-                                        : 'text-zinc-600 hover:text-zinc-400'
+                                        : 'text-zinc-400 hover:text-zinc-400'
                                         }`}
                                 >
                                     <Icon className="w-3 h-3" />
@@ -264,7 +297,7 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) =>
                         <Link
                             href="/styles"
                             onClick={() => setOpen(false)}
-                            className="flex items-center gap-1 px-2.5 py-1.5 mb-1 rounded-lg text-[10px] font-semibold text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.05] transition-all"
+                            className="flex items-center gap-1 px-2.5 py-1.5 mb-1 rounded-lg text-xs font-semibold text-zinc-500 hover:text-zinc-300 hover:bg-white/[0.05] transition-all"
                         >
                             <ExternalLink className="w-3 h-3" />
                             Manage Styles
@@ -280,7 +313,7 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) =>
                                 value={searchQuery}
                                 onChange={e => setSearchQuery(e.target.value)}
                                 placeholder="Search styles…"
-                                className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg pl-8 pr-8 py-1.5 text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF2D87]/40 focus:bg-white/[0.06] transition-all"
+                                className="w-full bg-white/[0.04] border border-white/[0.08] rounded-lg pl-8 pr-8 py-1.5 text-base text-white placeholder:text-zinc-400 focus:outline-none focus:border-[#FF2D87]/40 focus:bg-white/[0.06] transition-all"
                             />
                             {searchQuery && (
                                 <button
@@ -320,16 +353,16 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) =>
                                             {activeTab === 'mine' ? (
                                                 <>
                                                     <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
-                                                        <Palette className="w-5 h-5 text-zinc-600" />
+                                                        <Palette className="w-5 h-5 text-zinc-400" />
                                                     </div>
                                                     <p className="text-xs font-semibold text-zinc-400">No styles yet</p>
-                                                    <p className="text-[11px] text-zinc-600 max-w-[220px]">
+                                                    <p className="text-xs text-zinc-400 max-w-[220px]">
                                                         Create your own styles on the Styles page.
                                                     </p>
                                                     <Link
                                                         href="/styles"
                                                         onClick={() => setOpen(false)}
-                                                        className="mt-1 text-[11px] text-[#FF2D87] hover:underline font-semibold"
+                                                        className="mt-1 text-xs text-[#FF2D87] hover:underline font-semibold"
                                                     >
                                                         Go to Styles →
                                                     </Link>
@@ -337,10 +370,10 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) =>
                                             ) : (
                                                 <>
                                                     <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.06]">
-                                                        <Users className="w-5 h-5 text-zinc-600" />
+                                                        <Users className="w-5 h-5 text-zinc-400" />
                                                     </div>
                                                     <p className="text-xs font-semibold text-zinc-400">No community styles yet</p>
-                                                    <p className="text-[11px] text-zinc-600 max-w-[220px]">
+                                                    <p className="text-xs text-zinc-400 max-w-[220px]">
                                                         Be the first to publish a style.
                                                     </p>
                                                 </>
@@ -366,9 +399,9 @@ export const StyleFieldSection: React.FC<StyleFieldSectionProps> = ({ form }) =>
                                             </div>
                                         ) : (
                                             <div className="flex flex-col items-center justify-center py-12 gap-2 text-center">
-                                                <Search className="w-4 h-4 text-zinc-600" />
+                                                <Search className="w-4 h-4 text-zinc-400" />
                                                 <p className="text-xs font-semibold text-zinc-400">No styles match</p>
-                                                <p className="text-[11px] text-zinc-600">Try a different search term.</p>
+                                                <p className="text-xs text-zinc-400">Try a different search term.</p>
                                             </div>
                                         );
                                     })()}
@@ -510,14 +543,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                               `} />
                                                         </div>
                                                         <div className="text-center">
-                                                            <p className={`text-[11px] font-semibold leading-none ${selected ? 'text-[#FF2D87]' : 'text-zinc-300'}`}>
+                                                            <p className={`text-xs font-semibold leading-none ${selected ? 'text-[#FF2D87]' : 'text-zinc-300'}`}>
                                                                 {label}
                                                             </p>
-                                                            <p className={`text-[9px] mt-0.5 ${selected ? 'text-[#FF2D87]/50' : 'text-zinc-600'}`}>
+                                                            <p className={`text-xs mt-0.5 ${selected ? 'text-[#FF2D87]/50' : 'text-zinc-400'}`}>
                                                                 {platform}
                                                             </p>
                                                         </div>
-                                                        {locked && <Lock className="w-2.5 h-2.5 text-zinc-600" />}
+                                                        {locked && <Lock className="w-2.5 h-2.5 text-zinc-400" />}
                                                     </button>
                                                 );
                                             })}
@@ -557,12 +590,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                                                 <span className={`text-xs font-bold ${field.value === 'V4' ? 'text-[#FF2D87]' : 'text-white'}`}>
                                                     V4
                                                 </span>
-                                                <p className="text-[10px] text-zinc-600 mt-0.5 leading-snug">
+                                                <p className="text-xs text-zinc-400 mt-0.5 leading-snug">
                                                     Latest · thinking · live data
                                                 </p>
                                             </div>
                                             <span className={`
-                        text-[9px] px-1.5 py-0.5 rounded-full font-semibold ml-2 flex-shrink-0
+                        text-xs px-1.5 py-0.5 rounded-full font-semibold ml-2 flex-shrink-0
                         ${field.value === 'V4'
                                                     ? 'bg-[#FF2D87]/15 text-[#FF2D87] border border-[#FF2D87]/25'
                                                     : 'bg-green-500/10 text-green-400 border border-green-500/20'
@@ -589,12 +622,12 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                                                 <span className={`text-xs font-bold ${field.value === 'V4_mini' ? 'text-[#FF2D87]' : 'text-white'}`}>
                                                     V4 Mini
                                                 </span>
-                                                <p className="text-[10px] text-zinc-600 mt-0.5 leading-snug">
+                                                <p className="text-xs text-zinc-400 mt-0.5 leading-snug">
                                                     Faster · thinking · cost-effective
                                                 </p>
                                             </div>
                                             <span className={`
-                        text-[9px] px-1.5 py-0.5 rounded-full font-semibold ml-2 flex-shrink-0
+                        text-xs px-1.5 py-0.5 rounded-full font-semibold ml-2 flex-shrink-0
                         ${field.value === 'V4_mini'
                                                     ? 'bg-[#FF2D87]/15 text-[#FF2D87] border border-[#FF2D87]/25'
                                                     : 'bg-zinc-500/10 text-zinc-400 border border-zinc-500/20'
@@ -608,7 +641,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                                         <button
                                             type="button"
                                             onClick={() => setShowLegacy((v) => !v)}
-                                            className="w-full flex items-center justify-center gap-1 py-1.5 text-[10px] text-white/20 hover:text-white/40 transition-colors"
+                                            className="w-full flex items-center justify-center gap-1 py-1.5 text-xs text-white/60 hover:text-white/60 transition-colors"
                                         >
                                             {showLegacy ? 'Hide older models' : 'Show older models'}
                                             <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${showLegacy ? 'rotate-180' : ''}`} />
@@ -635,7 +668,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                               `}
                                                         >
                                                             <span className="text-xs font-medium">{display}</span>
-                                                            <span className={`text-[9px] ${selected ? 'text-[#FF2D87]/50' : 'text-zinc-700'}`}>
+                                                            <span className={`text-xs ${selected ? 'text-[#FF2D87]/50' : 'text-zinc-700'}`}>
                                                                 Legacy
                                                             </span>
                                                         </button>
@@ -720,11 +753,11 @@ export const CustomInstructionsFieldSection: React.FC<CustomInstructionsFieldSec
                                         <Textarea
                                             placeholder="e.g. 'Red background, bold white text, cinematic lighting'"
                                             {...field}
-                                            className="min-h-[100px] resize-none rounded-xl text-sm p-3 leading-relaxed text-white placeholder:text-zinc-700 transition-all duration-150 bg-white/[0.03] border-white/[0.08] hover:border-white/[0.14] focus-visible:ring-1 focus-visible:ring-[#FF2D87]/50 focus-visible:border-[#FF2D87]/40"
+                                            className="min-h-[100px] resize-none rounded-xl text-base p-3 leading-relaxed text-white placeholder:text-zinc-700 transition-all duration-150 bg-white/[0.03] border-white/[0.08] hover:border-white/[0.14] focus-visible:ring-1 focus-visible:ring-[#FF2D87]/50 focus-visible:border-[#FF2D87]/40"
                                         />
                                     </FormControl>
 
-                                    <p className="text-[10px] text-zinc-600 mt-1.5 leading-relaxed px-0.5">
+                                    <p className="text-xs text-zinc-400 mt-1.5 leading-relaxed px-0.5">
                                         Keep it short and visual — "red background", "add fire effects", "no text overlay".
                                     </p>
 
@@ -820,12 +853,12 @@ export const AspectRatioFieldSection: React.FC<AspectRatioFieldSectionProps> = (
                                                         </div>
                                                         <div>
                                                             <p className="text-xs font-semibold">{ratio}</p>
-                                                            <p className={`text-[10px] ${selected ? 'text-[#FF2D87]/60' : 'text-zinc-600'}`}>
+                                                            <p className={`text-xs ${selected ? 'text-[#FF2D87]/60' : 'text-zinc-400'}`}>
                                                                 {platform}
                                                             </p>
                                                         </div>
                                                     </div>
-                                                    {locked && <Lock className="w-3 h-3 text-zinc-600" />}
+                                                    {locked && <Lock className="w-3 h-3 text-zinc-400" />}
                                                 </button>
                                             );
                                         })}

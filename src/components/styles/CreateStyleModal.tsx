@@ -9,9 +9,12 @@ import {
 import Image from 'next/image'
 import { useSession } from 'next-auth/react'
 import Link from 'next/link'
+import UploadLibraryButton from '@/components/uploads/UploadLibraryButton'
+import { saveUploadFile } from '@/lib/api/uploads'
+import { UpgradePopup } from '@/components/UpgradePopup'
 
 /** Style limit per plan — must match server */
-const PLAN_STYLE_LIMITS: Record<string, number> = {
+export const PLAN_STYLE_LIMITS: Record<string, number> = {
     Free: 1,
     Basic: 1,
     Plus: 3,
@@ -66,7 +69,7 @@ const UploadedThumb = ({
         <Image src={src} alt={`Upload ${index + 1}`} fill sizes="96px" className="object-cover" />
         {/* Position badge */}
         <div className="absolute top-1.5 left-1.5 w-5 h-5 rounded-md bg-black/70 backdrop-blur-sm flex items-center justify-center">
-            <span className="text-[9px] font-bold text-white">{index + 1}</span>
+            <span className="text-xs font-bold text-white">{index + 1}</span>
         </div>
         {/* Remove overlay */}
         <button
@@ -87,16 +90,16 @@ const StepIndicator = ({ step }: { step: Step }) => (
     <div className="flex items-center gap-2">
         {(['upload', 'details'] as Step[]).map((s, i) => (
             <React.Fragment key={s}>
-                <div className={`flex items-center gap-1.5 ${step === s ? 'text-white' : step === 'details' && s === 'upload' ? 'text-emerald-400' : 'text-zinc-600'}`}>
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold border transition-all ${step === s
+                <div className={`flex items-center gap-1.5 ${step === s ? 'text-white' : step === 'details' && s === 'upload' ? 'text-emerald-400' : 'text-zinc-400'}`}>
+                    <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold border transition-all ${step === s
                         ? 'bg-[#FF2D87] border-[#FF2D87] text-white'
                         : step === 'details' && s === 'upload'
                             ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
-                            : 'bg-white/[0.05] border-white/[0.1] text-zinc-600'
+                            : 'bg-white/[0.05] border-white/[0.1] text-zinc-400'
                         }`}>
                         {step === 'details' && s === 'upload' ? <Check className="w-3 h-3" /> : i + 1}
                     </div>
-                    <span className="text-[11px] font-semibold capitalize">{s === 'upload' ? 'Upload' : 'Details'}</span>
+                    <span className="text-xs font-semibold capitalize">{s === 'upload' ? 'Upload' : 'Details'}</span>
                 </div>
                 {i === 0 && <div className="w-8 h-px bg-white/[0.08]" />}
             </React.Fragment>
@@ -112,6 +115,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
     const styleLimit = PLAN_STYLE_LIMITS[plan] ?? 1
 
     const [step, setStep] = useState<Step>('upload')
+    const [showPlanOptions, setShowPlanOptions] = useState(false)
     const [images, setImages] = useState<string[]>([])
     const [uploadErrors, setUploadErrors] = useState<string[]>([])
     const [isDragOver, setIsDragOver] = useState(false)
@@ -173,7 +177,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                 continue
             }
             try {
-                const b64 = await fileToBase64(file)
+                const b64 = session?.user?.id ? (await saveUploadFile(file, session.user.id)).url : await fileToBase64(file)
                 base64Results.push(b64)
             } catch {
                 errors.push(`${file.name} — failed to read file`)
@@ -184,7 +188,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
         if (base64Results.length > 0) {
             setImages(prev => [...prev, ...base64Results].slice(0, MAX_IMAGES))
         }
-    }, [images.length])
+    }, [images.length, session?.user?.id])
 
     const removeImage = useCallback((index: number) => {
         setImages(prev => prev.filter((_, i) => i !== index))
@@ -281,7 +285,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
     if (!open) return null
 
     return (
-        <AnimatePresence>
+        <><AnimatePresence>
             {open && (
                 <>
                     {/* Backdrop */}
@@ -313,12 +317,12 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                     <div>
                                         <div className="flex items-center gap-2">
                                             <h2 className="text-sm font-bold text-white">Create Style</h2>
-                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-[10px] font-bold text-amber-400">
+                                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-bold text-amber-400">
                                                 <Zap className="w-2.5 h-2.5" />
                                                 {STYLE_CREDIT_COST} credits
                                             </span>
                                         </div>
-                                        <p className="text-[10px] text-zinc-600 mt-0.5">Upload your best thumbnails — AI learns your exact look</p>
+                                        <p className="text-xs text-zinc-400 mt-0.5">Upload your best thumbnails — AI learns your exact look</p>
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-4">
@@ -326,7 +330,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                     <button
                                         type="button"
                                         onClick={onClose}
-                                        className="p-1.5 rounded-lg text-zinc-600 hover:text-white hover:bg-white/[0.06] transition-all"
+                                        className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/[0.06] transition-all"
                                     >
                                         <X className="w-4 h-4" />
                                     </button>
@@ -340,18 +344,14 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                 <div className="mx-6 mt-4 flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/[0.03] border border-white/[0.07]">
                                     <div className="flex items-center gap-2">
                                         <Zap className="w-3.5 h-3.5 text-[#FF2D87]" />
-                                        <span className="text-[11px] text-zinc-400 font-medium">
+                                        <span className="text-xs text-zinc-400 font-medium">
                                             {plan} plan · <span className="text-white font-semibold">{styleLimit} style{styleLimit === 1 ? '' : 's'}</span> allowed
                                         </span>
                                     </div>
-                                    {plan === 'Free' || plan === 'Basic' ? (
-                                        <Link
-                                            href="/pricing"
-                                            onClick={onClose}
-                                            className="text-[10px] font-semibold text-[#FF2D87] hover:text-[#FF4D9E] transition-colors"
-                                        >
-                                            Upgrade →
-                                        </Link>
+                                    {plan !== 'Pro' ? (
+                                        <button type="button" onClick={() => setShowPlanOptions(true)} className="rounded-md px-2 py-1.5 text-xs font-medium text-pink-300 hover:bg-pink-400/10 focus-visible:outline-2 focus-visible:outline-pink-400">
+                                            Higher limits
+                                        </button>
                                     ) : null}
                                 </div>
 
@@ -368,13 +368,15 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                         >
                                             {/* Instructions */}
                                             <div className="px-4 py-3 rounded-xl bg-white/[0.03] border border-white/[0.06]">
-                                                <p className="text-[11px] text-zinc-400 leading-relaxed">
+                                                <p className="text-xs text-zinc-400 leading-relaxed">
                                                     Upload <span className="text-white font-semibold">{MIN_IMAGES}–{MAX_IMAGES} of your best thumbnails</span>. AI will analyze them together to detect your color palette, typography, composition style, and visual energy — then write a description that reproduces your exact aesthetic.
                                                 </p>
-                                                <p className="text-[10px] text-zinc-600 mt-1.5">
+                                                <p className="text-xs text-zinc-400 mt-1.5">
                                                     The first 3 images matter most.
                                                 </p>
                                             </div>
+
+                                            <UploadLibraryButton disabled={saving || analyzing} limit={MAX_IMAGES - images.length} maxBytes={MAX_FILE_SIZE_BYTES} onSelect={selected => setImages(previous => [...new Set([...previous, ...selected.map(image => image.url)])].slice(0, MAX_IMAGES))} />
 
                                             {/* Upload area */}
                                             <div
@@ -409,7 +411,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                                 : 'Drop thumbnails here or click to browse'
                                                             }
                                                         </p>
-                                                        <p className="text-[11px] text-zinc-600 mt-1">
+                                                        <p className="text-xs text-zinc-400 mt-1">
                                                             JPG, PNG, WEBP · Max {MAX_FILE_SIZE_MB}MB each · {images.length}/{MAX_IMAGES} uploaded
                                                         </p>
                                                     </div>
@@ -418,9 +420,9 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
 
                                             {/* Progress bar */}
                                             <div className="space-y-1.5">
-                                                <div className="flex justify-between text-[10px] text-zinc-600">
+                                                <div className="flex justify-between text-xs text-zinc-400">
                                                     <span>{images.length} of {MAX_IMAGES} images</span>
-                                                    <span className={images.length >= MIN_IMAGES ? 'text-emerald-400' : 'text-zinc-600'}>
+                                                    <span className={images.length >= MIN_IMAGES ? 'text-emerald-400' : 'text-zinc-400'}>
                                                         {images.length >= MIN_IMAGES ? `Ready to analyze` : `${MIN_IMAGES - images.length} more needed`}
                                                     </span>
                                                 </div>
@@ -455,7 +457,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                     {uploadErrors.map((err, i) => (
                                                         <div key={i} className="flex items-start gap-2 px-3 py-2 bg-red-500/[0.07] border border-red-500/[0.15] rounded-xl">
                                                             <AlertCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0 mt-0.5" />
-                                                            <p className="text-[11px] text-red-400 leading-relaxed">{err}</p>
+                                                            <p className="text-xs text-red-400 leading-relaxed">{err}</p>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -477,7 +479,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                         {confirmed && <Check className="w-3 h-3 text-white absolute top-0.5 left-0.5" />}
                                                     </div>
                                                 </div>
-                                                <span className="text-[11px] text-zinc-400 leading-relaxed">
+                                                <span className="text-xs text-zinc-400 leading-relaxed">
                                                     I confirm these are my own thumbnails or I have rights to use them.
                                                 </span>
                                             </label>
@@ -487,13 +489,13 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                 <div className="flex items-start gap-3 px-4 py-3 bg-amber-500/[0.07] border border-amber-500/[0.2] rounded-xl">
                                                     <Zap className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
                                                     <div className="flex-1 min-w-0">
-                                                        <p className="text-[11px] text-amber-300 font-semibold mb-0.5">Not enough credits</p>
-                                                        <p className="text-[11px] text-amber-400/70">Creating a style costs {STYLE_CREDIT_COST} credits.</p>
+                                                        <p className="text-xs text-amber-300 font-semibold mb-0.5">Not enough credits</p>
+                                                        <p className="text-xs text-amber-400/70">Creating a style costs {STYLE_CREDIT_COST} credits.</p>
                                                     </div>
                                                     <Link
                                                         href="/pricing#credit-packs"
                                                         onClick={onClose}
-                                                        className="flex-shrink-0 text-[10px] font-bold text-amber-400 hover:text-amber-300 underline transition-colors"
+                                                        className="flex-shrink-0 text-xs font-bold text-amber-400 hover:text-amber-300 underline transition-colors"
                                                     >
                                                         Buy Credits
                                                     </Link>
@@ -504,7 +506,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                             {analyzeError && !insufficientCredits && (
                                                 <div className="flex items-start gap-2 px-3 py-2.5 bg-red-500/[0.07] border border-red-500/[0.15] rounded-xl">
                                                     <AlertCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0 mt-0.5" />
-                                                    <p className="text-[11px] text-red-400">{analyzeError}</p>
+                                                    <p className="text-xs text-red-400">{analyzeError}</p>
                                                 </div>
                                             )}
                                         </motion.div>
@@ -531,7 +533,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                     onChange={e => setName(e.target.value)}
                                                     placeholder="e.g. My Minimal Dark Style"
                                                     maxLength={80}
-                                                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF2D87]/50 transition-colors"
+                                                    className="w-full px-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-base text-white placeholder:text-zinc-400 focus:outline-none focus:border-[#FF2D87]/50 transition-colors"
                                                 />
                                             </div>
 
@@ -542,7 +544,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                     <button
                                                         type="button"
                                                         onClick={() => { setStep('upload'); setAnalyzeError(''); }}
-                                                        className="flex items-center gap-1 text-[10px] text-zinc-600 hover:text-zinc-400 transition-colors"
+                                                        className="flex items-center gap-1 text-xs text-zinc-400 hover:text-zinc-400 transition-colors"
                                                     >
                                                         <RotateCcw className="w-2.5 h-2.5" />
                                                         Re-analyze
@@ -555,22 +557,22 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                         placeholder="Describe the visual style…"
                                                         rows={4}
                                                         maxLength={400}
-                                                        className="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF2D87]/50 transition-colors resize-none leading-relaxed"
+                                                        className="w-full px-4 py-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-base text-white placeholder:text-zinc-400 focus:outline-none focus:border-[#FF2D87]/50 transition-colors resize-none leading-relaxed"
                                                     />
-                                                    <div className="absolute bottom-2.5 right-3 text-[9px] text-zinc-700">
+                                                    <div className="absolute bottom-2.5 right-3 text-xs text-zinc-700">
                                                         {description.length}/400
                                                     </div>
                                                 </div>
-                                                <p className="text-[10px] text-zinc-600 mt-1">This description is what the AI uses during image generation. You can edit it.</p>
+                                                <p className="text-xs text-zinc-400 mt-1">This description is what the AI uses during image generation. You can edit it.</p>
                                             </div>
 
                                             {/* Tags */}
                                             <div>
-                                                <label className="block text-xs font-semibold text-white/60 mb-1.5">Tags <span className="text-zinc-600 font-normal">(max 6)</span></label>
+                                                <label className="block text-xs font-semibold text-white/60 mb-1.5">Tags <span className="text-zinc-400 font-normal">(max 6)</span></label>
                                                 <div className="flex flex-wrap gap-1.5 mb-2">
                                                     {tags.map(tag => (
                                                         <div key={tag} className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FF2D87]/10 border border-[#FF2D87]/20">
-                                                            <span className="text-[11px] text-[#FF2D87] font-medium">{tag}</span>
+                                                            <span className="text-xs text-[#FF2D87] font-medium">{tag}</span>
                                                             <button
                                                                 type="button"
                                                                 onClick={() => setTags(prev => prev.filter(t => t !== tag))}
@@ -589,7 +591,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                             onChange={e => setTagInput(e.target.value)}
                                                             onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddTag(); } }}
                                                             placeholder="Add a tag…"
-                                                            className="flex-1 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/[0.07] text-xs text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/[0.15] transition-colors"
+                                                            className="flex-1 px-3 py-2 rounded-lg bg-white/[0.04] border border-white/[0.07] text-base text-white placeholder:text-zinc-400 focus:outline-none focus:border-white/[0.15] transition-colors"
                                                         />
                                                         <button
                                                             type="button"
@@ -623,7 +625,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                             <Icon className={`w-4 h-4 flex-shrink-0 ${isPublic === value ? 'text-[#FF2D87]' : 'text-zinc-500'}`} />
                                                             <div>
                                                                 <p className={`text-xs font-semibold ${isPublic === value ? 'text-white' : 'text-zinc-400'}`}>{label}</p>
-                                                                <p className="text-[10px] text-zinc-600">{desc}</p>
+                                                                <p className="text-xs text-zinc-400">{desc}</p>
                                                             </div>
                                                             {isPublic === value && (
                                                                 <div className="ml-auto w-4 h-4 rounded-full bg-[#FF2D87] flex items-center justify-center flex-shrink-0">
@@ -640,13 +642,13 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                 <div className="flex items-start gap-3 px-4 py-3 bg-amber-500/[0.07] border border-amber-500/[0.2] rounded-xl">
                                                     <Zap className="w-4 h-4 text-amber-400 flex-shrink-0 mt-0.5" />
                                                     <div className="flex-1 min-w-0">
-                                                        <p className="text-[11px] text-amber-300 font-semibold mb-0.5">Not enough credits</p>
-                                                        <p className="text-[11px] text-amber-400/70">Creating a style costs {STYLE_CREDIT_COST} credits.</p>
+                                                        <p className="text-xs text-amber-300 font-semibold mb-0.5">Not enough credits</p>
+                                                        <p className="text-xs text-amber-400/70">Creating a style costs {STYLE_CREDIT_COST} credits.</p>
                                                     </div>
                                                     <Link
                                                         href="/pricing#credit-packs"
                                                         onClick={onClose}
-                                                        className="flex-shrink-0 text-[10px] font-bold text-amber-400 hover:text-amber-300 underline transition-colors"
+                                                        className="flex-shrink-0 text-xs font-bold text-amber-400 hover:text-amber-300 underline transition-colors"
                                                     >
                                                         Buy Credits
                                                     </Link>
@@ -657,7 +659,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                             {saveError && !insufficientCredits && (
                                                 <div className="flex items-start gap-2 px-3 py-2.5 bg-red-500/[0.07] border border-red-500/[0.15] rounded-xl">
                                                     <AlertCircle className="w-3.5 h-3.5 text-red-400 flex-shrink-0 mt-0.5" />
-                                                    <p className="text-[11px] text-red-400">{saveError}</p>
+                                                    <p className="text-xs text-red-400">{saveError}</p>
                                                 </div>
                                             )}
                                         </motion.div>
@@ -670,7 +672,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                 {step === 'upload' ? (
                                     <>
                                         <div className="flex items-center gap-2">
-                                            <p className="text-[11px] text-zinc-600">
+                                            <p className="text-xs text-zinc-400">
                                                 {images.length < MIN_IMAGES
                                                     ? `Upload ${MIN_IMAGES - images.length} more image${MIN_IMAGES - images.length !== 1 ? 's' : ''} to continue`
                                                     : !confirmed
@@ -685,7 +687,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                             disabled={!canAnalyze}
                                             className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${canAnalyze
                                                 ? 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-lg shadow-[#FF2D87]/20 active:scale-95'
-                                                : 'bg-white/[0.05] text-zinc-600 cursor-not-allowed'
+                                                : 'bg-white/[0.05] text-zinc-400 cursor-not-allowed'
                                                 }`}
                                         >
                                             {analyzing ? (
@@ -718,7 +720,7 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                                                 disabled={!canSave}
                                                 className={`flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all ${canSave
                                                     ? 'bg-[#FF2D87] text-white hover:bg-[#FF4D9E] shadow-lg shadow-[#FF2D87]/20 active:scale-95'
-                                                    : 'bg-white/[0.05] text-zinc-600 cursor-not-allowed'
+                                                    : 'bg-white/[0.05] text-zinc-400 cursor-not-allowed'
                                                     }`}
                                             >
                                                 {saving ? (
@@ -741,6 +743,6 @@ export const CreateStyleModal: React.FC<CreateStyleModalProps> = ({ open, onClos
                     </motion.div>
                 </>
             )}
-        </AnimatePresence>
+        </AnimatePresence><UpgradePopup isOpen={showPlanOptions} onClose={() => setShowPlanOptions(false)} feature="styles" openInNewTab /></>
     )
 }

@@ -1,3 +1,5 @@
+import { downloadImageUrl, fetchDownloadImage } from '@/lib/safeImageDownload';
+import { assertProviderResponseAllowed } from '@/lib/imageProviderErrors';
 import axios from "axios";
 
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY;
@@ -10,26 +12,9 @@ export async function generateOpenRouterImageWithFaces(prompt: string, faceImage
 
     // Fetch and convert face images to base64
     for (const url of faceImages) {
-      try {
-        const imageResponse = await fetch(url);
-        if (imageResponse.ok) {
-          const arrayBuffer = await imageResponse.arrayBuffer();
-          const buffer = Buffer.from(arrayBuffer);
-          const base64Image = buffer.toString('base64');
-          const mimeType = imageResponse.headers.get('content-type') || 'image/jpeg';
-
-          contentParts.push({
-            type: "image_url",
-            image_url: {
-              url: `data:${mimeType};base64,${base64Image}`
-            }
-          });
-        } else {
-          console.error(`Failed to fetch face image from ${url}: ${imageResponse.statusText}`);
-        }
-      } catch (err) {
-        console.error(`Error fetching face image from ${url}:`, err);
-      }
+      const { buffer, contentType: mimeType } = await fetchDownloadImage(downloadImageUrl(url));
+      const base64Image = buffer.toString('base64');
+      contentParts.push({ type: 'image_url', image_url: { url: `data:${mimeType};base64,${base64Image}` } });
     }
 
     const requestData = {
@@ -50,6 +35,7 @@ export async function generateOpenRouterImageWithFaces(prompt: string, faceImage
       },
     });
 
+    assertProviderResponseAllowed(response.data);
     if (response.data.error) {
       throw new Error(`OpenRouter API error: ${response.data.error.message || JSON.stringify(response.data.error)}`);
     }
@@ -120,6 +106,7 @@ export async function generateOpenRouterImage(prompt: string) {
     });
 
     // Check for errors in the response
+    assertProviderResponseAllowed(response.data);
     if (response.data.error) {
       throw new Error(`OpenRouter API error: ${response.data.error.message || JSON.stringify(response.data.error)}`);
     }

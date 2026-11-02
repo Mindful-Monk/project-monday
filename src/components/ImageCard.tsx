@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { useSession } from 'next-auth/react';
 import { ArrowDownToLine, Eye, Pin } from 'lucide-react';
 import OptimizedImage from './OptimizedImage';
 import { ImageData } from '../types';
@@ -17,6 +20,7 @@ const ImageCard: React.FC<ImageCardProps> = ({
     onDownload,
     onLikeChange,
 }) => {
+    const { data: session } = useSession();
     const handleDownload = (e: React.MouseEvent) => {
         e.stopPropagation();
         const filename = image.videoTitle?.trim() || 'thumbnail';
@@ -59,7 +63,7 @@ const ImageCard: React.FC<ImageCardProps> = ({
                 />
 
                 {/* Pin badge — visible to admin */}
-                {(image.pinnedOrder ?? 0) > 0 && (
+                {session?.user?.isSuperUser && (image.pinnedOrder ?? 0) > 0 && (
                     <div
                         className="absolute top-2 left-2 z-10 flex items-center gap-1 px-1.5 py-0.5 rounded-md"
                         style={{
@@ -70,7 +74,7 @@ const ImageCard: React.FC<ImageCardProps> = ({
                         title={`Pinned #${image.pinnedOrder}`}
                     >
                         <Pin size={9} className="text-amber-400" />
-                        <span className="text-[9px] font-bold text-amber-400 uppercase tracking-wider">
+                        <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
                             {image.pinnedOrder}
                         </span>
                     </div>
@@ -103,7 +107,7 @@ const ImageCard: React.FC<ImageCardProps> = ({
                     <div className="flex items-center justify-between gap-2">
                         <span
                             className="truncate text-white font-medium tracking-tight"
-                            style={{ fontSize: '0.75rem', textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}
+                            style={{ fontSize: 'var(--text-sm)', textShadow: '0 1px 3px rgba(0,0,0,0.6)' }}
                         >
                             {image.author?.name || 'You'}
                         </span>

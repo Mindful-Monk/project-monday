@@ -15,9 +15,7 @@ import DynamicBackground from '@/components/DynamicBackground';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useSession } from 'next-auth/react';
-import { Progress } from '@/components/ui/progress';
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage';
-import HeaderDashboard from '@/components/HeaderDashboard';
 import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -157,6 +155,7 @@ const NeamXKeywordResearch: React.FC = () => {
 
     const { data: session, status, update } = useSession()
 
+    const submitting = useRef(false);
     const [isFree, setIsFree] = useState(false); // State to track free availability
 
     const checkIsFree = async () => {
@@ -182,7 +181,7 @@ const NeamXKeywordResearch: React.FC = () => {
 
 
     const handleSubmit = async () => {
-        if (!(status === "authenticated")) {
+        if (submitting.current || !(status === "authenticated")) {
             return;
         }
 
@@ -192,6 +191,7 @@ const NeamXKeywordResearch: React.FC = () => {
         }
 
         if (!topic.trim()) return;
+        submitting.current = true;
 
         setShowCreditMessage(false);
         setShowSubscriptionMessage(false);
@@ -238,14 +238,16 @@ const NeamXKeywordResearch: React.FC = () => {
 
             if (data.success) {
                 setResults(data);
-                await update(); // Update credits
-                await checkIsFree(); // Re-check free limit status
             } else {
-                setError(data.error || 'An error occurred');
+                setError(data.message || data.error || 'Could not complete this keyword search. Please try again.');
             }
         } catch (err) {
             setError('Network error occurred. Please try again.');
         } finally {
+            submitting.current = false;
+            clearInterval(interval);
+            void update().catch(() => {});
+            void checkIsFree();
             setLoading(false);
             setProgress(100)
         }
@@ -403,16 +405,16 @@ const NeamXKeywordResearch: React.FC = () => {
         <div className='relative flex min-h-screen bg-[#08080A] overflow-x-hidden text-sm w-screen'>
             <DynamicBackground />
 
-            <Sidebar>
-                <div className='flex-1 flex flex-col min-w-0 relative mb-20 min-h-screen'>
-                    {/* Header */}
-                    <HeaderDashboard />
-
+            <Sidebar newAction={{ label: 'New Keyword Search', disabled: loading, onClick: () => {
+                setTopic(''); setResults(null); setError(null); setSelectedKeywords(new Set()); setSelectAll(false);
+                setSortField(''); setSortDirection('desc'); setProgress(0); setCopiedSelected(false);
+            } }}>
+                <div className='flex-1 flex flex-col min-w-0 relative mb-20 min-h-full'>
                     <div className='md:mx-6 mx-3 relative'>
                         {/* ─── PAGE HEADER ─── */}
                         <div className="text-center mt-12 md:mt-20 mb-8 md:mb-12 flex flex-col items-center">
                             {/* Decorative top badge */}
-                            {/* <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] mb-4 shadow-[0_0_15px_rgba(255,45,135,0.08)]">
+                            {/* <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-extrabold tracking-wider uppercase bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] mb-4 shadow-[0_0_15px_rgba(255,45,135,0.08)]">
                                 <TrendingUp className="w-3 h-3" />
                                 <span>Keyword Researcher</span>
                             </div> */}
@@ -440,7 +442,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                             onChange={(e) => setTopic(e.target.value)}
                                             onKeyDown={(e) => { if (e.key === 'Enter') handleSubmit(); }}
                                             placeholder="Enter your video topic or niche..."
-                                            className="w-full pl-8 pr-4 py-2 md:py-3 bg-transparent border-none outline-none ring-0 text-sm md:text-base text-white placeholder:text-white/25 focus:ring-0"
+                                            className="w-full pl-8 pr-4 py-2 md:py-3 bg-transparent border-none outline-none ring-0 text-base md:text-base text-white placeholder:text-white/25 focus:ring-0"
                                         />
                                     </div>
 
@@ -486,7 +488,7 @@ const NeamXKeywordResearch: React.FC = () => {
                                                 <Loader2 className="w-4 h-4 animate-spin" />
                                                 : ''}
                                             {loading ? 'Analyzing...' : 'Find Keywords'}
-                                            <span className="flex items-center gap-0.5 bg-black/20 px-1.5 py-0.5 rounded-lg text-[10px] font-bold">
+                                            <span className="flex items-center gap-0.5 bg-black/20 px-1.5 py-0.5 rounded-lg text-xs font-bold">
                                                 <Sparkle className="w-3 h-3 fill-current" />
                                                 {isFree ? 'FREE' : KEYWORD_GENERATION_COST}
                                             </span>

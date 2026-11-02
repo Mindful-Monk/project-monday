@@ -1,473 +1,213 @@
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+'use client';
+import studio from './StudioComposer.module.css';
+import React, { useState, useCallback, useRef, useId } from 'react';
 import Image from 'next/image';
-import { ImagePlus, UploadCloud, X, AlertCircle, Lock, Zap, PictureInPicture, PictureInPicture2 } from 'lucide-react';
-import { UseFormReturn } from 'react-hook-form';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-    Popover,
-    PopoverContent,
-    PopoverTrigger,
-} from "@/components/ui/popover";
-import { FormData } from '@/lib/api/thumbnailGenerateApi';
-import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { UpgradePopup } from '@/components/UpgradePopup';
+import { ArrowRight, ImagePlus, Loader2, Upload, UploadCloud, X, AlertCircle, Lock, PictureInPicture2, ChevronDown } from 'lucide-react';
+import { type UseFormReturn, useWatch } from 'react-hook-form';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import type { FormData } from '@/lib/api/thumbnailGenerateApi';
+import { useSession } from 'next-auth/react';
+import ReferenceUpgradePreview from '@/components/ReferenceUpgradePreview';
+import { useProjectNavigation } from '@/context/ProjectNavigationContext';
+import UploadLibraryButton from '@/components/uploads/UploadLibraryButton';
+import { rememberUpload, forgetUpload } from '@/lib/api/uploads';
 
-// ─── Constants ─────────────────────────────────────────────────────────────────
+const referenceUi = {
+    popover: 'relative z-[60] max-h-[min(600px,var(--radix-popover-content-available-height,600px))] overflow-y-auto rounded-2xl border border-white/10 bg-[#121214] p-0 text-white shadow-2xl',
+    header: 'flex items-start justify-between gap-3 px-4 pt-4',
+    quota: 'inline-flex shrink-0 items-center gap-1 rounded-md border border-white/[0.08] px-1.5 py-0.5 text-[10px] tabular-nums text-white/50',
+    upload: 'grid gap-2 px-4 pb-4 pt-3',
+    photoArea: 'grid gap-3 rounded-xl border border-dashed border-white/[0.13] bg-white/[0.02] p-3.5',
+    icon: 'inline-flex size-[34px] shrink-0 items-center justify-center rounded-[10px] border border-white/[0.08] bg-white/[0.03] text-white/60',
+    grid: 'grid grid-cols-3 gap-2',
+    preview: 'relative aspect-[4/3] min-w-0 overflow-hidden rounded-lg border border-white/10 bg-white/[0.03]',
+    remove: 'absolute right-1 top-1 inline-flex size-5 items-center justify-center rounded-full border border-white/15 bg-black/75 text-white/80 hover:bg-black hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400',
+    uploadButton: 'inline-flex min-h-8 items-center justify-center gap-1.5 rounded-[10px] border border-white/10 bg-[#ededee] px-2.5 py-[7px] text-xs font-medium leading-[1.4] text-[#19191c] hover:bg-white disabled:cursor-default disabled:opacity-35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400',
+    similarity: 'grid gap-2 border-t border-white/[0.06] px-4 py-3.5',
+    range: 'relative z-10 block h-6 w-full cursor-pointer appearance-none bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400 [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:-mt-[5px] [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[#121214] [&::-webkit-slider-thumb]:bg-white [&::-moz-range-track]:h-1 [&::-moz-range-track]:bg-transparent [&::-moz-range-progress]:bg-transparent [&::-moz-range-thumb]:size-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[#121214] [&::-moz-range-thumb]:bg-white',
+    hint: 'text-[11px] leading-relaxed text-white/45',
+};
 
 const VALID_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 const MAX_FILE_SIZE_MB = 10;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
-/** Reference image limit per plan — must match server */
-const PLAN_REF_LIMITS: Record<string, number> = {
-    Free: 0,
-    Basic: 0,
-    Plus: 1,
-    Pro: 3,
-};
-
-// ─── Similarity levels ─────────────────────────────────────────────────────────
-
+/** Reference image limit per plan — must match server. */
+const PLAN_REF_LIMITS: Record<string, number> = { Free: 0, Basic: 0, Plus: 1, Pro: 3 };
 const SIMILARITY_LEVELS = [
-    {
-        level: 1,
-        pct: '20%',
-        label: 'Just the vibe',
-        description: 'Take very loose inspiration from the reference. Same general energy and mood only. Layout, colors, and composition are completely up to the AI.',
-    },
-    {
-        level: 2,
-        pct: '40%',
-        label: 'Style inspired',
-        description: 'Use the reference for color palette and overall visual style. Layout and composition can differ significantly. Feel free to reinterpret creatively.',
-    },
-    {
-        level: 3,
-        pct: '60%',
-        label: 'Noticeably similar',
-        description: 'Mirror the general composition and color scheme of the reference. The thumbnail should feel like it belongs to the same channel or series.',
-    },
-    {
-        level: 4,
-        pct: '80%',
-        label: 'Very close',
-        description: "Closely follow the reference thumbnail's layout, color palette, text placement, and composition. Recreate the structure with new content.",
-    },
-    {
-        level: 5,
-        pct: '100%',
-        label: 'Exact style',
-        description: 'Recreate this thumbnail as closely as possible with the same layout, colors, text style, and composition. Replace the subject with the provided face and update the title text.',
-    },
+    { level: 1, pct: '20%', label: 'Just the vibe', description: 'Borrow the mood. Let the AI explore a fresh layout.' },
+    { level: 2, pct: '40%', label: 'Style inspired', description: 'Borrow colors and visual style, with room for a new composition.' },
+    { level: 3, pct: '60%', label: 'Noticeably similar', description: 'Follow the overall layout and colors with your own content.' },
+    { level: 4, pct: '80%', label: 'Very close', description: 'Stay close to the layout, text placement and visual style.' },
+    { level: 5, pct: '100%', label: 'Exact style', description: 'Follow the reference closely, replacing its subject and text with yours.' },
 ] as const;
 
-// ─── Props ──────────────────────────────────────────────────────────────────────
-
 interface ReferenceImageFieldSectionProps {
+    compact?: boolean;
+    presentation?: 'chip' | 'panel';
     form: UseFormReturn<FormData>;
 }
 
-// ─── Component ─────────────────────────────────────────────────────────────────
-
-export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProps> = ({ form }) => {
+export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProps> = ({ form, compact = false, presentation = 'chip' }) => {
     const { data: session } = useSession();
+    const { navigate, save } = useProjectNavigation();
     const plan = session?.user?.subscriptionPlan || 'Free';
     const maxImages = PLAN_REF_LIMITS[plan] ?? 0;
-    const hasAccess = maxImages > 0; // Plus & Pro only
-
-    const [refImages, setRefImages] = useState<string[]>([]);
-    const [similarity, setSimilarity] = useState<number>(3);
+    const hasAccess = maxImages > 0;
+    const refImages = useWatch({ control: form.control, name: 'referenceImages' }) ?? [];
+    const similarity = useWatch({ control: form.control, name: 'referenceSimilarity' }) ?? 3;
+    const currentLevel = SIMILARITY_LEVELS[similarity - 1] ?? SIMILARITY_LEVELS[2];
+    const setRefImages = useCallback((update: (previous: string[]) => string[]) => {
+        const next = update(form.getValues('referenceImages') ?? []).slice(0, maxImages);
+        form.setValue('referenceImages', next, { shouldValidate: true });
+    }, [form, maxImages]);
     const [isDragOver, setIsDragOver] = useState(false);
-    const [isPopoverDragOver, setIsPopoverDragOver] = useState(false);
     const [uploadErrors, setUploadErrors] = useState<string[]>([]);
-    const [showUpgradePopup, setShowUpgradePopup] = useState(false);
+    const [open, setOpen] = useState(false);
+    const [openingPlans, setOpeningPlans] = useState(false);
+    const [planError, setPlanError] = useState('');
+    const planRequest = useRef(false);
     const dragCounter = useRef(0);
-
-    const canUploadMore = refImages.length < maxImages;
+    const fileInput = useRef<HTMLInputElement>(null);
+    const id = useId();
+    const canUploadMore = hasAccess && refImages.length < maxImages;
     const isActive = refImages.length > 0;
-    const currentLevel = SIMILARITY_LEVELS[similarity - 1];
+    const chipLabel = isActive ? `${refImages.length} Ref${refImages.length > 1 ? 's' : ''} · ${currentLevel.pct}` : 'Reference';
 
-    // Sync images with form — via useEffect to avoid setState during render
-    useEffect(() => {
-        form.setValue('referenceImages', refImages, { shouldValidate: refImages.length > 0 });
-    }, [refImages, form]);
-
-    // Sync similarity with form
-    const handleSimilarityChange = useCallback((val: number) => {
-        setSimilarity(val);
-        form.setValue('referenceSimilarity', val);
-    }, [form]);
+    const viewPlans = async (event: React.MouseEvent<HTMLAnchorElement>) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (planRequest.current) return;
+        planRequest.current = true; setOpeningPlans(true); setPlanError('');
+        try { await navigate('/pricing#pricing-plans', { scroll: true }); setOpen(false); }
+        catch (error) { setPlanError(error instanceof Error ? error.message : 'Couldn’t save your draft. Please try again.'); }
+        finally { planRequest.current = false; setOpeningPlans(false); }
+    };
+    const plansLink = <Link href="/pricing#pricing-plans" onClick={event => { void viewPlans(event); }} aria-disabled={openingPlans || undefined} aria-busy={openingPlans}
+        className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400 ${hasAccess ? 'min-h-9 px-2 text-[11px] text-pink-300 hover:bg-pink-400/10' : 'min-h-11 w-full bg-[#ff2d87] px-4 text-sm text-white hover:bg-[#f74b98]'} ${openingPlans ? 'pointer-events-none opacity-60' : ''}`}>
+        {openingPlans ? <><Loader2 size={14} className="animate-spin" aria-hidden="true" />{save.current ? 'Saving draft…' : 'Opening plans…'}</> : <>View plans<ArrowRight size={14} aria-hidden="true" /></>}
+    </Link>;
 
     const processFiles = useCallback((files: File[]) => {
         if (!hasAccess) return;
-        setUploadErrors([]);
         const errors: string[] = [];
-        const available = maxImages - refImages.length;
-
-        files.slice(0, available).forEach((file) => {
+        const available = Math.max(0, maxImages - (form.getValues('referenceImages') ?? []).length);
+        files.slice(0, available).forEach(file => {
             if (!VALID_TYPES.includes(file.type)) {
-                errors.push(`${file.name} — only JPG, PNG, WEBP allowed`);
+                errors.push(`${file.name} — only JPG, PNG and WebP are supported.`);
                 return;
             }
             if (file.size > MAX_FILE_SIZE_BYTES) {
-                errors.push(`${file.name} — must be under ${MAX_FILE_SIZE_MB}MB`);
+                errors.push(`${file.name} — must be under ${MAX_FILE_SIZE_MB}MB.`);
                 return;
             }
             const reader = new FileReader();
-            reader.onload = (e) => {
-                setRefImages((prev) => [...prev, e.target?.result as string]);
+            reader.onload = () => {
+                const image = reader.result;
+                if (typeof image !== 'string') return;
+                setRefImages(previous => [...previous, image]);
+                if (session?.user?.id) void rememberUpload(image, file, session.user.id).then(asset => { setRefImages(previous => previous.map(value => value === image ? asset.url : value)); forgetUpload(image); }).catch(error => setUploadErrors(previous => [...previous, error.message]));
             };
+            reader.onerror = () => setUploadErrors(previous => [...previous, `${file.name} — could not read this image. Try again.`]);
             reader.readAsDataURL(file);
         });
+        setUploadErrors(errors);
+    }, [hasAccess, maxImages, form, setRefImages, session?.user?.id]);
 
-        if (errors.length) setUploadErrors(errors);
-    }, [refImages.length, hasAccess, maxImages]);
-
-    const removeImage = useCallback((index: number) => {
-        setRefImages((prev) => prev.filter((_, i) => i !== index));
-    }, []);
-
-    // ── Chip label ──────────────────────────────────────────────────────────────
-    const chipLabel = refImages.length > 0
-        ? `${refImages.length} Ref${refImages.length > 1 ? 's' : ''} · ${currentLevel.pct}`
-        : 'Reference';
-
-    // ── Drag handlers ───────────────────────────────────────────────────────────
-    const handleDragEnter = useCallback((e: React.DragEvent) => {
-        if (!canUploadMore) return;
-        e.preventDefault(); e.stopPropagation();
+    const handleDragEnter = (event: React.DragEvent) => {
+        event.preventDefault(); event.stopPropagation();
+        if (!canUploadMore || !event.dataTransfer.types.includes('Files')) return;
         dragCounter.current++;
-        if (e.dataTransfer.items && e.dataTransfer.items.length > 0) setIsPopoverDragOver(true);
-    }, [canUploadMore]);
-
-    const handleDragLeave = useCallback((e: React.DragEvent) => {
-        if (!canUploadMore) return;
-        e.preventDefault(); e.stopPropagation();
-        dragCounter.current--;
-        if (dragCounter.current === 0) setIsPopoverDragOver(false);
-    }, [canUploadMore]);
-
-    const handleDragOver = useCallback((e: React.DragEvent) => {
-        if (!canUploadMore) return;
-        e.preventDefault(); e.stopPropagation();
-    }, [canUploadMore]);
-
-    const handleDrop = useCallback((e: React.DragEvent) => {
-        if (!canUploadMore) return;
-        e.preventDefault(); e.stopPropagation();
-        setIsPopoverDragOver(false);
+        setIsDragOver(true);
+    };
+    const handleDragLeave = (event: React.DragEvent) => {
+        event.preventDefault(); event.stopPropagation();
+        dragCounter.current = Math.max(0, dragCounter.current - 1);
+        if (!dragCounter.current) setIsDragOver(false);
+    };
+    const handleDrop = (event: React.DragEvent) => {
+        event.preventDefault(); event.stopPropagation();
+        setIsDragOver(false);
         dragCounter.current = 0;
-        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) processFiles(Array.from(e.dataTransfer.files));
-    }, [canUploadMore, processFiles]);
+        if (canUploadMore) processFiles(Array.from(event.dataTransfer.files));
+    };
 
-    // Slider fill percentage for styling
-    const sliderFillPct = ((similarity - 1) / 4) * 100;
-
-
-    return (
-        <>
-            <Popover>
-                <PopoverTrigger asChild>
-                    <button
-                        type="button"
-                        title="Upload reference images — give the AI visual style or composition examples"
-                        className={`
-                        inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl
-                        text-xs font-medium border transition-all duration-200
-                        data-[state=open]:bg-[#FF2D87]/10
-                        data-[state=open]:border-[#FF2D87]/30
-                        data-[state=open]:text-[#FF2D87]
-                        ${isActive
-                                ? 'bg-[#FF2D87]/10 border-[#FF2D87]/25 text-[#FF2D87]'
-                                : 'bg-white/[0.04] border-white/[0.08] text-white/50 hover:bg-white/[0.07] hover:text-white/70'
-                            }
-                    `}
-                    >
-                        <PictureInPicture2 className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={2} />
-                        <span>{chipLabel}</span>
-                        {isActive && <span className="w-1.5 h-1.5 rounded-full bg-[#FF2D87] flex-shrink-0" />}
-                    </button>
-                </PopoverTrigger>
-
-                <PopoverContent
-                    className="relative w-[88vw] md:w-[340px] p-0 bg-[#111] border border-white/[0.08] rounded-2xl shadow-[0_8px_40px_rgba(0,0,0,0.6)] z-[60] overflow-hidden"
-                    align="start"
-                    sideOffset={8}
-                    onDragEnter={hasAccess ? handleDragEnter : undefined}
-                    onDragLeave={hasAccess ? handleDragLeave : undefined}
-                    onDragOver={hasAccess ? handleDragOver : undefined}
-                    onDrop={hasAccess ? handleDrop : undefined}
-                >
-                    {/* Drag overlay */}
-                    <AnimatePresence>
-                        {isPopoverDragOver && canUploadMore && hasAccess && (
-                            <motion.div
-                                initial={{ opacity: 0 }}
-                                animate={{ opacity: 1 }}
-                                exit={{ opacity: 0 }}
-                                className="absolute inset-0 z-50 flex flex-col items-center justify-center p-6 bg-zinc-950/80 backdrop-blur-md border-2 border-dashed border-[#FF2D87]/40 rounded-2xl pointer-events-none"
-                            >
-                                <div className="p-3 rounded-full bg-[#FF2D87]/20 text-[#FF2D87] mb-2 animate-bounce">
-                                    <UploadCloud className="w-5 h-5" />
-                                </div>
-                                <p className="text-white font-bold text-xs text-center">Drop reference images here</p>
-                                <p className="text-[10px] text-zinc-400 mt-1 text-center">
-                                    JPG, PNG, WEBP · Up to {maxImages - refImages.length} more
-                                </p>
-                            </motion.div>
-                        )}
-                    </AnimatePresence>
-
-                    {/* Header */}
-                    <div className="flex items-center justify-between px-4 pt-3.5 pb-1">
-                        <div>
-                            <span className="text-xs font-semibold text-white/70">Reference Images</span>
-                            <p className="text-[10px] text-zinc-600 mt-0.5">Show the AI your visual style or composition</p>
-                        </div>
-                        {hasAccess && (
-                            <span className="text-[10px] text-zinc-600">{refImages.length}/{maxImages}</span>
-                        )}
-                        {!hasAccess && (
-                            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20">
-                                <Lock className="w-2.5 h-2.5 text-[#FF2D87]" />
-                                <span className="text-[10px] text-[#FF2D87] font-medium">Plus+</span>
+    return <Popover open={open} onOpenChange={value => { if (planRequest.current) return; setOpen(value); if (value) setPlanError(''); dragCounter.current = 0; setIsDragOver(false); }}>
+            <PopoverTrigger asChild>
+                <button type="button" title={hasAccess ? 'Reference images — guide the layout and visual style' : 'Reference images · available on Plus and Pro'}
+                    aria-label={isActive ? `Reference: ${refImages.length} selected, ${currentLevel.pct} similarity` : 'Reference images'}
+                    data-active={isActive || undefined}
+                    className={compact ? studio.toolButton : presentation === 'panel' ? studio.optionTile : studio.toolButton}>
+                    <PictureInPicture2 className={presentation === 'panel' && !compact ? studio.optionTileIcon : 'h-3.5 w-3.5 shrink-0'} aria-hidden="true" />
+                    {presentation === 'panel' && !compact ? <>
+                        <span className={studio.optionTileCopy}><span className={studio.optionTileTitle}>Reference</span><span className={studio.optionTileDescription}>{isActive ? chipLabel : 'Guide the layout and composition'}</span></span>
+                        {hasAccess ? <ChevronDown className={studio.optionTileChevron} aria-hidden="true" /> : <Lock className={studio.optionTileChevron} aria-hidden="true" />}
+                    </> : <>
+                        <span>{compact ? 'Reference' : chipLabel}</span>
+                        {compact && isActive && <span className={studio.toolCount}>{refImages.length}</span>}
+                        {!hasAccess && <span className="inline-flex items-center gap-1 rounded bg-pink-400/10 px-1.5 py-0.5 text-[10px] font-medium text-pink-300"><Lock size={9} aria-hidden="true" />Plus</span>}
+                    </>}
+                </button>
+            </PopoverTrigger>
+            <PopoverContent className={`${referenceUi.popover} ${hasAccess ? 'w-[min(360px,calc(100vw-24px))]' : 'w-[min(400px,calc(100vw-24px))]'}`} align="start" sideOffset={9} collisionPadding={12}
+                aria-label="Reference images"
+                onInteractOutside={event => { if ((event.target as HTMLElement).closest?.('[role="dialog"]')) event.preventDefault(); }}
+                onDragEnter={handleDragEnter} onDragLeave={handleDragLeave}
+                onDragOver={event => { event.preventDefault(); event.stopPropagation(); }} onDrop={handleDrop}>
+                {isDragOver && canUploadMore && <div className={studio.referenceDropOverlay}>
+                    <UploadCloud className="h-6 w-6" aria-hidden="true" /><span>Drop to add a reference</span>
+                </div>}
+                {hasAccess && <div className={referenceUi.header}>
+                    <div><h3 className="text-[13px] font-medium tracking-tight">Reference images</h3><p className="mt-1 text-[11px] leading-relaxed text-white/45">Guide the look of your thumbnail.</p></div>
+                    <span className={referenceUi.quota}>{hasAccess ? `${refImages.length}/${maxImages}` : <><Lock size={11} aria-hidden="true" />Plus+</>}</span>
+                </div>}
+                {hasAccess ? <>
+                    <div className={referenceUi.upload}>
+                        <input ref={fileInput} type="file" multiple={maxImages > 1} accept="image/jpeg,image/png,image/webp" className="hidden" aria-label="Upload reference images" disabled={!canUploadMore}
+                            onChange={event => { if (event.target.files) processFiles(Array.from(event.target.files)); event.target.value = ''; }} />
+                        <div className={referenceUi.photoArea}>
+                            {isActive ? <div className={referenceUi.grid}>
+                                {refImages.map((src, index) => <div key={`${index}-${src.slice(-24)}`} className={referenceUi.preview} style={{ position: 'relative', aspectRatio: '4/3', overflow: 'hidden' }}>
+                                    <Image src={src} alt={`Reference image ${index + 1}`} fill sizes="96px" className="object-cover" />
+                                    <button type="button" aria-label={`Remove reference image ${index + 1}`} className={referenceUi.remove}
+                                        onClick={() => setRefImages(previous => previous.filter((_, i) => i !== index))}><X size={12} aria-hidden="true" /></button>
+                                </div>)}
+                            </div> : <div className="flex items-center gap-2.5">
+                                <span className={referenceUi.icon}><PictureInPicture2 size={18} aria-hidden="true" /></span>
+                                <div><strong className="block text-xs font-medium text-white/85">Add a visual reference</strong><p className="mt-1 text-[11px] leading-relaxed text-white/45">Drop a thumbnail to guide the style.</p></div>
+                            </div>}
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button type="button" disabled={!canUploadMore} className={referenceUi.uploadButton} aria-label={isActive && canUploadMore ? 'Add reference image' : 'Upload reference image'} onClick={() => fileInput.current?.click()}>
+                                    {isActive ? <ImagePlus size={14} aria-hidden="true" /> : <Upload size={14} aria-hidden="true" />}{isActive ? 'Add images' : 'Upload image'}
+                                </button>
+                                <UploadLibraryButton limit={maxImages - refImages.length} onSelect={images => setRefImages(previous => [...new Set([...previous, ...images.map(image => image.url)])])} />
                             </div>
-                        )}
+                        </div>
+                        <p className="text-[10px] leading-relaxed text-white/40">{!canUploadMore ? 'Limit reached · remove an image to add another.' : `JPG, PNG or WebP · ${MAX_FILE_SIZE_MB} MB max per image`}</p>
+                        {uploadErrors.length > 0 && <div role="alert" className={studio.referenceErrors}>{uploadErrors.map((error, index) => <p key={index}><AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{error}</p>)}</div>}
                     </div>
-
-                    {/* Plan quota row — for Plus users (Pro doesn't need upgrade nudge) */}
-                    {hasAccess && (
-                        <div className="mx-3 mb-2 flex items-center justify-between px-3 py-2 rounded-xl bg-white/[0.03] border border-white/[0.07]">
-                            <div className="flex items-center gap-1.5">
-                                <Zap className="w-3 h-3 text-[#FF2D87]" />
-                                <span className="text-[10px] text-zinc-400 font-medium">
-                                    {plan} plan · <span className="text-white font-semibold">{maxImages} ref image{maxImages === 1 ? '' : 's'}</span> allowed
-                                </span>
-                            </div>
-                            {plan === 'Plus' && (
-                                <Link href="/pricing" className="text-[10px] font-semibold text-[#FF2D87] hover:text-[#FF4D9E] transition-colors">
-                                    Upgrade to Pro →
-                                </Link>
-                            )}
+                    <div className={referenceUi.similarity}>
+                        <div className="flex items-center justify-between gap-3"><label htmlFor={`${id}-similarity`} className="text-[11px] font-medium text-white/75">Match strength</label><output htmlFor={`${id}-similarity`} className="text-[11px] tabular-nums text-pink-300">{currentLevel.pct}</output></div>
+                        <div className="relative flex h-6 items-center">
+                            <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-[3px] overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#ff2d87]" style={{ width: `${((similarity - 1) / 4) * 100}%` }} /></div>
+                            <input id={`${id}-similarity`} type="range" min={1} max={5} step={1} value={similarity} aria-label="Reference similarity" aria-valuetext={`${currentLevel.pct} · ${currentLevel.label}`} aria-describedby={`${id}-similarity-help`} className={referenceUi.range}
+                                onChange={event => { if (hasAccess) form.setValue('referenceSimilarity', Math.max(1, Math.min(5, Math.round(Number(event.target.value)))), { shouldValidate: true }); }} />
                         </div>
-                    )}
-
-                    <div className="mx-4 h-px bg-white/[0.05] mb-3" />
-
-                    {/* Upload area */}
-                    <div className="px-3 space-y-3">
-
-                        {/* ── Unlocked: normal upload for Plus/Pro ── */}
-                        {hasAccess && (
-                            <>
-                                {/* Image grid */}
-                                {refImages.length > 0 && (
-                                    <div className="grid grid-cols-4 gap-1.5">
-                                        {refImages.map((img, i) => (
-                                            <div key={i} className="relative aspect-square rounded-lg overflow-hidden border border-white/[0.07] group bg-white/[0.03]">
-                                                <Image src={img} alt={`Reference image ${i + 1}`} fill sizes="96px" className="object-cover" />
-                                                <div className="absolute top-1 left-1 w-4 h-4 flex items-center justify-center rounded-md bg-black/70 backdrop-blur-sm">
-                                                    <span className="text-[9px] font-bold text-white">{i + 1}</span>
-                                                </div>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => removeImage(i)}
-                                                    className="absolute inset-0 flex items-center justify-center bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-150"
-                                                    aria-label={`Remove reference image ${i + 1}`}
-                                                >
-                                                    <div className="p-1 rounded-lg bg-red-500/20 border border-red-500/30">
-                                                        <X className="w-3 h-3 text-red-400" />
-                                                    </div>
-                                                </button>
-                                            </div>
-                                        ))}
-                                        {canUploadMore && refImages.length > 0 && (
-                                            <label className="relative aspect-square rounded-lg border border-dashed border-white/[0.1] flex items-center justify-center cursor-pointer hover:border-[#FF2D87]/30 hover:bg-[#FF2D87]/[0.04] transition-all duration-150 group/add">
-                                                <input
-                                                    type="file" multiple accept="image/jpeg,image/png,image/webp"
-                                                    className="absolute inset-0 opacity-0 cursor-pointer"
-                                                    onDrop={(e) => e.preventDefault()}
-                                                    onChange={(e) => e.target.files && processFiles(Array.from(e.target.files))}
-                                                />
-                                                <span className="text-lg text-zinc-600 group-hover/add:text-[#FF2D87] transition-colors leading-none">+</span>
-                                            </label>
-                                        )}
-                                    </div>
-                                )}
-
-                                {/* Drop zone — shown when no images yet */}
-                                {canUploadMore && refImages.length === 0 && (
-                                    <div
-                                        onDragOver={(e) => { e.preventDefault(); setIsDragOver(true); }}
-                                        onDragLeave={() => setIsDragOver(false)}
-                                        onDrop={(e) => {
-                                            e.preventDefault(); e.stopPropagation();
-                                            setIsDragOver(false); setIsPopoverDragOver(false);
-                                            dragCounter.current = 0;
-                                            processFiles(Array.from(e.dataTransfer.files));
-                                        }}
-                                        className={`
-                                        relative border border-dashed rounded-xl p-6 text-center
-                                        transition-all duration-200 cursor-pointer group
-                                        ${isDragOver ? 'border-[#FF2D87]/40 bg-[#FF2D87]/[0.06]' : 'border-white/[0.08] bg-white/[0.02] hover:border-white/[0.16] hover:bg-white/[0.04]'}
-                                    `}
-                                    >
-                                        <input
-                                            type="file" multiple accept="image/jpeg,image/png,image/webp"
-                                            className="absolute inset-0 opacity-0 cursor-pointer z-10"
-                                            onDrop={(e) => e.preventDefault()}
-                                            onChange={(e) => e.target.files && processFiles(Array.from(e.target.files))}
-                                        />
-                                        <div className="flex flex-col items-center gap-2.5 pointer-events-none">
-                                            <div className={`p-2.5 rounded-xl transition-all duration-200 ${isDragOver ? 'bg-[#FF2D87]/15 text-[#FF2D87]' : 'bg-white/[0.04] text-zinc-500 group-hover:bg-white/[0.08] group-hover:text-zinc-300'}`}>
-                                                <UploadCloud className="w-5 h-5" />
-                                            </div>
-                                            <div>
-                                                <p className="text-xs font-medium text-zinc-300">Drop images here or click to browse</p>
-                                                <p className="text-[10px] text-zinc-600 mt-1">JPG, PNG, WEBP · Max {MAX_FILE_SIZE_MB}MB · Up to {maxImages} image{maxImages === 1 ? '' : 's'}</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                )}
-                            </>
-                        )}
-
-                        {/* ── Locked: upgrade prompt for Free/Basic ── */}
-                        {!hasAccess && (
-                            <div
-                                onClick={() => setShowUpgradePopup(true)}
-                                className="relative border border-dashed rounded-xl p-6 text-center transition-all duration-200 cursor-pointer group border-white/[0.06] bg-white/[0.01] hover:border-white/[0.1] hover:bg-white/[0.03]"
-                            >
-                                <div className="flex flex-col items-center gap-2.5">
-                                    <div className="p-2.5 rounded-xl bg-white/[0.04] text-zinc-600">
-                                        <Lock className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <p className="text-xs font-medium text-zinc-400">
-                                            Reference images are a{' '}
-                                            <span className="text-[#FF2D87] font-semibold">Plus+</span>{' '}feature
-                                        </p>
-                                        <p className="text-[10px] text-zinc-600 mt-1">
-                                            Upload an example thumbnail to guide the AI's style
-                                        </p>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        className="text-[10px] text-[#FF2D87]/70 hover:text-[#FF2D87] mt-0.5 transition-colors cursor-pointer font-semibold"
-                                    >
-                                        Upgrade to unlock →
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Upload errors */}
-                        {uploadErrors.length > 0 && (
-                            <div className="space-y-1">
-                                {uploadErrors.map((err, i) => (
-                                    <div key={i} className="flex items-start gap-2 px-3 py-2 bg-red-500/[0.07] border border-red-500/[0.15] rounded-lg">
-                                        <AlertCircle className="w-3 h-3 text-red-400 flex-shrink-0 mt-0.5" />
-                                        <p className="text-[10px] text-red-400 leading-relaxed">{err}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                        <div className="-mt-1 flex justify-between text-[10px] text-white/35" aria-hidden="true"><span>More freedom</span><span>Closer match</span></div>
+                        <p id={`${id}-similarity-help`} className={referenceUi.hint}>{currentLevel.description}</p>
                     </div>
-
-                    {/* ── Similarity Slider ─────────────────────────────────────────────────── */}
-                    <div className="mx-4 h-px bg-white/[0.05] mt-3" />
-                    <div
-                        className={`px-4 pt-3 pb-4 relative ${!hasAccess ? 'opacity-40 pointer-events-none select-none' : ''}`}
-                    >
-                        <div className="flex items-center justify-between mb-2">
-                            <div className="flex items-center gap-2">
-                                <span className="text-xs font-semibold text-white/70">Similarity</span>
-                                {!hasAccess && (
-                                    <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20">
-                                        <Lock className="w-2.5 h-2.5 text-[#FF2D87]" />
-                                        <span className="text-[10px] text-[#FF2D87] font-medium">Plus+</span>
-                                    </div>
-                                )}
-                            </div>
-                            <span className="text-xs font-light text-[#fb5fa3ff]">
-                                {currentLevel.pct} — {currentLevel.label}
-                            </span>
-                        </div>
-
-                        {/* Track + thumb */}
-                        <div className="relative">
-                            <input
-                                type="range"
-                                min={1}
-                                max={5}
-                                step={1}
-                                value={similarity}
-                                onChange={(e) => handleSimilarityChange(Number(e.target.value))}
-                                className="w-full h-1.5 appearance-none rounded-full cursor-pointer outline-none"
-                                style={{
-                                    background: `linear-gradient(to right, #FF2D87 0%, #FF2D87 ${sliderFillPct}%, rgba(255,255,255,0.08) ${sliderFillPct}%, rgba(255,255,255,0.08) 100%)`,
-                                }}
-                            />
-                            {/* Tick marks */}
-                            <div className="flex justify-between mt-1.5 px-0.5">
-                                {SIMILARITY_LEVELS.map(({ level, pct }) => (
-                                    <button
-                                        key={level}
-                                        type="button"
-                                        onClick={() => handleSimilarityChange(level)}
-                                        className={`text-[9px] font-semibold transition-colors ${similarity === level ? 'text-[#FF2D87]' : 'text-zinc-600 hover:text-zinc-400'}`}
-                                    >
-                                        {pct}
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
-
-
+                    {plan === 'Plus' && !canUploadMore && <div className="mx-4 mb-4 flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] px-3 py-2.5"><p className="text-[11px] leading-relaxed text-white/50">Add up to 3 references with Pro.</p>{plansLink}</div>}
+                </> : <>
+                    <div className="overflow-hidden pt-5"><ReferenceUpgradePreview /></div>
+                    <div className="px-5 pb-5 pt-4">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-pink-300"><Lock size={11} aria-hidden="true" />Plus & Pro</span>
+                        <h3 className="mt-2 text-xl font-semibold tracking-tight">Make it your own.</h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-white/55">Guide your thumbnail with a reference image.</p>
+                        <div className="mt-4">{plansLink}</div>
                     </div>
-
-                    {/* Slider thumb style */}
-                    <style dangerouslySetInnerHTML={{
-                        __html: `
-                        input[type='range']::-webkit-slider-thumb {
-                            -webkit-appearance: none;
-                            width: 16px; height: 16px;
-                            border-radius: 50%;
-                            background: #FF2D87;
-                            border: 2px solid #fff;
-                            box-shadow: 0 0 0 3px rgba(255,45,135,0.3);
-                            cursor: pointer;
-                            transition: box-shadow 0.15s;
-                        }
-                        input[type='range']::-webkit-slider-thumb:hover {
-                            box-shadow: 0 0 0 5px rgba(255,45,135,0.25);
-                        }
-                        input[type='range']::-moz-range-thumb {
-                            width: 16px; height: 16px;
-                            border-radius: 50%;
-                            background: #FF2D87;
-                            border: 2px solid #fff;
-                            cursor: pointer;
-                        }
-                    ` }} />
-                </PopoverContent>
-            </Popover>
-
-            <UpgradePopup
-                isOpen={showUpgradePopup}
-                onClose={() => setShowUpgradePopup(false)}
-                title="Unlock Reference Images"
-                description={
-                    <>
-                        Upgrade to{' '}
-                        <span className="text-[#FF2D87] font-medium">Plus</span>{' '}
-                        or{' '}
-                        <span className="text-[#FF2D87] font-medium">Pro</span>{' '}
-                        to upload reference images that guide the AI's style and composition.
-                    </>
-                }
-            />
-        </>
-    );
+                </>}
+                {planError && <p role="alert" className="mx-4 mb-4 rounded-lg bg-red-400/5 px-3 py-2 text-xs leading-relaxed text-red-200">{planError}</p>}
+            </PopoverContent>
+        </Popover>;
 };

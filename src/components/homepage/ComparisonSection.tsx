@@ -127,7 +127,7 @@ const ComparisonSection: React.FC = () => {
                       key={tool.key}
                       className={`flex flex-col items-center gap-1.5 px-2 py-3.5 ${tool.highlight ? 'bg-[#FF2D87]/[0.02]' : ''}`}
                     >
-                      <span className={`text-[10px] font-bold uppercase tracking-wider ${tool.highlight ? 'text-[#FF2D87]' : 'text-gray-500'}`}>
+                      <span className={`text-xs font-bold uppercase tracking-wider ${tool.highlight ? 'text-[#FF2D87]' : 'text-gray-500'}`}>
                         {tool.label}
                       </span>
                       <CellValue value={val as string | boolean} isHighlight={tool.highlight} />
@@ -162,7 +162,7 @@ const ComparisonSection: React.FC = () => {
                         {tool.label}
                       </span>
                       {tool.highlight && (
-                        <span className="text-[9px] font-bold uppercase tracking-widest text-[#FF2D87] bg-[#FF2D87]/10 px-2 py-0.5 rounded-full border border-[#FF2D87]/20">
+                        <span className="text-xs font-bold uppercase tracking-widest text-[#FF2D87] bg-[#FF2D87]/10 px-2 py-0.5 rounded-full border border-[#FF2D87]/20">
                           You are here
                         </span>
                       )}

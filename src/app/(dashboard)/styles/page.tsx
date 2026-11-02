@@ -7,9 +7,10 @@ import Link from 'next/link'
 import { useSession } from 'next-auth/react'
 import { useRouter } from 'next/navigation'
 import Sidebar from '@/components/Sidebar'
-import HeaderDashboard from '@/components/HeaderDashboard'
 import DynamicBackground from '@/components/DynamicBackground'
-import { CreateStyleModal } from '@/components/styles/CreateStyleModal'
+import { CreateStyleModal, PLAN_STYLE_LIMITS } from '@/components/styles/CreateStyleModal'
+import { UpgradePopup } from '@/components/UpgradePopup'
+import PlanDialog from '@/components/PlanDialog'
 import { Skeleton } from '@/components/ui/skeleton'
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
@@ -95,7 +96,7 @@ const StyleCard = ({
 
                 {/* Public/Private badge */}
                 {/* <div className="absolute top-3 left-3 z-10">
-                    <div className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold backdrop-blur-md border ${style.isPublic
+                    <div className={`flex items-center gap-1 px-2.5 py-1 rounded-lg text-sm font-bold backdrop-blur-md border ${style.isPublic
                         ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
                         : 'bg-zinc-900/70 border-white/10 text-zinc-400'
                         }`}>
@@ -133,7 +134,7 @@ const StyleCard = ({
                                 e.stopPropagation()
                                 onDelete(e)
                             }}
-                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 text-[10px] font-bold transition-all hover:scale-105 active:scale-95"
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 text-red-400 text-xs font-bold transition-all hover:scale-105 active:scale-95"
                         >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>Delete</span>
@@ -263,7 +264,7 @@ const StyleDetailModal = ({
                             </AnimatePresence>
                             {/* Image counter badge */}
                             {allImages.length > 1 && (
-                                <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-white/60 text-[10px] font-medium">
+                                <span className="absolute bottom-2 right-2 px-2 py-0.5 rounded-md bg-black/60 backdrop-blur-sm text-white/60 text-xs font-medium">
                                     {activeImg + 1} / {allImages.length}
                                 </span>
                             )}
@@ -294,7 +295,7 @@ const StyleDetailModal = ({
                             {/* Name + badges */}
                             <div>
                                 <div className="flex items-center gap-2 mb-2">
-                                    <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-semibold border ${style.isPublic
+                                    <div className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${style.isPublic
                                         ? 'bg-emerald-500/15 border-emerald-500/25 text-emerald-400'
                                         : 'bg-zinc-800/60 border-white/10 text-zinc-500'
                                         }`}>
@@ -302,7 +303,7 @@ const StyleDetailModal = ({
                                         {style.isPublic ? 'Public' : 'Private'}
                                     </div>
                                     {style.category && (
-                                        <span className="text-[9px] font-semibold text-zinc-500 uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
+                                        <span className="text-xs font-semibold text-zinc-500 uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.06]">
                                             {style.category}
                                         </span>
                                     )}
@@ -315,7 +316,7 @@ const StyleDetailModal = ({
                             {/* Tags */}
                             {style.tags.length > 0 && (
                                 <div>
-                                    <p className="text-[10px] font-semibold text-zinc-600 uppercase tracking-wider mb-2 flex items-center gap-1">
+                                    <p className="text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-2 flex items-center gap-1">
                                         <Tag size={10} /> Tags
                                     </p>
                                     <div className="flex flex-wrap gap-1.5">
@@ -330,7 +331,7 @@ const StyleDetailModal = ({
 
                             {/* Favorite toggle */}
                             <div className="flex items-center justify-between">
-                                <p className="text-[10px] font-semibold text-zinc-600 uppercase tracking-wider flex items-center gap-1">
+                                <p className="text-xs font-semibold text-zinc-600 uppercase tracking-wider flex items-center gap-1">
                                     <Heart size={10} /> Favorite
                                 </p>
                                 <button
@@ -352,7 +353,7 @@ const StyleDetailModal = ({
 
                             {/* Created at */}
                             <div>
-                                <p className="text-[10px] font-semibold text-zinc-600 uppercase tracking-wider mb-1 flex items-center gap-1">
+                                <p className="text-xs font-semibold text-zinc-600 uppercase tracking-wider mb-1 flex items-center gap-1">
                                     <Calendar size={10} /> Created
                                 </p>
                                 <p className="text-sm text-zinc-300">{formatDate(style.createdAt)}</p>
@@ -450,9 +451,14 @@ const EmptyState = ({ tab, onCreateClick }: { tab: Tab; onCreateClick: () => voi
 // ─── Page ────────────────────────────────────────────────────────────────────────
 
 const StylesPage = () => {
-    const { data: session } = useSession()
+    const { data: session, status } = useSession()
     const router = useRouter()
     const [showCreateModal, setShowCreateModal] = useState(false)
+    const [checkingQuota, setCheckingQuota] = useState(false)
+    const [quotaCount, setQuotaCount] = useState<number | null>(null)
+    const createCheck = React.useRef(false)
+    const plan = session?.user?.subscriptionPlan || 'Free'
+    const styleLimit = PLAN_STYLE_LIMITS[plan] ?? 1
     const [activeTab, setActiveTab] = useState<Tab>('mine')
     const [searchQuery, setSearchQuery] = useState('')
     const [styles, setStyles] = useState<StyleDoc[]>([])
@@ -527,7 +533,20 @@ const StylesPage = () => {
         fetchStyles(activeTab, next)
     }
 
-    const handleCreateClick = () => setShowCreateModal(true)
+    const handleCreateClick = async () => {
+        if (createCheck.current || (status === 'loading' && !session)) return
+        createCheck.current = true; setCheckingQuota(true)
+        try {
+            const response = await fetch('/api/styles?tab=mine&page=1')
+            const result = await response.json()
+            if (response.ok && result.success && Number.isFinite(result.pagination?.totalItems) && result.pagination.totalItems >= styleLimit) {
+                setQuotaCount(result.pagination.totalItems)
+                return
+            }
+            setShowCreateModal(true)
+        } catch { setShowCreateModal(true) }
+        finally { createCheck.current = false; setCheckingQuota(false) }
+    }
 
     const handleStyleCreated = () => {
         // Refresh my styles tab after creation
@@ -569,7 +588,7 @@ const StylesPage = () => {
         <div className="relative flex min-h-screen bg-[#08080A] overflow-x-hidden text-sm w-screen">
             <DynamicBackground />
 
-            <Sidebar>
+            <Sidebar newAction={{ label: 'New Style', disabled: checkingQuota || (status === 'loading' && !session), onClick: () => { void handleCreateClick() } }}>
                 <CreateStyleModal
                     open={showCreateModal}
                     onClose={() => setShowCreateModal(false)}
@@ -577,8 +596,6 @@ const StylesPage = () => {
                 />
 
                 <div className="flex-1 flex flex-col min-w-0">
-                    <HeaderDashboard />
-
                     <main className="flex-1 px-4 md:px-8 py-8 max-w-7xl mx-auto w-full">
 
                         {/* ── Page header ─────────────────────────────────────────── */}
@@ -595,10 +612,11 @@ const StylesPage = () => {
 
                             <button
                                 onClick={handleCreateClick}
-                                className="flex-shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF2D87] text-white text-sm font-bold hover:bg-[#FF4D9E] active:scale-95 transition-all shadow-lg shadow-[#FF2D87]/20"
+                                disabled={checkingQuota || (status === 'loading' && !session)}
+                                className="flex-shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#FF2D87] text-white text-sm font-bold hover:bg-[#FF4D9E] disabled:opacity-50 disabled:cursor-wait transition-colors"
                             >
                                 <Plus className="w-4 h-4" />
-                                Create Style
+                                {checkingQuota ? 'Checking your styles…' : 'Create Style'}
                             </button>
                         </div>
 
@@ -636,14 +654,14 @@ const StylesPage = () => {
                                     placeholder="Search styles…"
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
-                                    className="w-full pl-9 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/[0.15] transition-colors"
+                                    className="w-full pl-9 pr-4 py-2 rounded-xl bg-white/[0.04] border border-white/[0.07] text-base text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/[0.15] transition-colors"
                                 />
                             </div>
                         </div>
 
                         {/* ── Count ────────────────────────────────────────────────── */}
                         {!loading && pagination && (
-                            <p className="text-[11px] text-zinc-600 mb-4">
+                            <p className="text-xs text-zinc-600 mb-4">
                                 {pagination.totalItems} {pagination.totalItems === 1 ? 'style' : 'styles'}
                             </p>
                         )}
@@ -711,6 +729,8 @@ const StylesPage = () => {
                     onDelete={selectedStyle.creatorId === session?.user?.id ? () => handleDeleteStyle(selectedStyle._id) : undefined}
                 />
             )}
+            <UpgradePopup isOpen={quotaCount !== null && quotaCount >= styleLimit && quotaCount < PLAN_STYLE_LIMITS.Pro && plan !== 'Pro'} onClose={() => setQuotaCount(null)} feature="styles" description={`Your ${plan} plan includes ${styleLimit} saved ${styleLimit === 1 ? 'style' : 'styles'}, and all slots are in use. Compare higher limits, or remove an existing style to make room.`} />
+            <PlanDialog open={quotaCount !== null && quotaCount >= styleLimit && (plan === 'Pro' || quotaCount >= PLAN_STYLE_LIMITS.Pro)} onClose={() => setQuotaCount(null)} icon={Palette} eyebrow="Saved style limit" title="Your saved style slots are in use" description={`Your ${plan} plan includes up to ${styleLimit} saved ${styleLimit === 1 ? 'style' : 'styles'}. Manage your existing styles to make room for another.`} footer={<button type="button" onClick={() => { setQuotaCount(null); setSearchQuery(''); setActiveTab('mine'); setPage(1); void fetchStyles('mine', 1); }} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#ff2d87] px-4 text-sm font-semibold text-white hover:bg-[#f74b98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400">Manage my styles</button>} />
         </div>
     )
 }

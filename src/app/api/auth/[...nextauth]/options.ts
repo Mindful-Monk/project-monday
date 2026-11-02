@@ -25,7 +25,6 @@ export const authOptions: NextAuthOptions = {
 
   callbacks: {
     async signIn({ profile }) {
-      console.log(profile);
 
       if (!profile || !profile.email) {
         console.log("Google profile is missing or invalid");
@@ -51,7 +50,6 @@ export const authOptions: NextAuthOptions = {
         const userExist = await User.findOne({ email: profile.email });
         if (!userExist) {
           // Create a new user
-          console.log(profile);
 
           // Discord uses 'image_url' or constructs avatar from id+avatar hash
           const avatar = (profile as any).picture || (profile as any).image_url || profile.image;

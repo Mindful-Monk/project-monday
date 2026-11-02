@@ -1,3 +1,8 @@
+import { getDailyToolLimit } from '@/lib/toolUsage';
+import { generationError } from '@/lib/humanizeError';
+import { assertProviderResponseAllowed } from '@/lib/imageProviderErrors';
+import dbConnect from '@/dbConnect/dbConnect';
+import { consumeToolUse, assertToolAllowance, JobValidationError } from '@/lib/jobService';
 import { NextRequest, NextResponse } from "next/server";
 import OpenAI from "openai";
 import { z } from "zod";
@@ -8,7 +13,7 @@ import User from "@/models/user.model";
 
 // Request validation schema
 const RequestSchema = z.object({
-  topic: z.string().min(1, "Topic must be a non-empty string").max(300, "Too long length").default("how to make thumbnail"),
+  topic: z.string().trim().min(1, "Enter a topic for your keyword search.").max(300, "Keep your topic under 300 characters."),
   count: z.number().int().min(1).max(50, "Count must be between 1 and 50").default(10),
   includeMetrics: z.boolean().default(true),
 });
@@ -16,7 +21,7 @@ type RequestBody = z.infer<typeof RequestSchema>;
 
 // Zod schema for structured AI response
 const Keyword = z.object({
-  keyword: z.string(),
+  keyword: z.string().trim().min(1),
   searchVolume: z.number(),
   keywordDifficulty: z.number().min(0).max(100),
   competitionLevel: z.enum(["Low", "Medium", "High"]),
@@ -65,99 +70,43 @@ Please ensure keywords are ordered from most trending (#1) to least trending (#$
 `;
 
 export async function POST(request: NextRequest) {
-
-  const session = await getServerSession(authOptions)
-  const userId = session?.user.id
-
-  if (!session) {
-    return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
-  }
-
-  const allowedOrigin = process.env.NEXT_PUBLIC_API_URL;
-  if (request.headers.get("origin") !== allowedOrigin) {
-    return NextResponse.json({ success: false, message: "Unknown request" }, { status: 403 });
-  }
-
-  const user = await User.findById(userId);
-  if (!user) {
-    return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
-  }
-
-  if (user.subscriptionStatus === 'expired') {
-    return NextResponse.json({ success: false, message: "Subscription expired. Please renew." }, { status: 403 });
-  }
-
-  const DAILY_LIMIT = parseInt(process.env.DAILY_IMAGE_EDIT_LIMIT || "5");
-
-  async function checkUsageLimit(user: any) {
-    const today = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
-    const lastReset = user.usageLastResetDate
-      ? user.usageLastResetDate.toISOString().slice(0, 10)
-      : null;
-
-    // Reset daily counter if new day
-    if (lastReset !== today) {
-      user.imageEditUsed = 0;
-      user.usageLastResetDate = new Date();
-    }
-
-    const now = new Date();
-    const resetAt = new Date();
-    resetAt.setUTCHours(24, 0, 0, 0); // midnight UTC, adjust if needed
-    const diffMs = resetAt.getTime() - now.getTime();
-    const hours = Math.floor(diffMs / (1000 * 60 * 60));
-    const mins = Math.floor((diffMs / (1000 * 60)) % 60);
-
-    // Case 1: User still within free daily limit
-    if (user.imageEditUsed < DAILY_LIMIT) {
-      return { success: true, type: 'free' };
-    }
-
-    // Case 2: Daily free limit reached, use Subscription Credits first
-    if (user.subscriptionCredits > 0) {
-      return {
-        success: true,
-        type: 'subscription',
-        message: "Daily limit reached, used 1 subscription credit."
-      };
-    }
-
-    // Case 3: Daily free limit reached, user has purchased credits
-    if (user.credits > 0) {
-      return {
-        success: true,
-        type: 'credit',
-        message: "Free limit reached, used 1 purchased credit instead."
-      };
-    }
-
-    return {
-      success: false,
-      error: `Your daily limit resets in ${hours}h ${mins}m, or upgrade plan to continue`,
-    };
-  }
-
-  const usage = await checkUsageLimit(user);
-  if (!usage.success) {
-    return NextResponse.json(usage, { status: 403 });
-  }
-
   try {
+    const session = await getServerSession(authOptions)
+    const userId = session?.user?.id
+
+    if (!userId) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
+    const allowedOrigin = process.env.NEXT_PUBLIC_API_URL;
+    if (request.headers.get("origin") !== allowedOrigin) {
+      return NextResponse.json({ success: false, message: "Unknown request" }, { status: 403 });
+    }
+
+    await dbConnect();
+    const user = await User.findById(userId);
+    if (!user) {
+      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
+    }
+
+    const dailyLimit = getDailyToolLimit();
+    assertToolAllowance(user, dailyLimit);
+
     if (!process.env.OPENAI_API_KEY) {
-      return NextResponse.json({ success: false, error: "Missing API key" }, { status: 500 });
+      return NextResponse.json({ success: false, error: "Keyword search is temporarily unavailable. Please try again later." }, { status: 500 });
     }
 
     let requestData: Partial<RequestBody> = {};
     try {
       requestData = await request.json();
     } catch {
-      requestData = {};
+      return NextResponse.json({ success: false, error: 'Enter a topic and choose your keyword settings again.' }, { status: 400 });
     }
 
     const validation = RequestSchema.safeParse(requestData);
     if (!validation.success) {
       return NextResponse.json(
-        { success: false, error: "Validation error", details: validation.error.format() },
+        { success: false, error: validation.error.issues[0]?.path[0] === 'topic' ? 'Enter a topic between 1 and 300 characters.' : 'Choose between 1 and 50 keywords and check your search settings.' },
         { status: 400 }
       );
     }
@@ -176,11 +125,13 @@ export async function POST(request: NextRequest) {
       response_format: zodResponseFormat(KeywordResponse, "keywordResponse"),
     });
 
+    assertProviderResponseAllowed(completion);
+
     //Handle both parsed & raw JSON cases
     let parsed: KeywordResponseType | undefined;
 
     if ((completion.choices[0].message as any).parsed) {
-      parsed = (completion.choices[0].message as any).parsed;
+      parsed = KeywordResponse.parse((completion.choices[0].message as any).parsed);
     } else if (completion.choices[0].message.content) {
       try {
         parsed = KeywordResponse.parse(JSON.parse(completion.choices[0].message.content));
@@ -218,21 +169,14 @@ export async function POST(request: NextRequest) {
       }),
     };
 
-    // Update user usage/credits based on earlier check
-    // Update user usage/credits based on priority
-    if (usage.type === 'subscription') {
-      user.subscriptionCredits -= 1;
-    } else if (usage.type === 'credit') {
-      user.credits -= 1;
-    } else {
-      user.imageEditUsed += 1;
-    }
-
-    await user.save();
+    // Charge only after a usable response has passed validation.
+    await consumeToolUse(userId, dailyLimit);
 
     return NextResponse.json({ success: true, data: responseData }, { status: 200 });
   } catch (err) {
+    if (err instanceof JobValidationError) return NextResponse.json({ success: false, message: err.message, error: err.message }, { status: err.statusCode });
     console.error("API Error:", err);
-    return NextResponse.json({ success: false, error: (err as Error).message }, { status: 500 });
+    const friendly = generationError(err);
+    return NextResponse.json({ success: false, message: friendly.message, error: friendly.message, code: friendly.code, canRetry: friendly.canRetry }, { status: friendly.canRetry ? 503 : 422 });
   }
 }

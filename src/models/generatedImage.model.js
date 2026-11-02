@@ -13,6 +13,12 @@ const generatedImageSchema = mongoose.Schema({
         trim: true,
     },
 
+    suggestedVideoTitle: {
+        type: String,
+        trim: true,
+        maxlength: 120,
+    },
+
     isTextOnThumbnail: {
         type: String
     },

@@ -1,3 +1,6 @@
+import { downloadImageUrl, fetchDownloadImage } from '@/lib/safeImageDownload';
+import { assertProviderResponseAllowed } from '@/lib/imageProviderErrors';
+import { cleanVideoTitle } from "@/lib/thumbnailWorkspace";
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
 
@@ -28,6 +31,7 @@ export interface GeneratePromptInput {
 export interface GeneratePromptOutput {
     prompt: string;
     category: string[];
+    videoTitle?: string;
 }
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
@@ -95,7 +99,8 @@ When style images are provided: reflect the visual patterns you observe.
 When reference images are provided: draw from that composition approach.
 
 IMPORTANT: Return ONLY a JSON object. No markdown, no explanation.
-Schema: { "prompt": "thumbnail description here", "category": ["category1"] }
+Also suggest one accurate, compelling YouTube video title under 70 characters in the language of the user input. The videoTitle is metadata, separate from any text drawn on the thumbnail. Do not invent claims.
+Schema: { "prompt": "thumbnail description here", "category": ["category1"], "videoTitle": "suggested video title" }
 Allowed categories: ${JSON.stringify(ALLOWED_CATEGORIES)}`;
 
 // ─── Clients ───────────────────────────────────────────────────────────────────
@@ -142,19 +147,13 @@ async function resolveImageForAnthropic(
                 ? raw : "image/jpeg") as "image/jpeg" | "image/png" | "image/webp" | "image/gif";
             return { base64: data, mediaType };
         }
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const buf = await res.arrayBuffer();
-        const base64 = Buffer.from(buf).toString("base64");
-        const ct = res.headers.get("content-type") ?? "image/jpeg";
-        let mediaType: "image/jpeg" | "image/png" | "image/webp" | "image/gif" = "image/jpeg";
-        if (ct.includes("png")) mediaType = "image/png";
-        else if (ct.includes("webp")) mediaType = "image/webp";
-        else if (ct.includes("gif")) mediaType = "image/gif";
+        const { buffer, contentType } = await fetchDownloadImage(downloadImageUrl(url));
+        const base64 = buffer.toString('base64');
+        const mediaType = contentType as 'image/jpeg' | 'image/png' | 'image/webp' | 'image/gif';
         return { base64, mediaType };
     } catch (err) {
         console.warn(`Could not load image for Anthropic: ${url}`, err);
-        return null;
+        throw new Error('Invalid image. Upload a JPG, PNG or WebP image and try again.');
     }
 }
 
@@ -243,6 +242,8 @@ function buildBrief(input: GeneratePromptInput, webContext: string): string {
 // ─── Response parser ───────────────────────────────────────────────────────────
 
 function parseAnthropicResponse(message: Anthropic.Messages.Message): GeneratePromptOutput {
+    assertProviderResponseAllowed(message);
+
     const textBlock = message.content.find((c) => c.type === "text");
     if (!textBlock || textBlock.type !== "text") throw new Error("No text response from Claude");
     try {
@@ -257,6 +258,7 @@ function parseAnthropicResponse(message: Anthropic.Messages.Message): GeneratePr
         return {
             prompt: typeof raw.prompt === "string" ? raw.prompt : "",
             category: sanitizeCategories(raw.category),
+            videoTitle: cleanVideoTitle(raw.videoTitle) || undefined,
         };
     } catch (err) {
         console.error("Failed to parse Claude response:", err, textBlock.text);

@@ -1,6 +1,6 @@
 /**
  * Convert an image URL to a base64 data URI.
- * Shared utility — used by EditTabContent, EnhanceTabContent, EditThumbnail, GeneratedImageDisplay.
+ * Shared utility — used by EditTabContent, EditThumbnail, GeneratedImageDisplay.
  */
 export async function imageUrlToBase64(imgUrl: string): Promise<string> {
     try {

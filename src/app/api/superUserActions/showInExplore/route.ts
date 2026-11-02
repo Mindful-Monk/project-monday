@@ -9,7 +9,6 @@ import { getServerSession } from 'next-auth';
 export async function POST(req: NextRequest) {
 
   const session =  await getServerSession(authOptions)
-  console.log("This is user: ", session?.user)
   const user = session?.user
   if (!user || !user.isSuperUser) {
     return NextResponse.json(

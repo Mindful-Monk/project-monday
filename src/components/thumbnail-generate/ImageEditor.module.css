@@ -1,0 +1,116 @@
+.editor { display: grid; gap: 12px; min-width: 0; }
+.stage { display: flex; align-items: center; justify-content: center; padding: 0; min-height: 120px; }
+.canvas { position: relative; flex-shrink: 0; max-width: 100%; border-radius: 12px; background-color: #202022; background-image: linear-gradient(45deg,#29292c 25%,transparent 25%),linear-gradient(-45deg,#29292c 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#29292c 75%),linear-gradient(-45deg,transparent 75%,#29292c 75%); background-size: 16px 16px; background-position: 0 0,0 8px,8px -8px,-8px 0; }
+.canvas>img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: contain; user-select: none; }
+.overlay { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; border-radius: inherit; pointer-events: none; font-family: inherit; }
+.overlay[data-active='true'] { pointer-events: auto; touch-action: none; cursor: crosshair; }
+.overlay[data-tool='select'] { cursor: default; }
+.overlay[data-tool='select'] [data-element] { pointer-events: all; cursor: move; }
+.overlay[data-brush='true'] { cursor: none; }
+.overlay:focus-visible { outline: 2px solid rgb(255 255 255 / 65%); outline-offset: 4px; }
+.selectedMark { filter: drop-shadow(0 0 3px rgb(255 255 255 / 70%)); }
+.brushCursor { stroke: rgb(255 255 255 / 90%); stroke-width: 1.25px; vector-effect: non-scaling-stroke; pointer-events: none; filter: drop-shadow(0 0 1px #000); }
+.inlineControls { display: flex; justify-content: center; min-height: 48px; }
+.toolbar, .markupToolbar, .contextToolbar { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; width: fit-content; max-width: 100%; padding: 5px; border: 1px solid rgb(255 255 255 / 7%); border-radius: 18px; background: rgb(45 45 48 / 94%); box-shadow: 0 8px 32px rgb(0 0 0 / 15%); backdrop-filter: blur(20px); }
+.toolbar>button, .markupToolbar>button, .contextToolbar>button { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; gap: 7px; min-height: 36px; padding: 7px 11px; border: 0; border-radius: 12px; background: transparent; color: rgb(255 255 255 / 70%); font-size: var(--text-sm); line-height: var(--text-sm--line-height); white-space: nowrap; cursor: pointer; transition: color 140ms ease, background 140ms ease; }
+.toolbar>button:hover, .markupToolbar>button:hover, .contextToolbar>button:hover { background: rgb(255 255 255 / 7%); color: #fff; }
+.toolbar>button[aria-pressed='true'], .toolbar>button[data-state='open'], .toolbar>button[data-active='true'], .markupToolbar>button[aria-pressed='true'], .markupToolbar>button[data-state='open'] { background: rgb(255 255 255 / 8%); color: #fff; }
+.toolbar svg, .markupToolbar svg, .contextToolbar svg { width: 19px; height: 19px; stroke-width: 1.65; }
+.toolbar>button:disabled, .markupToolbar>button:disabled, .contextToolbar>button:disabled { opacity: .3; cursor: default; }
+.markupToolbar { padding: 5px; border-radius: 14px; }
+.markupToolbar>button { width: 39px; height: 39px; padding: 8px; border-radius: 10px; }
+.markupToolbar .colorButton>span { display: block; width: 23px; height: 23px; border: 1px solid rgb(255 255 255 / 28%); border-radius: 50%; }
+.separator { flex-shrink: 0; width: 1px; height: 22px; margin: 0 6px; background: rgb(255 255 255 / 14%); }
+.grip { flex-shrink: 0; width: 16px !important; height: 22px !important; margin: 0 5px 0 2px; color: rgb(255 255 255 / 60%); }
+.openImage { position: absolute; inset: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: flex-end; width: 100%; padding: 10px; border: 0; border-radius: inherit; background: transparent; cursor: zoom-in; }
+.openImage>svg { width: 29px; height: 29px; padding: 6px; border: 1px solid rgb(255 255 255 / 15%); border-radius: 9px; background: rgb(0 0 0 / 50%); color: rgb(255 255 255 / 80%); opacity: 0; transition: opacity 150ms ease; }
+.openImage:hover>svg, .openImage:focus-visible>svg { opacity: 1; }
+.removeSource, .references div>button { position: absolute; z-index: 4; top: 7px; right: 7px; display: grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 1px solid rgb(255 255 255 / 12%); border-radius: 50%; background: rgb(0 0 0 / 65%); color: rgb(255 255 255 / 80%); cursor: pointer; }
+.removeSource>svg, .references div>button>svg { width: 13px; height: 13px; }
+.removeSource:disabled { opacity: .4; cursor: default; }
+.references { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.references>div { position: relative; width: 60px; height: 42px; }
+.references div>img { width: 100%; height: 100%; border: 1px solid rgb(255 255 255 / 7%); border-radius: 7px; object-fit: cover; }
+.references div>button { width: 18px; height: 18px; top: 3px; right: 3px; }
+.references .addReference { display: inline-flex; align-items: center; gap: 5px; padding: 5px 0; border: 0; background: transparent; color: rgb(255 255 255 / 60%); font-size: var(--text-xs); cursor: pointer; }
+.addReference>svg { width: 13px; height: 13px; }
+.references button:disabled { opacity: .35; cursor: default; }
+.focusOverlay { position: fixed; inset: 0; z-index: 90; background: rgb(0 0 0 / 82%); backdrop-filter: blur(12px); }
+.focusContent { position: fixed; inset: 0; z-index: 91; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; width: 100vw; height: 100dvh; padding: 22px 56px 18px; outline: none; }
+.focusDrop { position: absolute; inset: 12px; z-index: 30; display: grid; place-items: center; padding: 20px; border: 1px dashed rgb(147 197 253 / 65%); border-radius: 20px; background: rgb(15 23 42 / 78%); backdrop-filter: blur(6px); color: #dbeafe; font-size: var(--text-sm); text-align: center; pointer-events: none; }
+.focusStage { display: flex; align-items: center; justify-content: center; flex: 1; width: 100%; min-height: 0; }
+.focusCanvas { border-radius: 3px; box-shadow: 0 16px 70px rgb(0 0 0 / 30%); }
+.closeEditor { position: absolute; top: 15px; right: 18px; z-index: 15; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid rgb(255 255 255 / 10%); border-radius: 50%; background: rgb(45 45 48 / 85%); color: rgb(255 255 255 / 70%); cursor: pointer; }
+.closeEditor>svg { width: 17px; height: 17px; }
+.floatingControls { display: grid; justify-items: center; gap: 8px; flex-shrink: 0; max-width: calc(100vw - 24px); }
+.contextToolbar { border-radius: 14px; gap: 2px; padding: 5px 7px; }
+.contextToolbar>span { padding: 0 9px 0 3px; color: rgb(255 255 255 / 60%); font-size: var(--text-xs); white-space: nowrap; }
+.contextToolbar>button { width: 33px; height: 34px; min-height: 34px; padding: 6px; }
+.contextToolbar>.send { width: auto; min-width: 55px; height: 32px; min-height: 32px; margin: 0 5px; padding: 5px 12px; border-radius: 10px; background: #3b82f6; color: #fff; font-size: var(--text-sm); font-weight: 500; }
+.contextToolbar>.send:hover { background: #5591f8; }
+.contextToolbar>.send:disabled { opacity: .35; background: #3b82f6; }
+.brushRail { position: absolute; left: 20px; top: 50%; display: flex; flex-direction: column; align-items: center; gap: 12px; width: 48px; padding: 14px 0 12px; border: 1px solid rgb(255 255 255 / 5%); border-radius: 25px; background: rgb(42 42 45 / 94%); transform: translateY(-50%); box-shadow: 0 8px 28px rgb(0 0 0 / 20%); }
+.brushRail>label, .brushRail>output { color: rgb(255 255 255 / 60%); font-size: var(--text-xs); line-height: var(--text-xs--line-height); }
+.brushRail>input { writing-mode: vertical-lr; direction: rtl; appearance: none; width: 4px; height: 164px; margin: 0; border: 0; border-radius: 10px; background: rgb(255 255 255 / 24%); cursor: ns-resize; }
+.brushRail>input::-webkit-slider-thumb { appearance: none; width: 16px; height: 16px; border: 1px solid rgb(0 0 0 / 15%); border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgb(0 0 0 / 30%); }
+.brushRail>input::-moz-range-thumb { width: 16px; height: 16px; border: 1px solid rgb(0 0 0 / 15%); border-radius: 50%; background: #fff; box-shadow: 0 1px 5px rgb(0 0 0 / 30%); }
+.commentPin { position: absolute; z-index: 5; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 1.5px solid rgb(255 255 255 / 90%); border-radius: 14px 14px 14px 4px; background: #3b82f6; color: #fff; font-size: var(--text-xs); font-weight: 600; transform: translate(-50%, -50%); box-shadow: 0 2px 7px rgb(0 0 0 / 20%); cursor: pointer; }
+.commentPin[data-passive='true'] { pointer-events: none; }
+.anchoredEntry { position: absolute; z-index: 9; top: calc(var(--anchor-y) - 21px); left: calc(var(--anchor-x) + 24px); width: clamp(240px, 28vw, 380px); }
+.anchoredEntry[data-flip='true'] { left: auto; right: calc(100% - var(--anchor-x) + 24px); }
+.anchoredEntry[data-up='true'] { top: auto; bottom: calc(100% - var(--anchor-y) + 20px); }
+.commentBubble { display: flex; align-items: center; gap: 2px; min-height: 44px; padding: 5px 6px 5px 15px; border: 1px solid rgb(255 255 255 / 15%); border-radius: 24px; background: rgb(46 46 49 / 97%); box-shadow: 0 8px 24px rgb(0 0 0 / 20%); }
+.commentBubble>input { flex: 1; min-width: 0; padding: 3px 0; border: 0; outline: none; background: transparent; color: rgb(255 255 255 / 95%); font-size: var(--text-base); line-height: 1.5; }
+.commentBubble>input::placeholder { color: rgb(255 255 255 / 60%); }
+.commentBubble>button { display: grid; place-items: center; flex-shrink: 0; width: 27px; height: 27px; padding: 5px; border: 0; border-radius: 50%; background: transparent; color: rgb(255 255 255 / 65%); cursor: pointer; }
+.commentBubble>button:hover { background: rgb(255 255 255 / 7%); color: #fff; }
+.commentBubble>button:disabled { opacity: .3; cursor: default; }
+.commentBubble>button>svg { width: 15px; height: 15px; }
+.resizeMenu, .shapeMenu, .palette { z-index: 110; padding: 8px; border: 1px solid rgb(255 255 255 / 15%); border-radius: 19px; background: rgb(48 48 51 / 97%); box-shadow: 0 14px 50px rgb(0 0 0 / 32%); backdrop-filter: blur(20px); outline: none; }
+.resizeMenu { width: 250px; }
+.resizeMenu>button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 42px; padding: 9px 12px; border: 0; border-radius: 12px; background: transparent; color: rgb(255 255 255 / 85%); font-size: var(--text-sm); text-align: left; cursor: pointer; }
+.resizeMenu>button:hover, .resizeMenu>button[aria-pressed='true'] { background: rgb(255 255 255 / 7%); }
+.resizeMenu>button:disabled { color: rgb(255 255 255 / 60%); cursor: default; }
+.formatIcon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 23px; height: 24px; }
+.formatIcon>span { display: block; max-width: 22px; max-height: 23px; border: 1.5px solid currentColor; border-radius: 3px; opacity: .75; }
+.formatRatio { margin-left: auto; color: rgb(255 255 255 / 60%); font-size: var(--text-sm); }
+.resizeMenu>button>svg { width: 12px; height: 12px; margin-left: -5px; color: rgb(255 255 255 / 60%); }
+.resizeMenu>.resetFormat { min-height: 32px; margin-top: 5px; color: rgb(255 255 255 / 60%); font-size: var(--text-xs); }
+.shapeMenu { display: flex; gap: 3px; }
+.shapeMenu>button { display: grid; justify-items: center; gap: 6px; padding: 9px 11px; border: 0; border-radius: 10px; background: transparent; color: rgb(255 255 255 / 65%); font-size: var(--text-xs); cursor: pointer; }
+.shapeMenu>button:hover, .shapeMenu>button[aria-pressed='true'] { background: rgb(255 255 255 / 8%); color: #fff; }
+.shapeMenu svg { width: 18px; height: 18px; }
+.palette { display: flex; gap: 10px; padding: 13px; border-radius: 14px; }
+.palette>button { width: 23px; height: 23px; padding: 0; border: 1px solid rgb(255 255 255 / 20%); border-radius: 50%; cursor: pointer; }
+.palette>button[aria-pressed='true'] { outline: 2px solid rgb(255 255 255 / 70%); outline-offset: 3px; }
+.error { max-width: 520px; margin: 0; padding: 7px 12px; border-radius: 9px; background: rgb(40 20 24 / 95%); color: #fca5a5; font-size: var(--text-xs); line-height: var(--text-xs--line-height); text-align: center; }
+.editor button:focus-visible, .focusContent button:focus-visible, .brushRail input:focus-visible, .resizeMenu button:focus-visible, .palette button:focus-visible, .shapeMenu button:focus-visible { outline: 2px solid rgb(255 255 255 / 80%); outline-offset: 3px; }
+.commentBubble:focus-within { border-color: rgb(255 255 255 / 35%); }
+.focusOverlay[data-state='open'] { animation: editorFadeIn 170ms ease both; }
+.focusContent[data-state='open'] { animation: editorEnter 220ms cubic-bezier(.22,1,.36,1) both; }
+.focusOverlay[data-state='closed'], .focusContent[data-state='closed'] { animation: editorFadeOut 120ms ease both; }
+@keyframes editorFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes editorFadeOut { to { opacity: 0; } }
+@keyframes editorEnter { from { opacity: 0; transform: translateY(7px) scale(.99); } to { opacity: 1; transform: none; } }
+@media (max-width: 639px) {
+    .toolbar { flex-wrap: wrap; max-width: 100%; padding: 4px; border-radius: 15px; gap: 0; }
+    .toolbar>button { min-height: 34px; padding: 6px 7px; font-size: var(--text-xs); gap: 5px; }
+    .toolbar svg { width: 15px; height: 15px; }
+    .focusContent { gap: 10px; padding: 48px 8px 14px; }
+    .focusCanvas { width: min(calc(100vw - 16px), calc((100dvh - 132px) * var(--image-ratio))) !important; }
+    .brushRail { left: 9px; width: 48px; gap: 10px; padding: 12px 0; z-index: 12; }
+    .brushRail>input { height: 132px; }
+    .brushRail>label, .brushRail>output { font-size: var(--text-xs);  line-height: var(--text-xs--line-height); }
+    .markupToolbar { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; max-width: calc(100vw - 20px); }
+    .markupToolbar>button { width: 32px; height: 34px; min-height: 34px; padding: 6px; }
+    .markupToolbar svg { width: 17px; height: 17px; }
+    .separator { margin: 0 3px; height: 19px; }
+    .grip { width: 12px !important; margin: 0 2px; }
+    .contextToolbar>span { max-width: 200px; padding-right: 2px; overflow: hidden; font-size: var(--text-xs); text-overflow: ellipsis; }
+    .contextToolbar>.send { font-size: var(--text-sm); padding: 5px 10px; min-width: 49px; }
+    .closeEditor { top: 10px; right: 10px; }
+    .anchoredEntry, .anchoredEntry[data-flip='true'], .anchoredEntry[data-up='true'] { position: fixed; left: 12px; right: 12px; top: auto; bottom: 78px; width: auto; }
+    .commentPin { width: 25px; height: 25px; font-size: var(--text-xs); }
+}
+@media (max-width: 379px) { .toolbar { flex-wrap: wrap; } .contextToolbar>span { max-width: 160px; } }
+@media (prefers-reduced-motion: reduce) { .toolbar>button, .markupToolbar>button, .contextToolbar>button, .openImage>svg { transition: none; } .focusOverlay, .focusContent { animation: none !important; } }

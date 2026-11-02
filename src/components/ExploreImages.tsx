@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo, useLayoutEffect } from 'react';
+import React, { useEffect, useState, useMemo, useLayoutEffect, useRef } from 'react';
 import { AlertCircle, Loader2, RefreshCw, Sparkles, Search, X, SlidersHorizontal } from 'lucide-react';
 import { useParams, useRouter, usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -13,8 +13,10 @@ import ImageCard from './ImageCard';
 import MasonryGrid from './MasonryGrid';
 import CategoryFilter from './CategoryFilter';
 import SkeletonGrid from './SkeletonGrid';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
-const ExploreImages: React.FC = () => {
+const ExploreImages: React.FC<{ presentation?: 'gallery' | 'showcase' }> = ({ presentation = 'gallery' }) => {
+    const isShowcase = presentation === 'showcase';
     const {
         images,
         page,
@@ -30,6 +32,7 @@ const ExploreImages: React.FC = () => {
 
     const { handleDownload } = useDownload();
     const [searchQuery, setSearchQuery] = useState('');
+    const searchInput = useRef<HTMLInputElement>(null);
     const [debouncedSearchQuery, setDebouncedSearchQuery] = useState('');
     const [modelVersion, setModelVersion] = useState('all');
     const [aspectRatio, setAspectRatio] = useState('all');
@@ -37,12 +40,12 @@ const ExploreImages: React.FC = () => {
     const [sortBy, setSortBy] = useState('newest');
     const [showFilterPanel, setShowFilterPanel] = useState(false);
 
-    const filterOptions = useMemo(() => ({
+    const filterOptions = useMemo(() => isShowcase ? undefined : ({
         modelVersion,
         aspectRatio,
         includePerson,
         sortBy
-    }), [modelVersion, aspectRatio, includePerson, sortBy]);
+    }), [isShowcase, modelVersion, aspectRatio, includePerson, sortBy]);
 
     // Debounce search input to avoid spamming the database
     useEffect(() => {
@@ -55,7 +58,7 @@ const ExploreImages: React.FC = () => {
     const params = useParams();
     const urlCategory = params?.category ? decodeURIComponent(params.category as string) : undefined;
     const [localCategory, setLocalCategory] = useState('all');
-    const activeCategory = urlCategory || localCategory;
+    const activeCategory = isShowcase ? localCategory : urlCategory || localCategory;
     const router = useRouter();
     const pathname = usePathname();
     const isExplorePage = pathname?.startsWith('/explore');
@@ -85,7 +88,7 @@ const ExploreImages: React.FC = () => {
     });
 
     const handleCategoryClick = (cat: string) => {
-        if (urlCategory) {
+        if (urlCategory && !isShowcase) {
             router.push(`/explore/${encodeURIComponent(cat)}`);
         } else {
             setLocalCategory(cat);
@@ -109,7 +112,7 @@ const ExploreImages: React.FC = () => {
     const handleRetry = () => {
         setError(null);
         setPage(1);
-        fetchImages(1, activeCategory);
+        fetchImages(1, activeCategory, debouncedSearchQuery, filterOptions);
     };
 
     // --- ERROR STATE ---
@@ -150,8 +153,27 @@ const ExploreImages: React.FC = () => {
                 <div className="absolute bottom-[20%] left-[8%] w-[400px] h-[400px] rounded-full bg-gradient-to-tr from-[#8B5CF6] to-transparent opacity-[0.015] blur-[110px]" />
             </div>
 
-            {/* ── Sticky Filter Bar & Search ── */}
-            <div
+            {isShowcase ? <div className="relative z-10 mx-auto grid max-w-[1400px] gap-5 px-4 pb-5 pt-4">
+                <h2 className="text-center text-xl font-medium leading-snug tracking-tight text-white/45 sm:text-2xl">See what others are creating</h2>
+                {debouncedSearchQuery && <p role="status" className="sr-only">Results for “{debouncedSearchQuery}”</p>}
+                <nav aria-label="Showcase categories" className="min-w-0 overflow-hidden">
+                    <CategoryFilter onCategoryClick={handleCategoryClick} activeCategory={activeCategory} centered leading={<Popover>
+                    <PopoverTrigger asChild>
+                        <button type="button" aria-label="Search showcase" title={searchQuery ? `Search: ${searchQuery}` : 'Search showcase'} className="relative inline-flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.03] text-white/60 hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400">
+                            <Search size={17} aria-hidden="true" />
+                            {searchQuery && <span aria-hidden="true" className="absolute right-0.5 top-0.5 size-2 rounded-full bg-pink-400 ring-2 ring-[#121214]" />}
+                        </button>
+                    </PopoverTrigger>
+                    <PopoverContent align="end" sideOffset={8} collisionPadding={12} aria-label="Search showcase" className="w-[min(320px,calc(100vw-24px))] rounded-xl border-white/10 bg-[#161619] p-2 shadow-2xl">
+                        <div className="relative">
+                            <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
+                            <input ref={searchInput} type="search" aria-label="Search thumbnails" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Search thumbnails…" className="min-h-11 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] pl-9 pr-10 text-base text-white outline-none placeholder:text-white/35 focus-visible:border-pink-400/50 [&::-webkit-search-cancel-button]:appearance-none" />
+                            {searchQuery && <button type="button" aria-label="Clear search" onClick={() => { setSearchQuery(''); searchInput.current?.focus(); }} className="absolute inset-y-0 right-0 inline-flex w-10 items-center justify-center rounded-lg text-white/45 hover:text-white focus-visible:outline-2 focus-visible:outline-pink-400"><X size={15} aria-hidden="true" /></button>}
+                        </div>
+                    </PopoverContent>
+                </Popover>} />
+                </nav>
+            </div> : <div
                 className={`sticky z-10 transition-all duration-300 ${isExplorePage ? 'top-[76px] md:top-[92px]' : 'top-0'}`}
                 style={{
                     backdropFilter: 'blur(24px)',
@@ -173,7 +195,7 @@ const ExploreImages: React.FC = () => {
                                     placeholder="Search creations..."
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
-                                    className="w-full pl-10 pr-8 py-2 text-xs font-medium rounded-full bg-white/[0.03] border border-white/[0.06] text-white placeholder-zinc-500 focus:outline-none focus:bg-white/[0.05] focus:border-[#FF2D87]/40 focus:ring-1 focus:ring-[#FF2D87]/20 transition-all duration-200"
+                                    className="w-full pl-10 pr-8 py-2 text-base font-medium rounded-full bg-white/[0.03] border border-white/[0.06] text-white placeholder-zinc-500 focus:outline-none focus:bg-white/[0.05] focus:border-[#FF2D87]/40 focus:ring-1 focus:ring-[#FF2D87]/20 transition-all duration-200"
                                 />
                                 {searchQuery && (
                                     <button
@@ -235,7 +257,7 @@ const ExploreImages: React.FC = () => {
                             >
                                 {/* Sort By */}
                                 <div className="space-y-1.5">
-                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-[9px]">Sort By</label>
+                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-xs">Sort By</label>
                                     <select
                                         value={sortBy}
                                         onChange={(e) => setSortBy(e.target.value)}
@@ -248,7 +270,7 @@ const ExploreImages: React.FC = () => {
 
                                 {/* Model Version */}
                                 <div className="space-y-1.5">
-                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-[9px]">Model Version</label>
+                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-xs">Model Version</label>
                                     <select
                                         value={modelVersion}
                                         onChange={(e) => setModelVersion(e.target.value)}
@@ -266,7 +288,7 @@ const ExploreImages: React.FC = () => {
 
                                 {/* Aspect Ratio */}
                                 <div className="space-y-1.5">
-                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-[9px]">Aspect Ratio</label>
+                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-xs">Aspect Ratio</label>
                                     <select
                                         value={aspectRatio}
                                         onChange={(e) => setAspectRatio(e.target.value)}
@@ -281,7 +303,7 @@ const ExploreImages: React.FC = () => {
 
                                 {/* Include Person */}
                                 <div className="space-y-1.5">
-                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-[9px]">Contains Person</label>
+                                    <label className="text-zinc-500 font-bold uppercase tracking-wider text-xs">Contains Person</label>
                                     <select
                                         value={includePerson}
                                         onChange={(e) => setIncludePerson(e.target.value)}
@@ -297,7 +319,7 @@ const ExploreImages: React.FC = () => {
                         )}
                     </AnimatePresence>
                 </div>
-            </div>
+            </div>}
 
             {/* ── Gallery ── */}
             <div
@@ -305,12 +327,12 @@ const ExploreImages: React.FC = () => {
                 style={{
                     maxWidth: '1400px',
                     margin: '0 auto',
-                    padding: '28px 16px 80px',
+                    padding: isShowcase ? '0 16px 80px' : '28px 16px 80px',
                 }}
             >
                 {/* Subtle disclaimer in the top-right corner */}
                 {/* <div className="flex justify-end mb-4 -mt-3 pr-1 relative z-10">
-                    <span className="text-[10px] text-zinc-600 font-medium tracking-tight select-none">
+                    <span className="text-sm text-zinc-600 font-medium tracking-tight select-none">
                         *Only thumbnails created under the Free Plan are visible
                     </span>
                 </div> */}
@@ -322,7 +344,7 @@ const ExploreImages: React.FC = () => {
                         </div>
                         <h3 className="text-zinc-200 font-bold text-base mb-1 tracking-tight">No creations found</h3>
                         <p className="text-zinc-400 text-xs max-w-xs leading-relaxed">
-                            We couldn't find any thumbnails matching "{searchQuery}". Try a different keyword or category.
+                            We couldn't find any thumbnails matching "{debouncedSearchQuery}". {isShowcase ? 'Try another keyword or clear your search.' : 'Try a different keyword or category.'}
                         </p>
                     </div>
                 )}
@@ -343,7 +365,7 @@ const ExploreImages: React.FC = () => {
                             No Creations Found
                         </h4>
                         <p className="text-xs text-white/40 leading-relaxed">
-                            Be the first to generate something in this category. Choose a style above and hit generate to start.
+                            {isShowcase ? 'Showcase thumbnails will appear here. Start with your video title above to create your own.' : 'Be the first to generate something in this category. Choose a style above and hit generate to start.'}
                         </p>
                     </motion.div>
                 )}
@@ -387,7 +409,7 @@ const ExploreImages: React.FC = () => {
                     {loading && images.length > 0 && (
                         <div className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-[#121214]/50 border border-white/[0.06] backdrop-blur-xl shadow-lg shadow-black/20">
                             <Loader2 className="w-4 h-4 text-[#FF2D87] animate-spin" />
-                            <span className="text-[11px] font-medium text-white/50 tracking-wider uppercase">
+                            <span className="text-xs font-medium text-white/50 tracking-wider uppercase">
                                 Loading more creations
                             </span>
                         </div>
@@ -405,7 +427,7 @@ const ExploreImages: React.FC = () => {
                                 background: 'rgba(239,68,68,0.1)',
                                 border: '1px solid rgba(239,68,68,0.2)',
                                 color: '#f87171',
-                                fontSize: '0.85rem',
+                                fontSize: 'var(--text-sm)',
                             }}
                         >
                             {error}

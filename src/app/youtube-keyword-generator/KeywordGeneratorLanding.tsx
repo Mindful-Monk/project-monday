@@ -547,7 +547,7 @@ export default function KeywordGeneratorLanding() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
             >
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-bold text-amber-400 mb-6 uppercase tracking-widest">
+              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-sm font-bold text-amber-400 mb-6 uppercase tracking-widest">
                 <Crown className="w-3 h-3" /> Exclusive Features
               </span>
               <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">
@@ -675,7 +675,7 @@ export default function KeywordGeneratorLanding() {
                   <th className="px-6 py-4 text-center">
                     <div className="flex flex-col items-center gap-1">
                       <span className="text-sm font-bold text-transparent bg-clip-text bg-linear-to-r from-purple-400 to-blue-500">NeamX</span>
-                      <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">FREE</span>
+                      <span className="text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">FREE</span>
                     </div>
                   </th>
                   <th className="px-6 py-4 text-center text-sm font-bold text-zinc-400">TubeBuddy</th>

@@ -1,3 +1,4 @@
+import { assertProviderResponseAllowed } from '@/lib/imageProviderErrors';
 import { GoogleGenAI, Modality, Tool } from '@google/genai';
 import { createPromptForGemini } from "./createPromptForGemini";
 
@@ -44,6 +45,8 @@ async function sendGemini({ data }: any) {
     });
 
     // console.log("Vertex AI Response received.", response);
+
+    assertProviderResponseAllowed(response);
 
     if (response && response.candidates && response.candidates.length > 0) {
       const candidate = response.candidates[0];

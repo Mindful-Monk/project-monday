@@ -22,7 +22,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
-import HeaderDashboard from '@/components/HeaderDashboard';
 import DynamicBackground from '@/components/DynamicBackground';
 import { categories, CommunityPost, featureStatuses, feedbackStatuses } from '@/lib/community';
 
@@ -53,7 +52,7 @@ function Status({ status }: { status: string }) {
   const classes = colorMap[status] || 'text-zinc-400 bg-white/[0.04] border-white/[0.08]';
 
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${classes}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${classes}`}>
       <span className="h-1.5 w-1.5 rounded-full bg-current" />
       {status}
     </span>
@@ -291,9 +290,7 @@ export default function CommunityBoard({ kind }: { kind: 'feature' | 'feedback' 
       <DynamicBackground />
 
       <Sidebar>
-        <div className="flex-1 flex flex-col min-w-0 relative mb-20 min-h-screen">
-          <HeaderDashboard />
-
+        <div className="flex-1 flex flex-col min-w-0 relative mb-20 min-h-full">
           <div className="mx-auto w-full max-w-6xl px-4 md:px-8 py-8 md:py-12">
             {/* ── Page Header ── */}
             <div className="text-center mt-4 md:mt-8 mb-8 md:mb-12 flex flex-col items-center">
@@ -527,10 +524,10 @@ export default function CommunityBoard({ kind }: { kind: 'feature' | 'feedback' 
                           <button onClick={() => openPost(post)} className="min-w-0 flex-1 text-left focus:outline-none">
                             <div className="mb-2 flex flex-wrap items-center gap-2">
                               <Status status={post.status} />
-                              <span className="text-[11px] font-medium text-zinc-500">{post.category}</span>
+                              <span className="text-xs font-medium text-zinc-500">{post.category}</span>
                             </div>
 
-                            <h2 className="break-words text-[15px] font-bold text-white/90 group-hover:text-white transition-colors">
+                            <h2 className="break-words text-base font-bold text-white/90 group-hover:text-white transition-colors">
                               {post.title}
                             </h2>
 
@@ -544,7 +541,7 @@ export default function CommunityBoard({ kind }: { kind: 'feature' | 'feedback' 
                               </div>
                             )}
 
-                            <div className="mt-4 flex flex-wrap items-center gap-3 text-[11px] text-zinc-500 font-medium">
+                            <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-zinc-500 font-medium">
                               <span className="max-w-40 truncate text-zinc-400">{post.authorName}</span>
                               <span>·</span>
                               <time dateTime={post.createdAt}>
@@ -606,7 +603,7 @@ export default function CommunityBoard({ kind }: { kind: 'feature' | 'feedback' 
                   >
                     Rate us on Trustpilot <ArrowUpRight size={14} />
                   </a>
-                  <p className="mt-2.5 text-[10px] text-zinc-500">Opens Trustpilot in a new tab.</p>
+                  <p className="mt-2.5 text-xs text-zinc-500">Opens Trustpilot in a new tab.</p>
                 </div>
 
                 {/* Support Contact */}
@@ -642,13 +639,13 @@ export default function CommunityBoard({ kind }: { kind: 'feature' | 'feedback' 
                   <div>
                     <p className="mb-2 text-xs font-semibold text-zinc-300">How would you rate NeamX?</p>
                     <Rating value={rating} onChange={setRating} />
-                    <p className="mt-1.5 text-[11px] text-zinc-500">
+                    <p className="mt-1.5 text-xs text-zinc-500">
                       {rating ? `${rating} out of 5 stars — thank you!` : 'Select a rating from 1 to 5.'}
                     </p>
                   </div>
                 )}
                 <PostFields />
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-xs text-zinc-500">
                   Please do not include passwords, personal info, or sensitive payment details.
                 </p>
               </fieldset>
@@ -843,7 +840,7 @@ export default function CommunityBoard({ kind }: { kind: 'feature' | 'feedback' 
                               <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
                                 <span className="font-semibold text-zinc-200">{item.authorName}</span>
                                 {item.isAdmin && (
-                                  <span className="rounded bg-[#FF2D87]/20 px-1.5 py-0.5 text-[9px] font-bold text-[#FF2D87]">
+                                  <span className="rounded bg-[#FF2D87]/20 px-1.5 py-0.5 text-xs font-bold text-[#FF2D87]">
                                     Team
                                   </span>
                                 )}

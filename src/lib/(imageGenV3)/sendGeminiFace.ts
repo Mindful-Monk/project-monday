@@ -1,3 +1,5 @@
+import { downloadImageUrl, fetchDownloadImage } from '@/lib/safeImageDownload';
+import { assertProviderResponseAllowed } from '@/lib/imageProviderErrors';
 import { GoogleGenAI, Modality, Tool } from '@google/genai';
 import { createPromptForGemini } from "./createPromptForGemini";
 
@@ -37,26 +39,9 @@ async function sendGeminiFace({ data }: any) {
     if (faceImages && faceImages.length > 0) {
         // Fetch images and convert to base64 inline data
         for (const url of faceImages) {
-            try {
-                const imageResponse = await fetch(url);
-                if (imageResponse.ok) {
-                    const arrayBuffer = await imageResponse.arrayBuffer();
-                    const buffer = Buffer.from(arrayBuffer);
-                    const base64Image = buffer.toString('base64');
-                    const mimeType = imageResponse.headers.get('content-type') || 'image/jpeg';
-
-                    contentParts.push({
-                        inlineData: {
-                            mimeType: mimeType,
-                            data: base64Image
-                        }
-                    });
-                } else {
-                    console.error(`Failed to fetch face image from ${url}: ${imageResponse.statusText}`);
-                }
-            } catch (err) {
-                console.error(`Error fetching face image from ${url}:`, err);
-            }
+            const { buffer, contentType: mimeType } = await fetchDownloadImage(downloadImageUrl(url));
+            const base64Image = buffer.toString('base64');
+            contentParts.push({ inlineData: { mimeType, data: base64Image } });
         }
         // console.log(`Added face images to Gemini payload.`);
     } else {
@@ -85,6 +70,8 @@ async function sendGeminiFace({ data }: any) {
 
 
         // console.log("Vertex AI Response received.", response);
+
+        assertProviderResponseAllowed(response);
 
         if (response && response.candidates && response.candidates.length > 0) {
             const candidate = response.candidates[0];

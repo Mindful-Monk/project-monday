@@ -84,13 +84,17 @@ const LikeButton: React.FC<LikeButtonProps> = ({
     if (variant === 'modal') {
         return (
             <button
+                type="button"
                 onClick={handleLike}
                 aria-label={liked ? 'Unlike image' : 'Like image'}
-                className="flex items-center gap-2 w-full py-3 rounded-xl font-semibold text-sm transition-all duration-200 border cursor-pointer"
+                aria-pressed={liked}
+                aria-busy={loading}
+                disabled={loading}
+                className="flex min-h-11 items-center justify-center gap-2 w-full px-4 py-2.5 rounded-[10px] font-medium text-xs transition-colors duration-150 border cursor-pointer disabled:cursor-wait disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-300 motion-reduce:transition-none"
                 style={{
                     background: liked
                         ? 'rgba(255, 45, 135, 0.12)'
-                        : 'rgba(255,255,255,0.03)',
+                        : 'transparent',
                     borderColor: liked
                         ? 'rgba(255, 45, 135, 0.35)'
                         : 'rgba(255,255,255,0.08)',
@@ -111,7 +115,7 @@ const LikeButton: React.FC<LikeButtonProps> = ({
                 <span>{liked ? 'Liked' : 'Like'}</span>
                 {count > 0 && (
                     <span
-                        className="ml-auto px-2 py-0.5 rounded-full text-[10px] font-bold"
+                        className="px-1.5 py-0.5 rounded-md text-xs font-medium tabular-nums"
                         style={{
                             background: liked ? 'rgba(255,45,135,0.15)' : 'rgba(255,255,255,0.06)',
                             color: liked ? '#FF2D87' : 'rgba(255,255,255,0.4)',
@@ -156,7 +160,7 @@ const LikeButton: React.FC<LikeButtonProps> = ({
             />
             {count > 0 && (
                 <span
-                    className="text-[10px] font-bold leading-none"
+                    className="text-xs font-bold leading-none"
                     style={{ color: liked ? '#FF2D87' : 'rgba(255,255,255,0.85)' }}
                 >
                     {count >= 1000 ? `${(count / 1000).toFixed(1)}k` : count}

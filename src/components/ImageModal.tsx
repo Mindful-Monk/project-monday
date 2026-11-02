@@ -1,11 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { X, Download, Calendar, User, Tag, Layers, Crop, Wand2, FileText, ChevronDown } from 'lucide-react';
+'use client';
+
+import React, { useEffect, useState, type CSSProperties } from 'react';
+import * as Dialog from '@radix-ui/react-dialog';
+import { X, Download, Calendar, Layers, Crop, ChevronDown, ImageOff, Loader2 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
-import { ImageData } from '@/types';
+import type { ImageData } from '@/types';
 import SuperUserControls from './SuperUserControls';
 import { useDownload } from '@/hooks/useExploreImages';
 import LikeButton from './LikeButton';
+import styles from './ImageModal.module.css';
 
 interface ImageModalProps {
     image: ImageData;
@@ -14,291 +17,97 @@ interface ImageModalProps {
     onLikeChange?: (imageId: string, liked: boolean, likeCount: number) => void;
 }
 
-const metaFieldIcons: Record<string, React.ReactNode> = {
-    'Text on Thumbnail': <Tag size={13} />,
-    'Include Person': <User size={13} />,
-    'Style': <Wand2 size={13} />,
-    'Model Version': <Layers size={13} />,
-    'Aspect Ratio': <Crop size={13} />,
-    'Custom Instructions': <FileText size={13} />,
-    'Date Created': <Calendar size={13} />,
-};
+function ThumbnailPreview({ image, title }: { image: ImageData; title: string }) {
+    const [original, setOriginal] = useState(false);
+    const [loaded, setLoaded] = useState(false);
+    const [failed, setFailed] = useState(false);
+    const [attempt, setAttempt] = useState(0);
+    const [ratio, setRatio] = useState(image.aspectRatio === '9:16' ? 9 / 16 : image.aspectRatio === '1:1' ? 1 : 16 / 9);
+    const source = !original && image.compressedUrl ? image.compressedUrl : image.url;
+
+    return <div className={styles.previewFrame} style={{ '--preview-ratio': ratio } as CSSProperties}>
+        {!failed && <img key={attempt} src={source} alt={title} className={styles.previewImage} data-loaded={loaded || undefined}
+            onLoad={event => {
+                const { naturalWidth, naturalHeight } = event.currentTarget;
+                if (naturalWidth && naturalHeight) setRatio(naturalWidth / naturalHeight);
+                setLoaded(true);
+            }}
+            onError={() => {
+                if (!original && image.compressedUrl && image.compressedUrl !== image.url) { setOriginal(true); setLoaded(false); }
+                else setFailed(true);
+            }} />}
+        {!loaded && !failed && <div className={styles.previewStatus} role="status"><Loader2 size={20} className={styles.spinner} aria-hidden="true" /><span>Loading preview…</span></div>}
+        {failed && <div className={styles.previewStatus} role="status"><ImageOff size={24} aria-hidden="true" /><p>Preview unavailable</p><button type="button" onClick={() => { setFailed(false); setLoaded(false); setAttempt(value => value + 1); }}>Try again</button></div>}
+    </div>;
+}
 
 const ImageModal: React.FC<ImageModalProps> = ({ image, isOpen, onClose, onLikeChange }) => {
-    const modalRef = useRef<HTMLDivElement>(null);
     const { data: session } = useSession();
-    const isSuperUser = session?.user.isSuperUser;
     const { handleDownload } = useDownload();
-    const [showAllDetails, setShowAllDetails] = useState(false);
-    const [mounted, setMounted] = useState(false);
-    const [styleName, setStyleName] = useState<string | null>(null);
+    const [resolvedStyle, setResolvedStyle] = useState<{ id: string; name: string } | null>(null);
+    const styleIsId = /^[0-9a-fA-F]{24}$/.test(image.style || '');
+    const styleName = styleIsId ? resolvedStyle?.id === image.style ? resolvedStyle.name : 'Saved style' : image.style;
 
     useEffect(() => {
-        setMounted(true);
-        return () => setMounted(false);
-    }, []);
-
-    useEffect(() => {
-        if (!image?.style) {
-            setStyleName(null);
-            return;
-        }
-
-        // If it's not a 24-character hex ID, it's already a friendly name
-        if (!/^[0-9a-fA-F]{24}$/.test(image.style)) {
-            setStyleName(image.style);
-            return;
-        }
-
-        let isMounted = true;
-        const fetchStyleName = async () => {
-            try {
-                const res = await fetch(`/api/styles/${image.style}`);
-                if (res.status === 404) {
-                    if (isMounted) setStyleName("Deleted Style");
-                    return;
-                }
-                if (res.status === 403) {
-                    if (isMounted) setStyleName("Private Style");
-                    return;
-                }
-                if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
-                const json = await res.json();
-                if (json.success && json.data?.name) {
-                    if (isMounted) {
-                        setStyleName(json.data.name);
-                    }
-                }
-            } catch (err) {
-                console.warn(`Could not resolve style name for ${image.style}:`, err);
+        if (!isOpen || !styleIsId) return;
+        const controller = new AbortController();
+        void fetch(`/api/styles/${image.style}`, { signal: controller.signal }).then(async response => {
+            let name = 'Saved style';
+            if (response.status === 404) name = 'Deleted style';
+            else if (response.status === 403) name = 'Private style';
+            else if (response.ok) {
+                const json = await response.json();
+                if (json.success && typeof json.data?.name === 'string') name = json.data.name;
             }
-        };
+            if (!controller.signal.aborted) setResolvedStyle({ id: image.style, name });
+        }).catch(() => { /* Keep the readable fallback if this style is unavailable. */ });
+        return () => controller.abort();
+    }, [isOpen, image.style, styleIsId]);
 
-        fetchStyleName();
+    if (!isOpen) return null;
+    const title = image.videoTitle?.trim() || 'Untitled thumbnail';
+    const model = image.modelVersion?.replace('V4_mini', 'V4 Mini').replace('V2_Fast', 'V2 Fast');
+    const createdAt = new Date(image.createdAt);
+    const date = Number.isFinite(createdAt.getTime()) ? createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : null;
+    const details = [
+        ['Thumbnail text', image.textOnThumbnail],
+        ['Person', image.includePerson === 'yes' ? 'Included' : image.includePerson === 'no' ? 'Not included' : image.includePerson === 'auto' ? 'Automatic' : image.includePerson],
+        ['Style', styleName],
+        ['Instructions', image.customInstruction],
+    ].filter(([, value]) => value != null && value !== '');
 
-        return () => {
-            isMounted = false;
-        };
-    }, [image?.style]);
-
-    useEffect(() => {
-        const handleEscape = (e: KeyboardEvent) => {
-            if (e.key === 'Escape') onClose();
-        };
-
-        const handleTab = (e: KeyboardEvent) => {
-            if (e.key === 'Tab' && modalRef.current) {
-                const focusableElements = modalRef.current.querySelectorAll(
-                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-                );
-                const firstElement = focusableElements[0] as HTMLElement;
-                const lastElement = focusableElements[focusableElements.length - 1] as HTMLElement;
-
-                if (e.shiftKey && document.activeElement === firstElement) {
-                    e.preventDefault();
-                    lastElement?.focus();
-                } else if (!e.shiftKey && document.activeElement === lastElement) {
-                    e.preventDefault();
-                    firstElement?.focus();
-                }
-            }
-        };
-
-        if (isOpen) {
-            document.addEventListener('keydown', handleEscape);
-            document.addEventListener('keydown', handleTab);
-            document.body.style.overflow = 'hidden';
-            const closeButton = modalRef.current?.querySelector('button');
-            closeButton?.focus();
-        }
-
-        return () => {
-            document.removeEventListener('keydown', handleEscape);
-            document.removeEventListener('keydown', handleTab);
-            document.body.style.overflow = '';
-        };
-    }, [isOpen, onClose]);
-
-    const formatTimestamp = (timestamp: string) => {
-        return new Date(timestamp).toLocaleDateString('en-US', {
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric',
-        });
-    };
-
-    if (!isOpen || !mounted) return null;
-
-    const technicalDetails = [
-        ['Text on Thumbnail', image?.textOnThumbnail],
-        ['Include Person', image?.includePerson],
-        ['Style', styleName || image?.style],
-        ['Model Version', image?.modelVersion === 'V2_Fast' ? 'V2 Fast' : image?.modelVersion],
-        ['Aspect Ratio', image?.aspectRatio],
-        ['Custom Instructions', image?.customInstruction],
-        ['Date Created', formatTimestamp(image.createdAt)],
-    ].filter(([_, v]) => v !== undefined && v !== null && v !== '');
-
-    return createPortal(
-        <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center p-4 sm:p-6"
-            style={{
-                background: 'rgba(0,0,0,0.85)',
-                backdropFilter: 'blur(20px)',
-                WebkitBackdropFilter: 'blur(20px)',
-            }}
-            onClick={onClose}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-title"
-        >
-            {/*
-             * Modal Card
-             * Desktop: Split Row Layout, 80% screen height, fixed sidebar
-             * Mobile: Scrollable column layout that adjusts automatically to content height
-             */}
-            <div
-                ref={modalRef}
-                className="relative flex flex-col sm:flex-row w-full max-w-[1100px] h-auto max-h-[90vh] sm:h-[80vh] rounded-2xl border border-white/[0.08] overflow-y-auto sm:overflow-hidden"
-                style={{
-                    background: 'rgba(10,10,15,0.98)',
-                    boxShadow: '0 40px 120px rgba(0,0,0,0.9), 0 0 60px rgba(255,45,135,0.08)',
-                }}
-                onClick={(e) => e.stopPropagation()}
-            >
-                {/* ── Close Button ── */}
-                <button
-                    onClick={onClose}
-                    aria-label="Close modal"
-                    className="absolute top-4 right-4 z-20 w-9 h-9 flex items-center justify-center rounded-full border border-white/[0.12] text-white/80 cursor-pointer transition-all duration-200 hover:bg-red-500/20 hover:text-red-400 bg-black/60 backdrop-blur-md"
-                >
-                    <X size={16} />
-                </button>
-
-                {/* ── Left Side: Image Pane ── */}
-                <div className="w-full sm:flex-1 bg-black/40 flex items-center justify-center p-4 sm:p-6 sm:h-full sm:min-h-0 relative rounded-t-2xl sm:rounded-t-0 sm:rounded-l-2xl">
-                    <img
-                        src={image.compressedUrl}
-                        alt={image.videoTitle}
-                        className="w-full h-auto sm:h-full sm:w-auto object-contain rounded-xl"
-                        style={{
-                            boxShadow: '0 24px 80px rgba(0,0,0,0.7)',
-                            display: 'block',
-                        }}
-                    />
-                </div>
-
-                {/* ── Right Side: Sidebar/Details Pane ── */}
-                <div className="w-full sm:w-[320px] flex-shrink-0 border-t sm:border-t-0 sm:border-l border-white/[0.06] flex flex-col bg-[#0d0d12]/95 sm:h-full sm:overflow-y-auto rounded-b-2xl sm:rounded-b-0 sm:rounded-r-2xl">
-
-                    {/* Header info (Title & Creator) */}
-                    <div className="p-5 sm:p-6 sm:pt-16 space-y-4">
-                        <div>
-                            <h3 id="modal-title" className="text-base sm:text-lg font-bold text-white leading-snug mb-2">
-                                {image.videoTitle}
-                            </h3>
-                            <div className="flex items-center gap-1.5 text-zinc-400 text-xs sm:text-sm">
-                                <User size={13} className="text-[#FF2D87]" />
-                                <span>By <span className="text-white font-medium">{image.author?.name ?? 'You'}</span></span>
-                            </div>
+    return <Dialog.Root open={isOpen} onOpenChange={open => { if (!open) onClose(); }}>
+        <Dialog.Portal>
+            <Dialog.Overlay className={styles.overlay} />
+            <Dialog.Content className={styles.modal}>
+                <Dialog.Close asChild><button type="button" className={styles.close} aria-label="Close preview"><X size={18} aria-hidden="true" /></button></Dialog.Close>
+                <div className={styles.body}>
+                    <div className={styles.previewPane}><ThumbnailPreview key={image._id} image={image} title={title} /></div>
+                    <div className={styles.sidebar}>
+                        <div className={styles.info}>
+                            <Dialog.Title className={styles.title} title={title}>{title}</Dialog.Title>
+                            <Dialog.Description className={styles.creator}>Created by <span>{image.author?.name?.trim() || 'You'}</span></Dialog.Description>
+                            <dl className={styles.metadata}>
+                                {model && <div><dt><Layers size={14} aria-hidden="true" />AI model</dt><dd><span className={styles.model}>{model}</span></dd></div>}
+                                {image.aspectRatio && <div><dt><Crop size={14} aria-hidden="true" />Format</dt><dd>{image.aspectRatio}</dd></div>}
+                                {date && <div><dt><Calendar size={14} aria-hidden="true" />Created</dt><dd><time dateTime={createdAt.toISOString()}>{date}</time></dd></div>}
+                            </dl>
+                            {details.length > 0 && <details key={image._id} className={styles.details}>
+                                <summary>Generation details<ChevronDown size={14} aria-hidden="true" /></summary>
+                                <dl className={styles.detailList}>{details.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+                            </details>}
+                            {session?.user.isSuperUser && <SuperUserControls image={image} />}
                         </div>
-
-                        <hr className="border-white/[0.06]" />
-
-                        {/* Mobile technical details toggle */}
-                        <div className="block sm:hidden">
-                            <button
-                                onClick={() => setShowAllDetails(!showAllDetails)}
-                                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#FF2D87] hover:text-[#FF8FBE] transition-colors uppercase tracking-wider bg-transparent p-0 border-none cursor-pointer"
-                            >
-                                <span>{showAllDetails ? 'Hide details' : 'More details'}</span>
-                                <ChevronDown
-                                    size={12}
-                                    className={`transform transition-transform duration-200 ${showAllDetails ? 'rotate-180' : ''}`}
-                                />
-                            </button>
-                        </div>
-
-                        {/* Details rows: Always shown on desktop, toggleable on mobile */}
-                        <div className={`${showAllDetails ? 'flex' : 'hidden'} sm:flex flex-col gap-4`}>
-                            {technicalDetails.map(([label, value], i) => (
-                                <div key={i} className="space-y-1">
-                                    <div
-                                        className="flex items-center gap-1.5 text-zinc-500"
-                                        style={{
-                                            fontSize: '0.68rem',
-                                            fontWeight: 600,
-                                            letterSpacing: '0.05em',
-                                            textTransform: 'uppercase',
-                                        }}
-                                    >
-                                        {metaFieldIcons[label as string]}
-                                        {label}
-                                    </div>
-                                    <p className="text-zinc-300 text-xs sm:text-sm leading-relaxed word-break break-word">
-                                        {label === 'Style' ? (
-                                            /^[0-9a-fA-F]{24}$/.test(String(value)) ? (
-                                                <span className="font-mono text-[10px] bg-white/[0.04] border border-white/[0.08] px-2 py-0.5 rounded-md text-zinc-400 select-all">
-                                                    {String(value)}
-                                                </span>
-                                            ) : (
-                                                <span className="text-zinc-200 font-medium">
-                                                    {String(value)}
-                                                </span>
-                                            )
-                                        ) : (
-                                            String(value)
-                                        )}
-                                    </p>
-                                </div>
-                            ))}
-
-                            {isSuperUser && (
-                                <div className="pt-2">
-                                    <SuperUserControls image={image} />
-                                </div>
-                            )}
+                        <div className={styles.actions}>
+                            <button type="button" onClick={() => void handleDownload(image.url, title)} className={styles.download}><Download size={17} aria-hidden="true" />Download thumbnail</button>
+                            <LikeButton key={image._id} imageId={image._id} initialLiked={image.isLikedByCurrentUser} initialCount={image.likeCount}
+                                onLikeChange={(liked, count) => onLikeChange?.(image._id, liked, count)} variant="modal" />
                         </div>
                     </div>
-
-                    {/* Action pane at bottom */}
-                    <div className="mt-auto p-5 sm:p-6 border-t border-white/[0.06] bg-[#0d0d12]/98 flex-shrink-0 rounded-b-2xl sm:rounded-b-0 sm:rounded-br-2xl space-y-3">
-                        {/* Like button */}
-                        <LikeButton
-                            imageId={image._id}
-                            initialLiked={image.isLikedByCurrentUser}
-                            initialCount={image.likeCount}
-                            onLikeChange={(liked, likeCount) =>
-                                onLikeChange?.(image._id, liked, likeCount)
-                            }
-                            variant="modal"
-                        />
-                        <button
-                            onClick={() => handleDownload(image.url, image.videoTitle)}
-                            className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-semibold text-sm text-white cursor-pointer transition-all duration-200"
-                            style={{
-                                background: 'linear-gradient(135deg, #FF2D87, #D91B6C)',
-                                border: '1px solid rgba(255,45,135,0.3)',
-                                boxShadow: '0 8px 24px rgba(255,45,135,0.25)',
-                            }}
-                            onMouseEnter={e => {
-                                (e.currentTarget as HTMLButtonElement).style.opacity = '0.9';
-                                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 32px rgba(255,45,135,0.45)';
-                            }}
-                            onMouseLeave={e => {
-                                (e.currentTarget as HTMLButtonElement).style.opacity = '1';
-                                (e.currentTarget as HTMLButtonElement).style.boxShadow = '0 8px 24px rgba(255,45,135,0.25)';
-                            }}
-                        >
-                            <Download size={15} />
-                            Download
-                        </button>
-                    </div>
                 </div>
-            </div>
-        </div>,
-        document.body
-    );
+            </Dialog.Content>
+        </Dialog.Portal>
+    </Dialog.Root>;
 };
 
 export default ImageModal;
