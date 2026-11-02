@@ -1,241 +1,96 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Lock, ArrowRight, ShieldCheck, Loader2 } from 'lucide-react';
+import { ArrowRight, Loader2, Lock, ShieldCheck } from 'lucide-react';
+import { useProjectNavigation } from '@/context/ProjectNavigationContext';
+import GeneratingImageAnimation from '@/components/GeneratingImageAnimation';
+import studio from './thumbnail-generate/StudioComposer.module.css';
+import { BASIC_PLAN_PRICING } from '@/lib/planPricing';
+
+const PREVIEW_IMAGES = [
+    ...Array.from({ length: 10 }, (_, index) => `/showcaseImg/down/${index + 1}.webp`),
+    ...Array.from({ length: 10 }, (_, index) => `/showcaseImg/left/${index + 1}.webp`),
+    ...Array.from({ length: 8 }, (_, index) => `/showcaseImg/demo/${index + 1}.webp`),
+    ...['1.1', '2.1', '3.2', '4.1', '5.1', '6.1', '7.1', '8.1', '9.1'].map(name => `/showcaseImg/up/${name}.webp`),
+];
 
 interface InlineUpgradeWallProps {
     isVisible: boolean;
     isMockLoading?: boolean;
+    prompt?: string;
+    aspectRatio?: string;
 }
 
-const PLACEHOLDER_IMAGES = [
-    '/showcaseImg/before-after-1.webp',
-    '/showcaseImg/before-after-2.webp',
-    '/showcaseImg/before-after-3.webp',
-    '/showcaseImg/before-after-4.webp',
-    '/showcaseImg/before-after-5.webp',
-    '/showcaseImg/before-after-6.webp',
-    '/showcaseImg/use-your-face-in-neamx-1.webp',
-    '/showcaseImg/use-your-style-in-neamx.webp',
-    '/style/3DPop-Out.webp',
-    '/style/animatedConcept.webp',
-    '/style/beforeAfter.webp',
-    '/style/darkContrast.webp',
-    '/style/minimalistClean.webp',
-    '/style/mrbeast.webp',
-    '/style/neonGlow.webp',
-    '/style/numberedList.webp',
-    '/style/reactionFace.webp',
-    '/style/redArrows.webp',
-    '/style/textFocused.webp',
-];
-
-// ──────────────────────────────────────────────────────
-// ISOLATED SUB-COMPONENT FOR STATUS TEXT RENDER CYCLES
-// Prevents parent component re-renders every 500ms
-// ──────────────────────────────────────────────────────
-const LoadingStatusText: React.FC = () => {
-    const [statusText, setStatusText] = useState('Analyzing video title...');
-
-    useEffect(() => {
-        const statuses = [
-            'Analyzing video title...',
-            'Composing layout structures...',
-            'Selecting style templates...',
-            'Applying contrast filters...',
-            'Rendering thumbnail layers...',
-            'Finalizing preview assets...'
-        ];
-
-        let index = 0;
-        setStatusText(statuses[0]);
-
-        const interval = setInterval(() => {
-            index++;
-            if (index < statuses.length) {
-                setStatusText(statuses[index]);
-            }
-        }, 500);
-
-        return () => clearInterval(interval);
-    }, []);
-
-    return (
-        <span className="text-xs sm:text-sm font-semibold tracking-wide text-white/70">
-            {statusText}
-        </span>
-    );
-};
-
-export const InlineUpgradeWall: React.FC<InlineUpgradeWallProps> = ({ isVisible, isMockLoading = false }) => {
-    const [isIndia, setIsIndia] = useState(false);
-    const [placeholderImage, setPlaceholderImage] = useState('');
-
-    // Cache-backed Geo-IP localization & asset selection
+export function InlineUpgradeWall({ isVisible, isMockLoading = false, prompt, aspectRatio = '16:9' }: InlineUpgradeWallProps) {
+    const { navigate } = useProjectNavigation();
+    const [pending, setPending] = useState(false);
+    const [error, setError] = useState('');
+    const inFlight = useRef(false);
+    const [previewProgress, setPreviewProgress] = useState(5);
+    const [previewImage, setPreviewImage] = useState(PREVIEW_IMAGES[0]);
+    const previousImage = useRef<string | null>(null);
+    const [isIndia, setIsIndia] = useState<boolean | null>(null);
     useEffect(() => {
         if (!isVisible) return;
-
-        // Select a random thumbnail placeholder
-        const randomIndex = Math.floor(Math.random() * PLACEHOLDER_IMAGES.length);
-        setPlaceholderImage(PLACEHOLDER_IMAGES[randomIndex]);
-
-        // Check localStorage cache first to prevent redundant network lookups
-        const cachedCountry = localStorage.getItem('user-country');
-        if (cachedCountry) {
-            setIsIndia(cachedCountry === 'IN');
-            return;
-        }
-
-        // Timezone detection: India timezone names
-        const tz = typeof Intl !== 'undefined' ? Intl.DateTimeFormat().resolvedOptions().timeZone : '';
-        const isIndTz = tz === 'Asia/Kolkata' || tz === 'Asia/Calcutta';
-        if (isIndTz) {
-            setIsIndia(true);
-            localStorage.setItem('user-country', 'IN');
-            return;
-        }
-
-        // Locale check: en-IN or similar
-        const isIndLocale = typeof navigator !== 'undefined' &&
-            (navigator.languages?.includes('en-IN') || navigator.language === 'en-IN');
-        if (isIndLocale) {
-            setIsIndia(true);
-            localStorage.setItem('user-country', 'IN');
-            return;
-        }
-
-        // Background Geo IP check with caching
-        fetch('https://ipapi.co/json/')
-            .then((res) => res.json())
-            .then((data) => {
-                const country = data.country_code || data.country || '';
-                localStorage.setItem('user-country', country);
-                setIsIndia(country === 'IN');
-            })
-            .catch(() => {
-                // Silently fail
-            });
+        let country: string | null = null;
+        try { country = localStorage.getItem('user-country'); } catch { /* Storage may be unavailable. */ }
+        const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const indianLocale = typeof navigator !== 'undefined' && (navigator.languages?.includes('en-IN') || navigator.language === 'en-IN');
+        setIsIndia(country ? country === 'IN' : timezone === 'Asia/Kolkata' || timezone === 'Asia/Calcutta' || Boolean(indianLocale));
     }, [isVisible]);
-
+    useEffect(() => {
+        if (!isVisible || !isMockLoading) return;
+        const availableImages = PREVIEW_IMAGES.filter(image => image !== previousImage.current);
+        const image = availableImages[Math.floor(Math.random() * availableImages.length)];
+        previousImage.current = image;
+        setPreviewImage(image);
+        setPreviewProgress(5);
+        const timer = setInterval(() => setPreviewProgress(previous => Math.min(94, previous + 6)), 160);
+        return () => clearInterval(timer);
+    }, [isVisible, isMockLoading]);
     if (!isVisible) return null;
+    const frameStyle = { aspectRatio: aspectRatio.replace(':', ' / '), maxWidth: aspectRatio === '9:16' ? 340 : aspectRatio === '1:1' ? 480 : undefined };
+    const plansHref = isIndia ? '/pricing/in#pricing-plans' : '/pricing#pricing-plans';
+    const price = isIndia === null ? null : isIndia ? `₹${BASIC_PLAN_PRICING.indiaOneTime.toLocaleString('en-IN')}` : `$${BASIC_PLAN_PRICING.monthlyUsd}/month`;
 
-    const priceMessage = isIndia
-        ? "Buy a plan to see your result — starting from ₹999"
-        : "Buy a plan to see your result — starting from $7/month";
+    const viewPlans = async (event: MouseEvent<HTMLAnchorElement>) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (inFlight.current) return;
+        inFlight.current = true; setPending(true); setError('');
+        try { await navigate(plansHref, { scroll: true }); }
+        catch (err) { setError(err instanceof Error ? err.message : 'Couldn’t save your draft. Please try again.'); }
+        finally { inFlight.current = false; setPending(false); }
+    };
 
-    return (
-        <div
-            id="upgrade-wall"
-            className="w-full max-w-2xl mx-auto my-8 md:my-12 px-4 flex flex-col items-center text-center relative z-10"
-        >
-            <AnimatePresence mode="wait">
-                {isMockLoading ? (
-                    /* ── SIMPLE MOCK LOADING SCREEN ── */
-                    <motion.div
-                        key="loading-screen"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.2 }}
-                        className="w-full flex flex-col items-center"
-                    >
-                        <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white mb-6">
-                            Generating your thumbnail...
-                        </h3>
-
-                        <div className="relative w-full aspect-video rounded-3xl border border-white/[0.06] bg-[#0A0A0F]/90 overflow-hidden flex flex-col items-center justify-center shadow-[0_24px_80px_rgba(0,0,0,0.8)] mb-6">
-                            {/* Background elements */}
-                            <div className="absolute inset-0 bg-gradient-to-tr from-[#12101B] via-[#06040A] to-[#080B14]" />
-                            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-gradient-to-tr from-[#FF2D87]/10 to-[#8B5CF6]/10 blur-[60px]" />
-
-                            {/* Center spinner and isolated status text */}
-                            <div className="relative z-10 flex flex-col items-center gap-4">
-                                <Loader2 className="w-8 h-8 text-[#FF2D87] animate-spin" strokeWidth={2} />
-
-                                <div className="h-6 flex items-center justify-center">
-                                    <LoadingStatusText />
-                                </div>
-                            </div>
-                        </div>
-                    </motion.div>
-                ) : (
-                    /* ── SIMPLE LOCKED UPGRADE WALL ── */
-                    <motion.div
-                        key="locked-screen"
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.3 }}
-                        className="w-full flex flex-col items-center"
-                    >
-                        {/* Heading */}
-                        <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-white mb-6">
-                            Thumbnail Generated
-                        </h3>
-
-                        {/* 16:9 Aspect Ratio Placeholder (matching user image exactly, optimized next/image with GPU blur) */}
-                        <div className="relative w-full aspect-video rounded-3xl border border-white/[0.06] bg-[#0A0A0F]/80 overflow-hidden flex flex-col items-center justify-center shadow-[0_24px_80px_rgba(0,0,0,0.8)] mb-6">
-
-                            {/* Base abstract background gradient */}
-                            <div className="absolute inset-0 bg-gradient-to-tr from-[#12101B] via-[#06040A] to-[#080B14]" />
-
-                            {/* Optimized Next.js Image with GPU Hardware Acceleration and blur will-change */}
-                            {placeholderImage && (
-                                <Image
-                                    src={placeholderImage}
-                                    alt="Blurred Preview"
-                                    fill
-                                    sizes="(max-width: 640px) 100vw, 640px"
-                                    className="object-cover blur-[35px] scale-110 opacity-40 pointer-events-none transform-gpu will-change-[filter]"
-                                    priority
-                                />
-                            )}
-
-                            {/* Ambient glowing blobs */}
-                            <div className="absolute top-1/4 left-1/3 -translate-y-1/2 w-48 h-48 rounded-full bg-[#FF2D87]/10 blur-[60px]" />
-                            <div className="absolute bottom-1/4 right-1/4 w-52 h-52 rounded-full bg-[#8B5CF6]/10 blur-[60px]" />
-
-                            {/* Center Circle & Lock Icon */}
-                            <div className="relative z-10 flex flex-col items-center">
-                                <div className="w-14 h-14 rounded-full border border-[#FF2D87]/60 bg-black/40 flex items-center justify-center shadow-lg">
-                                    <Lock className="w-5 h-5 text-[#FF2D87]" strokeWidth={2} />
-                                </div>
-
-                                {/* Upper-case high-letter-spaced text below lock */}
-                                <span className="text-[11px] font-extrabold tracking-[0.3em] text-white/50 uppercase select-none mt-5">
-                                    Generation Locked
-                                </span>
-                            </div>
-                        </div>
-
-                        {/* Subheading Price Callout */}
-                        <div className="mb-6">
-                            <p className="text-zinc-300 text-sm sm:text-base font-semibold tracking-wide">
-                                {priceMessage}
-                            </p>
-                        </div>
-
-                        {/* Action Button */}
-                        <div className="w-full flex justify-center">
-                            <Link href="/pricing" className="w-full max-w-xs group">
-                                <button className="w-full h-12 flex items-center justify-center gap-2 rounded-2xl bg-white hover:bg-zinc-100 text-zinc-950 text-sm font-bold tracking-wide shadow-[0_8px_20px_rgba(255,255,255,0.08)] hover:shadow-[0_12px_28px_rgba(255,255,255,0.12)] hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 cursor-pointer">
-                                    See Plans
-                                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-                                </button>
-                            </Link>
-                        </div>
-
-                        {/* Trust Info */}
-                        <div className="flex items-center justify-center gap-1.5 mt-6 text-zinc-500 text-[10px] select-none">
-                            <ShieldCheck className="w-3.5 h-3.5 text-zinc-600" />
-                            <span>Safe checkout. Cancel anytime.</span>
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+    return <section aria-label="Thumbnail preview" aria-busy={isMockLoading || pending} className={`${studio.resultCard} mb-6`}>
+        <h2 className={`${studio.resultTitle} line-clamp-2`}>{prompt || 'Your thumbnail'}</h2>
+        <div className={studio.resultFrame} style={frameStyle}>
+            {isMockLoading ? <>
+                <GeneratingImageAnimation loading embedded aspectRatio={aspectRatio} progress={previewProgress} />
+                <p role="status" className="sr-only">Preparing a sample preview…</p>
+            </> : <>
+                <Image src={previewImage} alt="" fill sizes="(max-width: 820px) 100vw, 756px" className="pointer-events-none scale-125 object-cover opacity-60 blur-[48px]" />
+                <div aria-hidden="true" className="absolute inset-0 bg-linear-to-b from-black/10 via-black/20 to-black/45" />
+                <div className="absolute inset-0 flex items-center justify-center px-4">
+                    <span className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/15 bg-[#101014]/75 px-5 py-3 text-sm font-medium text-white/85 shadow-xl shadow-black/20 backdrop-blur-xl">
+                        <Lock size={17} className="text-pink-300" aria-hidden="true" />
+                        Thumbnail Generated
+                    </span>
+                </div>
+            </>}
         </div>
-    );
-};
+        {!isMockLoading && <div className="flex flex-col items-center gap-5 px-2 pb-2 pt-3 text-center sm:pt-4">
+            <p className="text-sm font-semibold leading-relaxed text-white/60 sm:text-base">Buy a plan to see your thumbnail{price ? ` — starting from ${price}` : '.'}</p>
+            {error && <p role="alert" className="w-full max-w-sm rounded-lg bg-red-400/5 px-3 py-2 text-xs leading-relaxed text-red-200">{error}</p>}
+            <Link href={plansHref} onClick={event => { void viewPlans(event); }} aria-disabled={pending || undefined} aria-busy={pending} className={`inline-flex min-h-12 w-full max-w-xs items-center justify-center gap-2 rounded-2xl bg-white px-5 text-sm font-semibold text-[#141417] hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400 ${pending ? 'pointer-events-none opacity-60' : ''}`}>
+                {pending ? <><Loader2 size={15} className="animate-spin" aria-hidden="true" />Saving your draft…</> : <>See plans<ArrowRight size={16} aria-hidden="true" /></>}
+            </Link>
+            <div className="grid gap-2 text-[11px] leading-relaxed text-white/40">
+                <p className="inline-flex items-center justify-center gap-1.5"><ShieldCheck size={13} aria-hidden="true" />Secure checkout{isIndia === null ? '.' : isIndia ? ' · One-time payment.' : ' · Monthly billing.'}</p>
+            </div>
+        </div>}
+    </section>;
+}

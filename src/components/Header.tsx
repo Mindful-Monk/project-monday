@@ -43,7 +43,7 @@ const PromoBanner = () => {
       <button
         type="button"
         onClick={() => setShowVideoPopup(true)}
-        className="w-full bg-[#FF2D87] hover:bg-[#FF4D9E] transition-colors text-white h-8 md:h-9 flex items-center justify-center gap-1.5 md:gap-2 text-[11px] md:text-sm font-bold tracking-wide px-3 md:px-4 cursor-pointer relative z-[60]"
+        className="w-full bg-[#FF2D87] hover:bg-[#FF4D9E] transition-colors text-white h-8 md:h-9 flex items-center justify-center gap-1.5 md:gap-2 text-xs md:text-sm font-bold tracking-wide px-3 md:px-4 cursor-pointer relative z-[60]"
       >
         <span className="uppercase xs:inline">NEW:</span>
         <span className="uppercase">Styles in NeamX</span>
@@ -99,7 +99,7 @@ const PromoBanner = () => {
                 {/* Bottom bar with CTA */}
                 <div className="flex items-center justify-between px-5 py-4 bg-[#0d0d0d] border-t border-white/[0.06]">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#FF4D9E]/20 to-[#FF8FBE]/20 border border-[#FF4D9E]/30 text-[10px] font-semibold text-[#FF8FBE] uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#FF4D9E]/20 to-[#FF8FBE]/20 border border-[#FF4D9E]/30 text-xs font-semibold text-[#FF8FBE] uppercase tracking-wider">
                       ✦ New
                     </span>
                     <span className="text-xs text-white/40 font-medium hidden sm:inline">Styles in NeamX — Create your own style or choose from the community.</span>
@@ -217,7 +217,7 @@ const Header = () => {
               {/* Mobile: CTA pill + hamburger */}
               <div className="flex md:hidden items-center gap-2">
                 <Link href="/thumbnail">
-                  <button className="px-3 py-1.5 rounded-full bg-white text-black font-bold text-[11px] tracking-wide flex items-center gap-1">
+                  <button className="px-3 py-1.5 rounded-full bg-white text-black font-bold text-xs tracking-wide flex items-center gap-1">
                     Try Now <ArrowRight className="w-2.5 h-2.5" />
                   </button>
                 </Link>
@@ -265,9 +265,9 @@ const Header = () => {
                       onClick={() => setMobileMenuOpen(false)}
                       className="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-white/[0.06] transition-colors group"
                     >
-                      <span className="text-[15px] font-medium text-white/80 group-hover:text-white transition-colors">{link.name}</span>
+                      <span className="text-base font-medium text-white/80 group-hover:text-white transition-colors">{link.name}</span>
                       {link.badge
-                        ? <span className="px-2 py-0.5 rounded text-[9px] font-bold bg-[#FF2D87] text-white uppercase tracking-wider">{link.badge}</span>
+                        ? <span className="px-2 py-0.5 rounded text-xs font-bold bg-[#FF2D87] text-white uppercase tracking-wider">{link.badge}</span>
                         : <ArrowRight size={13} className="text-white/20 group-hover:text-white/50 group-hover:translate-x-0.5 transition-all" />
                       }
                     </Link>

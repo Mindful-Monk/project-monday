@@ -1,9 +1,7 @@
+import { startJob, ensureJobCredits, completeJob, failJob } from '@/lib/jobService';
+import { syncProjectJob } from '@/lib/projectService';
 import { inngest } from "../client";
-import faceSwap from "@/lib/(imageGen)/faceSwap";
-import reframeSeg from "@/lib/reframeSeg";
 import uploadImgToS3 from "@/lib/uploadImgToS3";
-import User from "@/models/user.model";
-import Job from "@/models/job.model";
 import GeneratedImage from "@/models/generatedImage.model";
 import mongoose from "mongoose";
 import { generatePrompt } from "@/lib/(imageGen)/generatePrompt";
@@ -13,9 +11,8 @@ import sendGeminiFace from "@/lib/(imageGenV3)/sendGeminiFace";
 import { generateOpenRouterImage, generateOpenRouterImageWithFaces } from "@/lib/(imageGenV3)/sendOpenRouter";
 import { createPromptForGemini } from "@/lib/(imageGenV3)/createPromptForGemini";
 import axios from "axios";
-import { generateCategory } from "@/lib/(imageGenV3)/generateCategory";
-import { humanizeErrorAsync } from "@/lib/humanizeError";
-import { generatePromptV4 } from "@/lib/(imageGenV4)/generatePromptV4";
+import { generateThumbnailMetadata } from "@/lib/(imageGenV3)/generateCategory";
+import { generationError, withGenerationError } from "@/lib/humanizeError";
 import sendGptFaceV4 from "@/lib/(imageGenV4)/sendGptFaceV4";
 import sendGptV4 from "@/lib/(imageGenV4)/sendGptV4";
 import { generatePromptV4Cloude } from "@/lib/(imageGenV4)/generatePromptV4Cloude";
@@ -34,11 +31,8 @@ export const generateThumbnail = inngest.createFunction(
             try {
                 const jobId = (event.data as any).event?.data?.jobId;
                 if (jobId) {
-                    await Job.findByIdAndUpdate(jobId, {
-                        status: "failed",
-                        error: await humanizeErrorAsync(error?.message || "Image generation failed after all retries."),
-                        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-                    });
+                    await failJob(jobId, error || "Image generation failed after all retries.");
+                    await syncProjectJob(jobId);
                 }
             } catch (e) {
                 console.error("CRITICAL: onFailure handler failed:", e);
@@ -46,7 +40,7 @@ export const generateThumbnail = inngest.createFunction(
         },
     },
     async ({ event, step }) => {
-        const { userId, jobId, data, cost } = event.data;
+        const { userId, jobId, data } = event.data;
         const hasFaceImages = !!(data.data.faceImages && data.data.faceImages.length > 0);
         const hasReferenceImages = !!(data.data.referenceImages && data.data.referenceImages.length > 0);
         const modelVersion = data.data.modelVersion;
@@ -57,18 +51,17 @@ export const generateThumbnail = inngest.createFunction(
         }
 
         // Mark job as processing
-        await step.run("mark-processing", async () => {
-            await Job.findByIdAndUpdate(jobId, { status: "processing" });
-        });
+        const started = await step.run("mark-processing", () => startJob(jobId, userId));
+        if (started === false) return { success: true };
 
         try {
             // Step 1: Generate prompt
-            const promptResult = await step.run(`generate-prompt-${modelVersion}`, async () => {
+            const promptResult = await step.run(`generate-prompt-${modelVersion}`, () => withGenerationError(async () => {
                 let res;
                 if (modelVersion === "V3") {
                     return {
                         prompt: "",
-                        category: await generateCategory(data),
+                        ...await generateThumbnailMetadata(data),
                     }
                 } else if (modelVersion === "V4") {
                     res = await generatePromptV4Cloude(data);
@@ -80,11 +73,12 @@ export const generateThumbnail = inngest.createFunction(
                 return {
                     prompt: res.prompt,
                     category: res.category,
+                    videoTitle: res.videoTitle,
                 }
-            });
+            }));
 
             // Step 2: Generate, process, and upload thumbnail
-            const uploadedUrls = await step.run("generate-and-upload-thumbnail", async () => {
+            const uploadedUrls = await step.run("generate-and-upload-thumbnail", () => withGenerationError(async () => {
                 // Generate image
                 let bufferImg;
                 if (modelVersion === "V4") {
@@ -97,6 +91,7 @@ export const generateThumbnail = inngest.createFunction(
                         try {
                             bufferImg = await sendGeminiFace(data);
                         } catch (error: any) {
+                            if (!generationError(error).canRetry) throw error;
                             console.warn("Vertex AI face generation failed, attempting fallback to OpenRouter...", error.message);
                             if (!process.env.OPENROUTER_API_KEY) {
                                 throw new Error(`Vertex AI failed: ${error.message}. Fallback failed: OPENROUTER_API_KEY not set.`);
@@ -123,6 +118,7 @@ export const generateThumbnail = inngest.createFunction(
                         try {
                             bufferImg = await sendGemini(data);
                         } catch (error: any) {
+                            if (!generationError(error).canRetry) throw error;
                             console.warn("Vertex AI generation failed, attempting fallback to OpenRouter...", error.message);
                             if (!process.env.OPENROUTER_API_KEY) {
                                 throw new Error(`Vertex AI failed: ${error.message}. Fallback failed: OPENROUTER_API_KEY not set.`);
@@ -163,7 +159,7 @@ export const generateThumbnail = inngest.createFunction(
 
                 // Upload to S3
                 return await uploadImgToS3({ generatedImg });
-            });
+            }));
 
             // Step 3: Save to database
             await step.run("save-to-database", async () => {
@@ -173,6 +169,7 @@ export const generateThumbnail = inngest.createFunction(
                     url: uploadedUrls.originalImageUrl,
                     compressedUrl: uploadedUrls.compressedImageUrl || undefined,
                     videoTitle: imageData.videoTitle || undefined,
+                    suggestedVideoTitle: promptResult.videoTitle || undefined,
                     isTextOnThumbnail: imageData.includeText?.toString() || undefined,
                     textOnThumbnail: imageData.textOnThumbnail || undefined,
                     includePerson: imageData.includePerson?.toString() || undefined,
@@ -196,53 +193,26 @@ export const generateThumbnail = inngest.createFunction(
                 await newImage.save();
             });
 
-            // Step 4: Deduct credits
-            await step.run("deduct-credits", async () => {
-                const user = await User.findById(userId);
-                if (!user) throw new Error("User not found during credit deduction");
-
-                let subCredits = user.subscriptionCredits || 0;
-                let credits = user.credits || 0;
-                let remainingCost = cost;
-
-                if (subCredits >= remainingCost) {
-                    subCredits -= remainingCost;
-                    remainingCost = 0;
-                } else {
-                    remainingCost -= subCredits;
-                    subCredits = 0;
-                    credits -= remainingCost;
-                }
-
-                await User.findByIdAndUpdate(userId, {
-                    subscriptionCredits: subCredits,
-                    credits: credits,
-                });
-            });
+            // Step 4: Confirm the existing reservation (keep the legacy checkpoint ID).
+            await step.run("deduct-credits", () => ensureJobCredits(jobId, userId));
 
             // Step 5: Mark job as completed with result
             await step.run("mark-completed", async () => {
-                await Job.findByIdAndUpdate(jobId, {
-                    status: "completed",
-                    result: {
-                        imageUrl: uploadedUrls.originalImageUrl,
-                        compressedUrl: uploadedUrls.compressedImageUrl,
-                        category: promptResult.category,
-                    },
-                    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+                await completeJob(jobId, {
+                    imageUrl: uploadedUrls.originalImageUrl,
+                    compressedUrl: uploadedUrls.compressedImageUrl,
+                    category: promptResult.category,
+                    videoTitle: promptResult.videoTitle,
                 });
+                await syncProjectJob(jobId);
             });
 
             return { success: true };
         } catch (error: any) {
             // Mark job as failed with error reason
             await step.run("mark-failed", async () => {
-                const errorMessage = await humanizeErrorAsync(error?.message || "Image generation failed. Please try again.");
-                await Job.findByIdAndUpdate(jobId, {
-                    status: "failed",
-                    error: errorMessage,
-                    expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-                });
+                await failJob(jobId, error);
+                await syncProjectJob(jobId);
             });
 
             console.error("Image generation error in Inngest function:", error);

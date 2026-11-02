@@ -43,11 +43,6 @@ const SECTIONS: Section[] = [
         values: { Basic: true, Plus: true, Pro: true },
       },
       {
-        name: 'Enhance Thumbnail',
-        // subtitle: '1 credit / enhance',
-        values: { Basic: true, Plus: true, Pro: true },
-      },
-      {
         name: 'Parallel Generations',
         subtitle: 'Generate side-by-side',
         values: { Basic: '1 at a time', Plus: '3 at a time', Pro: '6 at a time' },
@@ -244,12 +239,12 @@ const FeatureComparisonTable = ({ onSelectPlan }: { onSelectPlan?: (plan: string
                   className={`p-6 relative ${plan.popular ? 'bg-pink-500/[0.04]' : plan.bestValue ? 'bg-violet-500/[0.04]' : ''}`}
                 >
                   {plan.popular && (
-                    <div className="absolute top-3 right-3 px-2 py-0.5 bg-pink-500/15 text-pink-400 text-[10px] font-bold uppercase tracking-wider rounded-full border border-pink-500/20">
+                    <div className="absolute top-3 right-3 px-2 py-0.5 bg-pink-500/15 text-pink-400 text-xs font-bold uppercase tracking-wider rounded-full border border-pink-500/20">
                       Popular
                     </div>
                   )}
                   {plan.bestValue && (
-                    <div className="absolute top-3 right-3 px-2 py-0.5 bg-violet-500/15 text-violet-400 text-[10px] font-bold uppercase tracking-wider rounded-full border border-violet-500/20">
+                    <div className="absolute top-3 right-3 px-2 py-0.5 bg-violet-500/15 text-violet-400 text-xs font-bold uppercase tracking-wider rounded-full border border-violet-500/20">
                       Best Value
                     </div>
                   )}
@@ -360,7 +355,7 @@ const FeatureComparisonTable = ({ onSelectPlan }: { onSelectPlan?: (plan: string
             {/* Bottom CTA Row */}
             {/* <div className="grid grid-cols-[1.4fr_1fr_1fr_1fr] border-t border-white/[0.06] bg-zinc-950/60">
               <div className="p-5 flex items-center">
-                <span className="text-xs text-zinc-500">Ready to start?</span>
+                <span className="text-sm text-zinc-500">Ready to start?</span>
               </div>
               {PLANS.map((plan) => (
                 <div
@@ -370,7 +365,7 @@ const FeatureComparisonTable = ({ onSelectPlan }: { onSelectPlan?: (plan: string
                   <button
                     onClick={() => onSelectPlan?.(plan.name)}
                     className={`
-                      w-full h-9 rounded-lg font-bold text-xs transition-all
+                      w-full h-9 rounded-lg font-bold text-sm transition-all
                       flex items-center justify-center gap-1.5
                       ${plan.popular
                         ? 'bg-gradient-to-r from-pink-600 to-rose-600 text-white hover:brightness-110'

@@ -3,20 +3,12 @@
 import { useMemo } from 'react';
 import { Control, useWatch } from 'react-hook-form';
 import { FormData } from '@/lib/api/thumbnailGenerateApi';
+import { thumbnailCreditCost } from '@/lib/creditCosts';
 
-type CreditInputs = Pick<FormData, 'modelVersion' | 'faceImages' | 'referenceImages' | 'style'>;
+type CreditInputs = Pick<FormData, 'modelVersion' | 'inputMode' | 'faceImages' | 'referenceImages' | 'styleImages' | 'style'>;
 
 /** Pure credit-cost calculation — usable outside React (e.g. in submit handlers). */
-export const getCreditCost = ({ modelVersion, faceImages, referenceImages, style }: Partial<CreditInputs>): string => {
-    const hasFace = !!faceImages && faceImages.length > 0;
-    const hasReference = !!referenceImages && referenceImages.length > 0;
-    const hasStyle = !!style && style.trim() !== '';
-
-    if (modelVersion === 'V3') return hasFace ? "3" : "2";
-    if (modelVersion === 'V4') return (hasFace || hasReference || hasStyle) ? "4" : "3";
-    if (modelVersion === 'V4_mini') return (hasFace || hasReference || hasStyle) ? "2" : "1";
-    return "4";
-};
+export const getCreditCost = (inputs: Partial<CreditInputs>): string => String(thumbnailCreditCost(inputs));
 
 interface UseCreditCalculationProps {
     control: Control<FormData>;
@@ -27,13 +19,13 @@ interface UseCreditCalculationProps {
  * component calling this hook re-renders when they change — not the whole form host.
  */
 export const useCreditCalculation = ({ control }: UseCreditCalculationProps) => {
-    const [modelVersion, faceImages, referenceImages, style] = useWatch({
+    const [modelVersion, inputMode, faceImages, referenceImages, styleImages, style] = useWatch({
         control,
-        name: ['modelVersion', 'faceImages', 'referenceImages', 'style'],
+        name: ['modelVersion', 'inputMode', 'faceImages', 'referenceImages', 'styleImages', 'style'],
     });
 
     return useMemo(
-        () => getCreditCost({ modelVersion, faceImages, referenceImages, style }),
-        [modelVersion, faceImages, referenceImages, style]
+        () => getCreditCost({ modelVersion, inputMode, faceImages, referenceImages, styleImages, style }),
+        [modelVersion, inputMode, faceImages, referenceImages, styleImages, style]
     );
 };

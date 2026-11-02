@@ -1,145 +1,59 @@
-import React, { useState, useEffect } from 'react';
-import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from 'lucide-react';
+'use client';
 
-const Toast = ({ 
-  message, 
-  type = 'info', 
-  isVisible, 
-  onClose, 
-  duration = 5000,
-  position = 'bottom-left' 
-}:any) => {
-  const [isAnimating, setIsAnimating] = useState(false);
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { X, CircleCheck, CircleAlert, Info, TriangleAlert } from 'lucide-react';
+import styles from './Toast.module.css';
 
+export type ToastType = 'success' | 'error' | 'warning' | 'info';
+interface Props {
+  message: string;
+  type?: ToastType;
+  isVisible: boolean;
+  onClose: () => void;
+  duration?: number;
+}
+interface TimerControl { pause: (reason: string) => void; resume: (reason: string) => void; close: () => void; }
+
+export default function Toast({ message, type = 'info', isVisible, onClose, duration = 5000 }: Props) {
+  const reduceMotion = useReducedMotion();
+  const closeCallback = useRef(onClose);
+  closeCallback.current = onClose;
+  const timer = useRef<TimerControl | null>(null);
+  const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (isVisible) {
-      setIsAnimating(true);
-      const timer = setTimeout(() => {
-        handleClose();
-      }, duration);
-
-      return () => clearTimeout(timer);
-    }
-  }, [isVisible, duration]);
-
-  const handleClose = () => {
-    setIsAnimating(false);
-    setTimeout(() => {
-      onClose();
-    }, 300);
-  };
-
-  const getIcon = () => {
-    switch (type) {
-      case 'success':
-        return <CheckCircle className="w-5 h-5 text-emerald-400" />;
-      case 'error':
-        return <AlertCircle className="w-5 h-5 text-red-400" />;
-      case 'warning':
-        return <AlertTriangle className="w-5 h-5 text-amber-400" />;
-      default:
-        return <Info className="w-5 h-5 text-blue-400" />;
-    }
-  };
-
-  const getProgressColor = () => {
-    switch (type) {
-      case 'success':
-        return 'bg-linear-to-r from-emerald-400 to-emerald-600';
-      case 'error':
-        return 'bg-linear-to-r from-red-400 to-red-600';
-      case 'warning':
-        return 'bg-linear-to-r from-amber-400 to-amber-600';
-      default:
-        return 'bg-linear-to-r from-blue-400 to-blue-600';
-    }
-  };
-
-  const getPositionClasses = () => {
-    switch (position) {
-      case 'top-left':
-        return 'top-4 left-4';
-      case 'top-center':
-        return 'top-4 left-1/2 transform -translate-x-1/2';
-      case 'top-right':
-        return 'top-4 right-4';
-      case 'bottom-left':
-        return 'bottom-4 left-4';
-      case 'bottom-center':
-        return 'bottom-4 left-1/2 transform -translate-x-1/2';
-      case 'bottom-right':
-        return 'bottom-4 right-4';
-      default:
-        return 'top-4 right-4';
-    }
-  };
-
+    if (!isVisible) return;
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    let remaining = duration, started = 0, closed = false;
+    const pauses = new Set<string>();
+    const stop = () => { if (timeout !== undefined) { clearTimeout(timeout); timeout = undefined; } };
+    const close = () => { if (closed) return; closed = true; stop(); closeCallback.current(); };
+    const start = () => { if (duration > 0 && !closed) { started = Date.now(); timeout = setTimeout(close, Math.max(0, remaining)); } };
+    timer.current = {
+      close,
+      pause(reason) {
+        if (pauses.has(reason) || closed) return;
+        if (!pauses.size) { if (timeout !== undefined) remaining = Math.max(0, remaining - (Date.now() - started)); stop(); setPaused(true); }
+        pauses.add(reason);
+      },
+      resume(reason) {
+        if (!pauses.delete(reason) || pauses.size || closed) return;
+        setPaused(false); start();
+      },
+    };
+    start();
+    return () => { closed = true; stop(); timer.current = null; };
+  }, [duration, isVisible]);
   if (!isVisible) return null;
-
-  return (
-    <div className={`fixed top-4 left-7/12 transform -translate-x-1/2 z-50 max-w-sm w-full`}>
-      <div
-        className={`
-          relative overflow-hidden rounded-2xl p-4 shadow-2xl backdrop-blur-xl
-          bg-white/10 border border-white/20
-          transform transition-all duration-300 ease-out
-          ${isAnimating ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-[-100%] opacity-0 scale-95'}
-          hover:bg-white/15 hover:border-white/30 hover:shadow-3xl
-          before:absolute before:inset-0 before:bg-linear-to-br before:from-white/10 before:to-transparent before:pointer-events-none
-        `}
-        style={{
-          background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%)',
-          boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.2)',
-        }}
-      >
-        <div className="absolute top-0 left-0 h-1 w-full bg-black/10 overflow-hidden">
-          <div
-            className={`h-full ${getProgressColor()} transition-all duration-300 ease-out animate-pulse`}
-            style={{
-              width: isAnimating ? '100%' : '0%',
-              animation: `shrink ${duration}ms linear forwards`,
-            }}
-          />
-        </div>
-
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          {[...Array(6)].map((_, i) => (
-            <div
-              key={i}
-              className="absolute w-1 h-1 bg-white/30 rounded-full animate-ping"
-              style={{
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 2}s`,
-                animationDuration: `${2 + Math.random() * 2}s`,
-              }}
-            />
-          ))}
-        </div>
-
-        <div className="relative flex items-start space-x-3">
-          <div className="flex-shrink-0 mt-0.5">
-            {getIcon()}
-          </div>
-          
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-medium dark:text-white/90 text-black/70 leading-relaxed">
-              {message}
-            </p>
-          </div>
-          
-          <button
-            onClick={handleClose}
-            className="flex-shrink-0 ml-2 p-1 rounded-full hover:bg-white/20 transition-colors duration-200 group"
-          >
-            <X className="w-4 h-4 dark:text-white/70 text-black/50 group-hover:text-white/90 transition-colors" />
-          </button>
-        </div>
-
-        <div className="absolute -inset-1 bg-linear-to-r from-transparent via-white/5 to-transparent blur-sm -z-10" />
-      </div>
-    </div>
-  );
-};
-
-export default Toast;
+  const Icon = type === 'success' ? CircleCheck : type === 'error' ? CircleAlert : type === 'warning' ? TriangleAlert : Info;
+  const urgent = type === 'error' || type === 'warning';
+  return <motion.li layout="position" role={urgent ? 'alert' : 'status'} aria-atomic="true" className={styles.toast} data-type={type} data-paused={paused || undefined}
+    initial={{ opacity: 0, x: reduceMotion ? 0 : 20, y: reduceMotion ? 0 : 6 }} animate={{ opacity: 1, x: 0, y: 0 }} exit={{ opacity: 0, x: reduceMotion ? 0 : 16 }} transition={{ duration: reduceMotion ? 0 : .24, ease: [.2, .8, .2, 1] }}
+    onMouseEnter={() => timer.current?.pause('hover')} onMouseLeave={() => timer.current?.resume('hover')}
+    onFocusCapture={() => timer.current?.pause('focus')} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) timer.current?.resume('focus'); }}>
+    <span className={styles.icon}><Icon aria-hidden="true" /></span>
+    <p className={styles.message}>{message}</p>
+    <button type="button" className={styles.close} aria-label="Dismiss notification" onClick={() => timer.current ? timer.current.close() : closeCallback.current()}><X aria-hidden="true" /></button>
+    {duration > 0 && <span className={styles.progress} style={{ animationDuration: `${duration}ms` }} aria-hidden="true" />}
+  </motion.li>;
+}

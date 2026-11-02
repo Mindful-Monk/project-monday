@@ -1,3 +1,9 @@
+import { getDailyToolLimit } from '@/lib/toolUsage';
+import { generationError } from '@/lib/humanizeError';
+import { assertProviderResponseAllowed } from '@/lib/imageProviderErrors';
+import dbConnect from '@/dbConnect/dbConnect';
+import { z } from 'zod';
+import { consumeToolUse, assertToolAllowance, JobValidationError } from '@/lib/jobService';
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/options";
@@ -23,17 +29,30 @@ function repairJson(raw: string): string {
     .replace(/,(\s*[}\]])/g, '$1');
 }
 
+const RequestSchema = z.object({
+  topic: z.string().trim().min(1, 'Enter a topic for your titles.').max(5000, 'Keep your topic under 5,000 characters.'),
+  count: z.number().int().min(1).max(15, 'Choose up to 15 titles.').default(5),
+  style: z.enum(['viral', 'professional', 'clickbait', 'educational', 'storytelling', 'seo']).default('viral'),
+});
+const title = z.object({ title: z.string().trim().min(1).max(500), predictedCtr: z.enum(['High', 'Medium', 'Low']), viralScore: z.number().min(0).max(100), hookType: z.string().max(500) });
+const ResponseSchema = z.object({
+  primary: title.extend({ breakdown: z.object({ emotionalTrigger: z.string(), hookStrategy: z.string(), targetAudience: z.string(), powerWords: z.array(z.string()), whyItWorks: z.string() }) }),
+  variations: z.array(title),
+});
+
 export async function POST(request: NextRequest) {
   try {
     // Check session
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: "Unauthorized" },
         { status: 401 }
       );
     }
 
+    if (request.headers.get('origin') !== process.env.NEXT_PUBLIC_API_URL) return NextResponse.json({ success: false, message: 'Refresh this page and try again.' }, { status: 403 });
+    await dbConnect();
     const userId = session.user.id;
     const user = await User.findById(userId);
     if (!user) {
@@ -43,75 +62,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (user.subscriptionStatus === 'expired') {
-      return NextResponse.json(
-        { success: false, message: "Subscription expired. Please renew." },
-        { status: 403 }
-      );
-    }
-
-    // ─── Credit / Free usage check ───
-    const DAILY_LIMIT = parseInt(process.env.DAILY_IMAGE_EDIT_LIMIT || "5");
-
-    function checkUsageLimit(user: any) {
-      const today = new Date().toISOString().slice(0, 10);
-      const lastReset = user.usageLastResetDate
-        ? user.usageLastResetDate.toISOString().slice(0, 10)
-        : null;
-
-      if (lastReset !== today) {
-        user.imageEditUsed = 0;
-        user.usageLastResetDate = new Date();
-      }
-
-      const now = new Date();
-      const resetAt = new Date();
-      resetAt.setUTCHours(24, 0, 0, 0);
-      const diffMs = resetAt.getTime() - now.getTime();
-      const hours = Math.floor(diffMs / (1000 * 60 * 60));
-      const mins = Math.floor((diffMs / (1000 * 60)) % 60);
-
-      if (user.imageEditUsed < DAILY_LIMIT) {
-        return { success: true, type: 'free' };
-      }
-
-      if (user.subscriptionCredits > 0) {
-        return {
-          success: true,
-          type: 'subscription',
-          message: "Daily limit reached, used 1 subscription credit."
-        };
-      }
-
-      if (user.credits > 0) {
-        return {
-          success: true,
-          type: 'credit',
-          message: "Free limit reached, used 1 purchased credit instead."
-        };
-      }
-
-      return {
-        success: false,
-        error: `Your daily limit resets in ${hours}h ${mins}m, or upgrade plan to continue`,
-      };
-    }
-
-    const usage = checkUsageLimit(user);
-    if (!usage.success) {
-      return NextResponse.json(usage, { status: 403 });
-    }
-
-    const { topic, style, count } = await request.json();
-
-    if (!topic || topic.trim().length === 0) {
-      return NextResponse.json(
-        { success: false, message: "Topic is required" },
-        { status: 400 }
-      );
-    }
-
-    const titleCount = Math.min(count || 5, 15);
+    const dailyLimit = getDailyToolLimit();
+    assertToolAllowance(user, dailyLimit);
+    let body;
+    try { body = await request.json(); } catch { return NextResponse.json({ success: false, message: 'Enter a topic and choose your title settings again.' }, { status: 400 }); }
+    const parsed = RequestSchema.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ success: false, message: parsed.error.issues[0]?.path[0] === 'topic' ? 'Enter a topic between 1 and 5,000 characters.' : 'Choose a supported title style and between 1 and 15 titles.' }, { status: 400 });
+    const { topic, style, count: titleCount } = parsed.data;
 
     const styleInstructions: Record<string, string> = {
       viral: "Make them curiosity-driven, emotionally triggering, and use power words that compel clicks. Think MrBeast, Veritasium style.",
@@ -174,6 +131,8 @@ The "primary" is the #1 recommended title. The "variations" array contains ALL r
       ],
     });
 
+    assertProviderResponseAllowed(message);
+
     // Extract text from response
     const textContent = message.content.find((c) => c.type === "text");
     if (!textContent || textContent.type !== "text") {
@@ -195,15 +154,11 @@ The "primary" is the #1 recommended title. The "variations" array contains ALL r
       throw new Error("AI returned malformed data format.");
     }
 
-    // ─── Deduct credits after successful generation ───
-    if (usage.type === 'subscription') {
-      user.subscriptionCredits -= 1;
-    } else if (usage.type === 'credit') {
-      user.credits -= 1;
-    } else {
-      user.imageEditUsed += 1;
-    }
-    await user.save();
+    const validatedResult = ResponseSchema.safeParse(result);
+    if (!validatedResult.success) throw new Error('AI returned malformed data format.');
+    result = validatedResult.data;
+    // Charge only after a usable response has passed validation.
+    await consumeToolUse(userId, dailyLimit);
 
     return NextResponse.json({
       success: true,
@@ -211,13 +166,17 @@ The "primary" is the #1 recommended title. The "variations" array contains ALL r
       variations: (result.variations || []).slice(0, titleCount - 1),
     });
   } catch (error: any) {
+    if (error instanceof JobValidationError) return NextResponse.json({ success: false, message: error.message }, { status: error.statusCode });
     console.error("Title generation error:", error);
+    const friendly = generationError(error);
     return NextResponse.json(
       {
         success: false,
-        message: error.message || "Failed to generate titles",
+        message: friendly.message,
+        code: friendly.code,
+        canRetry: friendly.canRetry,
       },
-      { status: 500 }
+      { status: friendly.canRetry ? 503 : 422 }
     );
   }
 }

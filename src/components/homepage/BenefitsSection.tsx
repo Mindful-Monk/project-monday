@@ -234,7 +234,7 @@ const BenefitsSection: React.FC = () => {
 
               {/* Label */}
               <div className="relative z-10 mb-5 md:mb-6">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[10px] font-bold text-[#FF4D9E] tracking-widest">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-xs font-bold text-[#FF4D9E] tracking-widest">
                   Proven by numbers
                 </span>
               </div>
@@ -247,7 +247,7 @@ const BenefitsSection: React.FC = () => {
                     40<span className="text-[#FF2D87]">K</span>
                   </p>
                   <p className="text-sm font-semibold text-white/80">Thumbnails Generated</p>
-                  <p className="text-[11px] text-gray-500 mt-0.5">since June 2025</p>
+                  <p className="text-xs text-gray-500 mt-0.5">since June 2025</p>
                 </div>
 
                 {/* Stat 2 */}
@@ -256,7 +256,7 @@ const BenefitsSection: React.FC = () => {
                     20<span className="text-[#FF2D87]">+</span>
                   </p>
                   <p className="text-sm font-semibold text-white/80">Countries</p>
-                  <p className="text-[11px] text-gray-500 mt-0.5">and growing every week</p>
+                  <p className="text-xs text-gray-500 mt-0.5">and growing every week</p>
                 </div>
 
                 {/* Stat 3 */}
@@ -265,7 +265,7 @@ const BenefitsSection: React.FC = () => {
                     5.2<span className="text-[#FF2D87]">×</span>
                   </p>
                   <p className="text-sm font-semibold text-white/80">Average CTR Improvement</p>
-                  <p className="text-[11px] text-gray-500 mt-0.5">vs. their previous thumbnails</p>
+                  <p className="text-xs text-gray-500 mt-0.5">vs. their previous thumbnails</p>
                 </div>
               </div>
 

@@ -1,11 +1,13 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { BASIC_PLAN_PRICING } from '@/lib/planPricing';
+import PlanDialog from './PlanDialog';
 import { Sparkles, ArrowRight, ShieldCheck, CheckIcon, X, Users, CreditCard, Star, Info } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
-import { cashfree } from '@/utils';
+import { getCashfree } from '@/utils';
 import { motion } from 'framer-motion';
 import {
   Tooltip,
@@ -19,11 +21,10 @@ import { useToast } from '@/context/ToastContext';
 // FEATURE COPY — what each feature unlocks
 // ──────────────────────────────────────────────────────
 const FEATURE_DETAILS: Record<string, string> = {
-  "Credits": "Credits are used for all actions — generation, edits, enhancements and more. Each action costs a different number of credits.",
+  "Credits": "Credits are used for all actions — generation and edits. Each action costs a different number of credits.",
   "Generate Thumbnail": "Create stunning thumbnails from just your video title in under 60 seconds.",
   "Edit Thumbnail": "Modify and refine your thumbnails with simple text instructions.",
-  "Enhance Thumbnail": "One-click 4K upscaling and quality enhancement — fixes lighting, text, and visuals automatically.",
-  "Parallel Generations": "Generate, edit or enhance multiple thumbnails at the same time.",
+  "Parallel Generations": "Generate or edit multiple thumbnails at the same time.",
   "Custom Faces": "Add your own face into any thumbnail for an authentic, personal look.",
   "Custom Styles": "Train the AI on your thumbnail aesthetic — every generation matches your brand.",
   "Reference Image Support": "Upload any image, logo, or brand asset to guide your thumbnail generation.",
@@ -50,15 +51,24 @@ const SINGULAR_FORMS: Record<string, string> = {
 const CreditsPlansIndia = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
+  const [lowerPack, setLowerPack] = useState<any>(null);
+  const checkoutRequest = useRef(false);
   const router = useRouter();
   const { data: session, status } = useSession();
   const toast = useToast();
 
-  const handlePlanButtonClick = async (plan: any) => {
+  const handlePlanButtonClick = async (plan: any, confirmedLowerTier = false) => {
+    if (checkoutRequest.current) return;
     if (status !== 'authenticated') {
       router.push('/login');
       return;
     }
+    const levels: Record<string, number> = { Basic: 1, Plus: 2, Pro: 3 };
+    if (!confirmedLowerTier && session?.user?.subscriptionStatus !== 'expired' && (levels[session?.user?.subscriptionPlan || ''] || 0) > (levels[plan.name] || 0)) {
+      setLowerPack(plan);
+      return;
+    }
+    checkoutRequest.current = true;
 
     const data = {
       customer_id: session?.user?.id,
@@ -70,17 +80,19 @@ const CreditsPlansIndia = () => {
       setIsLoading(true);
       setSelectedPlan(plan.id);
 
+      const cashfree = await getCashfree();
       const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/cashfreePayment`, data);
       const paymentSessionId = res.data.data.payment_session_id;
       const checkoutOptions = {
         paymentSessionId,
-        returnUrl: `${process.env.NEXT_PUBLIC_API_URL}/dashboard`,
+        returnUrl: `${process.env.NEXT_PUBLIC_API_URL}/thumbnail`,
       };
-      cashfree.checkout(checkoutOptions);
+      await cashfree.checkout(checkoutOptions);
     } catch (error) {
       console.error(error);
       toast.showError("Failed to process payment request");
     } finally {
+      checkoutRequest.current = false;
       setIsLoading(false);
       setSelectedPlan(null);
     }
@@ -91,7 +103,6 @@ const CreditsPlansIndia = () => {
     "Credits",
     "Generate Thumbnail",
     "Edit Thumbnail",
-    "Enhance Thumbnail",
     "Custom Faces",
     "Custom Styles",
     "Advanced Instructions",
@@ -112,7 +123,7 @@ const CreditsPlansIndia = () => {
     {
       id: "prod_Ft4WKaxpswNuKvib0qApC",
       name: 'Basic',
-      price: 999,
+      price: BASIC_PLAN_PRICING.indiaOneTime,
       credits: 100,
       desc: 'Start creating AI thumbnails today.',
       thumbnails: 100,
@@ -124,7 +135,6 @@ const CreditsPlansIndia = () => {
         "Credits",
         "Generate Thumbnail",
         "Edit Thumbnail",
-        "Enhance Thumbnail",
         "Custom Faces",
         "Custom Styles",
         "Advanced Instructions",
@@ -157,7 +167,6 @@ const CreditsPlansIndia = () => {
         "Credits",
         "Generate Thumbnail",
         "Edit Thumbnail",
-        "Enhance Thumbnail",
         "Parallel Generations",
         "Custom Faces",
         "Custom Styles",
@@ -261,7 +270,7 @@ const CreditsPlansIndia = () => {
                 `}>
                   {/* Popular Badge */}
                   {isPopular && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-linear-to-r from-pink-600 to-rose-600 text-white text-[10px] font-bold uppercase tracking-widest rounded-full shadow-lg shadow-pink-600/40 flex items-center gap-1.5">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-linear-to-r from-pink-600 to-rose-600 text-white text-xs font-bold uppercase tracking-widest rounded-full shadow-lg shadow-pink-600/40 flex items-center gap-1.5">
                       <Sparkles className="w-3 h-3 fill-current" />
                       Most Popular
                     </div>
@@ -269,7 +278,7 @@ const CreditsPlansIndia = () => {
 
                   {/* Best Value Badge */}
                   {isBestValue && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-violet-600 to-blue-600 text-white text-[10px] font-bold uppercase tracking-widest rounded-full shadow-lg shadow-violet-600/40 flex items-center gap-1.5">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-bold uppercase tracking-widest rounded-full shadow-lg shadow-violet-600/40 flex items-center gap-1.5">
                       <Star className="w-3 h-3 fill-current" />
                       Best Value
                     </div>
@@ -327,6 +336,8 @@ const CreditsPlansIndia = () => {
                     <button
                       onClick={() => handlePlanButtonClick(plan)}
                       disabled={isLoading}
+                      aria-busy={isLoadingThis}
+                      aria-label={`Choose ${plan.name} · ₹${plan.price} one-time payment`}
                       className={`
                         w-full h-12 sm:h-13 rounded-2xl font-bold text-sm transition-all duration-300
                         flex items-center justify-center gap-2 mb-6
@@ -345,7 +356,7 @@ const CreditsPlansIndia = () => {
 
                     {/* Features */}
                     <div className="space-y-3 flex-1">
-                      <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-3">What's included</p>
+                      <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-3">What's included</p>
                       <TooltipProvider>
                         {ALL_FEATURES.map((feat, i) => {
                           const isIncluded = plan.features.includes(feat);
@@ -359,7 +370,7 @@ const CreditsPlansIndia = () => {
                                   <X className="w-4 h-4 text-zinc-800" />
                                 )}
                               </div>
-                              <span className={`${isIncluded ? 'text-zinc-300' : 'line-through text-zinc-700'} flex-1 text-[13px]`}>
+                              <span className={`${isIncluded ? 'text-zinc-300' : 'line-through text-zinc-700'} flex-1 text-sm`}>
                                 {isIncluded && feat === "Credits" && (
                                   <span className="mr-1">{plan.credits}</span>
                                 )}
@@ -446,6 +457,7 @@ const CreditsPlansIndia = () => {
 
 
       </div>
+      <PlanDialog open={Boolean(lowerPack)} onClose={() => setLowerPack(null)} icon={CreditCard} eyebrow="Review the included features" title={`This pack switches you to ${lowerPack?.name || 'a different plan'}`} description={`Your current plan is ${session?.user?.subscriptionPlan || ''}. Buying this ${lowerPack?.name || ''} credit plan changes your feature tier to ${lowerPack?.name || ''}. Higher-tier features and limits will no longer be included.`} footer={<><button type="button" onClick={() => { if (lowerPack) { const chosen = lowerPack; setLowerPack(null); void handlePlanButtonClick(chosen, true); } }} className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#ff2d87] px-4 text-sm font-semibold text-white hover:bg-[#f74b98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-400">Continue to ₹{lowerPack?.price?.toLocaleString('en-IN')} checkout</button><button type="button" onClick={() => setLowerPack(null)} className="mt-2 min-h-10 w-full rounded-lg text-xs font-medium text-white/55 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-pink-400">Keep my current features</button></>} />
     </div>
   );
 };

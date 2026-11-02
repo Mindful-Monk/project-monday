@@ -295,7 +295,7 @@ const LoginPage = () => {
 
 
             {/* Terms */}
-            <p className="text-[11px] text-center text-white/25 leading-relaxed">
+            <p className="text-xs text-center text-white/25 leading-relaxed">
               By continuing you agree to our{' '}
               <Link href="/terms-and-conditions" className="text-white/40 hover:text-white underline underline-offset-2 transition-colors">
                 Terms

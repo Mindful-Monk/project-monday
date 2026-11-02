@@ -40,7 +40,7 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     category: "Plans",
     question: "What's the difference between Basic, Plus, and Pro?",
-    answer: "Basic (₹299) gives you 18 credits with all core features — generate, edit, enhance, custom text, 1 custom style, and 1 face. Plus (₹699) adds reference images, social media formats, 3 styles, and 3 faces — ideal for growing channels. Pro (₹1499) unlocks priority support, early access, 6 styles, and 5 faces — built for agencies and high-volume creators.",
+    answer: "Basic (₹299) gives you 18 credits with all core features — generate, edit, custom text, 1 custom style, and 1 face. Plus (₹699) adds reference images, social media formats, 3 styles, and 3 faces — ideal for growing channels. Pro (₹1499) unlocks priority support, early access, 6 styles, and 5 faces — built for agencies and high-volume creators.",
     seoAnswer: "Basic at ₹299 yearly gives 18 credits/month with all core features. Plus at ₹699/mo adds reference images, social media formats, 3 styles, and 3 faces. Pro at ₹1499/mo unlocks priority support, early access, and the highest limits.",
   },
   {
@@ -58,8 +58,8 @@ const FAQ_ITEMS: FaqItem[] = [
   {
     category: "Features",
     question: "How many credits does a thumbnail cost?",
-    answer: "Generating a new thumbnail costs 3-5 credits. Edits cost 1 credit and enhancements cost 2 credits.",
-    seoAnswer: "Generating a new thumbnail costs 3 credits. Edits cost 1 credit and enhancements cost 2 credits.",
+    answer: "Generating a new thumbnail costs 3-5 credits. Edits cost 1 credit.",
+    seoAnswer: "Generating a new thumbnail costs 3 credits. Edits cost 1 credit.",
   },
   {
     category: "Features",
@@ -203,7 +203,7 @@ const FaqIndia = () => {
                       className="w-full text-left px-5 md:px-6 py-5 flex items-start gap-4 group"
                     >
                       <span className={`
-                        text-[15px] md:text-base font-semibold leading-snug flex-1 transition-colors
+                        text-base md:text-base font-semibold leading-snug flex-1 transition-colors
                         ${isOpen ? 'text-white' : 'text-zinc-300 group-hover:text-white'}
                       `}>
                         {item.question}
@@ -236,7 +236,7 @@ const FaqIndia = () => {
                           className="overflow-hidden"
                         >
                           <div className="px-5 md:px-6 pb-5 pr-12">
-                            <div className="text-zinc-400 text-sm md:text-[15px] leading-relaxed">
+                            <div className="text-zinc-400 text-sm md:text-base leading-relaxed">
                               {item.answer}
                             </div>
                           </div>

@@ -118,12 +118,12 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
                 <div className="flex items-center gap-2">
                     <span className={`text-sm font-semibold ${isSelected ? 'text-white' : 'text-zinc-300'}`}>{info.name}</span>
                     {info.badge && (
-                        <span className="px-1.5 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-widest bg-[#FF2D87]/20 text-[#FF4D9E] border border-[#FF2D87]/25">
+                        <span className="px-1.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-widest bg-[#FF2D87]/20 text-[#FF4D9E] border border-[#FF2D87]/25">
                             {info.badge}
                         </span>
                     )}
                 </div>
-                <p className={`text-xs mt-0.5 ${isSelected ? 'text-[#FF4D9E]/70' : 'text-zinc-600 group-hover:text-zinc-500'}`}>
+                <p className={`text-xs mt-0.5 ${isSelected ? 'text-[#FF4D9E]/70' : 'text-zinc-400 group-hover:text-zinc-500'}`}>
                     {info.description}
                 </p>
             </div>
@@ -131,7 +131,7 @@ export const ModelVersionOption: React.FC<ModelVersionOptionProps> = ({ value, i
             <div className="shrink-0">
                 {isSelected
                     ? <CheckCircle2 className="w-4 h-4 text-[#FF2D87]" />
-                    : <Circle className="w-4 h-4 text-white/10 group-hover:text-white/25 transition-colors" />
+                    : <Circle className="w-4 h-4 text-white/10 group-hover:text-white/60 transition-colors" />
                 }
             </div>
         </div>
@@ -147,7 +147,7 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({ content }) => (
     <TooltipProvider>
         <Tooltip delayDuration={400}>
             <TooltipTrigger asChild>
-                <Info className="h-3.5 w-3.5 ml-1.5 inline-block cursor-help text-zinc-600 hover:text-zinc-400 transition-colors" strokeWidth={1.75} />
+                <Info className="h-3.5 w-3.5 ml-1.5 inline-block cursor-help text-zinc-400 hover:text-zinc-400 transition-colors" strokeWidth={1.75} />
             </TooltipTrigger>
             <TooltipContent className="bg-[#1A1A1A] text-zinc-300 border border-white/10 rounded-xl px-3 py-2 max-w-[220px] shadow-xl">
                 <p className="text-xs leading-relaxed">{content}</p>

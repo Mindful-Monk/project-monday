@@ -1,75 +1,42 @@
 'use client';
-import Toast from '@/app/customElements/Toast';
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import Toast, { type ToastType } from '@/app/customElements/Toast';
+import styles from '@/app/customElements/Toast.module.css';
+import { AnimatePresence } from 'framer-motion';
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
 
-// Define the shape of a single toast
-type ToastType = 'success' | 'error' | 'warning' | 'info';
-
-interface ToastProps {
-  id: number;
-  message: string;
-  type: ToastType;
-  duration: number;
-  isVisible: boolean;
-}
-
-// Define context value shape
+interface ToastEntry { id: number; message: string; type: ToastType; duration: number; }
 interface ToastContextType {
   showSuccess: (message: string, duration?: number) => void;
   showError: (message: string, duration?: number) => void;
   showWarning: (message: string, duration?: number) => void;
   showInfo: (message: string, duration?: number) => void;
 }
-
-// Provide a default fallback to prevent `undefined` usage
 const ToastContext = createContext<ToastContextType | undefined>(undefined);
-
-// Hook
 export const useToast = () => {
   const context = useContext(ToastContext);
-  if (!context) {
-    throw new Error('useToast must be used within a ToastProvider');
-  }
+  if (!context) throw new Error('useToast must be used within a ToastProvider');
   return context;
 };
-
-// Provider component
-interface ToastProviderProps {
-  children: ReactNode;
+export function ToastProvider({ children }: { children: ReactNode }) {
+  const [toasts, setToasts] = useState<ToastEntry[]>([]);
+  const nextId = useRef(0);
+  const addToast = useCallback((message: string, type: ToastType, duration = 5000) => {
+    const id = ++nextId.current;
+    setToasts(previous => [...previous, { id, message, type, duration }].slice(-3));
+  }, []);
+  const removeToast = useCallback((id: number) => setToasts(previous => previous.filter(toast => toast.id !== id)), []);
+  const value = useMemo(() => ({
+    showSuccess: (message: string, duration?: number) => addToast(message, 'success', duration),
+    showError: (message: string, duration?: number) => addToast(message, 'error', duration),
+    showWarning: (message: string, duration?: number) => addToast(message, 'warning', duration),
+    showInfo: (message: string, duration?: number) => addToast(message, 'info', duration),
+  }), [addToast]);
+  return <ToastContext.Provider value={value}>
+    {children}
+    <ol className={styles.viewport} aria-label="Notifications">
+      <AnimatePresence initial={false}>
+        {toasts.map(toast => <Toast key={toast.id} message={toast.message} type={toast.type} duration={toast.duration} isVisible onClose={() => removeToast(toast.id)} />)}
+      </AnimatePresence>
+    </ol>
+  </ToastContext.Provider>;
 }
-
-export const ToastProvider: React.FC<ToastProviderProps> = ({ children }) => {
-  const [toasts, setToasts] = useState<ToastProps[]>([]);
-
-  const addToast = (message: string, type: ToastType = 'info', duration: number = 5000) => {
-    const id = Date.now() + Math.random();
-    const toast: ToastProps = { id, message, type, duration, isVisible: true };
-    setToasts(prev => [...prev, toast]);
-  };
-
-  const removeToast = (id: number) => {
-    setToasts(prev => prev.filter(toast => toast.id !== id));
-  };
-
-  const showSuccess = (message: string, duration?: number) => addToast(message, 'success', duration);
-  const showError = (message: string, duration?: number) => addToast(message, 'error', duration);
-  const showWarning = (message: string, duration?: number) => addToast(message, 'warning', duration);
-  const showInfo = (message: string, duration?: number) => addToast(message, 'info', duration);
-
-  return (
-    <ToastContext.Provider value={{ showSuccess, showError, showWarning, showInfo }}>
-      {children}
-      {toasts.map((toast) => (
-        <Toast
-          key={toast.id}
-          message={toast.message}
-          type={toast.type}
-          isVisible={toast.isVisible}
-          onClose={() => removeToast(toast.id)}
-          duration={toast.duration}
-          position="top-right"
-        />
-      ))}
-    </ToastContext.Provider>
-  );
-};

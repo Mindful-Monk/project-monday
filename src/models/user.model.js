@@ -33,6 +33,7 @@ const userSchema = new mongoose.Schema({
         type: Number,
         default: 0,
     },
+    subscriptionCreditsRevision: { type: Number, default: 0 },
 
     imageEditUsed: {
         type: Number,
@@ -71,6 +72,9 @@ const userSchema = new mongoose.Schema({
 
 }, { timestamps: true })
 
-const User = mongoose.models.User || mongoose.model("User", userSchema);
+const cached = mongoose.models.User;
+const User = cached || mongoose.model("User", userSchema);
+if (!User.schema.path('subscriptionCreditsRevision')) User.schema.add({ subscriptionCreditsRevision: { type: Number, default: 0 } });
+if (cached) User.recompileSchema();
 
 export default User

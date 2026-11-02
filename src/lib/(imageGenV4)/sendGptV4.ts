@@ -153,10 +153,7 @@ export async function sendGptV4(
     } catch (error: any) {
         const detail = error.response?.data ?? error.message ?? error;
         console.error("sendGptV4 failed:", detail);
-        throw new Error(
-            `Image generation failed: ${typeof detail === "string" ? detail : JSON.stringify(detail)
-            }`
-        );
+        throw error;
     }
 }
 

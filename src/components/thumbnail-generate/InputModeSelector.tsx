@@ -78,12 +78,12 @@ export const InputModeSelector: React.FC<InputModeSelectorProps> = ({ value, onC
                     ${open ? 'bg-white/[0.07] text-white/80 border-white/[0.14]' : ''}
                 `}
             >
-                {/* <current.icon size={13} strokeWidth={2} className="text-white/40" /> */}
+                {/* <current.icon size={13} strokeWidth={2} className="text-white/60" /> */}
                 <span className="hidden md:inline">{current.label}</span>
                 <ChevronDown
                     size={12}
                     strokeWidth={2.5}
-                    className={`text-white/30 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+                    className={`text-white/60 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
                 />
             </button>
 
@@ -109,7 +109,7 @@ export const InputModeSelector: React.FC<InputModeSelectorProps> = ({ value, onC
                                     setOpen(false);
                                 }}
                                 className={`
-                                    w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium
+                                    w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-sm font-medium
                                     transition-colors cursor-pointer
                                     ${isActive
                                         ? 'bg-[#FF2D87]/10 text-[#FF2D87]'
@@ -117,7 +117,7 @@ export const InputModeSelector: React.FC<InputModeSelectorProps> = ({ value, onC
                                     }
                                 `}
                             >
-                                <Icon size={14} strokeWidth={1.75} className={isActive ? 'text-[#FF2D87]' : 'text-white/40'} />
+                                <Icon size={14} strokeWidth={1.75} className={isActive ? 'text-[#FF2D87]' : 'text-white/60'} />
                                 {label}
                                 {isActive && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-[#FF2D87]" />}
                             </button>

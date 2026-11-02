@@ -1,17 +1,19 @@
 // Custom hook for handling image generation logic
 // Uses useJobPolling for all polling needs
 
-import { useState, useRef, useCallback } from 'react';
+import { useState, useRef, useCallback, useEffect } from 'react';
 import axios from 'axios';
-import { FormData, generateImage } from '@/lib/api/thumbnailGenerateApi';
+import { FormData, generateImage, type GenerateImageResponse } from '@/lib/api/thumbnailGenerateApi';
 import { useJobPolling, JobError } from './useJobPolling';
-import { humanizeError } from '@/lib/humanizeError';
+import { generationRequestError } from '@/lib/humanizeError';
+import type { ProjectSubmission } from '@/lib/projectValidation';
 
 interface UseImageGenerationProps {
-    onSuccess: (formData: FormData, originalUrl: string, compressedUrl: string) => void;
+    onSuccess: (formData: FormData, originalUrl: string, compressedUrl: string, videoTitle?: string) => void;
     onError: (message: string) => void;
     updateSession: () => Promise<any>;
     showSuccessToast: (message: string) => void;
+    onSubmitted?: (images: NonNullable<GenerateImageResponse['uploadedImages']>) => void;
 }
 
 export const useImageGeneration = ({
@@ -19,11 +21,13 @@ export const useImageGeneration = ({
     onError,
     updateSession,
     showSuccessToast,
+    onSubmitted,
 }: UseImageGenerationProps) => {
     const [isLoading, setIsLoading] = useState(false);
     const [progress, setProgress] = useState(0);
     const [errorInfo, setErrorInfo] = useState<JobError | null>(null);
 
+    const submittingRef = useRef(false);
     const progressIntervalRef = useRef<NodeJS.Timeout | null>(null);
     const currentAspectRatioRef = useRef<string | undefined>(undefined);
     const currentModelVersionRef = useRef<string | undefined>(undefined);
@@ -35,22 +39,27 @@ export const useImageGeneration = ({
         }
     }, []);
 
+    useEffect(() => cleanupProgress, [cleanupProgress]);
+
     const resetError = useCallback(() => {
         setErrorInfo(null);
     }, []);
 
     // Job polling hook
     const { startPolling, clearJob } = useJobPolling({
+        type: "generate",
         onCompleted: async (jobId, image) => {
+            submittingRef.current = false;
             cleanupProgress();
             setProgress(100); // Real 100% — job is actually done
-            await updateSession();
+            void updateSession().catch(() => console.error("Could not refresh credit balance."));
 
             if (image) {
                 onSuccess(
                     { aspectRatio: currentAspectRatioRef.current, modelVersion: currentModelVersionRef.current } as FormData,
                     image.url,
-                    image.compressedUrl || image.url
+                    image.compressedUrl || image.url,
+                    image.videoTitle
                 );
                 showSuccessToast("Thumbnail generated successfully!");
             } else {
@@ -59,11 +68,13 @@ export const useImageGeneration = ({
 
             setIsLoading(false);
         },
-        onFailed: (jobId, errorMsg) => {
+        onFailed: (jobId, errorMsg, details) => {
+            submittingRef.current = false;
             cleanupProgress();
             setIsLoading(false);
             setProgress(0);
-            setErrorInfo({ message: errorMsg, canRetry: true, variant: 'error' });
+            setErrorInfo(details ?? { message: errorMsg, canRetry: false, variant: 'error' });
+            void updateSession().catch(() => {});
             onError(errorMsg);
         },
     });
@@ -92,7 +103,9 @@ export const useImageGeneration = ({
         progressIntervalRef.current = interval;
     };
 
-    const submitGeneration = async (data: FormData) => {
+    const submitGeneration = async (data: FormData, project?: ProjectSubmission) => {
+        if (submittingRef.current) return;
+        submittingRef.current = true;
         setProgress(0);
         setIsLoading(true);
         setErrorInfo(null);
@@ -106,29 +119,33 @@ export const useImageGeneration = ({
         startProgressAnimation(intervalMs);
 
         try {
-            const res = await generateImage(data);
+            const res = await generateImage(data, project);
             if (res.jobId) {
-                startPolling(res.jobId, data.aspectRatio);
+                if (res.uploadedImages) {
+                    try { onSubmitted?.(res.uploadedImages); }
+                    catch { console.error('Could not retain uploaded image references.'); }
+                }
+                startPolling(res.jobId);
+                void updateSession().catch(() => {});
                 return;
             }
             throw new Error("No job ID returned from server");
         } catch (error: any) {
+            submittingRef.current = false;
             cleanupProgress();
             console.error('Generation Error:', error.response?.data || error.message);
 
-            const message = axios.isAxiosError(error)
-                ? error.response?.data?.message || error.message
-                : error.message || 'Internal server error. Please try again.';
-
+            void updateSession().catch(() => {});
             const httpStatus = axios.isAxiosError(error) ? error.response?.status : undefined;
             const isConcurrentLimit = httpStatus === 429;
 
-            const friendlyMessage = humanizeError(message);
+            const friendly = generationRequestError(error);
+            const friendlyMessage = friendly.message;
 
             setErrorInfo({
                 message: friendlyMessage,
-                canRetry: !isConcurrentLimit,
-                variant: isConcurrentLimit ? 'warning' : 'error',
+                canRetry: !isConcurrentLimit && friendly.canRetry,
+                variant: isConcurrentLimit ? 'warning' : friendly.variant,
             });
             onError(friendlyMessage);
             setIsLoading(false);

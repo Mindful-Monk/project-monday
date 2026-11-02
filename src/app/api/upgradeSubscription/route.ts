@@ -1,9 +1,9 @@
+import { SUBSCRIPTION_PRODUCTS } from '@/lib/paymentProducts';
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions } from "../auth/[...nextauth]/options";
 import User from "@/models/user.model";
 import dbConnect from "@/dbConnect/dbConnect";
-import axios from "axios";
 import DodoPayments from 'dodopayments';
 
 const client = new DodoPayments({
@@ -16,12 +16,16 @@ export async function POST(request: NextRequest) {
     try {
         const userSession = await getServerSession(authOptions);
 
-        if (!userSession) {
+        if (!userSession?.user?.id) {
             return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
         }
 
+        if (request.headers.get('origin') !== process.env.NEXT_PUBLIC_API_URL) {
+            return NextResponse.json({ success: false, message: 'Forbidden' }, { status: 403 });
+        }
+
         await dbConnect();
-        const user = await User.findOne({ email: userSession.user.email });
+        const user = await User.findById(userSession.user.id);
 
         if (!user || !user.subscriptionId) {
             return NextResponse.json(
@@ -32,7 +36,7 @@ export async function POST(request: NextRequest) {
 
         const { productId, action } = await request.json(); // Read action from body
 
-        if (!productId) {
+        if (typeof productId !== 'string' || !Object.hasOwn(SUBSCRIPTION_PRODUCTS, productId)) {
             return NextResponse.json({ success: false, message: "Product ID is required." }, { status: 400 });
         }
 

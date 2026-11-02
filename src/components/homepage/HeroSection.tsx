@@ -258,8 +258,8 @@ const HeroSection: React.FC = () => {
                 </div>
               ))}
             </div>
-            <span className="md:text-sm text-[11px] text-gray-300 font-medium">
-              Trusted by <span className="text-[#FF4D9E] font-semibold tabular-nums">548,291</span> Creators
+            <span className="md:text-sm text-xs text-gray-300 font-medium">
+              Trusted by <span className="text-[#FF4D9E] font-semibold tabular-nums">560,371</span> Creators
             </span>
           </div>
         </motion.div>
@@ -272,7 +272,7 @@ const HeroSection: React.FC = () => {
         >
           <h1
             id="hero-heading"
-            className="text-6xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter mb-4 md:mb-5 leading-[1.05]"
+            className="text-5xl min-[360px]:text-6xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter mb-4 md:mb-5 leading-[1.05]"
           >
             Viral Thumbnails
             <br />
@@ -374,7 +374,7 @@ const HeroSection: React.FC = () => {
                       onFocus={handleInputFocus}
                       placeholder={userHasTyped ? "Enter your video title..." : ""}
                       readOnly={!userHasTyped}
-                      className={`w-full px-5 py-3.5 sm:py-4 sm:pr-52 text-xs md:pr-64 rounded-2xl bg-[#141414] border md:text-base focus:outline-none transition-all ${!userHasTyped && heroState === 'idle' ? 'text-transparent select-none' : 'text-white'
+                      className={`w-full px-5 py-3.5 sm:py-4 sm:pr-52 text-base md:pr-64 rounded-2xl bg-[#141414] border md:text-base focus:outline-none transition-all ${!userHasTyped && heroState === 'idle' ? 'text-transparent select-none' : 'text-white'
                         } ${heroState === 'generating'
                           ? 'border-[#FF2D87]/40 opacity-80'
                           : 'border-white/[0.08] placeholder:text-gray-500 focus:border-[#FF2D87]/40 focus:ring-2 focus:ring-[#FF2D87]/20'
@@ -496,8 +496,8 @@ const HeroSection: React.FC = () => {
                           />
                         </div>
                         <div className="px-3 py-2.5">
-                          <p className="text-white font-bold text-[11px] md:text-[13px] leading-snug mb-0.5 line-clamp-2">{thumb.title}</p>
-                          <p className="text-gray-500 text-[10px] md:text-[11px] font-medium tabular-nums">{thumb.views} views</p>
+                          <p className="text-white font-bold text-xs md:text-sm leading-snug mb-0.5 line-clamp-2">{thumb.title}</p>
+                          <p className="text-gray-500 text-xs md:text-xs font-medium tabular-nums">{thumb.views} views</p>
                         </div>
                       </div>
                     ))}
@@ -514,8 +514,8 @@ const HeroSection: React.FC = () => {
                           />
                         </div>
                         <div className="px-3 py-2.5">
-                          <p className="text-white font-bold text-[11px] md:text-[13px] leading-snug mb-0.5 line-clamp-2">{thumb.title}</p>
-                          <p className="text-gray-500 text-[10px] md:text-[11px] font-medium tabular-nums">{thumb.views} views</p>
+                          <p className="text-white font-bold text-xs md:text-sm leading-snug mb-0.5 line-clamp-2">{thumb.title}</p>
+                          <p className="text-gray-500 text-xs md:text-xs font-medium tabular-nums">{thumb.views} views</p>
                         </div>
                       </div>
                     ))}

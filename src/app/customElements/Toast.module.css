@@ -1,0 +1,58 @@
+.viewport {
+  position: fixed;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(368px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: none;
+}
+.toast {
+  --tone: 190 198 212;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  overflow: hidden;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 14%);
+  border-radius: 16px;
+  background: rgb(22 22 25 / 96%);
+  color: rgb(255 255 255 / 88%);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 36%), inset 0 1px 0 rgb(255 255 255 / 9%);
+  pointer-events: auto;
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .toast {
+    background: linear-gradient(145deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 1%) 65%), rgb(18 18 22 / 78%);
+    -webkit-backdrop-filter: blur(18px) saturate(135%);
+    backdrop-filter: blur(18px) saturate(135%);
+  }
+}
+.toast[data-type='success'] { --tone: 111 211 162; }
+.toast[data-type='error'] { --tone: 245 139 150; }
+.toast[data-type='warning'] { --tone: 230 193 118; }
+.icon { display: grid; place-items: center; width: 28px; height: 28px; flex: 0 0 28px; border: 1px solid rgb(var(--tone) / 16%); border-radius: 9px; background: rgb(var(--tone) / 7%); color: rgb(var(--tone)); }
+.icon svg { width: 16px; height: 16px; stroke-width: 1.7; }
+.message { flex: 1; min-width: 0; margin: 3px 0 0; color: inherit; font-size: var(--text-sm); line-height: var(--text-sm--line-height); overflow-wrap: anywhere; }
+.close { display: grid; place-items: center; width: 26px; height: 26px; flex: 0 0 26px; margin: 0 -5px 0 0; padding: 0; border: 0; border-radius: 7px; background: transparent; color: rgb(255 255 255 / 60%); cursor: pointer; transition: color 140ms ease, background 140ms ease; }
+.close:hover { color: #fff; background: rgb(255 255 255 / 7%); }
+.close svg { width: 14px; height: 14px; stroke-width: 1.7; }
+.close:focus-visible { outline: 2px solid rgb(255 255 255 / 65%); outline-offset: 2px; }
+.progress { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; background: rgb(var(--tone) / 35%); transform-origin: left; animation: toastCountdown linear forwards; }
+.toast[data-paused='true'] .progress { animation-play-state: paused; }
+@keyframes toastCountdown { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@media (max-width: 639px) {
+  .viewport { right: 16px; bottom: max(16px, env(safe-area-inset-bottom)); }
+  .toast { padding: 14px; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .close { transition: none; }
+  .progress { display: none; animation: none; }
+}

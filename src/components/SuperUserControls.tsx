@@ -68,7 +68,7 @@ const SuperUserControls: React.FC<SuperUserControlsProps> = ({
     return (
         <div className="mt-4 p-4 rounded-2xl border border-white/[0.06] bg-white/[0.01] space-y-4 shadow-inner">
             {/* Header / Title */}
-            <div className="flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider text-[#FF2D87] font-bold">
+            <div className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-[#FF2D87] font-bold">
                 <Shield size={12} />
                 <span>Admin Controls</span>
             </div>
@@ -91,14 +91,14 @@ const SuperUserControls: React.FC<SuperUserControlsProps> = ({
                     ) : (
                         <Pin size={14} className="text-zinc-400" />
                     )}
-                    <span className={`text-[11px] font-medium ${
+                    <span className={`text-xs font-medium ${
                         isPinned ? 'text-amber-300' : 'text-zinc-300'
                     }`}>
                         {isPinned ? `Pinned #${image.pinnedOrder}` : 'Pin to Top'}
                     </span>
                 </div>
                 {isPinned && (
-                    <span className="text-[10px] font-semibold text-amber-500/70 uppercase tracking-wider">
+                    <span className="text-xs font-semibold text-amber-500/70 uppercase tracking-wider">
                         Unpin
                     </span>
                 )}
@@ -113,7 +113,7 @@ const SuperUserControls: React.FC<SuperUserControlsProps> = ({
                 >
                     <div className="flex items-center gap-2">
                         <Eye size={14} className="text-zinc-400" />
-                        <span className="text-[11px] font-medium text-zinc-300">Show in Explore</span>
+                        <span className="text-xs font-medium text-zinc-300">Show in Explore</span>
                     </div>
                     <input
                         type="checkbox"
@@ -132,9 +132,9 @@ const SuperUserControls: React.FC<SuperUserControlsProps> = ({
                         ) : (
                             <Globe size={14} className="text-green-400" />
                         )}
-                        <span className="text-[11px] font-medium text-zinc-300">Visibility</span>
+                        <span className="text-xs font-medium text-zinc-300">Visibility</span>
                     </div>
-                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
+                    <span className={`text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${
                         image.isPrivate 
                             ? 'bg-red-500/10 text-red-400 border-red-500/20' 
                             : 'bg-green-500/10 text-green-400 border-green-500/20'
@@ -146,7 +146,7 @@ const SuperUserControls: React.FC<SuperUserControlsProps> = ({
             
             {/* Categories Section */}
             <div className="space-y-2">
-                <div className="flex items-center gap-1.5 text-[10px] font-semibold text-zinc-400 uppercase tracking-wider">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-400 uppercase tracking-wider">
                     <Tag size={12} className="text-zinc-500" />
                     <span>Categories</span>
                 </div>
@@ -179,7 +179,7 @@ const SuperUserControls: React.FC<SuperUserControlsProps> = ({
                 
                 {image.category && image.category.length > 0 && (
                     <div className="px-1">
-                        <p className="text-[10px] text-zinc-500 leading-snug">
+                        <p className="text-xs text-zinc-500 leading-snug">
                             <span className="font-semibold text-zinc-400">Selected:</span> {image.category.map(cat => cat.charAt(0).toUpperCase() + cat.slice(1)).join(', ')}
                         </p>
                     </div>

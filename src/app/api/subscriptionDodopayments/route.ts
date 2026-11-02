@@ -1,5 +1,5 @@
+import { SUBSCRIPTION_PRODUCTS } from '@/lib/paymentProducts';
 import dbConnect from "@/dbConnect/dbConnect";
-import OneTimeGlobalPayment from "@/models/oneTimeGlobalPayment.model";
 import axios, { AxiosError } from "axios";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
@@ -54,7 +54,7 @@ export async function POST(request: NextRequest) {
 
         // Check session first
         const session = await getServerSession(authOptions);
-        if (!session) {
+        if (!session?.user?.id || !session.user.email) {
             return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
         }
         // Validate origin
@@ -75,7 +75,7 @@ export async function POST(request: NextRequest) {
         }
 
         const body = await request.json();
-        const validation = validateCheckoutRequest(body);
+        const validation = validateCheckoutRequest({ ...body, userId: session.user.id, userEmail: session.user.email });
 
         if (!validation.valid) {
             console.warn("Invalid checkout request:", validation.error);
@@ -86,27 +86,25 @@ export async function POST(request: NextRequest) {
         }
 
         const { productId, userId, userEmail } = validation.data!;
+        if (!Object.hasOwn(SUBSCRIPTION_PRODUCTS, productId)) {
+            return NextResponse.json({ success: false, message: 'Unknown product.' }, { status: 400 });
+        }
 
-        console.log("This is product id: ", productId)
 
-        const redirectUrl = "https://neamx.com/dashboard"
+        const redirectUrl = `${process.env.NEXT_PUBLIC_API_URL || "https://neamx.com"}/thumbnail`
         const recieptId = `RCPT-${Date.now()}-${uuidv4()}`;
         let data
 
         try {
-            const response = await fetch(`https://checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}&metadata_recieptId=${recieptId}`,
-
-                // const response = await fetch(`https://test.checkout.dodopayments.com/buy/${productId}?quantity=1&email=${userEmail}&redirect_url=${redirectUrl}&metadata_userId=${userId}&metadata_recieptId=${recieptId}`,     // -------- for test (2/3) -------
-                {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${process.env.DODOPAYMENTS_API_KEY}`,
-                        "Content-Type": "application/json",
-                    },
-                }
-            )
-
-            data = response.url
+            const checkoutUrl = new URL(`https://checkout.dodopayments.com/buy/${productId}`);
+            checkoutUrl.search = new URLSearchParams({ quantity: '1', email: userEmail, redirect_url: redirectUrl, metadata_userId: userId, metadata_recieptId: recieptId }).toString();
+            const response = await fetch(checkoutUrl, {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${process.env.DODOPAYMENTS_API_KEY}`, 'Content-Type': 'application/json' },
+              signal: AbortSignal.timeout(15_000),
+            });
+            if (!response.ok) throw new Error('Payment provider unavailable.');
+            data = response.url;
 
         } catch (error) {
             if (axios.isAxiosError(error)) {
@@ -148,6 +146,7 @@ export async function POST(request: NextRequest) {
             console.error(
                 `WARNING: Checkout created but payment record failed for recieptId=${recieptId}`
             );
+            throw error;
         }
 
         return NextResponse.json(

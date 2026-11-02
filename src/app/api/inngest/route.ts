@@ -9,7 +9,7 @@ export const { GET, POST, PUT } = serve({
     client: inngest,
     functions: [
         generateThumbnail,
-        enhanceImage,
+        enhanceImage, // Finish previously queued jobs; enhancement creation endpoints are retired.
         editImage,
     ],
 });

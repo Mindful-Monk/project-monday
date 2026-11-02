@@ -2,6 +2,7 @@
 
 import axios from 'axios';
 import { z } from 'zod';
+import type { ProjectSubmission } from '@/lib/projectValidation';
 
 // Form schema type (should match the one in the component)
 export const formSchema = z.object({
@@ -26,6 +27,7 @@ export type FormData = z.infer<typeof formSchema>;
 
 export interface GenerateImageResponse {
     jobId?: string;
+    uploadedImages?: Pick<FormData, 'faceImages' | 'styleImages' | 'referenceImages'>;
     res?: {
         originalImageUrl: string;
         compressedImageUrl: string;
@@ -41,21 +43,18 @@ export interface JobStatusResponse {
         url: string;
         compressedUrl?: string;
         category?: string[];
+        videoTitle?: string;
     };
     error?: string;
     createdAt?: string;
 }
 
-export interface SaveImageResponse {
-    success: boolean;
-}
-
 /**
  * Generate image based on model version
  */
-export const generateImage = async (data: FormData): Promise<GenerateImageResponse> => {
+export const generateImage = async (data: FormData, project?: ProjectSubmission): Promise<GenerateImageResponse> => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
-    const res = await axios.post(`${apiUrl}/api/generateThumbnail`, { data });
+    const res = await axios.post(`${apiUrl}/api/generateThumbnail`, { data, ...(project ? { project } : {}) });
     return res.data;
 };
 
@@ -65,24 +64,5 @@ export const generateImage = async (data: FormData): Promise<GenerateImageRespon
 export const checkJobStatus = async (jobId: string): Promise<JobStatusResponse> => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
     const res = await axios.get(`${apiUrl}/api/jobs/${jobId}`);
-    return res.data;
-};
-
-/**
- * Save generated image to database
- */
-export const saveImageToDb = async (
-    uploadedImgUrl: { originalImageUrl: string; compressedImageUrl: string },
-    imageData: FormData,
-    category: string,
-    type: string
-): Promise<SaveImageResponse> => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
-    const res = await axios.post(`${apiUrl}/api/saveImgToDB`, {
-        uploadedImgUrl,
-        imageData,
-        category,
-        type
-    });
     return res.data;
 };

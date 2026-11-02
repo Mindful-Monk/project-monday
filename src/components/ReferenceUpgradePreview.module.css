@@ -1,0 +1,48 @@
+.preview {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1.95;
+    margin: 0 24px;
+}
+
+.preview::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 10% -10% -15%;
+    background: radial-gradient(ellipse at 65% 45%, rgb(255 45 135 / 14%), transparent 65%);
+    pointer-events: none;
+}
+
+.result, .reference { position: absolute; margin: 0; }
+.result { top: 2%; right: 0; width: 78%; }
+.reference { bottom: 3%; left: 0; width: 39%; }
+.result .imageFrame { transform: rotate(1.5deg); }
+.imageFrame {
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 12px;
+    background: #202024;
+    box-shadow: 0 14px 32px rgb(0 0 0 / 35%);
+}
+.reference .imageFrame { transform: rotate(-3deg); border: 3px solid #242328; box-shadow: 0 8px 24px rgb(0 0 0 / 45%); }
+.image { display: block; width: 100%; height: 100%; object-fit: cover; }
+.resultLabel, .referenceLabel {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 8px;
+    color: rgb(255 255 255 / 80%);
+    font-size: 11px;
+    font-weight: 500;
+}
+.resultLabel { padding-left: 4px; }
+.referenceLabel { width: fit-content; padding: 5px 8px; margin-bottom: 5px; border-radius: 6px; background: #242328; color: rgb(255 255 255 / 80%); }
+
+@media (max-width: 400px) {
+    .preview { margin: 0 20px; aspect-ratio: 1.75; }
+    .result { top: 2%; width: 80%; }
+    .reference { width: 43%; }
+    .imageFrame { border-radius: 8px; }
+}

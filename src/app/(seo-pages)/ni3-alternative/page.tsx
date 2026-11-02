@@ -586,13 +586,13 @@ export default function Ni3AlternativePage() {
 
                                     <div className="grid grid-cols-2 divide-x divide-white/[0.06]">
                                         <div className="bg-[#FF2D87]/[0.05] p-4 text-center">
-                                            <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#FF6FAC]">
+                                            <p className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-[#FF6FAC]">
                                                 NeamX
                                             </p>
                                             <ComparisonValue value={row.neamx} />
                                         </div>
                                         <div className="p-4 text-center">
-                                            <p className="mb-2 text-[10px] font-black uppercase tracking-[0.18em] text-white/35">
+                                            <p className="mb-2 text-xs font-black uppercase tracking-[0.18em] text-white/35">
                                                 ni3
                                             </p>
                                             <ComparisonValue value={row.ni3} muted />
@@ -615,7 +615,7 @@ export default function Ni3AlternativePage() {
                                                 <span className="bg-gradient-to-r from-[#FF2D87] to-[#FF8BBE] bg-clip-text text-xl font-black text-transparent">
                                                     NeamX
                                                 </span>
-                                                <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-emerald-300">
+                                                <span className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-emerald-300">
                                                     Recommended
                                                 </span>
                                             </div>
@@ -625,7 +625,7 @@ export default function Ni3AlternativePage() {
                                                 <span className="text-xl font-black text-white/35">
                                                     ni3
                                                 </span>
-                                                <span className="rounded-full border border-red-400/20 bg-red-400/10 px-2.5 py-1 text-[10px] font-black uppercase tracking-wide text-red-300">
+                                                <span className="rounded-full border border-red-400/20 bg-red-400/10 px-2.5 py-1 text-xs font-black uppercase tracking-wide text-red-300">
                                                     Offline
                                                 </span>
                                             </div>

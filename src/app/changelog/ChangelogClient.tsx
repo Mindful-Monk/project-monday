@@ -20,7 +20,6 @@ import {
   Tag,
 } from 'lucide-react';
 import Sidebar from '@/components/Sidebar';
-import HeaderDashboard from '@/components/HeaderDashboard';
 import DynamicBackground from '@/components/DynamicBackground';
 
 /* ── Types ── */
@@ -40,9 +39,27 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: '4.2.0',
+    date: 'November 1, 2026',
+    isLatest: true,
+    changes: [
+      { type: 'new', text: 'Saved Projects — Keep thumbnail drafts, generated images, and edits together. Reopen previous projects from the sidebar.' },
+      { type: 'new', text: 'Uploads & Personas — Reuse uploaded images and saved face photos across thumbnails, edits, and custom styles.' },
+      { type: 'new', text: 'Image Editing Tools — Add markup and comments, erase objects, remove backgrounds, and resize images from the thumbnail workspace.' },
+      { type: 'improved', text: 'Thumbnail Workspace — Switch between Generate and Edit without losing your draft. Reuse prompts or regenerate from an earlier result.' },
+      { type: 'improved', text: 'Sidebar Shortcuts — Start a New Thumbnail, New Title, New Keyword Search, or New Style. Use Download Another to reset the downloader.' },
+      { type: 'improved', text: 'Image Previews — A compact, image-focused layout with clearer details, mobile-friendly controls, and preview loading and retry states.' },
+      { type: 'improved', text: 'Credit Dialogs — See your available credits and the cost of your next action, with clearer options to choose a plan or add credits.' },
+      { type: 'improved', text: 'Background Generation — Track running jobs across page navigation and find completed results in your project or library.' },
+      { type: 'fixed', text: 'Draft Navigation — Save your thumbnail project before switching projects or leaving the workspace.' },
+      { type: 'fixed', text: 'Credit Accounting — Prevent concurrent balance updates from overwriting each other, and return eligible credits when an image job fails.' },
+      { type: 'fixed', text: 'Downloads & Checkout — Validate image download sources and prevent duplicate payment notifications from adding credits twice.' },
+      { type: 'removed', text: 'Standalone Enhancement — Removed the separate image enhancement flow. Image editing is available in the thumbnail workspace.' },
+    ],
+  },
+  {
     version: '4.1.22',
     date: 'October 22, 2026',
-    isLatest: true,
     changes: [
       { type: 'improved', text: 'Rendering Performance & Latency Overhaul' },
       { type: 'improved', text: 'Typewriter Animation Refactor' },
@@ -116,7 +133,7 @@ export const releases: Release[] = [
       { type: 'new', text: 'Custom Brand Styles — Brand new Styles generation feature allows creators to define, save, and apply consistent visual aesthetics across generated thumbnails' },
       { type: 'new', text: 'Free Credits Reward Page — Added dedicated rewards page enabling creators to earn free credits through simple, engaging actions' },
       { type: 'improved', text: 'V4 Reference Image Capacity — Upgraded the V4 AI model to accept up to 7 input reference images simultaneously (previously capped at 3) for highly customizable composition steering' },
-      { type: 'improved', text: 'Unified Generation Workflow — Completely redesigned and unified the dashboard workflow for Thumbnail Edit, Generate, and Image Enhance modes' },
+      { type: 'improved', text: 'Unified Generation Workflow — Completely redesigned and unified the dashboard workflow for Thumbnail Generate and Edit modes' },
       { type: 'improved', text: 'Explore Community Page — Fully redesigned the public gallery layout for browsing community visual inspiration' },
       { type: 'improved', text: 'Sidebar default state — The Free Tools section in the navigation is now set to remain open by default' },
       { type: 'improved', text: 'Pricing & Credit tiers — Overhauled visual pricing card packages and updated credit plan deductions (creating styles set to 5 credits)' },
@@ -168,9 +185,7 @@ export const releases: Release[] = [
     version: '3.1',
     date: 'April 7, 2026',
     changes: [
-      { type: 'improved', text: 'Image Enhance with better upscaling and detail recovery' },
       { type: 'new', text: 'Discord and GitHub login options added alongside Google OAuth' },
-      { type: 'fixed', text: 'Image enhance endpoint returning 500 on certain input sizes — resolved' },
     ],
   },
   {
@@ -230,7 +245,6 @@ export const releases: Release[] = [
       { type: 'new', text: 'Face injection — upload your face and have it placed accurately in the generated thumbnail' },
       { type: 'new', text: 'Default dark mode enforced across the entire dashboard' },
       { type: 'improved', text: 'Thumbnail Edit feature launched — describe changes in plain text, AI applies them' },
-      { type: 'improved', text: 'Image Enhance feature launched — upscale and recover detail from existing thumbnails' },
     ],
   },
   {
@@ -343,9 +357,7 @@ export default function ChangelogClient() {
       <DynamicBackground />
 
       <Sidebar>
-        <div className="flex-1 flex flex-col min-w-0 relative mb-20 min-h-screen">
-          <HeaderDashboard />
-
+        <div className="flex-1 flex flex-col min-w-0 relative mb-20 min-h-full">
           <div className="max-w-5xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 md:py-12">
             {/* ─── Hero Header ─── */}
             <div className="text-center mb-10 md:mb-14 flex flex-col items-center">
@@ -395,7 +407,7 @@ export default function ChangelogClient() {
                           </span>
 
                           {release.isLatest && (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#FF2D87]/15 text-[#FF4D9E] border border-[#FF2D87]/30 shadow-[0_0_12px_rgba(255,45,135,0.25)]">
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#FF2D87]/15 text-[#FF4D9E] border border-[#FF2D87]/30 shadow-[0_0_12px_rgba(255,45,135,0.25)]">
                               <span className="relative flex h-2 w-2">
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FF2D87] opacity-75" />
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF2D87]" />
@@ -425,7 +437,7 @@ export default function ChangelogClient() {
                             >
                               {/* Type badge */}
                               <span
-                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider shrink-0 border ${config.badgeClasses} mt-0.5`}
+                                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold uppercase tracking-wider shrink-0 border ${config.badgeClasses} mt-0.5`}
                               >
                                 <Icon className="w-3 h-3" />
                                 <span>{config.label}</span>
@@ -448,20 +460,20 @@ export default function ChangelogClient() {
             {/* ─── Bottom CTA ─── */}
             {/* <div className="mt-12 rounded-2xl border border-white/[0.08] bg-gradient-to-r from-[#121214]/90 via-[#18181c]/90 to-[#121214]/90 backdrop-blur-xl p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 shadow-2xl shadow-black/50">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#FF4D9E] mb-1">
+                <div className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#FF4D9E] mb-1">
                   <Sparkles className="w-3.5 h-3.5" />
                   <span>Ready to create?</span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
                   Try the latest V4 reasoning engine
                 </h3>
-                <p className="text-xs sm:text-sm text-zinc-400 mt-1 max-w-md">
+                <p className="text-sm sm:text-sm text-zinc-400 mt-1 max-w-md">
                   Experience lightning-fast rendering, style matching, and viral CTR thumbnails in seconds.
                 </p>
               </div>
 
               <Link href="/thumbnail" className="shrink-0 w-full sm:w-auto">
-                <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E] hover:from-[#FF4D9E] hover:to-[#FF2D87] text-white font-semibold text-xs sm:text-sm shadow-lg shadow-[#FF2D87]/25 hover:shadow-[#FF2D87]/40 active:scale-[0.98] transition-all">
+                <button className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E] hover:from-[#FF4D9E] hover:to-[#FF2D87] text-white font-semibold text-sm sm:text-sm shadow-lg shadow-[#FF2D87]/25 hover:shadow-[#FF2D87]/40 active:scale-[0.98] transition-all">
                   <Sparkles className="w-4 h-4" />
                   <span>Launch Creator Studio</span>
                   <ArrowRight className="w-4 h-4" />

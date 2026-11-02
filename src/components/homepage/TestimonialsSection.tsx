@@ -114,7 +114,7 @@ const TestimonialsSection: React.FC = () => {
                   </div>
 
                   {/* Quote */}
-                  <p className="text-[13px] text-gray-300 leading-relaxed mb-4 flex-1">
+                  <p className="text-sm text-gray-300 leading-relaxed mb-4 flex-1">
                     &quot;{t.quote}&quot;
                   </p>
 
@@ -129,10 +129,10 @@ const TestimonialsSection: React.FC = () => {
                     />
                     <div className="min-w-0">
                       <p className="text-sm font-semibold text-white leading-tight truncate">{t.name}</p>
-                      {/* <p className="text-[11px] text-zinc-500 truncate">{t.channel} · {t.subs}</p> */}
+                      {/* <p className="text-sm text-zinc-500 truncate">{t.channel} · {t.subs}</p> */}
 
                     </div>
-                    <span className="ml-auto text-[10px] font-medium text-zinc-500 bg-white/[0.04] border border-white/[0.06] px-2 py-0.5 rounded-full flex-shrink-0">
+                    <span className="ml-auto text-xs font-medium text-zinc-500 bg-white/[0.04] border border-white/[0.06] px-2 py-0.5 rounded-full flex-shrink-0">
                       {t.niche}
                     </span>
                   </div>
@@ -187,10 +187,10 @@ const TestimonialsSection: React.FC = () => {
                   />
                   <div className="min-w-0">
                     <p className="text-sm font-semibold text-white leading-tight">{t.name}</p>
-                    {/* <p className="text-xs text-zinc-500">{t.channel} · {t.subs}</p> */}
+                    {/* <p className="text-sm text-zinc-500">{t.channel} · {t.subs}</p> */}
                   </div>
                   {/* Niche pill */}
-                  <span className="ml-auto text-[10px] font-medium text-zinc-500 bg-white/[0.04] border border-white/[0.06] px-2 py-0.5 rounded-full flex-shrink-0">
+                  <span className="ml-auto text-xs font-medium text-zinc-500 bg-white/[0.04] border border-white/[0.06] px-2 py-0.5 rounded-full flex-shrink-0">
                     {t.niche}
                   </span>
                 </div>

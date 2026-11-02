@@ -181,7 +181,7 @@ const MyMedia: React.FC = () => {
                                 placeholder="Search by video title..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07] text-sm text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF2D87]/40 focus:ring-1 focus:ring-[#FF2D87]/20 transition-all"
+                                className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07] text-base text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF2D87]/40 focus:ring-1 focus:ring-[#FF2D87]/20 transition-all"
                             />
                             {searchQuery && (
                                 <button

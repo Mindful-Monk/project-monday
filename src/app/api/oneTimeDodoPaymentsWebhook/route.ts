@@ -1,24 +1,12 @@
+import { TOPUP_CREDITS } from '@/lib/paymentProducts';
+import { withDatabaseTransaction } from '@/lib/databaseTransaction';
 import { NextRequest, NextResponse } from "next/server";
-import dbConnect from "@/dbConnect/dbConnect";
 import User from "@/models/user.model";
 import { Webhook } from "standardwebhooks";
 import OneTimeGlobalPayment from "@/models/oneTimeGlobalPayment.model";
 
-const PRODUCT_CREDITS_MAP: Record<string, number> = {
-  // "pdt_r1aB9QupNsrVLDQIsP75Q": 30,          // ----------- for test (3/3) -----------
-  "pdt_T7aka1lSsnl94HjzUY3bR": 30,
-  "pdt_DFN298osBMM2oMGyXBDXq": 70,
-  "pdt_G4UijxWRs5wgUT0IjucdW": 110,
-  "pdt_zp4eoauiLFpgLvSzHHPSf": 230,
-  "pdt_QOYZeqkult7DNlBjRTKs2": 390,
-  "pdt_E4KnSMHV4IsXic8CEH8pY": 800,
-
-};
-
 export async function POST(request: NextRequest) {
   try {
-    await dbConnect();
-
     const rawBody = await request.text();
     const signature = request.headers.get("webhook-signature");
     const webhookId = request.headers.get("webhook-id");
@@ -75,7 +63,7 @@ export async function POST(request: NextRequest) {
     const customerId = payload?.customer?.customer_id
     const isSuccessful = payload?.status === "succeeded";
 
-    if (!userId || !productId) {
+    if (!userId || !productId || !recieptId) {
       console.error("Missing userId or productId in webhook payload");
       return NextResponse.json(
         { message: "Missing userId or productId", success: false },
@@ -83,7 +71,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const credits = PRODUCT_CREDITS_MAP[productId];
+    const credits = Object.hasOwn(TOPUP_CREDITS, productId) ? TOPUP_CREDITS[productId] : undefined;
 
     if (!credits || isNaN(credits)) {
       console.error("Unknown product ID or invalid credits:", productId);
@@ -101,51 +89,57 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const existingPayment = await OneTimeGlobalPayment.findOne({ recieptId: recieptId })
+    return await withDatabaseTransaction(async billingSession => {
+      const existingPayment = await OneTimeGlobalPayment.findOne({ recieptId: recieptId }).session(billingSession)
 
-    if (!existingPayment) {
-      console.error(`Payment record not found for recieptId: ${recieptId}`);
-      return NextResponse.json(
-        { message: "Payment record not found", success: false },
-        { status: 404 }
-      );
-    }
+      if (!existingPayment) {
+        console.error(`Payment record not found for recieptId: ${recieptId}`);
+        return NextResponse.json(
+          { message: "Payment record not found", success: false },
+          { status: 404 }
+        );
+      }
 
-    if (existingPayment.creditsAdded) {
-      console.log(`Duplicate webhook for recieptId ${recieptId}, skipping`);
+      if (existingPayment.userId.toString() !== userId || existingPayment.productId !== productId) {
+        return NextResponse.json({ success: false, message: 'Payment does not match the checkout.' }, { status: 400 });
+      }
+
+      if (existingPayment.creditsAdded) {
+        console.log(`Duplicate webhook for recieptId ${recieptId}, skipping`);
+        return NextResponse.json(
+          { message: "Already processed", success: true },
+          { status: 200 }
+        );
+      }
+
+      const user = await User.findById(userId).session(billingSession);
+      if (!user) {
+        console.error(`User not found: ${userId}`);
+        return NextResponse.json(
+          { message: "User not found", success: false },
+          { status: 404 }
+        );
+      }
+
+      user.credits = (user.credits || 0) + credits;
+      user.customerId = customerId;
+      await user.save({ session: billingSession });
+
+      existingPayment.paymentStatus = "paid";
+      existingPayment.paymentAmount = totalAmount;
+      existingPayment.creditsAdded = true;
+      existingPayment.credits = credits
+
+      await existingPayment.save({ session: billingSession });
+
+      // console.log(`Added ${credits} credits to user ${userId} (product: ${productId})`);
+
+
       return NextResponse.json(
-        { message: "Already processed", success: true },
+        { message: "Credits added successfully", success: true, creditsAdded: credits },
         { status: 200 }
       );
-    }
-
-    const user = await User.findById(userId);
-    if (!user) {
-      console.error(`User not found: ${userId}`);
-      return NextResponse.json(
-        { message: "User not found", success: false },
-        { status: 404 }
-      );
-    }
-
-    user.credits = (user.credits || 0) + credits;
-    user.customerId = customerId;
-    await user.save();
-
-    existingPayment.paymentStatus = "paid";
-    existingPayment.paymentAmount = totalAmount;
-    existingPayment.creditsAdded = true;
-    existingPayment.credits = credits
-
-    await existingPayment.save();
-
-    // console.log(`Added ${credits} credits to user ${userId} (product: ${productId})`);
-
-
-    return NextResponse.json(
-      { message: "Credits added successfully", success: true, creditsAdded: credits },
-      { status: 200 }
-    );
+    });
   } catch (error) {
     console.error("Webhook processing error:", error);
     return NextResponse.json(

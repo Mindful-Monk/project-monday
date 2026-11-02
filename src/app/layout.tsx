@@ -6,9 +6,8 @@ import Script from "next/script";
 import { ToastProvider } from "@/context/ToastContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 
-import ActiveJobIndicator from "@/components/ActiveJobIndicator";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-inter" });
 
 export const metadata: Metadata = {
   title: {
@@ -85,7 +84,7 @@ export default async function RootLayout({
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta httpEquiv="Content-Security-Policy" content="upgrade-insecure-requests" />
       </head>
-      <body className={`${inter.className} antialiased`} suppressHydrationWarning={true}>
+      <body className={`${inter.variable} font-sans antialiased`} suppressHydrationWarning={true}>
 
         <AuthProvider>
           <ToastProvider>
@@ -126,7 +125,6 @@ export default async function RootLayout({
                 `}
               </Script>
 
-              <ActiveJobIndicator />
 
               <Script
                 id="structured-data"

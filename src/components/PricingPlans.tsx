@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { BASIC_PLAN_PRICING } from '@/lib/planPricing';
 import { ArrowRight, ShieldCheck, Check, CheckIcon, X, Info, Zap, Star, Users, Lock, RefreshCw, ChevronDown } from "lucide-react";
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -21,13 +22,12 @@ import Link from 'next/link';
 // ──────────────────────────────────────────────────────
 const FEATURE_DETAILS: Record<string, string> = {
   // Core actions
-  "Credits": "Credits are used for all actions — generation, edits, enhancements and more. Each action costs a different number of credits.",
+  "Credits": "Credits are used for all actions — generation and edits. Each action costs a different number of credits.",
   "Generate Thumbnail": "Create stunning thumbnails from just your video title in under 60 seconds.",
   "Edit Thumbnail": "Modify and refine your thumbnails with simple text instructions.",
-  "Enhance Thumbnail": "One-click 4K upscaling and quality enhancement — fixes lighting, text, and visuals automatically.",
 
   // Speed differentiator
-  "Parallel Generations": "Generate, edit or enhance multiple thumbnails at the same time.",
+  "Parallel Generations": "Generate or edit multiple thumbnails at the same time.",
 
   // Personalization & creative power
   "Custom Faces": "Add your own face into any thumbnail for an authentic, personal look.",
@@ -67,7 +67,6 @@ const ALL_FEATURES: string[] = [
   "Credits",
   "Generate Thumbnail",
   "Edit Thumbnail",
-  "Enhance Thumbnail",
   "Custom Faces",
   "Custom Styles",
   "Advanced Instructions",
@@ -90,7 +89,7 @@ const ALL_FEATURES: string[] = [
 const FAQS = [
   {
     q: "How do credits work?",
-    a: "Each thumbnail generation uses 3 credits. Edits and enhancements use 1 credit each. Unused credits roll over month to month on yearly plans.",
+    a: "Each thumbnail generation uses 3 credits. Edits use 1 credit each. Unused credits roll over month to month on yearly plans.",
   },
   {
     q: "Can I cancel anytime?",
@@ -124,18 +123,21 @@ const PricingPlans = () => {
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const [upgradePreviewData, setUpgradePreviewData] = useState<any>(null);
   const [pendingUpgradePlan, setPendingUpgradePlan] = useState<any>(null);
+  const planRequest = useRef(false);
 
   const router = useRouter();
   const { status, data: session } = useSession();
   const toast = useToast();
 
   const handlePlanButtonClick = async (plan: any) => {
+    if (planRequest.current) return;
     if (status !== "authenticated") {
       router.push('/login');
       return;
     }
 
     const productId = billingCycle === 'monthly' ? plan.monthly.id : plan.yearly.id;
+    planRequest.current = true;
     let openedUpgradeModal = false;
 
     try {
@@ -144,7 +146,7 @@ const PricingPlans = () => {
 
       const planLevels: Record<string, number> = { "Basic": 1, "Plus": 2, "Pro": 3 };
       const user = session?.user;
-      const currentLevel = planLevels[user?.subscriptionPlan || ""] || 0;
+      const currentLevel = user?.subscriptionStatus === 'expired' ? 0 : planLevels[user?.subscriptionPlan || ""] || 0;
       const targetLevel = planLevels[plan.name] || 0;
 
       const isDowngrade = currentLevel > 0 && targetLevel < currentLevel;
@@ -162,7 +164,7 @@ const PricingPlans = () => {
         });
 
         if (response.data.success && response.data.data) {
-          setPendingUpgradePlan(plan);
+          setPendingUpgradePlan({ ...plan, quotedProductId: productId });
           setUpgradePreviewData(response.data.data);
           setIsUpgradeModalOpen(true);
           openedUpgradeModal = true;
@@ -181,6 +183,7 @@ const PricingPlans = () => {
       console.error("Plan action error:", error);
       toast.showError(error.response?.data?.message || "Failed to process request");
     } finally {
+      planRequest.current = false;
       setIsLoading(false);
       if (!openedUpgradeModal) {
         setSelectedPlan(null);
@@ -189,8 +192,9 @@ const PricingPlans = () => {
   };
 
   const handleConfirmUpgrade = async () => {
-    if (!pendingUpgradePlan || !upgradePreviewData) return;
-    const productId = billingCycle === 'monthly' ? pendingUpgradePlan.monthly.id : pendingUpgradePlan.yearly.id;
+    if (!pendingUpgradePlan || !upgradePreviewData) throw new Error("Your upgrade quote is no longer available. Please select the plan again.");
+    const productId = pendingUpgradePlan.quotedProductId;
+    if (!productId) throw new Error("Please select the plan again to refresh your upgrade quote.");
 
     try {
       const response = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/upgradeSubscription`, {
@@ -205,11 +209,10 @@ const PricingPlans = () => {
         toast.showSuccess("Subscription upgraded successfully! It may take a moment to reflect.");
         window.location.reload();
       } else {
-        toast.showError(response.data.message || "Upgrade failed.");
+        throw new Error(response.data.message || "Upgrade failed. Please try again.");
       }
     } catch (error: any) {
-      console.error("Upgrade confirmation error:", error);
-      toast.showError(error.response?.data?.message || "Failed to confirm upgrade.");
+      throw new Error(error.response?.data?.message || error.message || "Failed to confirm upgrade. Please try again.");
     }
   };
 
@@ -220,14 +223,13 @@ const PricingPlans = () => {
     {
       id: "basic",
       name: 'Basic',
-      monthly: { price: 9, id: "pdt_29gaEK10xqxVdT4jPDPJY", credits: 50 },
-      yearly: { price: 7, id: "pdt_d8QqZSJZlqMBI8Yz4s72E", credits: 600 },
+      monthly: { price: BASIC_PLAN_PRICING.monthlyUsd, id: "pdt_29gaEK10xqxVdT4jPDPJY", credits: 50 },
+      yearly: { price: BASIC_PLAN_PRICING.yearlyMonthlyUsd, id: "pdt_d8QqZSJZlqMBI8Yz4s72E", credits: 600 },
       thumbnails: 50,
       features: [
         "Credits",
         "Generate Thumbnail",
         "Edit Thumbnail",
-        "Enhance Thumbnail",
         "Custom Faces",
         "Custom Styles",
         "Custom Text on Thumbnail",
@@ -260,7 +262,6 @@ const PricingPlans = () => {
         "Credits",
         "Generate Thumbnail",
         "Edit Thumbnail",
-        "Enhance Thumbnail",
         "Parallel Generations",
         "Custom Faces",
         "Custom Styles",
@@ -341,12 +342,14 @@ const PricingPlans = () => {
                 />
                 <button
                   onClick={() => setBillingCycle('monthly')}
+                  aria-pressed={billingCycle === 'monthly'}
                   className={`relative z-10 px-6 py-2 text-sm font-medium transition-colors ${billingCycle === 'monthly' ? 'text-white' : 'text-gray-500'}`}
                 >
                   Monthly
                 </button>
                 <button
                   onClick={() => setBillingCycle('yearly')}
+                  aria-pressed={billingCycle === 'yearly'}
                   className={`relative z-10 px-6 py-2 text-sm font-medium transition-colors ${billingCycle === 'yearly' ? 'text-white' : 'text-gray-500'}`}
                 >
                   Yearly
@@ -384,9 +387,10 @@ const PricingPlans = () => {
             const user = session?.user;
             const userPlan = user?.subscriptionPlan;
             const planLevels: Record<string, number> = { "Basic": 1, "Plus": 2, "Pro": 3 };
-            const currentLevel = planLevels[userPlan || ""] || 0;
+            const expiredPlan = user?.subscriptionStatus === 'expired';
+            const currentLevel = expiredPlan ? 0 : planLevels[userPlan || ""] || 0;
             const targetLevel = planLevels[plan.name] || 0;
-            const isCurrentPlan = userPlan === plan.name;
+            const isCurrentPlan = userPlan === plan.name && !expiredPlan;
             const isUpgrade = currentLevel > 0 && targetLevel > currentLevel;
             const isDowngrade = currentLevel > 0 && targetLevel < currentLevel;
 
@@ -419,14 +423,14 @@ const PricingPlans = () => {
                 `}>
 
                   {isPopular && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-pink-600 to-rose-600 text-white text-[10px] font-bold uppercase tracking-widest rounded-full shadow-lg shadow-pink-600/40 flex items-center gap-1.5">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-pink-600 to-rose-600 text-white text-xs font-bold uppercase tracking-widest rounded-full shadow-lg shadow-pink-600/40 flex items-center gap-1.5">
                       <Zap className="w-3 h-3 fill-current" />
                       Most Popular
                     </div>
                   )}
 
                   {isBestValue && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-violet-600 to-blue-600 text-white text-[10px] font-bold uppercase tracking-widest rounded-full shadow-lg shadow-violet-600/40 flex items-center gap-1.5">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 bg-gradient-to-r from-violet-600 to-blue-600 text-white text-xs font-bold uppercase tracking-widest rounded-full shadow-lg shadow-violet-600/40 flex items-center gap-1.5">
                       <Star className="w-3 h-3 fill-current" />
                       Best Value
                     </div>
@@ -468,7 +472,7 @@ const PricingPlans = () => {
                         <motion.div
                           initial={{ opacity: 0, y: -4 }}
                           animate={{ opacity: 1, y: 0 }}
-                          className="mt-1.5 text-[11px] text-zinc-500 font-medium"
+                          className="mt-1.5 text-xs text-zinc-500 font-medium"
                         >
                           Billed{' '}
                           <span className="text-zinc-400 font-semibold">${price * 12}/yr</span>
@@ -477,7 +481,7 @@ const PricingPlans = () => {
                       <div className="text-sm mt-5  text-white tracking-tight">
                         Generate up to <span className=' text-pink-500'> {billingCycle === 'yearly' ? plan.thumbnails * 12 : plan.thumbnails} thumbnails </span>
 
-                        <div className="text-[11px] text-zinc-500 font-semibold uppercase mt-0.5 tracking-wider">
+                        <div className="text-xs text-zinc-500 font-semibold uppercase mt-0.5 tracking-wider">
                           {billingCycle === 'yearly' ? 'Per Year' : 'Per Month'}
                         </div>
                       </div>
@@ -489,6 +493,8 @@ const PricingPlans = () => {
                     <button
                       onClick={() => handlePlanButtonClick(plan)}
                       disabled={isLoading || isCurrentPlan || isDowngrade}
+                      aria-busy={isLoadingThis}
+                      aria-label={isCurrentPlan ? `${plan.name}: current plan` : isDowngrade ? `${plan.name}: contact support to switch` : expiredPlan && userPlan === plan.name ? `Renew ${plan.name}` : isUpgrade ? `Review upgrade to ${plan.name}` : `Choose ${plan.name}`}
                       className={`
                          w-full h-12 sm:h-13 rounded-2xl font-bold text-sm transition-all duration-300
                          flex items-center justify-center gap-2 my-6
@@ -508,7 +514,7 @@ const PricingPlans = () => {
                             <>Downgrade Unavailable</>
                           ) : (
                             <>
-                              {isUpgrade ? 'Upgrade Now' : (isPopular ? 'Start Creating' : 'Get Started')}
+                              {expiredPlan && userPlan === plan.name ? `Renew ${plan.name}` : isUpgrade ? 'Upgrade Now' : (isPopular ? 'Start Creating' : 'Get Started')}
                               <ArrowRight className="w-4 h-4" />
                             </>
                           )}
@@ -516,9 +522,12 @@ const PricingPlans = () => {
                       )}
                     </button>
 
+                    {isCurrentPlan && <Link href="/settings#billing" className="mb-5 -mt-3 inline-flex min-h-9 items-center justify-center rounded-lg text-xs font-medium text-white/55 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-pink-400">Manage billing</Link>}
+                    {isDowngrade && <Link href="/contact" className="mb-5 -mt-3 inline-flex min-h-9 items-center justify-center rounded-lg text-xs font-medium text-white/55 hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-pink-400">Contact support to switch plans</Link>}
+
                     {/* Features List with inline limits */}
                     <div className="space-y-3 flex-1">
-                      <p className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider mb-3">What's included</p>
+                      <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-3">What's included</p>
 
                       <TooltipProvider>
                         {ALL_FEATURES.map((feat, i) => {
@@ -534,7 +543,7 @@ const PricingPlans = () => {
                                   <X className="w-4 h-4 text-zinc-800" />
                                 )}
                               </div>
-                              <span className={`${isIncluded ? 'text-zinc-300' : 'line-through text-zinc-700'} flex-1 text-[13px]`}>
+                              <span className={`${isIncluded ? 'text-zinc-300' : 'line-through text-zinc-700'} flex-1 text-sm`}>
                                 {isIncluded && feat === "Credits" && (
                                   <span className="mr-1">{currentPlanData.credits}</span>
                                 )}
@@ -567,7 +576,7 @@ const PricingPlans = () => {
                     <div className="mt-5 text-center">
                       <Link
                         href="/pricing#credit-packs"
-                        className="text-[10px] text-zinc-500 hover:text-zinc-300 bg-white/[0.03] hover:bg-white/[0.06] px-3 py-1.5 rounded-lg inline-block border border-white/[0.04] hover:border-white/[0.1] transition-all duration-200"
+                        className="text-xs text-zinc-500 hover:text-zinc-300 bg-white/[0.03] hover:bg-white/[0.06] px-3 py-1.5 rounded-lg inline-block border border-white/[0.04] hover:border-white/[0.1] transition-all duration-200"
                       >
                         💡 Need more credits? Buy here →
                       </Link>
@@ -637,6 +646,8 @@ const PricingPlans = () => {
         onClose={() => {
           setIsUpgradeModalOpen(false);
           setSelectedPlan(null);
+          setPendingUpgradePlan(null);
+          setUpgradePreviewData(null);
         }}
         onConfirm={handleConfirmUpgrade}
         immediateCharge={upgradePreviewData?.immediate_charge}

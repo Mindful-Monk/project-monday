@@ -1,3 +1,5 @@
+import { assertProviderResponseAllowed } from '@/lib/imageProviderErrors';
+import { cleanVideoTitle } from "@/lib/thumbnailWorkspace";
 import axios from "axios";
 import OpenAI from "openai";
 
@@ -28,6 +30,7 @@ export interface GeneratePromptInput {
 export interface GeneratePromptOutput {
     prompt: string;
     category: string[];
+    videoTitle?: string;
 }
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
@@ -95,7 +98,8 @@ When style images are provided: reflect the visual patterns you observe.
 When reference images are provided: draw from that composition approach.
 
 IMPORTANT: Return ONLY a JSON object. No markdown, no explanation.
-Schema: { "prompt": "thumbnail description here", "category": ["category1"] }
+Also suggest one accurate, compelling YouTube video title under 70 characters in the language of the user input. The videoTitle is metadata, separate from any text drawn on the thumbnail. Do not invent claims.
+Schema: { "prompt": "thumbnail description here", "category": ["category1"], "videoTitle": "suggested video title" }
 Allowed categories: ${JSON.stringify(ALLOWED_CATEGORIES)}`;
 
 // ─── Clients ───────────────────────────────────────────────────────────────────
@@ -212,6 +216,7 @@ function parseOpenRouterResponse(content: string): GeneratePromptOutput {
         return {
             prompt: typeof raw.prompt === "string" ? raw.prompt : "",
             category: sanitizeCategories(raw.category),
+            videoTitle: cleanVideoTitle(raw.videoTitle) || undefined,
         };
     } catch (err) {
         console.error("Failed to parse OpenRouter response:", err, content);
@@ -235,6 +240,8 @@ async function generateWithText(brief: string): Promise<GeneratePromptOutput> {
             "Content-Type": "application/json"
         }
     });
+
+    assertProviderResponseAllowed(response.data);
 
     if (response.data.error) {
         throw new Error(`OpenRouter API error: ${response.data.error.message || JSON.stringify(response.data.error)}`);

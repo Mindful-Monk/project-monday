@@ -11,7 +11,6 @@ import {
 } from "lucide-react"
 import Sidebar from "@/components/Sidebar"
 import DynamicBackground from "@/components/DynamicBackground"
-import HeaderDashboard from "@/components/HeaderDashboard"
 import { motion, AnimatePresence } from "framer-motion"
 
 // ─── Thumbnail sizes ────────────────────────────────────────────────────────────
@@ -159,15 +158,15 @@ export default function ThumbnailDownloaderPage() {
     <div className="relative flex min-h-screen bg-[#08080A] overflow-x-hidden text-sm w-screen">
       <DynamicBackground />
 
-      <Sidebar>
-        <div className="flex-1 flex flex-col min-w-0 relative mb-20 min-h-screen">
-          <HeaderDashboard />
-
+      <Sidebar newAction={{ label: 'Download Another', disabled: isLoading || downloadingKey !== null, onClick: () => {
+        setUrl(''); setVideoId(null); setVideoTitle(''); setError(''); setAvailableSizes([]);
+      } }}>
+        <div className="flex-1 flex flex-col min-w-0 relative mb-20 min-h-full">
           <div className="md:mx-6 mx-3 relative">
             {/* ─── PAGE HEADER ─── */}
             <div className="text-center mt-12 md:mt-20 mb-8 md:mb-12 flex flex-col items-center">
               {/* Decorative top badge */}
-              {/* <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] mb-4 shadow-[0_0_15px_rgba(255,45,135,0.08)]">
+              {/* <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-extrabold tracking-wider uppercase bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] mb-4 shadow-[0_0_15px_rgba(255,45,135,0.08)]">
                 <Download className="w-3 h-3" />
                 <span>Thumbnail Extractor</span>
               </div> */}
@@ -199,7 +198,7 @@ export default function ThumbnailDownloaderPage() {
                         }
                       }}
                       placeholder="Paste a YouTube video link..."
-                      className="w-full text-sm md:text-base text-white bg-transparent border-none outline-none ring-0 shadow-none focus:ring-0 focus:border-none focus:outline-none px-1 md:px-2 py-2 md:py-3 placeholder:text-white/25"
+                      className="w-full text-base md:text-base text-white bg-transparent border-none outline-none ring-0 shadow-none focus:ring-0 focus:border-none focus:outline-none px-1 md:px-2 py-2 md:py-3 placeholder:text-white/25"
                     />
                   </div>
 
@@ -219,7 +218,7 @@ export default function ThumbnailDownloaderPage() {
                         <ImageIcon className="w-4 h-4" />
                       )}
                       {isLoading ? "Fetching..." : "Get Thumbnails"}
-                      <span className="flex items-center gap-0.5 bg-black/20 px-1.5 py-0.5 rounded-lg text-[10px] font-bold">
+                      <span className="flex items-center gap-0.5 bg-black/20 px-1.5 py-0.5 rounded-lg text-xs font-bold">
                         FREE
                       </span>
                     </button>
@@ -343,7 +342,7 @@ export default function ThumbnailDownloaderPage() {
                           >
                             <div className="flex items-center gap-3 min-w-0 flex-1">
                               {/* Numbered badge */}
-                              <span className="shrink-0 w-6 h-6 rounded-md bg-white/[0.04] flex items-center justify-center text-[10px] font-semibold text-zinc-500">
+                              <span className="shrink-0 w-6 h-6 rounded-md bg-white/[0.04] flex items-center justify-center text-xs font-semibold text-zinc-500">
                                 {i + 1}
                               </span>
 
@@ -352,7 +351,7 @@ export default function ThumbnailDownloaderPage() {
                                 <p className="text-white text-sm font-medium leading-snug">
                                   {size.label}
                                 </p>
-                                <p className="text-zinc-500 text-[11px] mt-0.5">
+                                <p className="text-zinc-500 text-xs mt-0.5">
                                   {size.description}
                                 </p>
                               </div>
@@ -360,7 +359,7 @@ export default function ThumbnailDownloaderPage() {
 
                             <div className="flex items-center gap-2 shrink-0">
                               {/* Dimensions badge */}
-                              <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border text-zinc-400 bg-white/5 border-white/10">
+                              <span className="text-xs font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md border text-zinc-400 bg-white/5 border-white/10">
                                 {size.width}×{size.height}
                               </span>
 
