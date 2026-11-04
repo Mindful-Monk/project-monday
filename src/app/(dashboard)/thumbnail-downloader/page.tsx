@@ -9,9 +9,11 @@ import {
   ArrowRight,
   Loader2,
 } from "lucide-react"
+import { extractVideoId } from '@/lib/youtube';
 import Sidebar from "@/components/Sidebar"
 import DynamicBackground from "@/components/DynamicBackground"
 import { motion, AnimatePresence } from "framer-motion"
+import hero from "@/components/ToolHero.module.css"
 
 // ─── Thumbnail sizes ────────────────────────────────────────────────────────────
 
@@ -31,27 +33,6 @@ const THUMBNAIL_SIZES: ThumbnailSize[] = [
   { key: "mq", label: "Medium Quality", width: 320, height: 180, suffix: "mqdefault", description: "Smaller file size" },
   { key: "default", label: "Default", width: 120, height: 90, suffix: "default", description: "Smallest size" },
 ]
-
-// ─── Helpers ────────────────────────────────────────────────────────────────────
-
-function extractVideoId(url: string): string | null {
-  try {
-    const parsed = new URL(url)
-    if (parsed.hostname.includes("youtube.com") && parsed.searchParams.has("v")) {
-      return parsed.searchParams.get("v")
-    }
-    const shortsMatch = parsed.pathname.match(/\/shorts\/([a-zA-Z0-9_-]{11})/)
-    if (shortsMatch) return shortsMatch[1]
-    if (parsed.hostname === "youtu.be") {
-      return parsed.pathname.slice(1).split("/")[0] || null
-    }
-    const embedMatch = parsed.pathname.match(/\/embed\/([a-zA-Z0-9_-]{11})/)
-    if (embedMatch) return embedMatch[1]
-  } catch {
-    return null
-  }
-  return null
-}
 
 // ─── Page ───────────────────────────────────────────────────────────────────────
 
@@ -165,14 +146,17 @@ export default function ThumbnailDownloaderPage() {
           <div className="md:mx-6 mx-3 relative">
             {/* ─── PAGE HEADER ─── */}
             <div className="text-center mt-12 md:mt-20 mb-8 md:mb-12 flex flex-col items-center">
-              {/* Decorative top badge */}
-              {/* <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-extrabold tracking-wider uppercase bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] mb-4 shadow-[0_0_15px_rgba(255,45,135,0.08)]">
-                <Download className="w-3 h-3" />
-                <span>Thumbnail Extractor</span>
-              </div> */}
-
-              <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight mb-3 md:mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-400 px-2 leading-tight">
-                Download any YouTube thumbnail.
+              <h1 className={hero.title}>
+                <span>Download</span>{' '}
+                <span className={hero.muted}>any YouTube</span>{' '}
+                <span className={hero.thumbnailCard}>
+                  <span className={hero.cardFace}>
+                    <span className={hero.accentText}>thumbnail.</span>
+                  </span>
+                  <span aria-hidden="true" className={hero.downloadBadge}>
+                    <Download />
+                  </span>
+                </span>
               </h1>
 
               <p className="text-zinc-500 text-xs sm:text-sm md:text-base max-w-md mx-auto font-medium leading-relaxed">

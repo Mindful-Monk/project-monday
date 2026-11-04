@@ -5,11 +5,12 @@ import User from '@/models/user.model';
 import { NextResponse } from 'next/server';
 import { ZodError } from 'zod';
 import mongoose from 'mongoose';
+import { RequestBodyError } from './requestBody';
 
 export async function communityViewer() {
   const session = await getServerSession(authOptions);
-  await dbConnect();
   if (!session?.user?.id) return null;
+  await dbConnect();
   const user = await User.findById(session.user.id).select('name isSuperUser');
   return user ? { id: user._id.toString(), name: user.name || 'Community member', admin: Boolean(user.isSuperUser) } : null;
 }
@@ -23,6 +24,7 @@ export const publicPostProjection = (viewerId?: string, detail = false) => ({
   ...(detail ? { comments: { $map: { input: '$comments', as: 'comment', in: { _id: '$$comment._id', authorName: '$$comment.authorName', body: '$$comment.body', isAdmin: '$$comment.isAdmin', createdAt: '$$comment.createdAt' } } } } : {}),
 });
 export function communityError(error: unknown) {
+  if (error instanceof RequestBodyError) return NextResponse.json({ message: error.message }, { status: error.status });
   if (error instanceof ZodError) return NextResponse.json({ message: error.issues[0].message }, { status: 400 });
   if (error instanceof SyntaxError) return NextResponse.json({ message: 'Invalid request body.' }, { status: 400 });
   console.error('Community request failed:', error);

@@ -1,3 +1,6 @@
+import dbConnect from '@/dbConnect/dbConnect';
+import { readJsonBody } from '@/lib/requestBody';
+import { assertRequestOrigin } from '@/lib/requestOrigin';
 import { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import Post from '@/models/communityPost.model';
@@ -6,10 +9,12 @@ import { communityViewer, communityError, publicPostProjection } from '@/lib/com
 
 type Context = { params: Promise<{ id: string }> };
 const missing = () => NextResponse.json({ message: 'Post not found.' }, { status: 404 });
-async function access(context: Context) {
+async function access(context: Context, requireUser = false) {
   const { id } = await context.params;
   const viewer = await communityViewer();
+  if (requireUser && !viewer) return { viewer, post: null };
   if (!/^[a-f\d]{24}$/i.test(id)) return { viewer, post: null };
+  await dbConnect();
   const post = await Post.findById(id).select('kind authorId');
   if (post?.kind === 'feedback' && !viewer?.admin && post.authorId.toString() !== viewer?.id) return { viewer, post: null };
   return { viewer, post };
@@ -24,10 +29,11 @@ export async function GET(_request: Request, context: Context) {
 }
 export async function PATCH(request: Request, context: Context) {
   try {
-    const { viewer, post } = await access(context);
+    const { viewer, post } = await access(context, true);
     if (!viewer) return NextResponse.json({ message: 'Sign in to participate.' }, { status: 401 });
     if (!post) return missing();
-    const data = actionSchema.parse(await request.json());
+    assertRequestOrigin(request);
+    const data = actionSchema.parse(await readJsonBody(request, 16_384));
     let result;
     if (data.action === 'vote') {
       if (post.kind !== 'feature') return NextResponse.json({ message: 'Only feature requests can be voted on.' }, { status: 400 });
@@ -50,11 +56,12 @@ export async function PATCH(request: Request, context: Context) {
     return NextResponse.json({ success: true });
   } catch (error) { return communityError(error); }
 }
-export async function DELETE(_request: Request, context: Context) {
+export async function DELETE(request: Request, context: Context) {
   try {
-    const { viewer, post } = await access(context);
+    const { viewer, post } = await access(context, true);
     if (!viewer?.admin) return NextResponse.json({ message: 'Administrator access required.' }, { status: 403 });
     if (!post) return missing();
+    assertRequestOrigin(request);
     await Post.deleteOne({ _id: post._id });
     return NextResponse.json({ success: true });
   } catch (error) { return communityError(error); }

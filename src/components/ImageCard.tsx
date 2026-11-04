@@ -56,7 +56,7 @@ const ImageCard: React.FC<ImageCardProps> = ({
                 }}
             >
                 <OptimizedImage
-                    src={image.compressedUrl}
+                    src={image.compressedUrl || image.url}
                     alt={image.videoTitle}
                     className="w-full block"
                     style={{ display: 'block' }}

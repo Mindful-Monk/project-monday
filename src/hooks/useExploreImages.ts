@@ -1,121 +1,88 @@
-import { useState, useCallback } from 'react';
-import { ImageData, ApiResponse } from '../types';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import type { ImageData, ApiResponse } from '@/types';
 
-export const useExploreImages = () => {
+interface GalleryFilters {
+    modelVersion?: string;
+    aspectRatio?: string;
+    includePerson?: string;
+    sortBy?: string;
+}
+
+/** Shared pagination with cancellation and protection against stale filter responses. */
+export const useExploreImages = (endpoint = '/api/getExploreImages') => {
     const [images, setImages] = useState<ImageData[]>([]);
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const activeRequest = useRef<{ key: string; controller: AbortController } | null>(null);
+
+    useEffect(() => () => {
+        activeRequest.current?.controller.abort();
+        activeRequest.current = null;
+    }, [endpoint]);
 
     const fetchImages = useCallback(async (
         pageNumber: number,
-        category: string = 'all',
-        search: string = '',
-        filters?: {
-            modelVersion?: string;
-            aspectRatio?: string;
-            includePerson?: string;
-            sortBy?: string;
-        }
+        category = 'all',
+        search = '',
+        filters?: GalleryFilters,
     ) => {
-        if (pageNumber > totalPages && totalPages > 1) return;
-
+        const query = new URLSearchParams({
+            page: String(pageNumber), category, search,
+            modelVersion: filters?.modelVersion || 'all',
+            aspectRatio: filters?.aspectRatio || 'all',
+            includePerson: filters?.includePerson || 'all',
+            sortBy: filters?.sortBy || 'newest',
+        });
+        const key = `${process.env.NEXT_PUBLIC_API_URL || ''}${endpoint}?${query}`;
+        if (activeRequest.current?.key === key) return;
+        activeRequest.current?.controller.abort();
+        const controller = new AbortController();
+        activeRequest.current = { key, controller };
         setLoading(true);
         setError(null);
 
         try {
-            const modelVer = filters?.modelVersion || 'all';
-            const aspect = filters?.aspectRatio || 'all';
-            const person = filters?.includePerson || 'all';
-            const sort = filters?.sortBy || 'newest';
-
-            const queryParams = new URLSearchParams({
-                page: String(pageNumber),
-                category,
-                search,
-                modelVersion: modelVer,
-                aspectRatio: aspect,
-                includePerson: person,
-                sortBy: sort,
-            });
-
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL || ''}/api/getExploreImages?${queryParams.toString()}`
-            );
-
-            if (!response.ok) {
-                throw new Error(`Failed to fetch images: ${response.status}`);
-            }
-
+            const response = await fetch(key, { signal: controller.signal, cache: 'no-store' });
+            if (!response.ok) throw new Error(`Failed to fetch images: ${response.status}`);
             const data: ApiResponse = await response.json();
-
-            // console.log("This is data recieved: ", data)
-
-            if (!data.success) {
-                throw new Error(data.message || 'Failed to fetch images');
-            }
+            if (!data.success) throw new Error(data.message || 'Failed to fetch images');
+            if (controller.signal.aborted || activeRequest.current?.controller !== controller) return;
 
             setTotalPages(data.pagination.totalPages);
-            setImages((prevImages) => {
-                const existingIds = new Set(prevImages.map(img => img._id));
-                const newImages = data.data.filter(img => !existingIds.has(img._id));
-                return [...prevImages, ...newImages];
+            setImages(previous => {
+                if (pageNumber === 1) return data.data;
+                const existingIds = new Set(previous.map(image => image._id));
+                return [...previous, ...data.data.filter(image => !existingIds.has(image._id))];
             });
-        } catch (err) {
-            const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred';
-            setError(errorMessage);
-            console.error('Error fetching images:', err);
+        } catch (error) {
+            if (!controller.signal.aborted && activeRequest.current?.controller === controller) {
+                setError(error instanceof Error ? error.message : 'Failed to fetch images');
+            }
         } finally {
-            setLoading(false);
+            if (activeRequest.current?.controller === controller) {
+                activeRequest.current = null;
+                setLoading(false);
+            }
         }
-    }, [totalPages]);
+    }, [endpoint]);
 
     const resetImages = useCallback(() => {
+        activeRequest.current?.controller.abort();
+        activeRequest.current = null;
         setImages([]);
         setPage(1);
         setTotalPages(1);
+        setLoading(false);
         setError(null);
     }, []);
 
-    // Patch a single image's like state in-place (used for optimistic updates)
     const updateImageLike = useCallback((imageId: string, liked: boolean, likeCount: number) => {
-        setImages(prev => prev.map(img =>
-            img._id === imageId
-                ? { ...img, isLikedByCurrentUser: liked, likeCount }
-                : img
-        ));
+        setImages(previous => previous.map(image => image._id === imageId
+            ? { ...image, isLikedByCurrentUser: liked, likeCount }
+            : image));
     }, []);
 
-    return {
-        images,
-        page,
-        totalPages,
-        loading,
-        error,
-        setPage,
-        fetchImages,
-        resetImages,
-        updateImageLike,
-        setError
-    };
-};
-
-export const useDownload = () => {
-    const handleDownload = useCallback(async (url: string, fileName?: string) => {
-        try {
-            // Use the server-side download proxy to bypass CORS and force download
-            const downloadUrl = `/api/download?url=${encodeURIComponent(url)}&filename=${encodeURIComponent(fileName || 'image')}`;
-            const link = document.createElement('a');
-            link.href = downloadUrl;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        } catch (error) {
-            console.error('Download proxy failed, falling back to direct open:', error);
-            window.open(url, '_blank', 'noopener,noreferrer');
-        }
-    }, []);
-
-    return { handleDownload };
+    return { images, page, totalPages, loading, error, setPage, fetchImages, resetImages, updateImageLike, setError };
 };

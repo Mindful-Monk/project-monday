@@ -1,0 +1,125 @@
+.title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: .3em .25em;
+    max-width: 100%;
+    margin: 0 0 16px;
+    padding: 16px 12px;
+    color: #f5f5f7;
+    font-size: clamp(26px, 4.2vw, 48px);
+    font-weight: 800;
+    letter-spacing: -.055em;
+    line-height: 1.25;
+}
+
+.muted { color: #d4d4d8; }
+
+.accentText {
+    color: #ff9ac5;
+    background: linear-gradient(110deg, #ffe0ed 5%, #ff9ac5 48%, #ff5a9f);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.clicked {
+    position: relative;
+    display: inline-block;
+    margin-inline: .04em .15em;
+    padding: .04em .08em .1em;
+    transform: rotate(-3deg);
+}
+
+.underline {
+    position: absolute;
+    right: 0;
+    bottom: -.06em;
+    width: 100%;
+    height: .23em;
+    color: #ff5a9f;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    pointer-events: none;
+}
+
+.clickRays {
+    position: absolute;
+    top: -.34em;
+    right: -.25em;
+    width: .55em;
+    height: .55em;
+    color: #ff9ac5;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    transform: rotate(18deg);
+    pointer-events: none;
+}
+
+.pointer {
+    position: absolute;
+    right: -.24em;
+    bottom: -.3em;
+    width: .48em;
+    height: .48em;
+    color: #ffd2e6;
+    fill: #ec4899;
+    stroke-width: 1.5;
+    filter: drop-shadow(0 2px 3px rgb(0 0 0 / 70%));
+    transform: rotate(-9deg);
+    pointer-events: none;
+}
+
+.thumbnailCard {
+    position: relative;
+    isolation: isolate;
+    display: inline-block;
+    margin: .05em .16em .08em .08em;
+    transform: rotate(-2deg);
+}
+
+.thumbnailCard::before,
+.thumbnailCard::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border: 1px solid rgb(255 108 170 / 25%);
+    border-radius: .2em;
+    background: #1b1019;
+    pointer-events: none;
+}
+
+.thumbnailCard::before { transform: translate(.04em, -.05em) rotate(5deg); }
+.thumbnailCard::after { transform: translate(-.03em, .05em) rotate(-4deg); }
+
+.cardFace {
+    display: block;
+    padding: .08em .28em .12em .22em;
+    border: 1px solid rgb(255 108 170 / 65%);
+    border-radius: .2em;
+    background: linear-gradient(135deg, #2d1525, #191118);
+    box-shadow: 0 8px 24px -12px rgb(255 45 135 / 30%);
+}
+
+.downloadBadge {
+    position: absolute;
+    right: -.22em;
+    bottom: -.28em;
+    display: grid;
+    place-items: center;
+    width: .78em;
+    height: .78em;
+    border: 2px solid #08080a;
+    border-radius: 50%;
+    background: #ff5a9f;
+    color: #260c19;
+    box-shadow: 0 3px 8px rgb(0 0 0 / 35%);
+    transform: rotate(2deg);
+    pointer-events: none;
+}
+
+.downloadBadge > svg { width: 58%; height: 58%; stroke-width: 2.3; }

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import sharp from 'sharp';
+import { validateInlineImage } from './inlineImage';
 import { formSchema } from './api/thumbnailGenerateApi';
 import { savedGenerationSchema } from './projectValidation';
 import { readProjectBody } from './projectRoute';
@@ -41,14 +41,6 @@ export async function validateInputImages(images: string[]) {
       try { downloadImageUrl(image); } catch { throw new ProjectError('This image source is not supported. Upload the image to your library first.', 400); }
       continue;
     }
-    if (image.length > 14 * 1024 * 1024) throw new ProjectError('Each image must be 10 MB or smaller.', 413);
-    const match = image.match(/^data:image\/(?:png|jpeg|jpg|webp);base64,([A-Za-z0-9+/]+={0,2})$/);
-    if (!match) throw new ProjectError('Upload a JPG, PNG or WebP image.', 400);
-    const buffer = Buffer.from(match[1], 'base64');
-    if (!buffer.length || buffer.length > 10 * 1024 * 1024) throw new ProjectError('Each image must be 10 MB or smaller.', 413);
-    try {
-      const metadata = await sharp(buffer, { limitInputPixels: 40_000_000 }).metadata();
-      if (!['jpeg', 'png', 'webp'].includes(metadata.format || '') || !metadata.width || !metadata.height) throw new Error('Unsupported image');
-    } catch { throw new ProjectError('This image is invalid or too large to process. Use JPG, PNG or WebP.', 400); }
+    await validateInlineImage(image);
   }
 }

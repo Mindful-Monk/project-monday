@@ -5,13 +5,15 @@ import User from "@/models/user.model";
 import { authOptions } from "../../auth/[...nextauth]/options";
 import { ThumbnailProject, ProjectEntry } from '@/models/thumbnailProject.model';
 import { deleteAccountUploads } from '@/lib/uploadService';
+import { assertRequestOrigin } from '@/lib/requestOrigin';
+import { RequestBodyError } from '@/lib/requestBody';
 
 export async function DELETE(req: NextRequest) {
   try {
     // Get authenticated user session with correct parameters for App Router
     const session = await getServerSession(authOptions);
     
-    if (!session || !session.user) {
+    if (!session?.user?.id) {
       return NextResponse.json(
         {
           message: "Unauthorized access",
@@ -21,6 +23,7 @@ export async function DELETE(req: NextRequest) {
       );
     }
     
+    assertRequestOrigin(req);
     const userId = session.user.id;
     
     // Connect to MongoDB
@@ -54,31 +57,23 @@ export async function DELETE(req: NextRequest) {
       { status: 200 }
     );
     
-    // Properly clear authentication cookies
-    response.cookies.set('next-auth.session-token', '', { 
-      maxAge: 0,
-      path: '/',
-      httpOnly: true,
-      sameSite: 'lax'
+    // NextAuth uses secure prefixes in HTTPS and may split a large session cookie.
+    const cookieNames = new Set([
+      'next-auth.session-token', 'next-auth.callback-url', 'next-auth.csrf-token',
+      '__Secure-next-auth.session-token', '__Secure-next-auth.callback-url', '__Host-next-auth.csrf-token',
+    ]);
+    for (const cookie of req.cookies.getAll()) {
+      if ([...cookieNames].some(name => cookie.name.startsWith(`${name}.`))) cookieNames.add(cookie.name);
+    }
+    for (const name of cookieNames) response.cookies.set(name, '', {
+      maxAge: 0, path: '/', httpOnly: true, sameSite: 'lax',
+      secure: name.startsWith('__Secure-') || name.startsWith('__Host-'),
     });
-    
-    response.cookies.set('next-auth.callback-url', '', {
-      maxAge: 0,
-      path: '/',
-      httpOnly: true,
-      sameSite: 'lax'
-    });
-    
-    response.cookies.set('next-auth.csrf-token', '', {
-      maxAge: 0,
-      path: '/',
-      httpOnly: true,
-      sameSite: 'lax'
-    });
-    
+
     return response;
     
   } catch (error) {
+    if (error instanceof RequestBodyError) return NextResponse.json({ success: false, message: error.message }, { status: error.status });
     console.error("Error deleting account:", error);
     return NextResponse.json(
       {

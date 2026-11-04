@@ -6,7 +6,7 @@ import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-m
 import { useSession } from 'next-auth/react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { AlertCircle, ImagePlus, Pencil, UploadCloud, X } from 'lucide-react';
+import { AlertCircle, ImagePlus, MousePointer2, Pencil, UploadCloud, X } from 'lucide-react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import studio from '@/components/thumbnail-generate/StudioComposer.module.css';
 import { useToast } from '@/context/ToastContext';
@@ -321,8 +321,16 @@ export default function ThumbnailWorkspace({ initial, onCreated }: { initial?: P
                 <LayoutGroup>
                     <AnimatePresence initial={false} mode="popLayout">
                     {emptyProject && !showingPreview && !generationBusy && !pending.length && <motion.div key="workspace-hero" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .2 }} className="text-center mt-12 md:mt-20 mb-8 md:mb-12 flex flex-col items-center">
-                        <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight mb-2.5 md:mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-400 px-2 leading-tight">
-                            AI Thumbnail Maker
+                        <h1 className={studio.heroTitle}>
+                            <span>AI</span>{' '}
+                            <span className={studio.heroThumbnail}>
+                                <span className={studio.heroThumbnailText}>Thumbnail</span>
+                                <span aria-hidden="true" className={studio.heroSelection}>
+                                    <span /><span /><span /><span />
+                                </span>
+                                <MousePointer2 aria-hidden="true" className={studio.heroCursor} />
+                            </span>{' '}
+                            <span>Maker</span>
                         </h1>
                     </motion.div>}
                     </AnimatePresence>

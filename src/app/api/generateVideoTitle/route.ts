@@ -1,3 +1,4 @@
+import { readJsonBody, RequestBodyError } from '@/lib/requestBody';
 import { getDailyToolLimit } from '@/lib/toolUsage';
 import { generationError } from '@/lib/humanizeError';
 import { assertProviderResponseAllowed } from '@/lib/imageProviderErrors';
@@ -65,7 +66,7 @@ export async function POST(request: NextRequest) {
     const dailyLimit = getDailyToolLimit();
     assertToolAllowance(user, dailyLimit);
     let body;
-    try { body = await request.json(); } catch { return NextResponse.json({ success: false, message: 'Enter a topic and choose your title settings again.' }, { status: 400 }); }
+    try { body = await readJsonBody(request, 32_768); } catch (error) { if (error instanceof RequestBodyError && error.status === 413) throw error; return NextResponse.json({ success: false, message: 'Enter a topic and choose your title settings again.' }, { status: 400 }); }
     const parsed = RequestSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ success: false, message: parsed.error.issues[0]?.path[0] === 'topic' ? 'Enter a topic between 1 and 5,000 characters.' : 'Choose a supported title style and between 1 and 15 titles.' }, { status: 400 });
     const { topic, style, count: titleCount } = parsed.data;
@@ -165,7 +166,8 @@ The "primary" is the #1 recommended title. The "variations" array contains ALL r
       primary: result.primary,
       variations: (result.variations || []).slice(0, titleCount - 1),
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    if (error instanceof RequestBodyError) return NextResponse.json({ success: false, message: error.message }, { status: error.status });
     if (error instanceof JobValidationError) return NextResponse.json({ success: false, message: error.message }, { status: error.statusCode });
     console.error("Title generation error:", error);
     const friendly = generationError(error);

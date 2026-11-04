@@ -1,3 +1,4 @@
+import { readJsonBody, RequestBodyError } from '@/lib/requestBody';
 import { getDailyToolLimit } from '@/lib/toolUsage';
 import { generationError } from '@/lib/humanizeError';
 import { assertProviderResponseAllowed } from '@/lib/imageProviderErrors';
@@ -17,7 +18,6 @@ const RequestSchema = z.object({
   count: z.number().int().min(1).max(50, "Count must be between 1 and 50").default(10),
   includeMetrics: z.boolean().default(true),
 });
-type RequestBody = z.infer<typeof RequestSchema>;
 
 // Zod schema for structured AI response
 const Keyword = z.object({
@@ -96,10 +96,11 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, error: "Keyword search is temporarily unavailable. Please try again later." }, { status: 500 });
     }
 
-    let requestData: Partial<RequestBody> = {};
+    let requestData: unknown = {};
     try {
-      requestData = await request.json();
-    } catch {
+      requestData = await readJsonBody(request, 8192);
+    } catch (error) {
+      if (error instanceof RequestBodyError && error.status === 413) throw error;
       return NextResponse.json({ success: false, error: 'Enter a topic and choose your keyword settings again.' }, { status: 400 });
     }
 
@@ -174,6 +175,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ success: true, data: responseData }, { status: 200 });
   } catch (err) {
+    if (err instanceof RequestBodyError) return NextResponse.json({ success: false, message: err.message, error: err.message }, { status: err.status });
     if (err instanceof JobValidationError) return NextResponse.json({ success: false, message: err.message, error: err.message }, { status: err.statusCode });
     console.error("API Error:", err);
     const friendly = generationError(err);

@@ -7,7 +7,7 @@ import { Sparkles, ArrowRight, ShieldCheck, CheckIcon, X, Users, CreditCard, Sta
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
-import { getCashfree } from '@/utils';
+import { getCashfree } from '@/lib/cashfreeClient';
 import { motion } from 'framer-motion';
 import {
   Tooltip,

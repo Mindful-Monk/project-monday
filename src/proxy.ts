@@ -14,11 +14,6 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(new URL("/thumbnail", request.url));
   }
 
-  // Redirect logged-in users away from homepage → tool
-  // if (token && url.pathname === "/") {
-  //   return NextResponse.redirect(new URL("/thumbnail", request.url));
-  // }
-
   // Redirect legacy /dashboard routes to the appropriate tool (preserving query params)
   if (url.pathname === "/dashboard" || url.pathname.startsWith("/dashboard/")) {
     const redirectUrl = new URL(request.url);
@@ -58,7 +53,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/",
     "/login",
     "/thumbnail/:path*",
     "/styles/:path*",

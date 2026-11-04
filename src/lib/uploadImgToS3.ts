@@ -1,7 +1,7 @@
-"use server";
-import { S3Client, PutObjectCommand, HeadBucketCommand } from "@aws-sdk/client-s3";
+import 'server-only';
+import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
 import { randomBytes } from "crypto";
-import sharp from "sharp";
+import sharp, { type Metadata } from "sharp";
 import { compressImageToTarget } from "./compressImage";
 import { performance } from "perf_hooks";
 
@@ -9,7 +9,7 @@ import { performance } from "perf_hooks";
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10MB
 const MIN_FILE_SIZE = 1024; // 1KB
 const ALLOWED_FORMATS = ['jpeg', 'jpg', 'png', 'webp', 'gif'] as const;
-const WEBP_QUALITY = parseInt('70');
+const WEBP_QUALITY = 70;
 const MAX_DIMENSION = 8192; // Max width/height
 const CACHE_CONTROL = 'max-age=31536000, immutable'; // 1 year with immutable
 
@@ -75,29 +75,6 @@ const s3 = new S3Client({
 
 const S3_BUCKET_NAME = process.env.AWS_S3_BUCKET!;
 const CLOUDFRONT_DOMAIN = process.env.CLOUDFRONT_DOMAIN!;
-
-// Health check for S3 connectivity
-// Only successful checks are cached (with a 5-minute TTL).
-// A failed check is never stored so the next request retries live.
-let s3HealthCheckCache: { result: true; expiresAt: number } | null = null;
-const S3_HEALTH_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
-
-const checkS3Connection = async (): Promise<boolean> => {
-  const now = Date.now();
-  if (s3HealthCheckCache && now < s3HealthCheckCache.expiresAt) {
-    return true; // cached healthy
-  }
-  try {
-    await s3.send(new HeadBucketCommand({ Bucket: S3_BUCKET_NAME }));
-    s3HealthCheckCache = { result: true, expiresAt: now + S3_HEALTH_CACHE_TTL_MS };
-    return true;
-  } catch (error) {
-    // Don't cache failures — next request will retry
-    s3HealthCheckCache = null;
-    console.error('S3 Health Check Failed:', error);
-    return false;
-  }
-};
 
 // Structured logging
 const log = {
@@ -184,12 +161,12 @@ const validateImageBuffer = async (buffer: Buffer, maxFileSize: number = MAX_FIL
 };
 
 // Process image with Sharp
-const processImage = async (buffer: Buffer): Promise<{
+const processImage = async (buffer: Buffer, maxFileSize: number): Promise<{
   originalBuffer: Buffer;
   webpBuffer: Buffer;
-  metadata: sharp.Metadata;
+  metadata: Metadata;
 }> => {
-  const metadata = await validateImageBuffer(buffer);
+  const metadata = await validateImageBuffer(buffer, maxFileSize);
 
   try {
     // Process WebP conversion
@@ -256,14 +233,8 @@ async function uploadImgToS3({
   });
 
   try {
-    // Health check
-    const isS3Healthy = await checkS3Connection();
-    if (!isS3Healthy) {
-      throw new ImageUploadError('Storage service unavailable', 'SERVICE_UNAVAILABLE', 503);
-    }
-
     // Process image
-    let { originalBuffer, webpBuffer, metadata } = await processImage(generatedImg);
+    let { originalBuffer, webpBuffer, metadata } = await processImage(generatedImg, maxFileSize);
 
     // Compress original image if needed (ensure < 2MB)
     originalBuffer = await compressImageToTarget(originalBuffer);
@@ -275,7 +246,8 @@ async function uploadImgToS3({
     // Generate filenames
     const baseName = generateSecureFilename();
     const originalKey = `${baseName}.${metadata.format}`;
-    const compressedKey = `${baseName}.webp`;
+    // Originals can also be WebP. A separate key prevents concurrent overwrites.
+    const compressedKey = `${baseName}-preview.webp`;
 
     // Parallel uploads for better performance
     const [originalImageUrl, compressedImageUrl] = await Promise.all([

@@ -11,15 +11,16 @@ export async function GET(
 ) {
   try {
     const session = await getServerSession(authOptions);
-    if (!session) {
+    if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: "Unauthorized" },
         { status: 401 }
       );
     }
 
-    await dbConnect();
     const { jobId } = await params;
+    if (!/^[a-f\d]{24}$/i.test(jobId)) return NextResponse.json({ success: false, message: 'Invalid job ID' }, { status: 400 });
+    await dbConnect();
     const userId = session.user.id;
 
     let job = await Job.findById(jobId);

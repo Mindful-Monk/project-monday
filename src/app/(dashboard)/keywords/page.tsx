@@ -18,6 +18,7 @@ import { useSession } from 'next-auth/react';
 import { InsufficientCreditsMessage } from '@/components/InsufficientCreditsMessage';
 import { SubscriptionExpiredMessage } from '@/components/SubscriptionExpiredMessage';
 import { Skeleton } from '@/components/ui/skeleton';
+import hero from './KeywordsHero.module.css';
 
 // Types
 interface Keyword {
@@ -413,14 +414,14 @@ const NeamXKeywordResearch: React.FC = () => {
                     <div className='md:mx-6 mx-3 relative'>
                         {/* ─── PAGE HEADER ─── */}
                         <div className="text-center mt-12 md:mt-20 mb-8 md:mb-12 flex flex-col items-center">
-                            {/* Decorative top badge */}
-                            {/* <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-extrabold tracking-wider uppercase bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] mb-4 shadow-[0_0_15px_rgba(255,45,135,0.08)]">
-                                <TrendingUp className="w-3 h-3" />
-                                <span>Keyword Researcher</span>
-                            </div> */}
-
-                            <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight mb-3 md:mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-400 px-2 leading-tight">
-                                Find keywords for your video.
+                            <h1 className={hero.title}>
+                                <span>Find</span>{' '}
+                                <span className={hero.searchTerm}>
+                                    <Search aria-hidden="true" className={hero.searchIcon} />
+                                    <span className={hero.keyword}>keywords</span>
+                                    <span aria-hidden="true" className={hero.caret} />
+                                </span>{' '}
+                                <span className={hero.ending}>for your video.</span>
                             </h1>
 
                             <p className="text-zinc-500 text-xs sm:text-sm md:text-base max-w-md mx-auto font-medium leading-relaxed">

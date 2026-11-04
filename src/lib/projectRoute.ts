@@ -2,6 +2,7 @@ import { getServerSession } from 'next-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { authOptions } from '@/app/api/auth/[...nextauth]/options';
 import { ProjectError } from './projectService';
+import { readRequestBody, RequestBodyError } from './requestBody';
 
 export async function projectUser(request: NextRequest, mutate = false) {
     const session = await getServerSession(authOptions);
@@ -21,21 +22,11 @@ export function projectRouteError(error: unknown) {
     return projectJson({ message: 'Could not save or load this project. Please try again.' }, 500);
 }
 /** Enforce the actual streamed size, including requests without Content-Length. */
-export async function readProjectBody(request: NextRequest, maxBytes: number) {
-    if (Number(request.headers.get('content-length')) > maxBytes) throw new ProjectError('Request is too large.', 413);
-    const reader = request.body?.getReader();
-    if (!reader) throw new ProjectError('Request body is required.');
-    const chunks: Uint8Array[] = []; let size = 0;
+export async function readProjectBody(request: Request, maxBytes: number) {
     try {
-        while (true) {
-            const { value, done } = await reader.read();
-            if (done) break;
-            size += value.byteLength;
-            if (size > maxBytes) { await reader.cancel(); throw new ProjectError('Request is too large.', 413); }
-            chunks.push(value);
-        }
-    } finally { reader.releaseLock(); }
-    const bytes = new Uint8Array(size); let offset = 0;
-    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
-    return bytes;
+        return await readRequestBody(request, maxBytes);
+    } catch (error) {
+        if (error instanceof RequestBodyError) throw new ProjectError(error.message, error.status);
+        throw error;
+    }
 }

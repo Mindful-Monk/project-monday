@@ -1,40 +1,11 @@
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import { ArrowDownToLine, X, AlertCircle, Loader2, Sparkles } from 'lucide-react';
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { ArrowDownToLine, X, AlertCircle, Loader2 } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import axios from 'axios';
 
-// Types
-interface ImageData {
-    _id: string;
-    compressedUrl: string;
-    url: string;
-    videoTitle: string;
-    createdAt: string;
-    textOnThumbnail?: string;
-    isTextOnThumbnail: string;
-    includePerson: string;
-    style: string;
-    aspectRatio: string;
-    customInstructions: string;
-    author: {
-        name: string;
-    };
-    showInExplore: boolean;
-    isPrivate: boolean;
-}
-
-interface Pagination {
-    currentPage: number;
-    totalPages: number;
-    totalItems: number;
-}
-
-interface ApiResponse {
-    message: string;
-    success: boolean;
-    data: ImageData[];
-    pagination: Pagination;
-}
+import type { ImageData } from '@/types';
+import { useExploreImages } from '@/hooks/useExploreImages';
+import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 
 // Optimized Image Component with lazy loading and error handling
 const OptimizedImage: React.FC<{
@@ -187,11 +158,9 @@ const ImageModal: React.FC<{
         });
     };
 
+    const { data: session } = useSession();
+    const isSuperUser = session?.user.isSuperUser;
     if (!isOpen) return null;
-
-
-     const { data: session } = useSession()
-        const isSuperUser = session?.user.isSuperUser
 
     return (
         <div
@@ -243,7 +212,7 @@ const ImageModal: React.FC<{
 
                         <div>
                             <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Author</h3>
-                            <p className="text-gray-900 dark:text-white">{image.author.name}</p>
+                            <p className="text-gray-900 dark:text-white">{image.author?.name || 'You'}</p>
                         </div>
 
                         <div>
@@ -277,10 +246,10 @@ const ImageModal: React.FC<{
                             <p className="text-gray-900 dark:text-white">{image.aspectRatio}</p>
                         </div>
 
-                        {image.customInstructions && (
+                        {image.customInstruction && (
                             <div>
                                 <h3 className="text-sm font-medium text-gray-500 dark:text-gray-400">Custom Instructions</h3>
-                                <p className="text-gray-900 dark:text-white">{image.customInstructions}</p>
+                                <p className="text-gray-900 dark:text-white">{image.customInstruction}</p>
                             </div>
                             
                         )}
@@ -303,7 +272,7 @@ const ImageModal: React.FC<{
                             const newValue = e.target.checked;
                     
                             try {
-                              const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL}/api/superUserActions/showInExplore`, {
+                              const res = await axios.post(`${process.env.NEXT_PUBLIC_API_URL || ''}/api/superUserActions/showInExplore`, {
                                   imageId: image._id,
                                   showInExplore: newValue,
                               });
@@ -375,86 +344,11 @@ const MasonryGrid: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
 // Main Component
 const ExploreImages: React.FC = () => {
-    const [images, setImages] = useState<ImageData[]>([]);
-    const [page, setPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const { images, page, totalPages, loading, error, setPage, fetchImages, setError } = useExploreImages('/api/superUserActions/getExploreImages');
     const [selectedImage, setSelectedImage] = useState<ImageData | null>(null);
-    const loaderRef = useRef<HTMLDivElement>(null);
-    const observerRef = useRef<IntersectionObserver | null>(null);
+    const { loaderRef } = useIntersectionObserver({ loading, page, totalPages, onIntersect: () => setPage(previous => previous + 1), rootMargin: '3000px' });
 
-    const fetchImages = useCallback(async (pageNumber: number) => {
-        if (pageNumber > totalPages && totalPages > 1) return;
-
-        setLoading(true);
-        setError(null);
-
-        try {
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL || '/api'}/api/superUserActions/getExploreImages?page=${pageNumber}`
-            );
-
-            if (!response.ok) {
-                throw new Error(`Failed to fetch images: ${response.status}`);
-            }
-
-            const data: ApiResponse = await response.json();
-
-            if (!data.success) {
-                throw new Error(data.message || 'Failed to fetch images');
-            }
-
-            setTotalPages(data.pagination.totalPages);
-            setImages((prevImages) => {
-                const existingIds = new Set(prevImages.map(img => img._id));
-                const newImages = data.data.filter(img => !existingIds.has(img._id));
-                return [...prevImages, ...newImages];
-            });
-        } catch (err) {
-            const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred';
-            setError(errorMessage);
-            console.error('Error fetching images:', err);
-        } finally {
-            setLoading(false);
-        }
-    }, [totalPages]);
-
-    // Initial fetch
-    useEffect(() => {
-        fetchImages(1);
-    }, []);
-
-    // Intersection Observer setup
-    useEffect(() => {
-        if (observerRef.current) observerRef.current.disconnect();
-
-        observerRef.current = new IntersectionObserver(
-            (entries) => {
-                const [entry] = entries;
-                if (entry.isIntersecting && !loading && page < totalPages) {
-                    setPage(prev => prev + 1);
-                }
-            },
-            { threshold: 0.1, rootMargin: '3000px' }
-        );
-
-        const currentLoader = loaderRef.current;
-        if (currentLoader && observerRef.current) {
-            observerRef.current.observe(currentLoader);
-        }
-
-        return () => {
-            if (observerRef.current) observerRef.current.disconnect();
-        };
-    }, [loading, page, totalPages]);
-
-    // Fetch new page
-    useEffect(() => {
-        if (page > 1) {
-            fetchImages(page);
-        }
-    }, [page, fetchImages]);
+    useEffect(() => { void fetchImages(page); }, [page, fetchImages]);
 
     const handleDownload = useCallback(async (url: string, fileName?: string) => {
         try {
@@ -472,8 +366,6 @@ const ExploreImages: React.FC = () => {
             console.error('Download failed:', error);
         }
     }, []);
-
-    const memoizedImages = useMemo(() => images, [images]);
 
     if (error && images.length === 0) {
         return (
@@ -503,11 +395,12 @@ const ExploreImages: React.FC = () => {
                 </h1>
 
                 <MasonryGrid>
-                    {memoizedImages.map((image) => (
+                    {images.map((image) => (
                         <div key={image._id} className="mb-4 group">
                             <div className="relative">
                                 <OptimizedImage
-                                    src={image.compressedUrl}
+                                    key={image.compressedUrl || image.url}
+                                    src={image.compressedUrl || image.url}
                                     alt={image.videoTitle}
                                     className="cursor-pointer w-full shadow-md overflow-hidden rounded-sm"
                                     onClick={() => setSelectedImage(image)}
@@ -516,7 +409,7 @@ const ExploreImages: React.FC = () => {
 
                             <div className="flex justify-between items-center mt-2 px-2">
                                 <span className="text-sm text-gray-600 dark:text-gray-400 truncate">
-                                    {image.author.name}
+                                    {image.author?.name || 'You'}
                                 </span>
                                 <button
                                     onClick={(e) => {

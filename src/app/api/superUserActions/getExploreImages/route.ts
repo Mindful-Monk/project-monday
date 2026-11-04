@@ -2,6 +2,9 @@ import dbConnect from "@/dbConnect/dbConnect";
 import { NextResponse } from "next/server";
 import GeneratedImage from "@/models/generatedImage.model";
 import User from "@/models/user.model";
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../../auth/[...nextauth]/options';
+import { galleryPage } from '@/lib/galleryQuery';
 
 interface Pagination {
   currentPage: number;
@@ -12,14 +15,21 @@ interface Pagination {
 
 export async function GET(request: Request) {
   try {
-    await dbConnect();
-
+    const session = await getServerSession(authOptions);
+    if (!session?.user?.isSuperUser) {
+      return NextResponse.json({ success: false, message: 'Forbidden – Not a superuser' }, { status: 403, headers: { 'Cache-Control': 'private, no-store' } });
+    }
     const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1", 10); // Default to page 1
+    const parsedPage = galleryPage(searchParams);
+    if (!parsedPage.success) {
+      return NextResponse.json({ success: false, message: 'Invalid page' }, { status: 400 });
+    }
+    const page = parsedPage.data;
+    await dbConnect();
     const limit = 36; // Number of images per page
     const skip = (page - 1) * limit; // Calculate how many documents to skip
     
-    const images = await GeneratedImage.aggregate([
+    const [images, totalImages] = await Promise.all([GeneratedImage.aggregate([
       { $sort: { createdAt: -1 } },
       { $skip: skip },
       { $limit: limit },
@@ -47,12 +57,11 @@ export async function GET(request: Request) {
     },
     {
         $project: { // Remove the temporary authorDetails array if desired
-            authorDetails: 0 // Exclude this field
+            authorDetails: 0, // Exclude this field
+            likedBy: 0,
         }
     }
-    ]);
-
-    const totalImages = await GeneratedImage.countDocuments({});
+    ]), GeneratedImage.countDocuments({})]);
     
     const paginationData: Pagination = {
       currentPage: page,
@@ -67,15 +76,14 @@ export async function GET(request: Request) {
         data: images,
         pagination: paginationData,
       },
-      { status: 200 }
+      { status: 200, headers: { 'Cache-Control': 'private, no-store' } }
     );
 
   } catch (error) {
     console.error("Error fetching images:", error);
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
     return NextResponse.json(
       {
-        message: `Error fetching images: ${errorMessage}`,
+        message: 'Error fetching images',
         success: false,
       },
       { status: 500 } // Changed to 500 for server-side errors

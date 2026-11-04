@@ -7,37 +7,34 @@ import Style from "@/models/style.model";
 import User from "@/models/user.model";
 import uploadImgToS3 from "@/lib/uploadImgToS3";
 import mongoose from "mongoose";
-import { ownedUploadUrls } from '@/lib/uploadService';
+import { readStyleCreation, validateStyleImages } from '@/lib/styleValidation';
+import { PLAN_STYLE_LIMITS, STYLE_CREDIT_COST } from '@/lib/stylePolicy';
+import { RequestBodyError } from '@/lib/requestBody';
+import { assertRequestOrigin } from '@/lib/requestOrigin';
+import { galleryPage } from '@/lib/galleryQuery';
 import { ProjectError } from '@/lib/projectService';
 
 const PAGE_SIZE = 24;
-
-/** Style limit per subscription plan */
-const PLAN_STYLE_LIMITS: Record<string, number> = {
-    Free: 1,
-    Basic: 1,
-    Plus: 3,
-    Pro: 6,
-};
 
 /**
  * GET /api/styles?tab=mine|community&page=1
  */
 export async function GET(request: Request) {
     try {
-        await dbConnect();
-
         const session = await getServerSession(authOptions);
-        const userId = session?.user.id;
+        const userId = session?.user?.id;
 
         if (!userId) {
             return NextResponse.json({ success: false, message: "Not authenticated" }, { status: 401 });
         }
 
+        await dbConnect();
         const userObjectId = new mongoose.Types.ObjectId(userId);
         const { searchParams } = new URL(request.url);
         const tab = searchParams.get("tab") ?? "mine";
-        const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10));
+        const parsedPage = galleryPage(searchParams);
+        if (!parsedPage.success) return NextResponse.json({ success: false, message: 'Invalid page' }, { status: 400 });
+        const page = parsedPage.data;
         const skip = (page - 1) * PAGE_SIZE;
 
         let styles: any[];
@@ -93,15 +90,12 @@ export async function GET(request: Request) {
                 totalPages: Math.ceil(total / PAGE_SIZE),
                 totalItems: total,
             },
-        });
+        }, { headers: { 'Cache-Control': 'private, no-store' } });
     } catch (error) {
         console.error("GET /api/styles error:", error);
         return NextResponse.json({ success: false, message: "Failed to fetch styles" }, { status: 500 });
     }
 }
-
-/** Cost in purchased credits per style creation */
-const STYLE_CREDIT_COST = 5;
 
 /**
  * POST /api/styles
@@ -112,39 +106,16 @@ const STYLE_CREDIT_COST = 5;
  */
 export async function POST(request: Request) {
     try {
-        await dbConnect();
-
         const session = await getServerSession(authOptions);
         const userId = session?.user?.id;
         if (!userId) {
             return NextResponse.json({ success: false, message: "Not authenticated" }, { status: 401 });
         }
 
-        const body = await request.json();
-        const { name, description, images, isPublic, tags, category } = body as {
-            name: string;
-            description: string;
-            images: string[];
-            isPublic: boolean;
-            tags: string[];
-            category: string;
-        };
-
-        if (!name?.trim()) {
-            return NextResponse.json({ success: false, message: "Style name is required" }, { status: 400 });
-        }
-        if (!description?.trim()) {
-            return NextResponse.json({ success: false, message: "Style description is required" }, { status: 400 });
-        }
-        if (!Array.isArray(images) || images.length < 3 || images.length > 6) {
-            return NextResponse.json(
-                { success: false, message: "Upload between 3 and 6 images" },
-                { status: 400 }
-            );
-        }
-        const savedUrls = images.filter(image => typeof image === 'string' && image.startsWith('https://'));
-        try { await ownedUploadUrls(userId, savedUrls, 5 * 1024 * 1024); }
-        catch (error) { if (error instanceof ProjectError) return NextResponse.json({ success: false, message: error.message }, { status: error.status }); throw error; }
+        assertRequestOrigin(request);
+        const { name, description, images, isPublic, tags, category } = await readStyleCreation(request);
+        const savedUrls = await validateStyleImages(userId, images);
+        await dbConnect();
 
         // ── Plan-based style limit ─────────────────────────────────────────────
         const user = await User.findById(userId);
@@ -212,11 +183,11 @@ export async function POST(request: Request) {
             await saved.save({ session: billingSession });
             return NextResponse.json({ success: true, data: saved }, { status: 201 });
         });
-    } catch (error: any) {
-        if (error instanceof ProjectError) return NextResponse.json({ success: false, message: error.message }, { status: error.status });
+    } catch (error: unknown) {
+        if (error instanceof ProjectError || error instanceof RequestBodyError) return NextResponse.json({ success: false, message: error.message }, { status: error.status });
         console.error("POST /api/styles error:", error);
         return NextResponse.json(
-            { success: false, message: error.message ?? "Failed to create style" },
+            { success: false, message: "Failed to create style" },
             { status: 500 }
         );
     }
