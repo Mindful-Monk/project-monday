@@ -6,6 +6,8 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence, useScroll, useTransform } from 'framer-motion'
+import HeroHeadline from './HeroHeadline'
+import headlineStyles from './HeroHeadline.module.css'
 
 interface AvatarData {
   src: string
@@ -224,6 +226,7 @@ const HeroSection: React.FC = () => {
     >
       {/* ── Background ── */}
       <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
+        <div className={headlineStyles.grid} />
         <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1200px] h-[600px] bg-[radial-gradient(ellipse_at_center,_#FF2D87_0%,_transparent_70%)] opacity-[0.06]" />
         <div className="absolute inset-0 opacity-[0.03] bg-[url('/noise.png')] bg-repeat" />
       </div>
@@ -270,16 +273,7 @@ const HeroSection: React.FC = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
         >
-          <h1
-            id="hero-heading"
-            className="text-5xl min-[360px]:text-6xl sm:text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter mb-4 md:mb-5 leading-[1.05]"
-          >
-            Viral Thumbnails
-            <br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF2D87] to-[#FF4D9E]">
-              in Seconds
-            </span>
-          </h1>
+          <HeroHeadline />
         </motion.div>
 
         {/* 3 ─ Subhead — */}
@@ -287,11 +281,12 @@ const HeroSection: React.FC = () => {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.35 }}
-          className="text-xs sm:text-lg md:text-xl text-gray-400 max-w-2xl mx-auto mb-6 md:mb-10 leading-relaxed px-2 sm:px-0"
+          className="text-sm sm:text-lg md:text-xl text-gray-400 max-w-3xl mx-auto mb-6 md:mb-10 leading-relaxed px-2 sm:px-0"
         >
-          Just type your video title and get viral
-          <br />
-          thumbnails in 60 seconds.
+          {/* You bring the idea. We make it impossible to scroll past. */}
+          Your next thumbnail, ready in 60 seconds.
+          {/* <br className="hidden sm:block" />{' '}
+          <span className="text-[#e8e1e5]">Your next thumbnail, ready in 60 seconds.</span> */}
         </motion.p>
 
         {/* 4 ─ PRODUCT IN HERO — input box + generate CTA / Result */}

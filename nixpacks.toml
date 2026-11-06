@@ -1,0 +1,4 @@
+# Nixpacks selects npm 9 for lockfileVersion 3, including locks made by npm 11.
+# Use the project's npm version for dependency resolution and lock validation.
+[phases.install]
+cmds = ["npx --yes npm@11.20.0 ci"]
