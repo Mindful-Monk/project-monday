@@ -5,6 +5,7 @@ import User from "@/models/user.model";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/options";
 import mongoose from "mongoose";
+import { escapeSearch, galleryQuerySchema } from '@/lib/galleryQuery';
 
 interface Pagination {
   currentPage: number;
@@ -15,6 +16,13 @@ interface Pagination {
 
 export async function GET(request: Request) {
   try {
+    const { searchParams } = new URL(request.url);
+    const parsed = galleryQuerySchema.safeParse(Object.fromEntries(searchParams));
+    if (!parsed.success) {
+      return NextResponse.json({ message: 'Invalid gallery filters or page. Search must be 200 characters or fewer.', success: false }, { status: 400 });
+    }
+    const { page, category, search, modelVersion, aspectRatio, includePerson, sortBy } = parsed.data;
+
     await dbConnect();
 
     // Optional auth — used to compute isLikedByCurrentUser
@@ -23,14 +31,6 @@ export async function GET(request: Request) {
       ? new mongoose.Types.ObjectId(session.user.id)
       : null;
 
-    const { searchParams } = new URL(request.url);
-    const page = parseInt(searchParams.get("page") || "1", 10); // Default to page 1
-    const category = searchParams.get("category") || "all"; // Default to all
-    const search = searchParams.get("search") || ""; // Search term
-    const modelVersion = searchParams.get("modelVersion") || "all"; // Model version filter
-    const aspectRatio = searchParams.get("aspectRatio") || "all"; // Aspect ratio filter
-    const includePerson = searchParams.get("includePerson") || "all"; // Person filter
-    const sortBy = searchParams.get("sortBy") || "newest"; // Sort by filter
     const limit = 36; // Number of images per page
     const skip = (page - 1) * limit; // Calculate how many documents to skip
 
@@ -63,10 +63,11 @@ export async function GET(request: Request) {
     }
 
     if (search) {
+      const literalSearch = escapeSearch(search);
       const searchConditions = [
-        { videoTitle: { $regex: search, $options: "i" } },
-        { textOnThumbnail: { $regex: search, $options: "i" } },
-        { customInstruction: { $regex: search, $options: "i" } }
+        { videoTitle: { $regex: literalSearch, $options: "i" } },
+        { textOnThumbnail: { $regex: literalSearch, $options: "i" } },
+        { customInstruction: { $regex: literalSearch, $options: "i" } }
       ];
 
       if (queryFilter.$or) {
@@ -82,7 +83,7 @@ export async function GET(request: Request) {
 
     const sortOrder = sortBy === "oldest" ? 1 : -1;
 
-    const images = await GeneratedImage.aggregate([
+    const [images, totalImages] = await Promise.all([GeneratedImage.aggregate([
       { $match: queryFilter },
       { $sort: { pinnedOrder: -1, createdAt: sortOrder } },
       { $skip: skip },
@@ -119,9 +120,7 @@ export async function GET(request: Request) {
           likedBy: 0,  // Never expose full likedBy array to clients
         }
       }
-    ]);
-
-    const totalImages = await GeneratedImage.countDocuments(queryFilter);
+    ]), GeneratedImage.countDocuments(queryFilter)]);
 
     const paginationData: Pagination = {
       currentPage: page,
@@ -138,15 +137,14 @@ export async function GET(request: Request) {
         data: images,
         pagination: paginationData,
       },
-      { status: 200 }
+      { status: 200, headers: { 'Cache-Control': 'private, no-store' } }
     );
 
   } catch (error) {
     console.error("Error fetching images:", error);
-    const errorMessage = error instanceof Error ? error.message : "Unknown error occurred";
     return NextResponse.json(
       {
-        message: `Error fetching images: ${errorMessage}`,
+        message: 'Error fetching images',
         success: false,
       },
       { status: 500 } // Changed to 500 for server-side errors

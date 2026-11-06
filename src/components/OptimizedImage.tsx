@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
+import styles from './OptimizedImage.module.css';
 
-const OptimizedImage: React.FC<{
+interface OptimizedImageProps {
     src: string;
     alt: string;
     className?: string;
     onClick?: () => void;
     style?: React.CSSProperties;
-}> = ({ src, alt, className, onClick, style }) => {
+}
+
+const SourceImage: React.FC<OptimizedImageProps> = ({ src, alt, className, onClick, style }) => {
     const [isLoaded, setIsLoaded] = useState(false);
     const [hasError, setHasError] = useState(false);
 
@@ -26,19 +29,14 @@ const OptimizedImage: React.FC<{
             {/* Shimmer skeleton — visible while loading */}
             {!isLoaded && !hasError && (
                 <div
-                    className="absolute inset-0 rounded-xl bg-white/[0.04] border border-white/[0.06]"
-                    style={{
-                        backgroundImage:
-                            'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 50%, transparent 100%)',
-                        backgroundSize: '200% 100%',
-                        animation: 'shimmer 1.6s infinite linear',
-                    }}
+                    className={`${styles.shimmer} absolute inset-0 rounded-xl bg-white/[0.04] border border-white/[0.06]`}
+                    aria-hidden="true"
                 />
             )}
 
             {hasError ? (
-                <div className="flex items-center justify-center h-40 bg-white/[0.02] rounded-xl">
-                    <AlertCircle className="text-white/20" size={28} />
+                <div className="flex items-center justify-center h-40 bg-white/[0.02] rounded-xl" role="img" aria-label={`${alt || 'Image'} — preview unavailable`}>
+                    <AlertCircle className="text-white/20" size={28} aria-hidden="true" />
                 </div>
             ) : (
                 <img
@@ -48,19 +46,16 @@ const OptimizedImage: React.FC<{
                         isLoaded ? 'opacity-100' : 'opacity-0'
                     }`}
                     loading="lazy"
+                    decoding="async"
                     onLoad={() => setIsLoaded(true)}
                     onError={() => setHasError(true)}
                 />
             )}
-
-            <style>{`
-                @keyframes shimmer {
-                    0%   { background-position: -200% 0; }
-                    100% { background-position:  200% 0; }
-                }
-            `}</style>
         </div>
     );
 };
+
+// Reset load/error state when a card receives a different source.
+const OptimizedImage: React.FC<OptimizedImageProps> = props => <SourceImage key={props.src} {...props} />;
 
 export default OptimizedImage;

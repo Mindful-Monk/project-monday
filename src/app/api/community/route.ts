@@ -1,3 +1,6 @@
+import dbConnect from '@/dbConnect/dbConnect';
+import { readJsonBody } from '@/lib/requestBody';
+import { assertRequestOrigin } from '@/lib/requestOrigin';
 import { NextResponse } from 'next/server';
 import mongoose from 'mongoose';
 import Post from '@/models/communityPost.model';
@@ -10,6 +13,7 @@ export async function GET(request: Request) {
     const params = new URL(request.url).searchParams;
     const kind = params.get('kind') === 'feedback' ? 'feedback' : 'feature';
     if (kind === 'feedback' && !viewer) return NextResponse.json({ message: 'Sign in to view your feedback.' }, { status: 401 });
+    await dbConnect();
     const match: Record<string, unknown> = { kind };
     if (kind === 'feedback' && !viewer?.admin) match.authorId = new mongoose.Types.ObjectId(viewer!.id);
     const status = params.get('status');
@@ -32,7 +36,8 @@ export async function POST(request: Request) {
   try {
     const viewer = await communityViewer();
     if (!viewer) return NextResponse.json({ message: 'Sign in to submit a post.' }, { status: 401 });
-    const data = submissionSchema.parse(await request.json());
+    assertRequestOrigin(request);
+    const data = submissionSchema.parse(await readJsonBody(request, 16_384));
     const post = await Post.create({ ...data, rating: data.kind === 'feedback' ? data.rating : undefined, authorId: viewer.id, authorName: viewer.name, status: data.kind === 'feature' ? 'Under review' : 'New' });
     return NextResponse.json({ id: post._id }, { status: 201 });
   } catch (error) { return communityError(error); }

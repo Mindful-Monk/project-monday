@@ -1,26 +1,23 @@
-import mongoose from 'mongoose'
+import mongoose from 'mongoose';
 
-type ConnectionObejct={
-    isConnected?: number
-}
+// Share an in-flight connection across route handlers and development hot reloads.
+const databaseGlobal = globalThis as typeof globalThis & {
+  mongooseConnectionPromise?: Promise<typeof mongoose>;
+};
 
-const connection: ConnectionObejct = {}
+export default async function dbConnect(): Promise<void> {
+  if (mongoose.connection.readyState === 1) return;
 
-async function dbConnect() {
-  if(connection.isConnected){
-    console.log("Already connected to database")
-    return
-  }
+  const uri = process.env.MONGODB_URI;
+  if (!uri) throw new Error('MONGODB_URI is not configured.');
 
+  const pending = databaseGlobal.mongooseConnectionPromise ??= mongoose.connect(uri);
   try {
-   const db =  await mongoose.connect(process.env.MONGODB_URI || "", {})
-   connection.isConnected = db.connections[0].readyState
-   console.log("db connected successfully")
-
-  } catch (error) {
-    console.error("Failed to connect to database")
-    throw error
+    await pending;
+  } finally {
+    // A failed attempt must not prevent a later request from reconnecting.
+    if (databaseGlobal.mongooseConnectionPromise === pending) {
+      delete databaseGlobal.mongooseConnectionPromise;
+    }
   }
 }
-
-export default dbConnect

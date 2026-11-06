@@ -3,7 +3,7 @@ import { memo, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Check, Download, Pencil, Copy, CornerUpLeft, RotateCcw, TextCursorInput } from 'lucide-react';
-import { useDownload } from '@/hooks/useExploreImages';
+import { useDownload } from '@/hooks/useDownload';
 import { visibleWorkspaceResults, type WorkspaceResult, type WorkspaceSource } from '@/lib/thumbnailWorkspace';
 import type { JobError } from '@/hooks/useJobPolling';
 import GeneratingImageAnimation from '@/components/GeneratingImageAnimation';

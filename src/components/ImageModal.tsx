@@ -6,7 +6,7 @@ import { X, Download, Calendar, Layers, Crop, ChevronDown, ImageOff, Loader2 } f
 import { useSession } from 'next-auth/react';
 import type { ImageData } from '@/types';
 import SuperUserControls from './SuperUserControls';
-import { useDownload } from '@/hooks/useExploreImages';
+import { useDownload } from '@/hooks/useDownload';
 import LikeButton from './LikeButton';
 import styles from './ImageModal.module.css';
 

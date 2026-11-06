@@ -15,7 +15,7 @@ import { generateThumbnailMetadata } from "@/lib/(imageGenV3)/generateCategory";
 import { generationError, withGenerationError } from "@/lib/humanizeError";
 import sendGptFaceV4 from "@/lib/(imageGenV4)/sendGptFaceV4";
 import sendGptV4 from "@/lib/(imageGenV4)/sendGptV4";
-import { generatePromptV4Cloude } from "@/lib/(imageGenV4)/generatePromptV4Cloude";
+import { generatePromptV4Claude } from "@/lib/(imageGenV4)/generatePromptV4Claude";
 import sendGptFaceV4_mini from "@/lib/(imageGenV4_mini)/sendGptFaceV4_mini";
 import { generatePromptV4_mini } from "@/lib/(imageGenV4_mini)/generatePromptV4_mini";
 
@@ -64,7 +64,7 @@ export const generateThumbnail = inngest.createFunction(
                         ...await generateThumbnailMetadata(data),
                     }
                 } else if (modelVersion === "V4") {
-                    res = await generatePromptV4Cloude(data);
+                    res = await generatePromptV4Claude(data);
                 } else if (modelVersion === "V4_mini") {
                     res = await generatePromptV4_mini(data);
                 } else {

@@ -2,31 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/options";
 
-/**
- * Extract YouTube video ID from various URL formats.
- */
-function extractVideoId(url: string): string | null {
-    try {
-        const parsed = new URL(url);
-        // youtube.com/watch?v=ID
-        if (parsed.hostname.includes("youtube.com") && parsed.searchParams.has("v")) {
-            return parsed.searchParams.get("v");
-        }
-        // youtube.com/shorts/ID
-        const shortsMatch = parsed.pathname.match(/\/shorts\/([a-zA-Z0-9_-]{11})/);
-        if (shortsMatch) return shortsMatch[1];
-        // youtu.be/ID
-        if (parsed.hostname === "youtu.be") {
-            return parsed.pathname.slice(1).split("/")[0] || null;
-        }
-        // youtube.com/embed/ID
-        const embedMatch = parsed.pathname.match(/\/embed\/([a-zA-Z0-9_-]{11})/);
-        if (embedMatch) return embedMatch[1];
-    } catch {
-        return null;
-    }
-    return null;
-}
+import { extractVideoId } from '@/lib/youtube';
+import { readJsonBody, RequestBodyError } from '@/lib/requestBody';
+import { z } from 'zod';
+
+const requestSchema = z.object({ url: z.string().min(1).max(4096) });
 
 export async function POST(request: NextRequest) {
     const session = await getServerSession(authOptions);
@@ -35,21 +15,26 @@ export async function POST(request: NextRequest) {
     }
 
     try {
-        const body = await request.json();
-        const { url } = body;
-
-        if (!url || typeof url !== "string") {
+        const parsed = requestSchema.safeParse(await readJsonBody(request, 8192));
+        if (!parsed.success) {
             return NextResponse.json({ success: false, message: "URL is required" }, { status: 400 });
         }
 
-        const videoId = extractVideoId(url.trim());
+        const videoId = extractVideoId(parsed.data.url);
         if (!videoId) {
             return NextResponse.json({ success: false, message: "Invalid YouTube URL" }, { status: 400 });
         }
 
         // Use YouTube oEmbed API — no API key needed
         const oembedUrl = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`;
-        const res = await fetch(oembedUrl, { cache: "no-store" });
+        // Check the thumbnail in parallel with metadata; keep the fallback on failure.
+        const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+        const fallbackThumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+        const [res, hasMaxResolution] = await Promise.all([
+            fetch(oembedUrl, { cache: 'no-store', signal: AbortSignal.timeout(10_000), redirect: 'error' }),
+            fetch(thumbnailUrl, { method: 'HEAD', signal: AbortSignal.timeout(5000), redirect: 'error' })
+                .then(response => response.ok).catch(() => false),
+        ]);
 
         if (!res.ok) {
             return NextResponse.json(
@@ -61,21 +46,7 @@ export async function POST(request: NextRequest) {
         const data = await res.json();
         const title = data.title || "";
 
-        // YouTube thumbnail URLs (highest quality first)
-        const thumbnailUrl = `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
-        // Fallback: hqdefault if maxres doesn't exist
-        const fallbackThumbnailUrl = `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
-
-        // Check if maxres exists
-        let finalThumbnailUrl = fallbackThumbnailUrl;
-        try {
-            const thumbCheck = await fetch(thumbnailUrl, { method: "HEAD" });
-            if (thumbCheck.ok) {
-                finalThumbnailUrl = thumbnailUrl;
-            }
-        } catch {
-            // fallback is fine
-        }
+        const finalThumbnailUrl = hasMaxResolution ? thumbnailUrl : fallbackThumbnailUrl;
 
         return NextResponse.json({
             success: true,
@@ -83,7 +54,8 @@ export async function POST(request: NextRequest) {
             thumbnailUrl: finalThumbnailUrl,
             videoId,
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof RequestBodyError) return NextResponse.json({ success: false, message: error.message }, { status: error.status });
         console.error("fetchYoutubeTitle error:", error);
         return NextResponse.json(
             { success: false, message: "Failed to fetch video info" },

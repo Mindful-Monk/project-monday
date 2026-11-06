@@ -13,24 +13,15 @@ import UploadLibraryButton from '@/components/uploads/UploadLibraryButton'
 import { saveUploadFile } from '@/lib/api/uploads'
 import { UpgradePopup } from '@/components/UpgradePopup'
 
-/** Style limit per plan — must match server */
-export const PLAN_STYLE_LIMITS: Record<string, number> = {
-    Free: 1,
-    Basic: 1,
-    Plus: 3,
-    Pro: 6,
-}
-
-/** Credits deducted per style creation — must match server */
-const STYLE_CREDIT_COST = 5;
+import { PLAN_STYLE_LIMITS, STYLE_CREDIT_COST, STYLE_IMAGE_MAX_BYTES, STYLE_MIN_IMAGES, STYLE_MAX_IMAGES } from '@/lib/stylePolicy';
 
 // ─── Constants ──────────────────────────────────────────────────────────────────
 
 const VALID_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_FILE_SIZE_MB = 5
-const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
-const MIN_IMAGES = 3
-const MAX_IMAGES = 6
+const MAX_FILE_SIZE_BYTES = STYLE_IMAGE_MAX_BYTES
+const MIN_IMAGES = STYLE_MIN_IMAGES
+const MAX_IMAGES = STYLE_MAX_IMAGES
 
 // ─── Types ──────────────────────────────────────────────────────────────────────
 

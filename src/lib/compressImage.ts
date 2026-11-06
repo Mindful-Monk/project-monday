@@ -1,10 +1,5 @@
 import sharp from "sharp";
 
-interface CompressionResult {
-    buffer: Buffer;
-    info: sharp.OutputInfo;
-}
-
 const TARGET_SIZE_BYTES = 2 * 1024 * 1024; // 2MB
 const MIN_QUALITY = 40;
 const INITIAL_QUALITY = 80;
@@ -42,7 +37,6 @@ export async function compressImageToTarget(
         // Apply quality settings based on format
         switch (format) {
             case "jpeg":
-            case "jpg":
                 pipeline = pipeline.jpeg({ quality });
                 break;
             case "png":

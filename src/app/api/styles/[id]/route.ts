@@ -4,24 +4,25 @@ import { NextResponse } from "next/server";
 import { authOptions } from "@/app/api/auth/[...nextauth]/options";
 import Style from "@/models/style.model";
 import mongoose from "mongoose";
+import { assertRequestOrigin } from '@/lib/requestOrigin';
+import { RequestBodyError } from '@/lib/requestBody';
 
 /**
  * GET /api/styles/[id]
  * Retrieves a style by its ID if it is public, belongs to the user, or user is a superuser.
  */
 export async function GET(
-    _request: Request,
+    request: Request,
     context: { params: Promise<{ id: string }> }
 ) {
     try {
-        await dbConnect();
-
         const { id } = await context.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return NextResponse.json({ success: false, message: "Invalid style ID" }, { status: 400 });
         }
 
-        const style = await Style.findById(id);
+        await dbConnect();
+        const style = await Style.findById(id).select('-likedBy');
         if (!style) {
             return NextResponse.json({ success: false, message: "Style not found" }, { status: 404 });
         }
@@ -35,11 +36,11 @@ export async function GET(
             return NextResponse.json({ success: false, message: "Forbidden" }, { status: 403 });
         }
 
-        return NextResponse.json({ success: true, data: style });
-    } catch (error: any) {
+        return NextResponse.json({ success: true, data: style }, { headers: { 'Cache-Control': 'private, no-store' } });
+    } catch (error: unknown) {
         console.error("GET /api/styles/[id] error:", error);
         return NextResponse.json(
-            { success: false, message: error.message ?? "Failed to fetch style" },
+            { success: false, message: "Failed to fetch style" },
             { status: 500 }
         );
     }
@@ -50,18 +51,18 @@ export async function GET(
  * Deletes the style only if it belongs to the authenticated user.
  */
 export async function DELETE(
-    _request: Request,
+    request: Request,
     context: { params: Promise<{ id: string }> }
 ) {
     try {
-        await dbConnect();
-
         const session = await getServerSession(authOptions);
         const userId = session?.user?.id;
         if (!userId) {
             return NextResponse.json({ success: false, message: "Not authenticated" }, { status: 401 });
         }
 
+        assertRequestOrigin(request);
+        await dbConnect();
         const { id } = await context.params;
         if (!mongoose.Types.ObjectId.isValid(id)) {
             return NextResponse.json({ success: false, message: "Invalid style ID" }, { status: 400 });
@@ -80,10 +81,11 @@ export async function DELETE(
         await Style.findByIdAndDelete(id);
 
         return NextResponse.json({ success: true });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof RequestBodyError) return NextResponse.json({ success: false, message: error.message }, { status: error.status });
         console.error("DELETE /api/styles/[id] error:", error);
         return NextResponse.json(
-            { success: false, message: error.message ?? "Failed to delete style" },
+            { success: false, message: "Failed to delete style" },
             { status: 500 }
         );
     }

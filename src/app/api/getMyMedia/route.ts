@@ -3,32 +3,31 @@ import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 import { authOptions } from "../auth/[...nextauth]/options";
 import GeneratedImageModel from "@/models/generatedImage.model";
+import { galleryPage } from '@/lib/galleryQuery';
 
 export async function GET(request: Request) {
     try {
-        // Establish database connection
-        await dbConnect();
-
         // Get session and user ID
         const session = await getServerSession(authOptions);
-        const userId = session?.user.id;
+        const userId = session?.user?.id;
 
         if (!userId) {
-            throw new Error('User not authenticated');
+            return NextResponse.json({ success: false, message: 'User not authenticated' }, { status: 401 });
         }
 
         const {searchParams} =  new URL(request.url)
-        const page = parseInt(searchParams.get("page") || '1', 10) // Default to page 1
+        const parsedPage = galleryPage(searchParams);
+        if (!parsedPage.success) return NextResponse.json({ success: false, message: 'Invalid page' }, { status: 400 });
+        const page = parsedPage.data;
         const limit = 6;
         const skip = (page - 1) * limit
 
         // Fetch all images where userId matches the session user
-        const images = await GeneratedImageModel.find({ userId })
+        await dbConnect();
+        const [images, totalImages] = await Promise.all([GeneratedImageModel.find({ userId })
         .sort({ createdAt: -1 }) // Sort by recent (newest first)
         .skip(skip)
-        .limit(limit);
-
-        const totalImages = await GeneratedImageModel.countDocuments({ userId });
+        .limit(limit), GeneratedImageModel.countDocuments({ userId })]);
 
         return NextResponse.json(
             {
@@ -41,7 +40,7 @@ export async function GET(request: Request) {
                     totalItems: totalImages,
                   },
             },
-            { status: 200 } // Use 200 for successful data retrieval
+            { status: 200, headers: { 'Cache-Control': 'private, no-store' } }
         );
 
     } catch (error) {

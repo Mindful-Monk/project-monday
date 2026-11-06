@@ -8,20 +8,11 @@ import dbConnect from "@/dbConnect/dbConnect";
 import User from "@/models/user.model";
 import Style from "@/models/style.model";
 import mongoose from "mongoose";
-import { ownedUploadUrls } from '@/lib/uploadService';
+import { readStyleAnalysis, validateStyleImages } from '@/lib/styleValidation';
+import { PLAN_STYLE_LIMITS, STYLE_CREDIT_COST } from '@/lib/stylePolicy';
+import { RequestBodyError } from '@/lib/requestBody';
+import { assertRequestOrigin } from '@/lib/requestOrigin';
 import { ProjectError } from '@/lib/projectService';
-
-/** Style limit per subscription plan */
-const PLAN_STYLE_LIMITS: Record<string, number> = {
-    Free: 1,
-    Basic: 1,
-    Plus: 3,
-    Pro: 6,
-};
-
-/** Credits required to create a style — must match /api/styles/route.ts */
-const STYLE_CREDIT_COST = 5;
-
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -91,6 +82,9 @@ export async function POST(request: Request) {
             return NextResponse.json({ success: false, message: "Not authenticated" }, { status: 401 });
         }
 
+        assertRequestOrigin(request);
+        const { images } = await readStyleAnalysis(request);
+        const savedUrls = await validateStyleImages(session.user.id, images);
         await dbConnect();
         const user = await User.findById(session.user.id);
         if (!user) {
@@ -98,9 +92,6 @@ export async function POST(request: Request) {
         }
 
         // ── Plan-based style limit ─────────────────────────────────────────────
-        if (!user) {
-            return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
-        }
         const plan: string = user.subscriptionPlan || "Free";
         const limit = PLAN_STYLE_LIMITS[plan] ?? 1;
         const existingCount = await Style.countDocuments({ creatorId: new mongoose.Types.ObjectId(userId) });
@@ -127,20 +118,6 @@ export async function POST(request: Request) {
 
 
 
-        const body = await request.json();
-        const images: string[] = body.images ?? [];
-
-        if (!Array.isArray(images) || images.length < 1 || images.length > 3) {
-            return NextResponse.json(
-                { success: false, message: "Send 1 to 3 images for analysis" },
-                { status: 400 }
-            );
-        }
-
-        // Build content blocks: label + image for each
-        const savedUrls = images.filter(image => typeof image === 'string' && image.startsWith('https://'));
-        try { await ownedUploadUrls(session.user.id, savedUrls, 5 * 1024 * 1024); }
-        catch (error) { if (error instanceof ProjectError) return NextResponse.json({ success: false, message: error.message }, { status: error.status }); throw error; }
         const content: Anthropic.Messages.ContentBlockParam[] = [];
         content.push({
             type: "text",
@@ -192,10 +169,11 @@ export async function POST(request: Request) {
             success: true,
             name: suggestedName,
             description,
-            tags: Array.isArray(result.tags) ? result.tags.slice(0, 6) : [],
+            tags: Array.isArray(result.tags) ? result.tags.filter((tag: unknown) => typeof tag === 'string').slice(0, 6).map((tag: string) => tag.slice(0, 80)) : [],
             category: typeof result.category === "string" ? result.category : "other",
         });
-    } catch (error: any) {
+    } catch (error: unknown) {
+        if (error instanceof ProjectError || error instanceof RequestBodyError) return NextResponse.json({ success: false, message: error.message }, { status: error.status });
         console.error("POST /api/styles/analyze error:", error);
         const friendly = generationError(error);
         return NextResponse.json(

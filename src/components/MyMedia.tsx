@@ -1,36 +1,18 @@
 'use client'
-import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
-import { X, AlertCircle, Loader2, Sparkles, Search, ChevronDown } from 'lucide-react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { AlertCircle, Loader2, Search, ChevronDown } from 'lucide-react';
 import ImageModal from './ImageModal';
 import { ImageData } from '@/types';
 import MasonryGrid from './MasonryGrid';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
-import OptimizedImage from './OptimizedImage';
 import ImageCard from './ImageCard';
-import { useDownload } from '@/hooks/useExploreImages';
-
-interface Pagination {
-    currentPage: number;
-    totalPages: number;
-    totalItems: number;
-}
-
-interface ApiResponse {
-    message: string;
-    success: boolean;
-    data: ImageData[];
-    pagination: Pagination;
-}
+import { useExploreImages } from '@/hooks/useExploreImages';
+import { useDownload } from '@/hooks/useDownload';
 
 // Main Component
 const MyMedia: React.FC = () => {
-    const [images, setImages] = useState<ImageData[]>([]);
-    const [page, setPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const { images, page, totalPages, loading, error, setPage, fetchImages, setError } = useExploreImages('/api/getMyMedia');
     const [selectedImage, setSelectedImage] = useState<ImageData | null>(null);
-    const observerRef = useRef<IntersectionObserver | null>(null);
 
     const { handleDownload } = useDownload();
 
@@ -42,53 +24,7 @@ const MyMedia: React.FC = () => {
     });
 
 
-    const fetchImages = useCallback(async (pageNumber: number) => {
-        if (pageNumber > totalPages && totalPages > 1) return;
-
-        setLoading(true);
-        setError(null);
-
-        try {
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/getMyMedia?page=${pageNumber}`,
-            );
-
-            if (!response.ok) {
-                throw new Error(`Failed to fetch images: ${response.status}`);
-            }
-
-            const data: ApiResponse = await response.json();
-
-            if (!data.success) {
-                throw new Error(data.message || 'Failed to fetch images');
-            }
-
-            setTotalPages(data.pagination.totalPages);
-            setImages((prevImages) => {
-                const existingIds = new Set(prevImages.map(img => img._id));
-                const newImages = data.data.filter(img => !existingIds.has(img._id));
-                return [...prevImages, ...newImages];
-            });
-        } catch (err) {
-            const errorMessage = err instanceof Error ? err.message : 'An unknown error occurred';
-            setError(errorMessage);
-            console.error('Error fetching images:', err);
-        } finally {
-            setLoading(false);
-        }
-    }, [totalPages]);
-
-    // Initial fetch
-    useEffect(() => {
-        fetchImages(1);
-    }, []);
-
-    // Fetch new page
-    useEffect(() => {
-        if (page > 1) {
-            fetchImages(page);
-        }
-    }, [page, fetchImages]);
+    useEffect(() => { void fetchImages(page); }, [page, fetchImages]);
 
     const [searchQuery, setSearchQuery] = useState("");
     const [aspectRatioFilter, setAspectRatioFilter] = useState("all");

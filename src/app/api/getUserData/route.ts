@@ -6,10 +6,8 @@ import { authOptions } from '../auth/[...nextauth]/options';
 
 export async function GET() {
   try {
-    await dbConnect();
-
     const session = await getServerSession(authOptions); 
-    if (!session) {
+    if (!session?.user?.id) {
       return NextResponse.json(
         { success: false, message: "Unauthorized" },
         { status: 401 }
@@ -17,6 +15,7 @@ export async function GET() {
     }
 
     const userId = session.user.id;
+    await dbConnect();
     const user = await User.findById(userId).lean();
 
     if (!user) {
@@ -28,11 +27,12 @@ export async function GET() {
 
     return NextResponse.json(
       { success: true, message: "User fetched successfully", data: user },
-      { status: 200 }
+      { status: 200, headers: { 'Cache-Control': 'private, no-store' } }
     );
   } catch (error) {
+    console.error('Error fetching user data:', error);
     return NextResponse.json(
-      { success: false, message: "Error fetching user data", error },
+      { success: false, message: "Error fetching user data" },
       { status: 500 }
     );
   }

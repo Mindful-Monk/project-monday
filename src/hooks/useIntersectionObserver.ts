@@ -5,39 +5,26 @@ interface UseIntersectionObserverProps {
     page: number;
     totalPages: number;
     onIntersect: () => void;
+    rootMargin?: string;
 }
 
-export const useIntersectionObserver = ({
-    loading,
-    page,
-    totalPages,
-    onIntersect
-}: UseIntersectionObserverProps) => {
+export const useIntersectionObserver = ({ loading, page, totalPages, onIntersect, rootMargin = '800px' }: UseIntersectionObserverProps) => {
     const loaderRef = useRef<HTMLDivElement>(null);
-    const observerRef = useRef<IntersectionObserver | null>(null);
-
+    const callback = useRef(onIntersect);
+    useEffect(() => { callback.current = onIntersect; }, [onIntersect]);
     useEffect(() => {
-        if (observerRef.current) observerRef.current.disconnect();
-
-        observerRef.current = new IntersectionObserver(
-            (entries) => {
-                const [entry] = entries;
-                if (entry.isIntersecting && !loading && page < totalPages) {
-                    onIntersect();
-                }
-            },
-            { threshold: 0.1, rootMargin: '800px' }
-        );
-
-        const currentLoader = loaderRef.current;
-        if (currentLoader && observerRef.current) {
-            observerRef.current.observe(currentLoader);
-        }
-
-        return () => {
-            if (observerRef.current) observerRef.current.disconnect();
-        };
-    }, [loading, page, totalPages, onIntersect]);
-
+        const target = loaderRef.current;
+        if (!target || loading || page >= totalPages) return;
+        let triggered = false;
+        const observer = new IntersectionObserver(([entry]) => {
+            // Several entries can arrive before React commits the loading state.
+            if (entry?.isIntersecting && !triggered) {
+                triggered = true;
+                callback.current();
+            }
+        }, { threshold: 0.1, rootMargin });
+        observer.observe(target);
+        return () => { triggered = true; observer.disconnect(); };
+    }, [loading, page, totalPages, rootMargin]);
     return { loaderRef };
 };

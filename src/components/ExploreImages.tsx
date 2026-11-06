@@ -6,7 +6,8 @@ import { useParams, useRouter, usePathname } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import { ImageData } from '@/types';
-import { useDownload, useExploreImages } from '@/hooks/useExploreImages';
+import { useExploreImages } from '@/hooks/useExploreImages';
+import { useDownload } from '@/hooks/useDownload';
 import { useIntersectionObserver } from '@/hooks/useIntersectionObserver';
 import ImageModal from './ImageModal';
 import ImageCard from './ImageCard';
@@ -96,18 +97,17 @@ const ExploreImages: React.FC<{ presentation?: 'gallery' | 'showcase' }> = ({ pr
         }
     };
 
+    const queryKey = JSON.stringify([activeCategory, debouncedSearchQuery, filterOptions]);
+    const previousQuery = useRef(queryKey);
     useEffect(() => {
-        resetImages();
-        fetchImages(1, activeCategory, debouncedSearchQuery, filterOptions);
-    }, [activeCategory, debouncedSearchQuery, filterOptions]);
-
-    useEffect(() => {
-        if (page > 1) {
-            fetchImages(page, activeCategory, debouncedSearchQuery, filterOptions);
+        if (previousQuery.current !== queryKey) {
+            previousQuery.current = queryKey;
+            resetImages();
+            // Reset the page before requesting a newly selected set of filters.
+            if (page !== 1) return;
         }
-    }, [page, fetchImages, activeCategory, debouncedSearchQuery, filterOptions]);
-
-    const memoizedImages = useMemo(() => images, [images]);
+        void fetchImages(page, activeCategory, debouncedSearchQuery, filterOptions);
+    }, [page, queryKey, activeCategory, debouncedSearchQuery, filterOptions, fetchImages, resetImages]);
 
     const handleRetry = () => {
         setError(null);
@@ -167,7 +167,7 @@ const ExploreImages: React.FC<{ presentation?: 'gallery' | 'showcase' }> = ({ pr
                     <PopoverContent align="end" sideOffset={8} collisionPadding={12} aria-label="Search showcase" className="w-[min(320px,calc(100vw-24px))] rounded-xl border-white/10 bg-[#161619] p-2 shadow-2xl">
                         <div className="relative">
                             <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />
-                            <input ref={searchInput} type="search" aria-label="Search thumbnails" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Search thumbnails…" className="min-h-11 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] pl-9 pr-10 text-base text-white outline-none placeholder:text-white/35 focus-visible:border-pink-400/50 [&::-webkit-search-cancel-button]:appearance-none" />
+                            <input ref={searchInput} type="search" maxLength={200} aria-label="Search thumbnails" value={searchQuery} onChange={event => setSearchQuery(event.target.value)} placeholder="Search thumbnails…" className="min-h-11 w-full rounded-lg border border-white/[0.08] bg-white/[0.03] pl-9 pr-10 text-base text-white outline-none placeholder:text-white/35 focus-visible:border-pink-400/50 [&::-webkit-search-cancel-button]:appearance-none" />
                             {searchQuery && <button type="button" aria-label="Clear search" onClick={() => { setSearchQuery(''); searchInput.current?.focus(); }} className="absolute inset-y-0 right-0 inline-flex w-10 items-center justify-center rounded-lg text-white/45 hover:text-white focus-visible:outline-2 focus-visible:outline-pink-400"><X size={15} aria-hidden="true" /></button>}
                         </div>
                     </PopoverContent>
@@ -193,6 +193,7 @@ const ExploreImages: React.FC<{ presentation?: 'gallery' | 'showcase' }> = ({ pr
                                 <input
                                     type="text"
                                     placeholder="Search creations..."
+                                    maxLength={200}
                                     value={searchQuery}
                                     onChange={(e) => setSearchQuery(e.target.value)}
                                     className="w-full pl-10 pr-8 py-2 text-base font-medium rounded-full bg-white/[0.03] border border-white/[0.06] text-white placeholder-zinc-500 focus:outline-none focus:bg-white/[0.05] focus:border-[#FF2D87]/40 focus:ring-1 focus:ring-[#FF2D87]/20 transition-all duration-200"
@@ -385,7 +386,7 @@ const ExploreImages: React.FC<{ presentation?: 'gallery' | 'showcase' }> = ({ pr
                             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                         >
                             <MasonryGrid columns={columns}>
-                                {memoizedImages.map((image) => (
+                    {images.map((image) => (
                                     <ImageCard
                                         key={image._id}
                                         image={image}

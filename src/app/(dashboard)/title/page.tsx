@@ -11,6 +11,7 @@ import {
   ChevronDown,
   Crown,
   Gauge,
+  MousePointer2,
 } from "lucide-react"
 import Sidebar from "@/components/Sidebar"
 import DynamicBackground from "@/components/DynamicBackground"
@@ -20,6 +21,7 @@ import { useSession } from "next-auth/react"
 import axios from "axios"
 import { motion, AnimatePresence } from "framer-motion"
 import Link from "next/link"
+import hero from "@/components/ToolHero.module.css"
 
 interface TitleBreakdown {
   emotionalTrigger: string;
@@ -182,14 +184,19 @@ export default function VideoTitleGeneratorPage() {
           <div className="md:mx-6 mx-3 relative">
             {/* ─── PAGE HEADER ─── */}
             <div className="text-center mt-12 md:mt-20 mb-8 md:mb-12 flex flex-col items-center">
-              {/* Decorative top badge */}
-              {/* <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-extrabold tracking-wider uppercase bg-[#FF2D87]/10 border border-[#FF2D87]/20 text-[#FF2D87] mb-4 shadow-[0_0_15px_rgba(255,45,135,0.08)]">
-                <Sparkles className="w-3 h-3 text-[#FF2D87]" />
-                <span>Title Optimizer</span>
-              </div> */}
-
-              <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight mb-3 md:mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-400 px-2 leading-tight">
-                Write a title that gets clicked.
+              <h1 className={hero.title}>
+                <span>Write a title</span>{' '}
+                <span className={hero.muted}>that gets</span>{' '}
+                <span className={hero.clicked}>
+                  <span className={hero.accentText}>clicked.</span>
+                  <svg aria-hidden="true" className={hero.underline} viewBox="0 0 200 14" fill="none" preserveAspectRatio="none">
+                    <path d="M3 10C47 2 117 2 197 6M26 13C78 8 134 8 174 10" />
+                  </svg>
+                  <svg aria-hidden="true" className={hero.clickRays} viewBox="0 0 28 28" fill="none">
+                    <path d="M5 12 2 8M13 8V2M21 11l4-4" />
+                  </svg>
+                  <MousePointer2 aria-hidden="true" className={hero.pointer} />
+                </span>
               </h1>
 
               <p className="text-zinc-500 text-xs sm:text-sm md:text-base max-w-md mx-auto font-medium leading-relaxed">
