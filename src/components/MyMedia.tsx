@@ -99,7 +99,7 @@ const MyMedia: React.FC = () => {
 
 
                     <h1 className="text-2xl sm:text-3xl md:text-5xl font-extrabold tracking-tight mb-3 md:mb-4 text-transparent bg-clip-text bg-gradient-to-r from-white via-white to-gray-400 px-2 leading-tight">
-                        My Thumbnails
+                        My Generations
                     </h1>
 
 
@@ -114,7 +114,7 @@ const MyMedia: React.FC = () => {
                             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
                             <input
                                 type="text"
-                                placeholder="Search by video title..."
+                                placeholder="Search generations..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07] text-base text-white placeholder:text-zinc-600 focus:outline-none focus:border-[#FF2D87]/40 focus:ring-1 focus:ring-[#FF2D87]/20 transition-all"
@@ -206,8 +206,8 @@ const MyMedia: React.FC = () => {
                         <div className="w-12 h-12 rounded-full bg-white/[0.04] border border-white/[0.08] flex items-center justify-center text-zinc-500 mb-4">
                             <Search className="w-5 h-5 text-zinc-400" />
                         </div>
-                        <h3 className="text-white text-base font-semibold mb-1">No matching thumbnails</h3>
-                        <p className="text-zinc-500 text-sm max-w-xs mb-5">We couldn't find any thumbnails matching your search criteria. Try adjusting your filters.</p>
+                        <h3 className="text-white text-base font-semibold mb-1">No matching generations</h3>
+                        <p className="text-zinc-500 text-sm max-w-xs mb-5">No generations match your search. Try adjusting your filters.</p>
                         <button
                             onClick={() => {
                                   setSearchQuery("");
@@ -236,9 +236,9 @@ const MyMedia: React.FC = () => {
                 {loading ?
                     <div className="flex justify-center items-center py-8">
                         <Loader2 className="animate-spin mr-2" size={24} />
-                        <span>Loading thumbnails...</span>
+                        <span>Loading generations...</span>
                     </div> : images.length == 0 ? <div className="flex justify-center items-center py-8">
-                        <span className='text-gray-500/30 font-bold text-4xl'>Your generated thumbnails will show here...</span>
+                        <span className='text-gray-500/30 font-bold text-4xl'>Your generations will appear here.</span>
                     </div> : ""
 
                 }

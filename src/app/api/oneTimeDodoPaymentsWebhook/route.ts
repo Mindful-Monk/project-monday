@@ -1,4 +1,5 @@
 import { TOPUP_CREDITS } from '@/lib/paymentProducts';
+import { grantPurchasedCredits } from '@/lib/creditBalance';
 import { withDatabaseTransaction } from '@/lib/databaseTransaction';
 import { NextRequest, NextResponse } from "next/server";
 import User from "@/models/user.model";
@@ -121,7 +122,7 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      user.credits = (user.credits || 0) + credits;
+      grantPurchasedCredits(user, credits);
       user.customerId = customerId;
       await user.save({ session: billingSession });
 

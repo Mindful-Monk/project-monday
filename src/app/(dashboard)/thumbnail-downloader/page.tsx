@@ -10,29 +10,12 @@ import {
   Loader2,
 } from "lucide-react"
 import { extractVideoId } from '@/lib/youtube';
+import { THUMBNAIL_SIZES, type ThumbnailSize } from '@/lib/youtubeThumbnails';
 import Sidebar from "@/components/Sidebar"
 import DynamicBackground from "@/components/DynamicBackground"
 import { motion, AnimatePresence } from "framer-motion"
 import hero from "@/components/ToolHero.module.css"
 
-// ─── Thumbnail sizes ────────────────────────────────────────────────────────────
-
-interface ThumbnailSize {
-  key: string
-  label: string
-  width: number
-  height: number
-  suffix: string
-  description: string
-}
-
-const THUMBNAIL_SIZES: ThumbnailSize[] = [
-  { key: "maxres", label: "Max Resolution", width: 1280, height: 720, suffix: "maxresdefault", description: "Full HD — Best for downloads" },
-  { key: "sd", label: "Standard", width: 640, height: 480, suffix: "sddefault", description: "SD quality" },
-  { key: "hq", label: "High Quality", width: 480, height: 360, suffix: "hqdefault", description: "Good for web use" },
-  { key: "mq", label: "Medium Quality", width: 320, height: 180, suffix: "mqdefault", description: "Smaller file size" },
-  { key: "default", label: "Default", width: 120, height: 90, suffix: "default", description: "Smallest size" },
-]
 
 // ─── Page ───────────────────────────────────────────────────────────────────────
 

@@ -13,11 +13,13 @@ import ResultTitle from './ResultTitle';
 import studio from './StudioComposer.module.css';
 import type { SavedProjectEntry } from '@/lib/api/projects';
 import type { InlineEditOptions } from '@/lib/editDocument';
+import { getImagePreviewStyle } from '@/lib/imagePreviewLayout';
 
 const ResultImageEditor = dynamic(() => import('./ResultImageEditor'), { loading: () => <LoadingSkeleton variant="editor" label="Loading image editor…" /> });
 
 export interface PendingGeneration { id: string; title: string; aspectRatio: string; progress: number; type?: 'generate' | 'edit'; }
 interface Props {
+    generalImage?: boolean;
     results: WorkspaceResult[];
     generating?: PendingGeneration;
     pendingEdit?: PendingGeneration;
@@ -40,7 +42,7 @@ interface Props {
 const actionClass = studio.resultAction;
 const ease = [.22, 1, .36, 1] as const;
 
-const ResultCard = memo(function ResultCard({ result, pending, animateTitleIds, playedTitles, source, onJumpToSource, highlighted, latest, onEdit, onRegenerate, onReusePrompt, generationBusy, editingId, isEditing, editError, onDismissEditError, preparingEdit, userPlan }: Omit<Props, 'results' | 'generating' | 'pendingEdit' | 'pendingInlineEdit'> & { result: WorkspaceResult; pending?: PendingGeneration; playedTitles: Set<string>; source?: WorkspaceSource; onJumpToSource: (source: WorkspaceSource) => void; highlighted: boolean; latest: boolean }) {
+const ResultCard = memo(function ResultCard({ result, pending, animateTitleIds, playedTitles, source, onJumpToSource, highlighted, latest, onEdit, onRegenerate, onReusePrompt, generationBusy, editingId, isEditing, editError, onDismissEditError, preparingEdit, userPlan, generalImage }: Omit<Props, 'results' | 'generating' | 'pendingEdit' | 'pendingInlineEdit'> & { result: WorkspaceResult; pending?: PendingGeneration; playedTitles: Set<string>; source?: WorkspaceSource; onJumpToSource: (source: WorkspaceSource) => void; highlighted: boolean; latest: boolean }) {
     const [editing, setEditing] = useState(false);
     const [editorOpened, setEditorOpened] = useState(false);
     const [copied, setCopied] = useState(false);
@@ -54,8 +56,8 @@ const ResultCard = memo(function ResultCard({ result, pending, animateTitleIds, 
     const showEditor = editorOpened && (editing || busy);
     const imageReady = !pending && loadedUrl === result.compressedUrl;
     const imageFailed = !pending && failedUrl === result.compressedUrl;
-    const frameStyle = { aspectRatio: result.aspectRatio.replace(':', ' / '), maxWidth: result.aspectRatio === '9:16' ? 340 : result.aspectRatio === '1:1' ? 480 : undefined };
-    return <motion.article layout="position" initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration, ease }} id={`workspace-result-${result.id}`} className={studio.resultCard} tabIndex={-1} data-highlighted={highlighted || undefined} data-latest={latest && !pending || undefined} aria-label={pending ? result.type === 'edit' ? 'Editing thumbnail' : 'Generating thumbnail' : result.title} aria-busy={Boolean(pending)}>
+    const frameStyle = getImagePreviewStyle(result.aspectRatio);
+    return <motion.article layout="position" initial={{ opacity: 0, y: reduceMotion ? 0 : 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration, ease }} id={`workspace-result-${result.id}`} className={studio.resultCard} tabIndex={-1} data-highlighted={highlighted || undefined} data-latest={latest && !pending || undefined} aria-label={pending ? result.type === 'edit' ? 'Editing image' : 'Generating image' : result.title} aria-busy={Boolean(pending)}>
         <motion.div layout="position" className={studio.resultHeading} transition={{ duration, ease }}>
             <div className="min-w-0">
                 {source && <button type="button" className={studio.sourceReference} onClick={() => onJumpToSource(source)} aria-label={`Jump to ${source.sequence ? `image ${source.sequence}: ` : 'source image: '}${source.title}`} title={result.editPrompt ? `${source.title}\nEdit: ${result.editPrompt}` : source.title}>
@@ -63,11 +65,11 @@ const ResultCard = memo(function ResultCard({ result, pending, animateTitleIds, 
                     <img src={source.compressedUrl} alt="" width={24} height={18} loading="lazy" />
                     <span>{result.type === 'edit' ? 'Edited from' : 'Regenerated from'} {source.sequence ? `image ${source.sequence}` : 'original image'}</span>
                 </button>}
-                {pending && <p role="status" className="sr-only">{result.type === 'edit' ? 'Editing thumbnail' : 'Generating thumbnail'}</p>}
+                {pending && <p role="status" className="sr-only">{result.type === 'edit' ? 'Editing image' : 'Generating image'}</p>}
                 {latest && !pending && <span className="sr-only">Most recent image</span>}
                 <ResultTitle id={result.id} text={result.title} animate={!pending && result.type === 'generate' && Boolean(animateTitleIds?.has(result.id))} ready={imageReady} played={playedTitles} />
             </div>
-            <button type="button" disabled={Boolean(pending)} style={{ visibility: pending ? 'hidden' : undefined }} className={`${actionClass} ${studio.copyTitle}`} aria-label={copied ? 'Video title copied' : 'Copy video title'} title={copied ? 'Copied' : 'Copy video title'} onClick={() => {
+            <button type="button" disabled={Boolean(pending)} style={{ visibility: pending ? 'hidden' : undefined }} className={`${actionClass} ${studio.copyTitle}`} aria-label={copied ? 'Copied' : generalImage ? 'Copy image description' : 'Copy video title'} title={copied ? 'Copied' : generalImage ? 'Copy image description' : 'Copy video title'} onClick={() => {
                 void navigator.clipboard.writeText(result.title).then(() => setCopied(true)).catch(() => setCopied(false));
             }}>{copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}</button>
         </motion.div>
@@ -78,7 +80,7 @@ const ResultCard = memo(function ResultCard({ result, pending, animateTitleIds, 
                 </motion.div>}
             </AnimatePresence>
             {!pending && <ResultImagePreview result={result}>
-                <button type="button" className={studio.resultImageButton} aria-label="Enlarge thumbnail" disabled={!imageReady}>
+                <button type="button" className={studio.resultImageButton} aria-label="Enlarge image" disabled={!imageReady}>
                     <motion.img src={result.compressedUrl} alt={result.title} loading="lazy" decoding="async" className={studio.resultImage} initial={{ opacity: 0 }} animate={{ opacity: imageReady ? 1 : 0 }} transition={{ duration }} onLoad={() => setLoadedUrl(result.compressedUrl)} onError={() => setFailedUrl(result.compressedUrl)} />
                 </button>
             </ResultImagePreview>}
@@ -90,7 +92,7 @@ const ResultCard = memo(function ResultCard({ result, pending, animateTitleIds, 
         <motion.div layout="position" transition={{ duration, ease }} className={studio.resultActions} aria-hidden={pending ? true : undefined}>
             <button type="button" className={actionClass} disabled={Boolean(pending) || busy} aria-expanded={editing} onClick={() => { setEditorOpened(true); setEditing(value => !value); }}><Pencil className="h-4 w-4" aria-hidden="true" />{editing ? 'Done' : 'Edit'}</button>
             {(result.generationDraft || pending) && <>
-                <button type="button" className={actionClass} disabled={Boolean(pending) || generationBusy} onClick={() => onRegenerate(result)} title="Generate a new thumbnail with these settings"><RotateCcw className="h-4 w-4" aria-hidden="true" />Regenerate</button>
+                <button type="button" className={actionClass} disabled={Boolean(pending) || generationBusy} onClick={() => onRegenerate(result)} title="Generate a new image with these settings"><RotateCcw className="h-4 w-4" aria-hidden="true" />Regenerate</button>
                 <button type="button" className={actionClass} disabled={Boolean(pending)} onClick={() => onReusePrompt(result)} title="Restore the original prompt and all settings"><TextCursorInput className="h-4 w-4" aria-hidden="true" />Reuse prompt</button>
             </>}
             <button type="button" className={`${actionClass} ml-auto`} disabled={Boolean(pending)} onClick={() => handleDownload(result.url, result.title)}><Download className="h-4 w-4" aria-hidden="true" />Download</button>

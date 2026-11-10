@@ -6,7 +6,7 @@ import ChangelogClient from './ChangelogClient';
 
 export const metadata: Metadata = {
   title: "NeamX Changelog — Latest Features & Updates",
-  description: "See what's new at NeamX. Latest AI thumbnail features, improvements, and product updates.",
+  description: "See what's new at NeamX. Latest AI image and thumbnail features, improvements, and product updates.",
   alternates: { canonical: "https://neamx.com/changelog" },
 };
 

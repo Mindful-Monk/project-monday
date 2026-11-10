@@ -1,5 +1,6 @@
 /** Server-side allowlist and bounded fetching for the public image download proxy. */
-const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
+import { MAX_GENERATED_IMAGE_BYTES } from './imageGeneration/imageLimits';
+const MAX_REMOTE_IMAGE_BYTES = 20 * 1024 * 1024;
 const TIMEOUT_MS = 15_000;
 const IMAGE_TYPES: Record<string, string> = {
   'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif', 'image/avif': 'avif',
@@ -25,8 +26,11 @@ export function downloadImageUrl(value: string | null): URL {
 
 export async function fetchDownloadImage(url: URL) {
   url = downloadImageUrl(url.toString());
+  const generatedImage = url.hostname === process.env.CLOUDFRONT_DOMAIN?.trim().toLowerCase();
+  const maxImageBytes = generatedImage ? MAX_GENERATED_IMAGE_BYTES : MAX_REMOTE_IMAGE_BYTES;
+  const limitMessage = `This image exceeds the ${maxImageBytes / 1024 / 1024} MB download limit.`;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), generatedImage ? 60_000 : TIMEOUT_MS);
   try {
     const response = await fetch(url, { signal: controller.signal, redirect: 'manual', cache: 'no-store' });
     if (!response.ok) {
@@ -39,9 +43,9 @@ export async function fetchDownloadImage(url: URL) {
       await response.body?.cancel();
       throw new ImageDownloadError('The source did not return a supported image.', 415);
     }
-    if (Number(response.headers.get('content-length')) > MAX_IMAGE_BYTES) {
+    if (Number(response.headers.get('content-length')) > maxImageBytes) {
       await response.body?.cancel();
-      throw new ImageDownloadError('This image exceeds the 20 MB download limit.', 413);
+      throw new ImageDownloadError(limitMessage, 413);
     }
     if (!response.body) throw new ImageDownloadError('The image response was empty.', 502);
     const reader = response.body.getReader();
@@ -52,9 +56,9 @@ export async function fetchDownloadImage(url: URL) {
         const { done, value } = await reader.read();
         if (done) break;
         bytes += value.byteLength;
-        if (bytes > MAX_IMAGE_BYTES) {
+        if (bytes > maxImageBytes) {
           await reader.cancel();
-          throw new ImageDownloadError('This image exceeds the 20 MB download limit.', 413);
+          throw new ImageDownloadError(limitMessage, 413);
         }
         chunks.push(value);
       }

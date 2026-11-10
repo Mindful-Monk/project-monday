@@ -39,9 +39,17 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: '4.2.3',
+    date: 'November 10, 2026',
+    isLatest: true,
+    changes: [
+      { type: 'new', text: 'Image Generation — Create images in a dedicated workspace with a choice of AI models, reference images, saved projects, and reusable prompts.' },
+      { type: 'fixed', text: 'Image Sizing — Results and loading previews now fit the workspace across all supported aspect ratios, including 3:4 portraits.' },
+    ],
+  },
+  {
     version: '4.2.0',
     date: 'November 1, 2026',
-    isLatest: true,
     changes: [
       { type: 'new', text: 'Saved Projects — Keep thumbnail drafts, generated images, and edits together. Reopen previous projects from the sidebar.' },
       { type: 'new', text: 'Uploads & Personas — Reuse uploaded images and saved face photos across thumbnails, edits, and custom styles.' },

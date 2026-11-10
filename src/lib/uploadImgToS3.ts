@@ -18,6 +18,7 @@ interface UploadParams {
   generatedImg: Buffer;
   userId?: string; // For rate limiting and logging
   maxFileSize?: number;
+  preserveOriginal?: boolean;
 }
 
 interface UploadResult {
@@ -161,7 +162,7 @@ const validateImageBuffer = async (buffer: Buffer, maxFileSize: number = MAX_FIL
 };
 
 // Process image with Sharp
-const processImage = async (buffer: Buffer, maxFileSize: number): Promise<{
+const processImage = async (buffer: Buffer, maxFileSize: number, preserveOriginal: boolean): Promise<{
   originalBuffer: Buffer;
   webpBuffer: Buffer;
   metadata: Metadata;
@@ -170,7 +171,9 @@ const processImage = async (buffer: Buffer, maxFileSize: number): Promise<{
 
   try {
     // Process WebP conversion
-    const webpBuffer = await sharp(buffer)
+    const preview = sharp(buffer);
+    if (preserveOriginal) preview.resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true });
+    const webpBuffer = await preview
       .webp({
         quality: WEBP_QUALITY,
         effort: 4, // Good balance of compression vs speed
@@ -221,7 +224,8 @@ const uploadToS3 = async (
 async function uploadImgToS3({
   generatedImg,
   userId,
-  maxFileSize = MAX_FILE_SIZE
+  maxFileSize = MAX_FILE_SIZE,
+  preserveOriginal = false
 }: UploadParams): Promise<UploadResult> {
   const startTime = performance.now();
   const requestId = randomBytes(8).toString('hex');
@@ -234,10 +238,10 @@ async function uploadImgToS3({
 
   try {
     // Process image
-    let { originalBuffer, webpBuffer, metadata } = await processImage(generatedImg, maxFileSize);
+    let { originalBuffer, webpBuffer, metadata } = await processImage(generatedImg, maxFileSize, preserveOriginal);
 
-    // Compress original image if needed (ensure < 2MB)
-    originalBuffer = await compressImageToTarget(originalBuffer);
+    // Keep paid high-resolution originals intact; legacy uploads retain their size target.
+    if (!preserveOriginal) originalBuffer = await compressImageToTarget(originalBuffer);
 
     // Update metadata after compression (size might have changed, dimensions might have changed if resized)
     const compressedMetadata = await sharp(originalBuffer).metadata();

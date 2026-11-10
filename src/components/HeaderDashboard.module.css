@@ -1,0 +1,14 @@
+.newBadge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #25262a;
+    color: #a1a1aa;
+    font-size: 10px;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0;
+}

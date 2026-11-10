@@ -5,17 +5,17 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
 import type { WorkspaceResult } from '@/lib/thumbnailWorkspace';
 import studio from './StudioComposer.module.css';
+import { getImageAspectRatio } from '@/lib/imagePreviewLayout';
 
 export default function ResultImagePreview({ result, children }: { result: WorkspaceResult; children: ReactNode }) {
-    const [width, height] = result.aspectRatio.split(':').map(Number);
-    const ratio = width > 0 && height > 0 ? width / height : 16 / 9;
+    const ratio = getImageAspectRatio(result.aspectRatio);
     return <Dialog.Root>
         <Dialog.Trigger asChild>{children}</Dialog.Trigger>
         <Dialog.Portal>
             <Dialog.Overlay className={studio.imageDialogOverlay} />
             <Dialog.Content className={studio.imageDialogContent}>
                 <Dialog.Title className="sr-only">{result.title}</Dialog.Title>
-                <Dialog.Description className="sr-only">Full-size thumbnail preview. Press Escape to close.</Dialog.Description>
+                <Dialog.Description className="sr-only">Full-size image preview. Press Escape to close.</Dialog.Description>
                 <Dialog.Close className={studio.imageDialogClose} aria-label="Close image preview"><X aria-hidden="true" /></Dialog.Close>
                 <div className={studio.imageDialogCanvas} style={{ aspectRatio: ratio, width: `min(1280px, calc(100vw - 32px), calc((100dvh - 64px) * ${ratio}))` }}>
                     <img src={result.compressedUrl} alt="" className={studio.imageDialogImage} />

@@ -7,6 +7,7 @@ import { useProjectNavigation } from '@/context/ProjectNavigationContext';
 import { upgradeFeature, type UpgradeFeature } from '@/lib/upgradeFeatures';
 import PlanDialog from './PlanDialog';
 import ReferenceUpgradePreview from './ReferenceUpgradePreview';
+import { addCredits, creditShortfall, formatCredits, isCreditAmount, toCreditUnits } from '@/lib/credits';
 
 interface Props {
     isOpen: boolean; onClose: () => void; title?: string; description?: ReactNode;
@@ -23,13 +24,13 @@ export const UpgradePopup = ({ isOpen, onClose, title, description, feature, kin
     if (!isOpen) return null;
     const plan = session?.user.subscriptionPlan || 'Free';
     const info = feature ? upgradeFeature(feature, plan) : undefined;
-    const balance = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0);
-    const cost = requiredCredits && Number.isFinite(requiredCredits) && requiredCredits > 0 ? requiredCredits : undefined;
+    const balance = addCredits(session?.user.credits || 0, session?.user.subscriptionCredits || 0);
+    const cost = requiredCredits && isCreditAmount(requiredCredits) && requiredCredits > 0 ? requiredCredits : undefined;
     const checking = status === 'loading' && !session;
-    const shortfall = cost && !checking ? Math.max(0, cost - balance) : 0;
+    const shortfall = cost && !checking ? creditShortfall(cost, balance) : 0;
     const credits = kind === 'credits', expired = kind === 'expired' || (kind === 'feature' && session?.user.subscriptionStatus === 'expired');
     const included = kind === 'feature' && !expired && Boolean(feature && (feature === 'formats' ? ['Plus', 'Pro'].includes(plan) : feature === 'models' ? ['Basic', 'Plus', 'Pro'].includes(plan) : plan === 'Pro'));
-    const enoughCredits = credits && cost !== undefined && !checking && balance >= cost;
+    const enoughCredits = credits && cost !== undefined && !checking && toCreditUnits(balance) >= toCreditUnits(cost);
     const ready = included || enoughCredits;
     const referencePreview = feature === 'references' && kind === 'feature' && !expired && !included;
     const heading = included ? `Included in your ${plan} plan` : title || (expired ? 'Renew your plan to keep creating' : info?.title || 'More room for your next idea');
@@ -51,7 +52,7 @@ export const UpgradePopup = ({ isOpen, onClose, title, description, feature, kin
     const linkProps = openInNewTab ? { target: '_blank', rel: 'noopener noreferrer' } : {};
     if (credits) {
         const free = plan === 'Free';
-        const creditTitle = enoughCredits ? 'You’re ready to continue' : title || (checking ? 'Checking your credits…' : free ? 'Choose a plan to keep creating' : shortfall ? `You’re ${shortfall} ${shortfall === 1 ? 'credit' : 'credits'} away` : 'Add credits to keep creating');
+        const creditTitle = enoughCredits ? 'You’re ready to continue' : title || (checking ? 'Checking your credits…' : free ? 'Choose a plan to keep creating' : shortfall ? `You’re ${formatCredits(shortfall)} ${shortfall === 1 ? 'credit' : 'credits'} away` : 'Add credits to keep creating');
         const creditCopy = enoughCredits ? 'Your balance now covers this action. Head back to your draft and try again.' : description || (checking ? 'Your balance will appear in a moment.' : free ? 'Get credits to generate and edit thumbnails with a plan that fits your workflow.' : 'Top up to finish this action, or explore a plan with more credits.');
         const alternateHref = free ? '/pricing#credit-packs' : '/pricing#pricing-plans';
         const alternateLabel = free ? 'View credit packs' : 'Compare plans';
@@ -73,10 +74,10 @@ export const UpgradePopup = ({ isOpen, onClose, title, description, feature, kin
             </>}>
             <div className="mt-5 overflow-hidden rounded-xl border border-white/10 bg-white/[0.025]">
                 <dl aria-live="polite" aria-busy={checking} className="grid grid-cols-2 divide-x divide-white/[0.08] px-1 py-4">
-                    <div className="px-4"><dt className="text-xs text-white/55">Available credits</dt><dd className="mt-1.5 text-[28px] font-semibold leading-none tracking-tight tabular-nums text-white">{checking ? '—' : balance.toLocaleString('en-US')}</dd></div>
-                    <div className="px-4"><dt className="text-xs text-white/55">Needed for this action</dt><dd className="mt-1.5 text-[28px] font-semibold leading-none tracking-tight tabular-nums text-white">{cost ?? '—'}</dd></div>
+                    <div className="px-4"><dt className="text-xs text-white/55">Available credits</dt><dd className="mt-1.5 text-[28px] font-semibold leading-none tracking-tight tabular-nums text-white">{checking ? '—' : formatCredits(balance)}</dd></div>
+                    <div className="px-4"><dt className="text-xs text-white/55">Needed for this action</dt><dd className="mt-1.5 text-[28px] font-semibold leading-none tracking-tight tabular-nums text-white">{cost === undefined ? '—' : formatCredits(cost)}</dd></div>
                 </dl>
-                {!checking && shortfall > 0 && <p className="border-t border-white/[0.06] bg-pink-400/[0.04] px-5 py-2.5 text-xs text-pink-200/90">{shortfall} more {shortfall === 1 ? 'credit' : 'credits'} needed to continue</p>}
+                {!checking && shortfall > 0 && <p className="border-t border-white/[0.06] bg-pink-400/[0.04] px-5 py-2.5 text-xs text-pink-200/90">{formatCredits(shortfall)} more {shortfall === 1 ? 'credit' : 'credits'} needed to continue</p>}
             </div>
         </PlanDialog>;
     }

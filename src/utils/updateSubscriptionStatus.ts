@@ -33,6 +33,7 @@ const updateSubscriptionStatus = async () => {
           subscriptionPlan: 'Free',
           subscriptionStatus: 'expired',
           subscriptionCredits: 0,
+          subscriptionCreditUnits: 0,
         },
         $inc: { subscriptionCreditsRevision: 1 },
       }

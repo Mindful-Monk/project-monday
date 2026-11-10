@@ -1,4 +1,6 @@
 import { INDIA_PRODUCTS } from '@/lib/paymentProducts';
+import { grantPurchasedCredits } from '@/lib/creditBalance';
+import { sameCredits } from '@/lib/credits';
 import { withDatabaseTransaction } from '@/lib/databaseTransaction';
 import dbConnect from '@/dbConnect/dbConnect';
 import IndianPayment from '@/models/indianPayment.model';
@@ -61,7 +63,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ message: 'Order not found in database', success: false }, { status: 404 });
       }
 
-      const product = Object.values(INDIA_PRODUCTS).find(p => p.credits === payment.credits && p.amount === Number(payment.order_amount));
+      const product = Object.values(INDIA_PRODUCTS).find(p => sameCredits(p.credits, payment.credits) && p.amount === Number(payment.order_amount));
       if (!product || Number(paymentAmount) !== Number(payment.order_amount)) return NextResponse.json({ message: 'Payment amount does not match the order.', success: false }, { status: 400 });
 
       if (payment.creditsAdded) {
@@ -81,7 +83,7 @@ export async function POST(req: NextRequest) {
       payment.creditsAdded = true;
       await payment.save({ session: billingSession });
 
-      user.credits = (user.credits || 0) + payment.credits;
+      grantPurchasedCredits(user, payment.credits);
 
       user.subscriptionPlan = product.plan;
       user.subscriptionStatus = 'active';

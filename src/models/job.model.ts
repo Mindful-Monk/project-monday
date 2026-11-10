@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { isCreditAmount } from '@/lib/credits';
 
 const jobSchema = new mongoose.Schema(
   {
@@ -36,12 +37,16 @@ const jobSchema = new mongoose.Schema(
     cost: {
       type: Number,
       required: true,
+      validate: isCreditAmount,
     },
 
     billingState: { type: String, enum: ['legacy', 'reserved', 'settled', 'refunded'], default: 'legacy' },
     reservedSubscriptionCredits: { type: Number, default: 0 },
     reservedCredits: { type: Number, default: 0 },
     reservedSubscriptionRevision: { type: Number, default: 0 },
+    costCreditUnits: { type: Number, min: 0, validate: Number.isSafeInteger },
+    reservedCreditUnits: { type: Number, min: 0, validate: Number.isSafeInteger },
+    reservedSubscriptionCreditUnits: { type: Number, min: 0, validate: Number.isSafeInteger },
 
     // Auto-cleanup: TTL index deletes completed/failed jobs after 24h
     // Only applies when expiresAt is set (on completion/failure)
@@ -67,6 +72,9 @@ if (cached && !cached.schema.path('billingState')) cached.schema.add({
   reservedCredits: jobSchema.obj.reservedCredits,
 });
 if (cached && !cached.schema.path('reservedSubscriptionRevision')) cached.schema.add({ reservedSubscriptionRevision: jobSchema.obj.reservedSubscriptionRevision });
+for (const field of ['costCreditUnits', 'reservedCreditUnits', 'reservedSubscriptionCreditUnits'] as const) {
+  if (cached && !cached.schema.path(field)) cached.schema.add({ [field]: jobSchema.obj[field] });
+}
 // schema.add() alone does not add document property getters to a compiled model.
 // Recompile even when paths already exist: an earlier hot reload may have added
 // the paths without getters, making a reserved job look uncharged to the worker.

@@ -3,6 +3,8 @@
 import axios from 'axios';
 import { z } from 'zod';
 import type { ProjectSubmission } from '@/lib/projectValidation';
+import { IMAGE_QUALITIES, IMAGE_RESOLUTIONS, isImageModelId } from '@/lib/imageModels';
+import { creditAmountSchema } from '@/lib/creditValidation';
 
 // Form schema type (should match the one in the component)
 export const formSchema = z.object({
@@ -21,6 +23,9 @@ export const formSchema = z.object({
     aspectRatio: z.string(),
     customInstructions: z.string().max(1000, "Custom instructions must not be more than 1000 characters.").optional(),
     modelVersion: z.string(),
+    imageCredits: creditAmountSchema.optional(),
+    quality: z.enum(IMAGE_QUALITIES).optional(),
+    resolution: z.enum(IMAGE_RESOLUTIONS).optional(),
 });
 
 export type FormData = z.infer<typeof formSchema>;
@@ -54,6 +59,14 @@ export interface JobStatusResponse {
  */
 export const generateImage = async (data: FormData, project?: ProjectSubmission): Promise<GenerateImageResponse> => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
+    if (isImageModelId(data.modelVersion)) {
+        const response = await axios.post(`${apiUrl}/api/image`, {
+            prompt: data.videoTitle, model: data.modelVersion, aspectRatio: data.aspectRatio, quality: data.quality, resolution: data.resolution, expectedCredits: data.imageCredits,
+            instructions: data.customInstructions, referenceImages: data.referenceImages,
+            ...(project ? { project } : {}),
+        });
+        return response.data;
+    }
     const res = await axios.post(`${apiUrl}/api/generateThumbnail`, { data, ...(project ? { project } : {}) });
     return res.data;
 };

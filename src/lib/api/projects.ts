@@ -7,9 +7,10 @@ export interface SavedProjectEntry extends WorkspaceResult {
 }
 export interface SavedProject {
     id: string; title: string; draft: ProjectDraft | null; draftRevision: number;
+    kind?: 'thumbnail' | 'image';
 }
 export interface ProjectPage { project: SavedProject; entries: SavedProjectEntry[]; nextCursor: number | null; }
-export interface ProjectSummary { id: string; title: string; updatedAt: string; entryCount: number; }
+export interface ProjectSummary { id: string; title: string; updatedAt: string; entryCount: number; kind?: 'thumbnail' | 'image'; }
 export function projectsChanged() { window.dispatchEvent(new Event('thumbnail-projects-changed')); }
 export async function projectRequest<T>(url: string, init?: RequestInit): Promise<T> {
     const response = await fetch(url, { ...init, credentials: 'same-origin', cache: 'no-store' });
