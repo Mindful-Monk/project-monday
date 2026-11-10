@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 
 const projectSchema = new mongoose.Schema({
     userId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    kind: { type: String, enum: ['thumbnail', 'image'], default: 'thumbnail' },
     clientId: { type: String },
     title: { type: String, required: true, maxlength: 120, default: 'Untitled project' },
     draft: { type: mongoose.Schema.Types.Mixed, default: null },
@@ -38,6 +39,7 @@ entrySchema.index({ projectId: 1, status: 1 });
 
 // Hot reload can retain the previous schema, which would silently discard save IDs.
 const cachedProject = mongoose.models.ThumbnailProject;
+if (cachedProject && !cachedProject.schema.path('kind')) { cachedProject.schema.add({ kind: projectSchema.obj.kind }); cachedProject.recompileSchema(); }
 if (cachedProject && (!cachedProject.schema.path('clientId') || !cachedProject.schema.path('draftSaveId'))) mongoose.deleteModel('ThumbnailProject');
 export const ThumbnailProject = mongoose.models.ThumbnailProject || mongoose.model('ThumbnailProject', projectSchema);
 export const ProjectEntry = mongoose.models.ThumbnailProjectEntry || mongoose.model('ThumbnailProjectEntry', entrySchema);

@@ -10,6 +10,7 @@ import CreditIcon from '@/components/CreditIcon'
 import PaymentReceipt from '@/components/PaymentReceipt'
 import DeleteAccount from '@/components/settings/DeleteAccount'
 import UserProfile from '@/components/settings/UserProfile'
+import { addCredits, formatCredits } from '@/lib/credits'
 
 const sections = [
     { id: 'profile', label: 'Profile', icon: UserRound },
@@ -120,7 +121,7 @@ export default function SettingsPage() {
 
                                     <dl className="grid grid-cols-2 gap-y-5 border-y border-white/[0.06] bg-white/[0.015] px-5 py-5 sm:grid-cols-3 sm:px-6">
                                         {[
-                                            { label: 'Total available', value: subscriptionCredits + extraCredits },
+                                            { label: 'Total available', value: addCredits(subscriptionCredits, extraCredits) },
                                             { label: 'Subscription credits', value: subscriptionCredits },
                                             { label: 'Extra pack credits', value: extraCredits },
                                         ].map(({ label, value }, index) => (
@@ -128,7 +129,7 @@ export default function SettingsPage() {
                                                 <dt className="text-xs text-zinc-400">{label}</dt>
                                                 <dd className={`mt-2 flex items-center gap-2 text-xl font-semibold tabular-nums ${index === 0 ? 'text-[#FF79B3]' : 'text-zinc-100'}`}>
                                                     {index === 0 && <CreditIcon className="h-4 w-4" />}
-                                                    {value.toLocaleString('en-US')}
+                                                    {formatCredits(value)}
                                                 </dd>
                                             </div>
                                         ))}

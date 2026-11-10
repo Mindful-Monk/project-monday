@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { isCreditAmount } from '@/lib/credits';
 
 
 const globalPaymentSchema = mongoose.Schema({
@@ -31,7 +32,8 @@ const globalPaymentSchema = mongoose.Schema({
       },
 
       credits: {
-        type: Number
+        type: Number,
+        validate: isCreditAmount,
     },
 
     paymentAmount: {

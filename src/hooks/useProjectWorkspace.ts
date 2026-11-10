@@ -6,10 +6,12 @@ import { projectDraftKey, projectImageUploader, projectRequest, jsonRequest, pro
 import type { FormData } from '@/lib/api/thumbnailGenerateApi';
 import { snapshotGenerationDraft, cleanVideoTitle } from '@/lib/thumbnailWorkspace';
 import type { EditDocument } from '@/lib/editDocument';
+import { DEFAULT_IMAGE_MODEL_ID, getImageModel } from '@/lib/imageModels';
 
-export function useProjectWorkspace({ initial, draft, onCreated, onEntries, onError }: {
+export function useProjectWorkspace({ initial, draft, onCreated, onEntries, onError, kind = 'thumbnail' }: {
     initial?: ProjectPage; draft: ProjectDraft; onCreated: (id: string) => void;
     onEntries: (entries: SavedProjectEntry[]) => void; onError: (message: string) => void;
+    kind?: 'thumbnail' | 'image';
 }) {
     const id = useRef(initial?.project.id);
     const clientId = useRef<string | null>(null);
@@ -46,7 +48,7 @@ export function useProjectWorkspace({ initial, draft, onCreated, onEntries, onEr
         if (creating.current) return creating.current;
         const signal = controller.current.signal;
         const operation = (async () => {
-            const created = await projectRequest<{ id: string; draftRevision?: number }>('/api/projects', { ...jsonRequest({ title: cleanVideoTitle(latest.current.draft.generate.videoTitle || latest.current.draft.edit.prompt), clientId: clientId.current }), signal });
+            const created = await projectRequest<{ id: string; draftRevision?: number }>('/api/projects', { ...jsonRequest({ title: cleanVideoTitle(latest.current.draft.generate.videoTitle || latest.current.draft.edit.prompt), clientId: clientId.current, kind }), signal });
             signal.throwIfAborted();
             id.current = created.id; revision.current = created.draftRevision || 0;
             uploader.current = projectImageUploader(created.id, signal, userId || undefined);
@@ -55,7 +57,7 @@ export function useProjectWorkspace({ initial, draft, onCreated, onEntries, onEr
         })();
         creating.current = operation;
         try { return await operation; } finally { if (creating.current === operation) creating.current = null; }
-    }, []);
+    }, [kind]);
     const uploadGeneration = useCallback(async (values: FormData) => {
         const projectId = await ensureId();
         uploader.current ||= projectImageUploader(projectId, controller.current.signal, userId || undefined);
@@ -87,8 +89,11 @@ export function useProjectWorkspace({ initial, draft, onCreated, onEntries, onEr
                 const signature = draftKey.current(snapshot);
                 if (signature === saved.current) { if (alive.current) setSaveState('saved'); return; }
                 const values = snapshot.generate;
-                const hasContent = values.videoTitle.trim() || snapshot.edit.prompt.trim() || snapshot.edit.images.length || values.faceImages?.length || values.referenceImages?.length || values.style || values.customInstructions || values.textOnThumbnail || (values.inputMode && values.inputMode !== 'videoTitle') || (values.includePerson && values.includePerson !== 'auto') || (values.includeText && values.includeText !== 'auto') || values.modelVersion !== 'V4' || values.aspectRatio !== '16:9' || snapshot.edit.aspectRatio !== '16:9';
-                if (!id.current && !hasContent) return;
+                const defaultInputMode = kind === 'image' ? 'prompt' : 'videoTitle';
+                const hasContent = values.videoTitle.trim() || snapshot.edit.prompt.trim() || snapshot.edit.images.length || values.faceImages?.length || values.referenceImages?.length || values.style || values.customInstructions || values.textOnThumbnail || (values.inputMode && values.inputMode !== defaultInputMode) || (values.includePerson && values.includePerson !== 'auto') || (values.includeText && values.includeText !== 'auto') || values.modelVersion !== (kind === 'image' ? DEFAULT_IMAGE_MODEL_ID : 'V4') || values.aspectRatio !== (kind === 'image' ? '1:1' : '16:9') || snapshot.edit.aspectRatio !== '16:9';
+                const qualityChanged = kind === 'image' && values.quality !== undefined && values.quality !== getImageModel(values.modelVersion)?.quality;
+                const resolutionChanged = kind === 'image' && values.resolution !== undefined && values.resolution !== getImageModel(values.modelVersion)?.resolution;
+                if (!id.current && !hasContent && !qualityChanged && !resolutionChanged) return;
                 setSaveState('saving');
                 await ensureId();
                 const generate = await uploadGeneration(snapshot.generate);
@@ -105,7 +110,7 @@ export function useProjectWorkspace({ initial, draft, onCreated, onEntries, onEr
         const task = queue.current.then(operation, operation);
         queue.current = task.catch(() => {});
         await task;
-    }, [ensureId, uploadGeneration, persistDraft]);
+    }, [ensureId, uploadGeneration, persistDraft, kind]);
     const prepare = useCallback(async (values?: FormData, markup?: EditDocument, imageOverride?: string[]) => {
         const override = markup ? { ...latest.current.draft, edit: { ...latest.current.draft.edit, markup } } : undefined;
         await save(override);

@@ -23,7 +23,7 @@ export async function GET(request: NextRequest, context: Context) {
         const watchedIds = [...new Set([...watch, ...active.map(entry => entry.id)])];
         const watched = watchedIds.length ? await ProjectEntry.find({ projectId, userId, id: { $in: watchedIds } }).lean() as any[] : [];
         const entries = [...new Map([...rows.slice(0, 20), ...watched].map(entry => [entry.id, entry])).values()].sort((a, b) => a.sequence - b.sequence);
-        return projectJson({ project: { id: projectId, title: project.title, draft: project.draft, draftRevision: project.draftRevision },
+        return projectJson({ project: { id: projectId, title: project.title, draft: project.draft, draftRevision: project.draftRevision, kind: project.kind || 'thumbnail' },
             entries: entries.map(publicProjectEntry), nextCursor: rows.length > 20 ? rows[19].sequence : null });
     } catch (error) { return projectRouteError(error); }
 }

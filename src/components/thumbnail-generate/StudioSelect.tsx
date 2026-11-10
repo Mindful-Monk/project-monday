@@ -26,16 +26,18 @@ interface Props extends Omit<ComponentPropsWithoutRef<'button'>, 'value' | 'onCh
     showIndicator?: boolean;
     variant?: 'default' | 'settings';
     onLockedSelect?: (option: StudioSelectOption) => void;
+    triggerIcon?: LucideIcon;
 }
 
 /** Styled radio menu with Radix keyboard, focus, typeahead and dismissal behavior. */
-const StudioSelect = forwardRef<HTMLButtonElement, Props>(function StudioSelect({ value, options, onValueChange, onLockedSelect, disabled, compact, align = 'start', showIndicator = true, variant = 'default', className, ...props }, ref) {
+const StudioSelect = forwardRef<HTMLButtonElement, Props>(function StudioSelect({ value, options, onValueChange, onLockedSelect, disabled, compact, align = 'start', showIndicator = true, variant = 'default', className, triggerIcon: TriggerIcon, ...props }, ref) {
     const [open, setOpen] = useState(false);
     const selected = options.find(option => option.value === value);
     const settings = variant === 'settings';
     return <DropdownMenu modal={false} open={open} onOpenChange={setOpen}>
         <DropdownMenuTrigger asChild>
             <button {...props} ref={ref} type="button" disabled={disabled} className={`${settings ? studio.settingsSelect : `${studio.selectTrigger} ${compact ? studio.selectCompact : ''}`} ${className || ''}`}>
+                {TriggerIcon && <TriggerIcon aria-hidden="true" />}
                 <span className={settings ? 'min-w-0 truncate' : studio.selectValue}>{selected?.label || 'Choose an option'}</span>
                 {selected?.locked && <Lock className="ml-auto h-3 w-3 shrink-0 text-pink-300" aria-hidden="true" />}
                 {disabled ? <Lock className="h-3 w-3 shrink-0" aria-hidden="true" /> : <ChevronDown className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}

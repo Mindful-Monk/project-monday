@@ -9,6 +9,7 @@ import SuperUserControls from './SuperUserControls';
 import { useDownload } from '@/hooks/useDownload';
 import LikeButton from './LikeButton';
 import styles from './ImageModal.module.css';
+import { getImageAspectRatio } from '@/lib/imagePreviewLayout';
 
 interface ImageModalProps {
     image: ImageData;
@@ -22,7 +23,7 @@ function ThumbnailPreview({ image, title }: { image: ImageData; title: string })
     const [loaded, setLoaded] = useState(false);
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
-    const [ratio, setRatio] = useState(image.aspectRatio === '9:16' ? 9 / 16 : image.aspectRatio === '1:1' ? 1 : 16 / 9);
+    const [ratio, setRatio] = useState(getImageAspectRatio(image.aspectRatio));
     const source = !original && image.compressedUrl ? image.compressedUrl : image.url;
 
     return <div className={styles.previewFrame} style={{ '--preview-ratio': ratio } as CSSProperties}>

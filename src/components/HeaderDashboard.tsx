@@ -7,7 +7,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {
     ArrowUpRight, Check, ChevronDown, Compass, Download, Palette, Plus, Search,
-    Sparkles, Type, type LucideIcon,
+    Sparkles, Type, ImagePlus, type LucideIcon,
 } from 'lucide-react'
 import CreditIcon from '@/components/CreditIcon'
 import {
@@ -17,10 +17,13 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useProjectNavigation } from '@/context/ProjectNavigationContext'
 import { useToast } from '@/context/ToastContext'
+import styles from './HeaderDashboard.module.css'
+import { addCredits, formatCredits } from '@/lib/credits'
 
-type ProductLink = { name: string; href: string; icon: LucideIcon }
+type ProductLink = { name: string; href: string; icon: LucideIcon; isNew?: boolean }
 
 const productLinks: ProductLink[] = [
+    { name: 'Image', href: '/image', icon: ImagePlus, isNew: true },
     { name: 'Thumbnail', href: '/thumbnail', icon: Sparkles },
     // { name: 'Styles', href: '/styles', icon: Palette },
     { name: 'Keywords', href: '/keywords', icon: Search },
@@ -28,6 +31,8 @@ const productLinks: ProductLink[] = [
     { name: 'Thumbnail Downloader', href: '/thumbnail-downloader', icon: Download },
     { name: 'Explore', href: '/explore', icon: Compass },
 ]
+
+const NewBadge = () => <span className={styles.newBadge}>New</span>
 
 const isModifiedClick = (event: MouseEvent<HTMLAnchorElement>) =>
     event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
@@ -48,13 +53,13 @@ const HeaderDashboard = ({ sidebarToggle }: { sidebarToggle: ReactNode }) => {
         creditsCloseTimer.current = setTimeout(() => setCreditsOpen(false), 150)
     }
     useEffect(() => () => clearTimeout(creditsCloseTimer.current), [])
-    const totalCredits = (session?.user.credits || 0) + (session?.user.subscriptionCredits || 0)
+    const totalCredits = addCredits(session?.user.credits || 0, session?.user.subscriptionCredits || 0)
     const isFree = Boolean(session?.user) && (session?.user.subscriptionPlan || 'Free') === 'Free'
     const creditActionLabel = isFree ? 'Upgrade' : session?.user ? 'Add credits' : 'See plans'
     const creditActionHref = isFree || !session?.user ? '/pricing#pricing-plans' : '/pricing#credit-packs'
     const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
     const currentTool = productLinks.find(item => isActive(item.href))
-    const compactCredits = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(totalCredits)
+    const compactCredits = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 2 }).format(totalCredits)
     const go = async (href: string) => {
         try {
             await navigate(href, href.startsWith('/pricing') ? { scroll: true } : undefined)
@@ -89,12 +94,13 @@ const HeaderDashboard = ({ sidebarToggle }: { sidebarToggle: ReactNode }) => {
                             href={item.href}
                             aria-current={active ? 'page' : undefined}
                             onClick={event => handleNavigationClick(event, item.href)}
-                            className={`relative inline-flex h-full shrink-0 items-center whitespace-nowrap px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF2D87] ${active
+                            className={`relative inline-flex h-full shrink-0 items-center gap-1.5 whitespace-nowrap px-3 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-[#FF2D87] ${active
                                 ? 'text-[#FF79B3]'
                                 : 'text-white/60 hover:text-[#FF79B3]'
                                 }`}
                         >
                             {item.name}
+                            {item.isNew && <NewBadge />}
                         </Link>
                     )
                 })}
@@ -109,6 +115,7 @@ const HeaderDashboard = ({ sidebarToggle }: { sidebarToggle: ReactNode }) => {
                             className="group inline-flex min-h-10 max-w-full items-center gap-1.5 rounded-lg px-2 text-sm font-medium text-white/90 transition-colors hover:text-[#FF79B3] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF2D87] sm:gap-2 sm:px-3"
                         >
                             <span className="truncate">{currentTool?.name || 'Tools'}</span>
+                            {currentTool?.isNew && <NewBadge />}
                             <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/45 transition-colors group-hover:text-[#FF79B3]" aria-hidden="true" />
                         </button>
                     </DropdownMenuTrigger>
@@ -129,6 +136,7 @@ const HeaderDashboard = ({ sidebarToggle }: { sidebarToggle: ReactNode }) => {
                                     >
                                         <Icon className={`h-4 w-4 transition-colors group-hover:text-[#FF79B3] group-focus:text-[#FF79B3] ${active ? 'text-[#FF79B3]' : 'text-white/50'}`} aria-hidden="true" />
                                         <span>{item.name === 'Downloader' ? 'Thumbnail downloader' : item.name}</span>
+                                        {item.isNew && <NewBadge />}
                                         {active && <Check className="ml-auto h-3.5 w-3.5 text-[#FF79B3]" aria-hidden="true" />}
                                     </Link>
                                 </DropdownMenuItem>
@@ -153,7 +161,7 @@ const HeaderDashboard = ({ sidebarToggle }: { sidebarToggle: ReactNode }) => {
                         >
                             <CreditIcon className="h-3.5 w-3.5" />
                             <span aria-hidden="true" className="tabular-nums sm:hidden">{compactCredits}</span>
-                            <span aria-hidden="true" className="hidden tabular-nums sm:inline">{totalCredits.toLocaleString('en-US')}</span>
+                            <span aria-hidden="true" className="hidden tabular-nums sm:inline">{formatCredits(totalCredits)}</span>
                         </button>
                     </PopoverTrigger>
                     <PopoverContent
@@ -170,15 +178,15 @@ const HeaderDashboard = ({ sidebarToggle }: { sidebarToggle: ReactNode }) => {
                         <dl className="grid gap-3 text-xs">
                             <div className="flex items-center justify-between gap-3">
                                 <dt className="text-white/55">Subscription</dt>
-                                <dd className="tabular-nums text-white/90">{(session?.user.subscriptionCredits || 0).toLocaleString('en-US')}</dd>
+                                <dd className="tabular-nums text-white/90">{formatCredits(session?.user.subscriptionCredits || 0)}</dd>
                             </div>
                             <div className="flex items-center justify-between gap-3">
                                 <dt className="text-white/55">Extra packs</dt>
-                                <dd className="tabular-nums text-white/90">{(session?.user.credits || 0).toLocaleString('en-US')}</dd>
+                                <dd className="tabular-nums text-white/90">{formatCredits(session?.user.credits || 0)}</dd>
                             </div>
                             <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] pt-3 font-semibold">
                                 <dt className="text-white/80">Total available</dt>
-                                <dd className="tabular-nums text-[#FF79B3]">{totalCredits.toLocaleString('en-US')}</dd>
+                                <dd className="tabular-nums text-[#FF79B3]">{formatCredits(totalCredits)}</dd>
                             </div>
                         </dl>
                     </PopoverContent>

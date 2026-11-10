@@ -13,6 +13,8 @@ import { RequestBodyError } from '@/lib/requestBody';
 import { assertRequestOrigin } from '@/lib/requestOrigin';
 import { galleryPage } from '@/lib/galleryQuery';
 import { ProjectError } from '@/lib/projectService';
+import { creditBalanceFields, getCreditBalanceUnits } from '@/lib/creditBalance';
+import { fromCreditUnits, toCreditUnits } from '@/lib/credits';
 
 const PAGE_SIZE = 24;
 
@@ -136,13 +138,14 @@ export async function POST(request: Request) {
         }
 
         // ── Credit check (5 credits required) ──────────────────────────────
-        if ((user.credits ?? 0) < STYLE_CREDIT_COST) {
+        const purchased = fromCreditUnits(getCreditBalanceUnits(user).purchased);
+        if (toCreditUnits(purchased) < toCreditUnits(STYLE_CREDIT_COST)) {
             return NextResponse.json({
                 success: false,
-                message: `Creating a style costs ${STYLE_CREDIT_COST} credits. You currently have ${user.credits ?? 0} credits. Please purchase more credits to continue.`,
+                message: `Creating a style costs ${STYLE_CREDIT_COST} credits. You currently have ${purchased} credits. Please purchase more credits to continue.`,
                 insufficientCredits: true,
                 required: STYLE_CREDIT_COST,
-                available: user.credits ?? 0,
+                available: purchased,
             }, { status: 402 });
         }
 
@@ -176,8 +179,10 @@ export async function POST(request: Request) {
             const currentPlan = current.subscriptionPlan || 'Free';
             const currentLimit = PLAN_STYLE_LIMITS[currentPlan] ?? 1;
             if (await Style.countDocuments({ creatorId: new mongoose.Types.ObjectId(userId) }).session(billingSession) >= currentLimit) throw new ProjectError('Your saved style limit has been reached.', 403);
-            if ((current.credits || 0) < STYLE_CREDIT_COST) throw new ProjectError('Not enough purchased credits to create this style.', 402);
-            await User.updateOne({ _id: userId }, { $inc: { credits: -STYLE_CREDIT_COST } }, { session: billingSession });
+            const balance = getCreditBalanceUnits(current);
+            const cost = toCreditUnits(STYLE_CREDIT_COST);
+            if (balance.purchased < cost) throw new ProjectError('Not enough purchased credits to create this style.', 402);
+            await User.updateOne({ _id: userId }, { $set: creditBalanceFields(balance.purchased - cost, balance.subscription) }, { session: billingSession });
             // Build a fresh document on each transaction retry.
             const saved = new Style(newStyle.toObject());
             await saved.save({ session: billingSession });

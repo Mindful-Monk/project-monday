@@ -7,7 +7,7 @@ import { ProjectError } from './projectService';
 import { downloadImageUrl } from './safeImageDownload';
 
 export const generationRequestSchema = formSchema.extend({
-  modelVersion: savedGenerationSchema.shape.modelVersion,
+  modelVersion: z.enum(['V3', 'V4', 'V4_mini']),
   aspectRatio: z.enum(['16:9', '9:16', '1:1'], { message: 'Choose 16:9, 9:16 or 1:1 for thumbnail generation.' }),
 });
 export const editRequestSchema = z.object({

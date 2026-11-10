@@ -7,6 +7,7 @@ import { FormData, generateImage, type GenerateImageResponse } from '@/lib/api/t
 import { useJobPolling, JobError } from './useJobPolling';
 import { generationRequestError } from '@/lib/humanizeError';
 import type { ProjectSubmission } from '@/lib/projectValidation';
+import { isImageModelId } from '@/lib/imageModels';
 
 interface UseImageGenerationProps {
     onSuccess: (formData: FormData, originalUrl: string, compressedUrl: string, videoTitle?: string) => void;
@@ -61,7 +62,7 @@ export const useImageGeneration = ({
                     image.compressedUrl || image.url,
                     image.videoTitle
                 );
-                showSuccessToast("Thumbnail generated successfully!");
+                showSuccessToast(isImageModelId(currentModelVersionRef.current || '') ? 'Image generated successfully!' : 'Thumbnail generated successfully!');
             } else {
                 showSuccessToast("Image generated successfully! Check your library.");
             }

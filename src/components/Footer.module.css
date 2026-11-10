@@ -1,0 +1,59 @@
+.footer {
+    position: relative;
+    width: 100%;
+    border-top: 1px solid rgb(255 255 255 / 8%);
+    background: #0c0c0f;
+    color: #e4e4e7;
+}
+
+.container { width: 100%; max-width: 1560px; margin-inline: auto; padding: 72px 40px 24px; }
+.directory { display: grid; grid-template-columns: minmax(180px, 1.15fr) minmax(0, 5fr); align-items: start; gap: 56px; }
+.brand { max-width: 240px; }
+.logo { display: inline-flex; align-items: center; width: fit-content; border-radius: 4px; color: #fff; font-size: 25px; font-weight: 700; letter-spacing: -.05em; }
+.logo img { width: 34px; height: 34px; object-fit: contain; }
+.brandHeadline { margin: 22px 0 12px; color: #f4f4f5; font-size: 29px; font-weight: 600; letter-spacing: -.045em; line-height: 1.2; text-wrap: balance; }
+.brandDescription { margin: 0; color: #8c8c98; font-size: 12px; line-height: 1.8; }
+.navigation { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: start; gap: 28px; }
+.column { display: grid; gap: 32px; min-width: 0; }
+.group h2 { margin: 0 0 14px; color: #858591; font-size: 12px; font-weight: 500; line-height: 1.5; }
+.group ul { display: grid; gap: 5px; margin: 0; padding: 0; list-style: none; }
+.link { display: inline-flex; align-items: center; min-height: 28px; max-width: 100%; border-radius: 3px; color: #c9c9d1; font-size: 13px; line-height: 1.65; text-decoration: none; transition: color 140ms ease; overflow-wrap: anywhere; }
+.link:hover { color: #ff9ac5; }
+.logo:focus-visible, .link:focus-visible { outline: 2px solid #ff79b3; outline-offset: 4px; }
+.socialRow { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px 32px; margin-top: 56px; padding-bottom: 24px; }
+.socialLinks, .legalLinks { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 6px 24px; }
+.bottomBar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 32px; padding-top: 20px; border-top: 1px solid rgb(255 255 255 / 8%); }
+.copyright { margin: 0; color: #858591; font-size: 11px; line-height: 1.8; }
+.legalLinks .link { color: #93939f; font-size: 11px; }
+.legalLinks .link:hover { color: #ff9ac5; }
+
+@media (max-width: 1199px) {
+    .container { padding: 56px 32px 24px; }
+    .directory { grid-template-columns: 1fr; gap: 40px; }
+    .brand { max-width: 420px; }
+    .brandHeadline { margin-top: 18px; }
+    .brandDescription { max-width: 320px; }
+    .navigation { gap: 24px; }
+}
+
+@media (max-width: 899px) {
+    .navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 28px; }
+    .socialRow { margin-top: 40px; }
+    .socialLinks, .legalLinks { justify-content: flex-start; gap: 6px 20px; }
+}
+
+@media (max-width: 539px) {
+    .container { padding: 40px 24px 20px; }
+    .directory { gap: 32px; }
+    .brandHeadline { font-size: 27px; }
+    .navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; }
+    .group h2 { margin-bottom: 10px; }
+    .link { min-height: 32px; }
+    .socialRow { align-items: flex-start; flex-direction: column; gap: 12px; margin-top: 32px; padding-bottom: 20px; }
+    .bottomBar { align-items: flex-start; flex-direction: column-reverse; gap: 14px; }
+    .legalLinks { column-gap: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .link { transition: none; }
+}

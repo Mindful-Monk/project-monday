@@ -20,10 +20,11 @@ import HeaderDashboard from './HeaderDashboard';
 import ProjectHistory from './ProjectHistory';
 import styles from './Sidebar.module.css';
 import LoadingSkeleton from './LoadingSkeleton';
+import ImageGenerationAnnouncement from './ImageGenerationAnnouncement';
 
 interface NavigationItem { name: string; href: string; icon: LucideIcon; }
 const workspaceLinks: NavigationItem[] = [
-  { name: 'My Thumbnails', href: '/library', icon: FolderOpen },
+  { name: 'My Generations', href: '/library', icon: FolderOpen },
   { name: 'My Uploads', href: '/uploads', icon: Images },
 ];
 const helpLinks: NavigationItem[] = [
@@ -103,6 +104,7 @@ export default function Sidebar({ children, newAction }: SidebarProps) {
   }, [mobileOpen]);
 
   return <div className={styles.shell}>
+    <ImageGenerationAnnouncement navigationOpen={mobileOpen} />
     <div className={styles.topbar} inert={mobileOpen}>
       <HeaderDashboard sidebarToggle={<>
         <button type="button" className={`${styles.iconButton} ${styles.desktopToggle}`} aria-label={compact ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!compact} aria-controls={id} title={compact ? 'Expand sidebar' : 'Collapse sidebar'} onClick={() => setCollapsed(value => !value)}>{compact ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}</button>

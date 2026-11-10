@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
+import { getImagePreviewStyle } from '@/lib/imagePreviewLayout';
 
 interface Props {
   loading: boolean;
@@ -17,12 +18,6 @@ export default function GeneratingImageAnimation({
   embedded = false,
 }: Props) {
 
-  // Aspect ratio class matching final thumbnail dimensions
-  const aspectClass = useMemo(() => {
-    if (aspectRatio === "9:16") return "aspect-[9/16] max-w-[340px]";
-    if (aspectRatio === "1:1") return "aspect-square max-w-[480px]";
-    return "aspect-[16/9] w-full";
-  }, [aspectRatio]);
   if (!loading) return null;
 
   // Circular progress calculations (radius 18 in a 48x48 viewBox)
@@ -34,11 +29,8 @@ export default function GeneratingImageAnimation({
 
   return (
     <div
-      className={embedded ? 'absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden' : `relative w-full mx-auto rounded-2xl overflow-hidden bg-[#0d0d12]/80 border border-white/[0.08] backdrop-blur-xl shadow-2xl shadow-black/50 flex items-center justify-center transition-all duration-300 ${aspectClass}`}
-      style={embedded ? undefined : {
-        minHeight:
-          aspectRatio === "9:16" ? "420px" : aspectRatio === "1:1" ? "320px" : "220px",
-      }}
+      className={embedded ? 'absolute inset-0 flex h-full w-full items-center justify-center overflow-hidden' : 'relative w-full mx-auto rounded-2xl overflow-hidden bg-[#0d0d12]/80 border border-white/[0.08] backdrop-blur-xl shadow-2xl shadow-black/50 flex items-center justify-center transition-all duration-300'}
+      style={embedded ? undefined : getImagePreviewStyle(aspectRatio)}
     >
       {/* ── Shimmer Wave Skeleton (Left to Right, Calmer/Slower Speed) ── */}
       <div className="absolute inset-0 pointer-events-none rounded-2xl overflow-hidden">

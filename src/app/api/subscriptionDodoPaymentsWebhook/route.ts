@@ -1,4 +1,5 @@
 import { SUBSCRIPTION_PRODUCTS } from '@/lib/paymentProducts';
+import { grantSubscriptionCredits } from '@/lib/creditBalance';
 import { withDatabaseTransaction } from '@/lib/databaseTransaction';
 import { NextRequest, NextResponse } from "next/server";
 import User from "@/models/user.model";
@@ -121,10 +122,10 @@ export async function POST(request: NextRequest) {
         if (currentLevel > 0 && targetLevel > currentLevel) {
           // Upgrade Flow
           console.log("Initiating upgrade to:", subscriptionPlan);
-          user.subscriptionCredits = (user.subscriptionCredits || 0) + credits;
+          grantSubscriptionCredits(user, credits);
         }
         else {
-          user.subscriptionCredits = credits;
+          grantSubscriptionCredits(user, credits, true);
           user.subscriptionCreditsRevision = (user.subscriptionCreditsRevision || 0) + 1;
         }
         user.customerId = customerId;
@@ -227,10 +228,10 @@ export async function POST(request: NextRequest) {
         if (currentLevel > 0 && targetLevel > currentLevel) {
           // Upgrade Flow
           console.log("Initiating upgrade to:", subscriptionPlan);
-          user.subscriptionCredits = (user.subscriptionCredits || 0) + credits;
+          grantSubscriptionCredits(user, credits);
         }
         else {
-          user.subscriptionCredits = credits;
+          grantSubscriptionCredits(user, credits, true);
           user.subscriptionCreditsRevision = (user.subscriptionCreditsRevision || 0) + 1;
         }
 

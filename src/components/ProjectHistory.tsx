@@ -32,7 +32,7 @@ export default function ProjectHistory({ collapsed, onNavigate }: { collapsed: b
     const toast = useToast();
     const searchParams = useSearchParams();
     const pathname = usePathname();
-    const active = pathname === '/thumbnail' ? searchParams.get('project') : null;
+    const active = ['/thumbnail', '/image'].includes(pathname) ? searchParams.get('project') : null;
     const rows = history.account === account ? history.rows : [];
     const jobs = useTrackedJobs();
     const terminal = jobs.filter(job => job.status === 'completed' || job.status === 'failed').map(job => `${job.jobId}:${job.status}`).join('|');
@@ -87,10 +87,10 @@ export default function ProjectHistory({ collapsed, onNavigate }: { collapsed: b
     async function go(url: string) { try { await navigate(url); onNavigate(); } catch (error) { toast.showError(error instanceof Error ? error.message : 'Your changes could not be saved. Please try again.'); } }
     if (!account) return status === 'loading' ? <LoadingSkeleton variant="projects" collapsed={collapsed} label="Loading projects…" /> : null;
     return <section aria-label="Project history" className={styles.history}>
-        {collapsed ? <button type="button" title="Project history" aria-label="Open most recent project" disabled={navigating || !rows.length} onClick={() => rows[0] && void go(`/thumbnail?project=${rows[0].id}`)} className={styles.navLink}><FolderClock aria-hidden="true" /></button> : <>
+        {collapsed ? <button type="button" title="Project history" aria-label="Open most recent project" disabled={navigating || !rows.length} onClick={() => rows[0] && void go(`/${rows[0].kind || 'thumbnail'}?project=${rows[0].id}`)} className={styles.navLink}><FolderClock aria-hidden="true" /></button> : <>
             <button type="button" aria-expanded={expanded} onClick={() => setExpanded(value => !value)} className={styles.historyHeading}>Projects<ChevronDown aria-hidden="true" /></button>
             {expanded && <div className={styles.historyList}>
-                {rows.map(project => <Link key={project.id} href={`/thumbnail?project=${project.id}`} aria-current={active === project.id ? 'page' : undefined} aria-disabled={navigating || undefined} title={project.title} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); if (!navigating && active !== project.id) void go(`/thumbnail?project=${project.id}`); }} className={styles.historyRow}>{project.title}</Link>)}
+                {rows.map(project => <Link key={project.id} href={`/${project.kind || 'thumbnail'}?project=${project.id}`} aria-current={active === project.id ? 'page' : undefined} aria-disabled={navigating || undefined} title={project.title} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); if (!navigating && active !== project.id) void go(`/${project.kind || 'thumbnail'}?project=${project.id}`); }} className={styles.historyRow}>{project.title}</Link>)}
                 {(loading || history.account !== account) && !rows.length && !error && <LoadingSkeleton variant="projects" label="Loading projects…" />}
                 {error && <button type="button" onClick={() => void load()} className={styles.historyMore}>Couldn’t load projects. Retry</button>}
                 {!loading && !error && history.account === account && !rows.length && <p className={styles.historyEmpty}>Your projects will appear here after you start creating.</p>}

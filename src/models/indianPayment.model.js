@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { isCreditAmount } from '@/lib/credits';
 
 
 const indianPaymentSchema = mongoose.Schema({
@@ -26,7 +27,8 @@ const indianPaymentSchema = mongoose.Schema({
     },
 
     credits:{
-        type: Number
+        type: Number,
+        validate: isCreditAmount,
     },
 
     creditsAdded: {

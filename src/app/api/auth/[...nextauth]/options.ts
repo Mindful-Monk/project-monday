@@ -7,8 +7,10 @@ import GitHubProvider from "next-auth/providers/github";
 import User from "@/models/user.model"
 import { headers } from "next/headers";
 import { getCountryFromIp } from "@/lib/getCountryFromIp";
+import { creditBalanceFields, getCreditBalanceUnits } from '@/lib/creditBalance';
+import { fromCreditUnits, toCreditUnits } from '@/lib/credits';
 
-type SessionUser = Pick<Session['user'], 'credits' | 'subscriptionCredits' | 'subscriptionStatus' | 'subscriptionPlan' | 'isSuperUser' | 'imageEditUsed'> & { _id: Types.ObjectId };
+type SessionUser = Pick<Session['user'], 'credits' | 'subscriptionCredits' | 'subscriptionStatus' | 'subscriptionPlan' | 'isSuperUser' | 'imageEditUsed'> & { _id: Types.ObjectId; creditUnits?: number; subscriptionCreditUnits?: number };
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -56,7 +58,7 @@ export const authOptions: NextAuthOptions = {
             email: profile.email,
             name: profile.name,
             avatar: avatar,
-            credits: defaultCredits || 0, // Default credits for new users
+            ...creditBalanceFields(toCreditUnits(Number(defaultCredits || 0)), 0),
           });
         }
         return true;
@@ -75,12 +77,13 @@ export const authOptions: NextAuthOptions = {
 
         // Fetch user data from the database
         const sessionUser = await User.findOne({ email: session.user.email })
-          .select('_id credits subscriptionCredits subscriptionStatus subscriptionPlan isSuperUser imageEditUsed')
+          .select('_id credits subscriptionCredits creditUnits subscriptionCreditUnits subscriptionStatus subscriptionPlan isSuperUser imageEditUsed')
           .lean<SessionUser | null>();
         if (sessionUser) {
           session.user.id = sessionUser._id.toString(); // Add the user's database ID to the session
-          session.user.credits = sessionUser.credits;
-          session.user.subscriptionCredits = sessionUser.subscriptionCredits ?? 0;
+          const balance = getCreditBalanceUnits(sessionUser);
+          session.user.credits = fromCreditUnits(balance.purchased);
+          session.user.subscriptionCredits = fromCreditUnits(balance.subscription);
           session.user.subscriptionStatus = sessionUser.subscriptionStatus;
           session.user.subscriptionPlan = sessionUser.subscriptionPlan;
           session.user.isSuperUser = sessionUser.isSuperUser ?? false;

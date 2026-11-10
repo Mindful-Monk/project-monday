@@ -13,6 +13,8 @@ import { PLAN_STYLE_LIMITS, STYLE_CREDIT_COST } from '@/lib/stylePolicy';
 import { RequestBodyError } from '@/lib/requestBody';
 import { assertRequestOrigin } from '@/lib/requestOrigin';
 import { ProjectError } from '@/lib/projectService';
+import { getCreditBalanceUnits } from '@/lib/creditBalance';
+import { fromCreditUnits, toCreditUnits } from '@/lib/credits';
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
@@ -106,13 +108,14 @@ export async function POST(request: Request) {
         }
 
         // ── Credit check (5 credits required) ──────────────────────────────
-        if ((user.credits ?? 0) < STYLE_CREDIT_COST) {
+        const purchased = fromCreditUnits(getCreditBalanceUnits(user).purchased);
+        if (toCreditUnits(purchased) < toCreditUnits(STYLE_CREDIT_COST)) {
             return NextResponse.json({
                 success: false,
-                message: `Creating a style costs ${STYLE_CREDIT_COST} credits. You currently have ${user.credits ?? 0} credits. Please purchase more credits to continue.`,
+                message: `Creating a style costs ${STYLE_CREDIT_COST} credits. You currently have ${purchased} credits. Please purchase more credits to continue.`,
                 insufficientCredits: true,
                 required: STYLE_CREDIT_COST,
-                available: user.credits ?? 0,
+                available: purchased,
             }, { status: 402 });
         }
 

@@ -3,7 +3,7 @@ import studio from './StudioComposer.module.css';
 import React, { useState, useCallback, useRef, useId } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, ImagePlus, Loader2, Upload, UploadCloud, X, AlertCircle, Lock, PictureInPicture2, ChevronDown } from 'lucide-react';
+import { ArrowRight, ImagePlus, Loader2, Upload, UploadCloud, X, AlertCircle, Lock, PictureInPicture2, ChevronDown, Plus } from 'lucide-react';
 import { type UseFormReturn, useWatch } from 'react-hook-form';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { FormData } from '@/lib/api/thumbnailGenerateApi';
@@ -12,6 +12,7 @@ import ReferenceUpgradePreview from '@/components/ReferenceUpgradePreview';
 import { useProjectNavigation } from '@/context/ProjectNavigationContext';
 import UploadLibraryButton from '@/components/uploads/UploadLibraryButton';
 import { rememberUpload, forgetUpload } from '@/lib/api/uploads';
+import { IMAGE_REFERENCE_LIMIT } from '@/lib/imageModels';
 
 const referenceUi = {
     popover: 'relative z-[60] max-h-[min(600px,var(--radix-popover-content-available-height,600px))] overflow-y-auto rounded-2xl border border-white/10 bg-[#121214] p-0 text-white shadow-2xl',
@@ -44,16 +45,20 @@ const SIMILARITY_LEVELS = [
 ] as const;
 
 interface ReferenceImageFieldSectionProps {
+    iconOnly?: boolean;
+    disabled?: boolean;
+    referenceLimit?: number;
+    generalImage?: boolean;
     compact?: boolean;
     presentation?: 'chip' | 'panel';
     form: UseFormReturn<FormData>;
 }
 
-export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProps> = ({ form, compact = false, presentation = 'chip' }) => {
+export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProps> = ({ form, compact = false, presentation = 'chip', generalImage, iconOnly, disabled, referenceLimit }) => {
     const { data: session } = useSession();
     const { navigate, save } = useProjectNavigation();
     const plan = session?.user?.subscriptionPlan || 'Free';
-    const maxImages = PLAN_REF_LIMITS[plan] ?? 0;
+    const maxImages = generalImage ? referenceLimit ?? IMAGE_REFERENCE_LIMIT : PLAN_REF_LIMITS[plan] ?? 0;
     const hasAccess = maxImages > 0;
     const refImages = useWatch({ control: form.control, name: 'referenceImages' }) ?? [];
     const similarity = useWatch({ control: form.control, name: 'referenceSimilarity' }) ?? 3;
@@ -73,7 +78,7 @@ export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProp
     const id = useId();
     const canUploadMore = hasAccess && refImages.length < maxImages;
     const isActive = refImages.length > 0;
-    const chipLabel = isActive ? `${refImages.length} Ref${refImages.length > 1 ? 's' : ''} · ${currentLevel.pct}` : 'Reference';
+    const chipLabel = isActive ? `${refImages.length} Ref${refImages.length > 1 ? 's' : ''}${generalImage ? '' : ` · ${currentLevel.pct}`}` : 'Reference';
 
     const viewPlans = async (event: React.MouseEvent<HTMLAnchorElement>) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -135,19 +140,19 @@ export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProp
 
     return <Popover open={open} onOpenChange={value => { if (planRequest.current) return; setOpen(value); if (value) setPlanError(''); dragCounter.current = 0; setIsDragOver(false); }}>
             <PopoverTrigger asChild>
-                <button type="button" title={hasAccess ? 'Reference images — guide the layout and visual style' : 'Reference images · available on Plus and Pro'}
-                    aria-label={isActive ? `Reference: ${refImages.length} selected, ${currentLevel.pct} similarity` : 'Reference images'}
-                    data-active={isActive || undefined}
+                <button type="button" disabled={disabled || generalImage && maxImages === 0} title={generalImage ? maxImages === 0 ? 'This model does not accept attached images' : 'Attach images' : hasAccess ? 'Reference images — guide the layout and visual style' : 'Reference images · available on Plus and Pro'}
+                    aria-label={iconOnly ? 'Attach images' : isActive ? `Reference: ${refImages.length} selected${generalImage ? '' : `, ${currentLevel.pct} similarity`}` : 'Reference images'}
+                    data-active={iconOnly ? undefined : isActive || undefined}
                     className={compact ? studio.toolButton : presentation === 'panel' ? studio.optionTile : studio.toolButton}>
-                    <PictureInPicture2 className={presentation === 'panel' && !compact ? studio.optionTileIcon : 'h-3.5 w-3.5 shrink-0'} aria-hidden="true" />
-                    {presentation === 'panel' && !compact ? <>
+                    {iconOnly ? <Plus aria-hidden="true" /> : <PictureInPicture2 className={presentation === 'panel' && !compact ? studio.optionTileIcon : 'h-3.5 w-3.5 shrink-0'} aria-hidden="true" />}
+                    {!iconOnly && (presentation === 'panel' && !compact ? <>
                         <span className={studio.optionTileCopy}><span className={studio.optionTileTitle}>Reference</span><span className={studio.optionTileDescription}>{isActive ? chipLabel : 'Guide the layout and composition'}</span></span>
                         {hasAccess ? <ChevronDown className={studio.optionTileChevron} aria-hidden="true" /> : <Lock className={studio.optionTileChevron} aria-hidden="true" />}
                     </> : <>
                         <span>{compact ? 'Reference' : chipLabel}</span>
                         {compact && isActive && <span className={studio.toolCount}>{refImages.length}</span>}
                         {!hasAccess && <span className="inline-flex items-center gap-1 rounded bg-pink-400/10 px-1.5 py-0.5 text-[10px] font-medium text-pink-300"><Lock size={9} aria-hidden="true" />Plus</span>}
-                    </>}
+                    </>)}
                 </button>
             </PopoverTrigger>
             <PopoverContent className={`${referenceUi.popover} ${hasAccess ? 'w-[min(360px,calc(100vw-24px))]' : 'w-[min(400px,calc(100vw-24px))]'}`} align="start" sideOffset={9} collisionPadding={12}
@@ -159,7 +164,7 @@ export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProp
                     <UploadCloud className="h-6 w-6" aria-hidden="true" /><span>Drop to add a reference</span>
                 </div>}
                 {hasAccess && <div className={referenceUi.header}>
-                    <div><h3 className="text-[13px] font-medium tracking-tight">Reference images</h3><p className="mt-1 text-[11px] leading-relaxed text-white/45">Guide the look of your thumbnail.</p></div>
+                    <div><h3 className="text-[13px] font-medium tracking-tight">Reference images</h3><p className="mt-1 text-[11px] leading-relaxed text-white/45">Guide the look of your {generalImage ? 'image' : 'thumbnail'}.</p></div>
                     <span className={referenceUi.quota}>{hasAccess ? `${refImages.length}/${maxImages}` : <><Lock size={11} aria-hidden="true" />Plus+</>}</span>
                 </div>}
                 {hasAccess ? <>
@@ -187,7 +192,7 @@ export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProp
                         <p className="text-[10px] leading-relaxed text-white/40">{!canUploadMore ? 'Limit reached · remove an image to add another.' : `JPG, PNG or WebP · ${MAX_FILE_SIZE_MB} MB max per image`}</p>
                         {uploadErrors.length > 0 && <div role="alert" className={studio.referenceErrors}>{uploadErrors.map((error, index) => <p key={index}><AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />{error}</p>)}</div>}
                     </div>
-                    <div className={referenceUi.similarity}>
+                    {!generalImage && <div className={referenceUi.similarity}>
                         <div className="flex items-center justify-between gap-3"><label htmlFor={`${id}-similarity`} className="text-[11px] font-medium text-white/75">Match strength</label><output htmlFor={`${id}-similarity`} className="text-[11px] tabular-nums text-pink-300">{currentLevel.pct}</output></div>
                         <div className="relative flex h-6 items-center">
                             <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 h-[3px] overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#ff2d87]" style={{ width: `${((similarity - 1) / 4) * 100}%` }} /></div>
@@ -196,8 +201,8 @@ export const ReferenceImageFieldSection: React.FC<ReferenceImageFieldSectionProp
                         </div>
                         <div className="-mt-1 flex justify-between text-[10px] text-white/35" aria-hidden="true"><span>More freedom</span><span>Closer match</span></div>
                         <p id={`${id}-similarity-help`} className={referenceUi.hint}>{currentLevel.description}</p>
-                    </div>
-                    {plan === 'Plus' && !canUploadMore && <div className="mx-4 mb-4 flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] px-3 py-2.5"><p className="text-[11px] leading-relaxed text-white/50">Add up to 3 references with Pro.</p>{plansLink}</div>}
+                    </div>}
+                    {!generalImage && plan === 'Plus' && !canUploadMore && <div className="mx-4 mb-4 flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] px-3 py-2.5"><p className="text-[11px] leading-relaxed text-white/50">Add up to 3 references with Pro.</p>{plansLink}</div>}
                 </> : <>
                     <div className="overflow-hidden pt-5"><ReferenceUpgradePreview /></div>
                     <div className="px-5 pb-5 pt-4">

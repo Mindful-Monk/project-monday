@@ -1,4 +1,5 @@
 import mongoose from "mongoose"
+import { isCreditAmount } from '@/lib/credits';
 
 const userSchema = new mongoose.Schema({
     email: {
@@ -27,12 +28,17 @@ const userSchema = new mongoose.Schema({
     credits: {
         type: Number,
         required: [true, 'Credits amount is required.'],
+        validate: isCreditAmount,
     },
 
     subscriptionCredits: {
         type: Number,
         default: 0,
+        validate: isCreditAmount,
     },
+    // No defaults: missing fields identify legacy balances awaiting their first write.
+    creditUnits: { type: Number, min: 0, validate: Number.isSafeInteger },
+    subscriptionCreditUnits: { type: Number, min: 0, validate: Number.isSafeInteger },
     subscriptionCreditsRevision: { type: Number, default: 0 },
 
     imageEditUsed: {
@@ -70,11 +76,18 @@ const userSchema = new mongoose.Schema({
         type: Date,
     },
 
+    imageGenerationAnnouncementSeenAt: { type: Date },
+
 }, { timestamps: true })
 
 const cached = mongoose.models.User;
 const User = cached || mongoose.model("User", userSchema);
+if (!User.schema.path('jobAdmissionRevision')) User.schema.add({ jobAdmissionRevision: { type: Number, default: 0 } });
 if (!User.schema.path('subscriptionCreditsRevision')) User.schema.add({ subscriptionCreditsRevision: { type: Number, default: 0 } });
+if (!User.schema.path('imageGenerationAnnouncementSeenAt')) User.schema.add({ imageGenerationAnnouncementSeenAt: userSchema.obj.imageGenerationAnnouncementSeenAt });
+for (const field of ['creditUnits', 'subscriptionCreditUnits']) {
+    if (!User.schema.path(field)) User.schema.add({ [field]: userSchema.obj[field] });
+}
 if (cached) User.recompileSchema();
 
 export default User
